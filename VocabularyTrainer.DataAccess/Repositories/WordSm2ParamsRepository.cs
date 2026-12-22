@@ -1,16 +1,12 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using VocabularyTrainer.DataAccess;
 using VocabularyTrainer.Domain.Entities;
 using VocabularyTrainer.Domain.Exceptions;
 using VocabularyTrainer.Domain.Repositories;
 
 namespace VocabularyTrainer.DataAccess.Repositories
 {
-	public class WordSm2ParamsRepository(
-		IVocabularyTrainerDbContext dbContext,
-		IServiceScopeFactory serviceScopeFactory)
+	public class WordSm2ParamsRepository(IVocabularyTrainerDbContext dbContext)
 		: IWordSm2ParamsRepository
 	{
 		public async Task<List<int>> GetCandidateIdsAsync(int userId, int? dictionaryId, int limit)
@@ -75,36 +71,11 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					return;
 				}
 
-				try
-				{
-					dbContext.WordSm2Params.Add(new WordSm2Params
-					{
-						WordId = @params.WordId,
-						Repetitions = @params.Repetitions,
-						IntervalDays = @params.IntervalDays,
-						EaseFactor = @params.EaseFactor,
-						Lapses = @params.Lapses,
-						LastReviewedAt = @params.LastReviewedAt,
-						NextDueAt = @params.NextDueAt,
-					});
-					await dbContext.SaveChangesAsync();
-				}
-				catch (DbUpdateException ex) when (SqlServerDbErrors.IsUniqueViolation(ex))
-				{
-					await using var retryScope = serviceScopeFactory.CreateAsyncScope();
-					var retryDbContext = retryScope.ServiceProvider.GetRequiredService<IVocabularyTrainerDbContext>();
-					await retryDbContext.WordSm2Params
-						.Where(p => p.WordId == @params.WordId)
-						.ExecuteUpdateAsync(s => s
-							.SetProperty(p => p.Repetitions, @params.Repetitions)
-							.SetProperty(p => p.IntervalDays, @params.IntervalDays)
-							.SetProperty(p => p.EaseFactor, @params.EaseFactor)
-							.SetProperty(p => p.Lapses, @params.Lapses)
-							.SetProperty(p => p.LastReviewedAt, @params.LastReviewedAt)
-							.SetProperty(p => p.NextDueAt, @params.NextDueAt));
-				}
+				dbContext.WordSm2Params.Add(@params);
+
+				await dbContext.SaveChangesAsync();
 			}
-			catch (SqlException ex)
+			catch (Exception ex) when (ex is SqlException or DbUpdateException)
 			{
 				throw new DatabaseException("Failed to upsert SM-2 params.", ex);
 			}

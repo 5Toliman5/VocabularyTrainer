@@ -10,6 +10,21 @@ namespace VocabularyTrainer.DataAccess.Repositories
 {
 	public class WordRepository(IVocabularyTrainerDbContext dbContext) : IWordRepository
 	{
+		public async Task<WordDto?> GetByIdAsync(int wordId, int userId)
+		{
+			try
+			{
+				return await BaseQuery(dbContext, userId, null)
+					.Where(word => word.Id == wordId)
+					.Select(WordProjections.ToDto)
+					.SingleOrDefaultAsync();
+			}
+			catch (SqlException ex)
+			{
+				throw new DatabaseException("Failed to retrieve word.", ex);
+			}
+		}
+
 		public async Task<List<WordDto>> GetAllAsync(int userId, int? dictionaryId = null)
 		{
 			try
@@ -47,13 +62,13 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				if (!string.IsNullOrWhiteSpace(request.Search))
 				{
-					var pattern = $"%{request.Search}%";
+					var search = request.Search.Trim();
 					query = query.Where(w =>
-						EF.Functions.Like(w.Value, pattern) ||
-						w.Translations.Any(t => EF.Functions.Like(t.Text, pattern)));
+						w.Value.Contains(search) ||
+						w.Translations.Any(t => t.Text.Contains(search)));
 				}
 
-				query = ApplySort(query, request.SortBy, request.SortDesc);
+				query = ApplySort(query, request.SortBy, request.SortDesc).ThenBy(word => word.Id);
 
 				var totalCount = await query.CountAsync();
 
@@ -92,17 +107,24 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 		}
 
-		public async Task<int> AddAsync(AddWordRequest request, string normalizedText, string languageCode)
+		public async Task<int> AddAsync(AddWordRequest request, string normalizedText)
 		{
 			try
 			{
+				await using var transaction = await dbContext.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead);
+
+				var dictionary = await dbContext.Dictionaries.AsNoTracking()
+					.SingleOrDefaultAsync(item => item.Id == request.DictionaryId && item.UserId == request.UserId);
+
+				if (dictionary is null) throw new EntityNotFoundException("Dictionary not found.");
+
 				var entity = new Word
 				{
 					UserId = request.UserId,
 					DictionaryId = request.DictionaryId,
 					Value = request.Value,
 					NormalizedText = normalizedText,
-					LanguageCode = languageCode,
+					LanguageCode = WordConstants.ResolveLanguage(dictionary.LanguageCode),
 					Translations = request.Translations
 						.Select(t => new WordTranslation { Text = t.Text, Kind = t.Kind })
 						.ToList(),
@@ -110,6 +132,8 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				dbContext.Words.Add(entity);
 				await dbContext.SaveChangesAsync();
+				await transaction.CommitAsync();
+
 				return entity.Id;
 			}
 			catch (DbUpdateException ex) when (SqlServerDbErrors.IsUniqueViolation(ex))
@@ -120,6 +144,50 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			catch (SqlException ex)
 			{
 				throw new DatabaseException("Failed to add word to the database.", ex);
+			}
+		}
+
+		public async Task<bool> UpdateAsync(UpdateWordRequest request, string normalizedText)
+		{
+			try
+			{
+				var word = await dbContext.Words
+					.Include(item => item.Translations)
+					.SingleOrDefaultAsync(item => item.Id == request.WordId && item.UserId == request.UserId);
+
+				if (word is null) return false;
+				if (word.DateModified != request.ExpectedDateModified) throw new StaleWordException();
+
+				word.Value = request.Value;
+				word.NormalizedText = normalizedText;
+
+				var now = DateTime.UtcNow;
+				word.DateModified = now > word.DateModified
+					? now
+					: word.DateModified.AddTicks(1);
+
+				word.Translations.Clear();
+
+				foreach (var entry in request.Translations)
+				{
+					word.Translations.Add(new WordTranslation { Text = entry.Text, Kind = entry.Kind });
+				}
+
+				await dbContext.SaveChangesAsync();
+
+				return true;
+			}
+			catch (DbUpdateConcurrencyException)
+			{
+				throw new StaleWordException();
+			}
+			catch (DbUpdateException ex) when (SqlServerDbErrors.IsUniqueViolation(ex))
+			{
+				throw new DuplicateKeyException("A word with this text already exists in this dictionary.", ex);
+			}
+			catch (Exception ex) when (ex is SqlException or DbUpdateException)
+			{
+				throw new DatabaseException("Failed to update word.", ex);
 			}
 		}
 
@@ -148,13 +216,13 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			return q;
 		}
 
-		private static IQueryable<Word> ApplySort(IQueryable<Word> query, WordSortBy sort, bool desc) =>
+		private static IOrderedQueryable<Word> ApplySort(IQueryable<Word> query, WordSortBy sort, bool desc) =>
 			sort switch
 			{
 				WordSortBy.Value => desc ? query.OrderByDescending(w => w.Value) : query.OrderBy(w => w.Value),
 				WordSortBy.Translation => desc
-					? query.OrderByDescending(w => w.Translations.OrderBy(t => t.Id).Select(t => t.Text).FirstOrDefault())
-					: query.OrderBy(w => w.Translations.OrderBy(t => t.Id).Select(t => t.Text).FirstOrDefault()),
+					? query.OrderByDescending(w => w.Translations.OrderBy(t => t.Kind != TranslationKind.Translation).ThenBy(t => t.Id).Select(t => t.Text).FirstOrDefault())
+					: query.OrderBy(w => w.Translations.OrderBy(t => t.Kind != TranslationKind.Translation).ThenBy(t => t.Id).Select(t => t.Text).FirstOrDefault()),
 				WordSortBy.DictionaryName => desc ? query.OrderByDescending(w => w.Dictionary.Name) : query.OrderBy(w => w.Dictionary.Name),
 				WordSortBy.Language => desc ? query.OrderByDescending(w => w.LanguageCode) : query.OrderBy(w => w.LanguageCode),
 				WordSortBy.DateAdded => desc ? query.OrderByDescending(w => w.DateAdded) : query.OrderBy(w => w.DateAdded),

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using VocabularyTrainer.WinApp.Presenter.AddDictionary;
+using VocabularyTrainer.WinApp.Presenter.Login;
 using VocabularyTrainer.WinApp.Presenter.Main;
 using VocabularyTrainer.WinApp.View;
 
@@ -14,10 +15,11 @@ namespace VocabularyTrainer.WinApp.Infrastructure.AppStart
 
 			services.AddVocabularyTrainerServices(config);
 
-			services.AddSingleton<IMainFormView, MainForm>();
-			services.AddSingleton(sp => (MainForm)sp.GetRequiredService<IMainFormView>());
-			services.AddSingleton<AddDictionaryFormPresenter>();
-			services.AddSingleton<MainFormPresenter>();
+			services.AddScoped<IMainFormView, MainForm>();
+			services.AddScoped(sp => (MainForm)sp.GetRequiredService<IMainFormView>());
+			services.AddScoped<LoginFormPresenter>();
+			services.AddScoped<AddDictionaryFormPresenter>();
+			services.AddScoped<MainFormPresenter>();
 
 			return services;
 		}

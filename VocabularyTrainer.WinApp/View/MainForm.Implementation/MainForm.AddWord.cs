@@ -1,7 +1,5 @@
-using VocabularyTrainer.Domain.Models;
+using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.WinApp.Infrastructure;
-using VocabularyTrainer.WinApp.Infrastructure.Validation;
-using TextBox = System.Windows.Forms.TextBox;
 
 namespace VocabularyTrainer.WinApp
 {
@@ -23,7 +21,7 @@ namespace VocabularyTrainer.WinApp
 		// which mutates the others mid-iteration.
 		private bool _suppressTranslationRowEvents;
 
-		public string InputWord => InputWordTextBox.Text;
+		public string InputWord => InputWordTextBox.Text.Trim();
 
 		public int? SelectedAddingDictionaryId
 		{
@@ -60,16 +58,18 @@ namespace VocabularyTrainer.WinApp
 
 		public bool ValidateAddWordInput()
 		{
-			if (string.IsNullOrEmpty(InputWordTextBox.Text))
+			AddWordsErrorProvider.Clear();
+
+			if (string.IsNullOrWhiteSpace(InputWordTextBox.Text))
 			{
 				AddWordsErrorProvider.SetError(InputWordTextBox, string.Format(Constants.EmptyInput, InputWordTextBox.Tag));
 				return false;
 			}
 
 			var rows = GetTranslationRows();
-			var primaryRow = rows.FirstOrDefault(r => r.Kind == TranslationKind.Translation);
+			var primaryRow = rows.FirstOrDefault(row => row.Kind == TranslationKind.Translation);
 
-			if (primaryRow is null || string.IsNullOrWhiteSpace(primaryRow.TextBox.Text))
+			if (!InputTranslations.Any(entry => entry.Kind == TranslationKind.Translation))
 			{
 				var target = primaryRow?.TextBox ?? rows.FirstOrDefault()?.TextBox;
 
@@ -131,7 +131,7 @@ namespace VocabularyTrainer.WinApp
 
 		private void InitializeTranslationsEditor()
 		{
-			TranslationsPanel.Controls.Clear();
+			TranslationsPanel.SizeChanged += ResizeTranslationRows;
 			AddTranslationRow(TranslationKind.Translation);
 			RefreshAddMoreInfoButton();
 		}
@@ -139,7 +139,12 @@ namespace VocabularyTrainer.WinApp
 		private void ResetTranslationRows()
 		{
 			TranslationsPanel.SuspendLayout();
-			TranslationsPanel.Controls.Clear();
+
+			while (TranslationsPanel.Controls.Count > 0)
+			{
+				TranslationsPanel.Controls[0].Dispose();
+			}
+
 			TranslationsPanel.ResumeLayout();
 
 			AddTranslationRow(TranslationKind.Translation);
@@ -151,28 +156,19 @@ namespace VocabularyTrainer.WinApp
 			var row = new Panel
 			{
 				Margin = new Padding(0, 0, 0, 6),
-				Size = new Size(650, 40),
+				Height = InputWordTextBox.Height + 4,
 			};
 
-			var textBox = new TextBox
-			{
-				Location = new Point(0, 4),
-				Size = new Size(420, 30),
-				MaxLength = 500,
-			};
+			var textBox = new TextBox { MaxLength = 500 };
 
 			var kindCombo = new ComboBox
 			{
-				Location = new Point(430, 4),
-				Size = new Size(180, 30),
 				DropDownStyle = ComboBoxStyle.DropDownList,
 			};
 			kindCombo.SelectedIndexChanged += KindCombo_SelectedIndexChanged;
 
 			var removeButton = new Button
 			{
-				Location = new Point(617, 3),
-				Size = new Size(34, 32),
 				Text = "−",
 				ForeColor = Color.Black,
 				UseVisualStyleBackColor = true,
@@ -180,16 +176,47 @@ namespace VocabularyTrainer.WinApp
 			};
 			removeButton.Click += RemoveTranslationRow_Click;
 
+			_toolTip.SetToolTip(textBox, "Translation, explanation or memory hook for the word, depending on the type on the right.");
+			_toolTip.SetToolTip(kindCombo, "Translation: shown in training. Explanation: meaning in other words. Mnemonic: a memory hook.");
+			_toolTip.SetToolTip(removeButton, "Remove this row.");
+
 			row.Tag = new TranslationRowTag(textBox, kindCombo, removeButton, kind);
 			row.Controls.Add(textBox);
 			row.Controls.Add(kindCombo);
 			row.Controls.Add(removeButton);
 
 			TranslationsPanel.Controls.Add(row);
+			LayoutTranslationRow(row);
 
 			RefreshKindCombos();
 			RefreshRemoveButtonsVisibility();
 			RefreshPinButton();
+		}
+
+		private void ResizeTranslationRows(object? sender, EventArgs args)
+		{
+			foreach (Control row in TranslationsPanel.Controls)
+			{
+				LayoutTranslationRow(row);
+			}
+		}
+
+		private void LayoutTranslationRow(Control row)
+		{
+			if (row.Tag is not TranslationRowTag fields) return;
+
+			var gap = Math.Max(4, row.Height / 6);
+			var width = TranslationsPanel.Width - SystemInformation.VerticalScrollBarWidth - gap;
+
+			row.Width = Math.Max(width, 1);
+
+			var side = row.Height - 4;
+			fields.RemoveButton.SetBounds(row.Width - side, 2, side, side);
+
+			var kindWidth = TextRenderer.MeasureText("Explanation", TranslationsPanel.Font).Width + side;
+			fields.Combo.SetBounds(fields.RemoveButton.Left - gap - kindWidth, 2, kindWidth, side);
+
+			fields.TextBox.SetBounds(0, 2, Math.Max(1, fields.Combo.Left - gap), side);
 		}
 
 		private void KindCombo_SelectedIndexChanged(object? sender, EventArgs e)
@@ -240,6 +267,7 @@ namespace VocabularyTrainer.WinApp
 			}
 
 			AddTranslationRow(nextKind.Value);
+			GetTranslationRows()[^1].TextBox.Focus();
 			RefreshAddMoreInfoButton();
 		}
 
@@ -389,19 +417,10 @@ namespace VocabularyTrainer.WinApp
 			AddWordRequested?.Invoke(sender, e);
 		}
 
-		private void ValidateTextBox(object sender, EventArgs e)
-		{
-			var textBox = (TextBox)sender;
-
-			if (!MainFormValidator.ValidateTextBoxInput(textBox))
-			{
-				AddWordsErrorProvider.SetError(textBox, "Input must contain only letters, apostrophes, hyphens, and spaces.");
-				textBox.Text = string.Empty;
-			}
-		}
-
 		private void TextBox_SwitchFocus(object? sender, KeyEventArgs e)
 		{
+			if (sender == DisplayTranslationTextBox && !e.Control) return;
+
 			if (e.KeyCode is Keys.Up or Keys.Down)
 			{
 				if (sender == DisplayWordTextBox)

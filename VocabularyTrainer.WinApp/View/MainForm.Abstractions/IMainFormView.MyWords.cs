@@ -1,4 +1,4 @@
-using VocabularyTrainer.Domain.Models;
+using VocabularyTrainer.Client.Core.Models;
 
 namespace VocabularyTrainer.WinApp.View
 {
@@ -8,6 +8,7 @@ namespace VocabularyTrainer.WinApp.View
 		event EventHandler? ApplyWordFilterRequested;
 		event EventHandler? PreviousWordPageRequested;
 		event EventHandler? NextWordPageRequested;
+		event EventHandler? EditWordRequested;
 		event EventHandler? DeleteMyWordsWordRequested;
 		event EventHandler<string>? MyWordsSortChanged;
 		event EventHandler? ResetWordFilterRequested;
@@ -18,6 +19,8 @@ namespace VocabularyTrainer.WinApp.View
 		DateTime? MyWordsDateFrom { get; }
 		DateTime? MyWordsDateTo { get; }
 		WordDto SelectedMyWordsWord { get; }
+
+		UpdateWordRequest? EditWord(WordDto word);
 
 		void LoadMyWordsPage(PagedResult<WordDto> result);
 		void ResetMyWordsFilters();

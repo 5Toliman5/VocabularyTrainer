@@ -5,6 +5,9 @@ namespace VocabularyTrainer.Domain.Models
 		public int Id { get; init; }
 		public int UserId { get; init; }
 		public int DictionaryId { get; init; }
+		public string? AlgorithmCode { get; init; }
+		public IReadOnlyList<ReviewGrade>? SupportedGrades { get; init; }
+
 		public string DictionaryName { get; init; } = string.Empty;
 		public string Value { get; init; } = string.Empty;
 		public string LanguageCode { get; init; } = string.Empty;

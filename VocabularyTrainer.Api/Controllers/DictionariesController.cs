@@ -1,6 +1,5 @@
-using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
-using VocabularyTrainer.Api.BusinessLogic.Services.Abstractions;
+using VocabularyTrainer.Application.Abstractions;
 using VocabularyTrainer.Api.Contract.Dictionaries;
 using VocabularyTrainer.Api.Infrastructure;
 using DomainAddDictRequest = VocabularyTrainer.Domain.Models.AddDictionaryRequest;
@@ -8,56 +7,64 @@ using DomainUpdateDictRequest = VocabularyTrainer.Domain.Models.UpdateDictionary
 
 namespace VocabularyTrainer.Api.Controllers
 {
-    [Route("api/[controller]")]
-    public class DictionariesController(IApiDictionaryService service, IMapper mapper) : BaseApiController
-    {
-        [HttpGet]
-        public async Task<IEnumerable<DictionaryResponse>> GetAll([FromQuery] int userId)
-        {
-            var dictionaries = await service.GetAllAsync(userId);
-            return mapper.Map<IEnumerable<DictionaryResponse>>(dictionaries);
-        }
+	[Route("api/v1/dictionaries")]
+	[Route("api/dictionaries")]
+	public class DictionariesController(IApiDictionaryService service) : BaseApiController
+	{
+		[HttpGet]
+		public async Task<IEnumerable<DictionaryResponse>> GetAll()
+		{
+			var dictionaries = await service.GetAllAsync(CurrentUserId);
+			return dictionaries.Select(ApiMappings.ToResponse);
+		}
 
-        [HttpGet("{dictionaryId:int}", Name = "GetDictionaryById")]
-        public async Task<IActionResult> GetById(int dictionaryId, [FromQuery] int userId)
-        {
-            var dict = await service.GetByIdAsync(dictionaryId, userId);
-            return dict is null
-                ? NotFound()
-                : Ok(mapper.Map<DictionaryResponse>(dict));
-        }
+		[HttpGet("{dictionaryId:int}")]
+		[ProducesResponseType(200, Type = typeof(DictionaryResponse))]
+		public async Task<IActionResult> GetById(int dictionaryId)
+		{
+			var dictionary = await service.GetByIdAsync(dictionaryId, CurrentUserId);
 
-        [HttpPost]
-        public async Task<IActionResult> Add([FromBody] AddDictionaryRequest request)
-        {
-            var result = await service.AddAsync(mapper.Map<DomainAddDictRequest>(request));
-            if (!result.Successful)
-                return ResolveFailure(result);
+			return dictionary is null
+				? Missing("dictionary.not_found")
+				: Ok(dictionary.ToResponse());
+		}
 
-            var response = mapper.Map<DictionaryResponse>(result.Value);
-            return CreatedAtRoute("GetDictionaryById",
-                new { dictionaryId = response.Id, userId = request.UserId },
-                response);
-        }
+		[HttpPost]
+		[ProducesResponseType(201, Type = typeof(DictionaryResponse))]
+		public async Task<IActionResult> Add([FromBody] AddDictionaryRequest request)
+		{
+			var domainRequest = new DomainAddDictRequest(CurrentUserId, request.Name, request.LanguageCode, request.AlgorithmCode);
+			var result = await service.AddAsync(domainRequest);
 
-        [HttpPut("{dictionaryId:int}")]
-        public async Task<IActionResult> Update(int dictionaryId, [FromBody] UpdateDictionaryRequest request)
-        {
-            var domainRequest = new DomainUpdateDictRequest(
-                dictionaryId, request.UserId, request.Name, request.LanguageCode, request.AlgorithmCode);
+			if (!result.Successful) return ResolveFailure(result);
 
-            var result = await service.UpdateAsync(domainRequest);
-            if (!result.Successful)
-                return ResolveFailure(result);
+			var response = result.Value.ToResponse();
+			return CreatedAtAction(nameof(GetById), new { dictionaryId = response.Id }, response);
+		}
 
-            return NoContent();
-        }
+		[HttpPut("{dictionaryId:int}")]
+		[ProducesResponseType(204)]
+		public async Task<IActionResult> Update(int dictionaryId, [FromBody] UpdateDictionaryRequest request)
+		{
+			var domainRequest = new DomainUpdateDictRequest(
+				dictionaryId, CurrentUserId, request.Name, request.LanguageCode, request.AlgorithmCode);
 
-        [HttpDelete("{dictionaryId:int}")]
-        public async Task<IActionResult> Delete(int dictionaryId, [FromQuery] int userId)
-        {
-            await service.DeleteAsync(dictionaryId, userId);
-            return NoContent();
-        }
-    }
+			var result = await service.UpdateAsync(domainRequest);
+
+			if (!result.Successful) return ResolveFailure(result);
+
+			return NoContent();
+		}
+
+		[HttpDelete("{dictionaryId:int}")]
+		[ProducesResponseType(204)]
+		public async Task<IActionResult> Delete(int dictionaryId)
+		{
+			var result = await service.DeleteAsync(dictionaryId, CurrentUserId);
+
+			if (!result.Successful) return ResolveFailure(result);
+
+			return NoContent();
+		}
+	}
 }

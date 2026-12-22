@@ -1,5 +1,5 @@
 using System.Globalization;
-using VocabularyTrainer.Domain.Models;
+using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.WinApp.View;
 
 namespace VocabularyTrainer.WinApp
@@ -17,6 +17,16 @@ namespace VocabularyTrainer.WinApp
 		{
 			InitializeComponent();
 
+			MainTabControl.Dock = DockStyle.Fill;
+			DictionariesListBox.Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Bottom;
+			DictionariesListBox.HorizontalScrollbar = true;
+
+			TranslationsPanel.Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Right | AnchorStyles.Bottom;
+			AddDataButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+			InputWordTextBox.Anchor = DictionaryAddingComboBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+
+			MyWordsGrid.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+
 			_neutralCultures = CultureInfo.GetCultures(CultureTypes.NeutralCultures)
 				.Where(c => !string.IsNullOrEmpty(c.Name))
 				.OrderBy(c => c.EnglishName)
@@ -25,9 +35,13 @@ namespace VocabularyTrainer.WinApp
 			InitializeLanguageComboBox();
 			InitializeMyWordsGrid();
 			InitializeTranslationsEditor();
+			InitializeAccountPage();
+			InitializeToolTips();
+			InitializeGradeButtons();
 		}
 
-		public event EventHandler<string>? UserChanged;
+		public event EventHandler? TrainingPageEntered;
+		public event EventHandler? LogoutRequested;
 		public event EventHandler<int?>? TrainingDictionaryChanged;
 		public event EventHandler? AddWordRequested;
 		public event EventHandler? ShowNextWordRequested;
@@ -41,12 +55,15 @@ namespace VocabularyTrainer.WinApp
 		public event EventHandler? ApplyWordFilterRequested;
 		public event EventHandler? PreviousWordPageRequested;
 		public event EventHandler? NextWordPageRequested;
+		public event EventHandler? EditWordRequested;
 		public event EventHandler? DeleteMyWordsWordRequested;
 		public event EventHandler<string>? MyWordsSortChanged;
 		public event EventHandler? ResetWordFilterRequested;
 
 		public void ShowError(string message) =>
 			MessageBox.Show(message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+		public void RestartApplication() => Application.Restart();
 
 		public void LoadDictionaries(IReadOnlyList<DictionaryDto> dictionaries)
 		{

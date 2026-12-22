@@ -1,4 +1,4 @@
-using VocabularyTrainer.Domain.Models;
+using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.WinApp.Infrastructure;
 
 namespace VocabularyTrainer.WinApp.Presenter.Main
@@ -12,29 +12,17 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 		private static readonly IReadOnlyDictionary<string, WordSortBy> ColumnSortMap =
 			new Dictionary<string, WordSortBy>
 			{
-				["Value"]          = WordSortBy.Value,
-				["Translation"]    = WordSortBy.Translation,
+				["Value"] = WordSortBy.Value,
+				["Translation"] = WordSortBy.Translation,
 				["DictionaryName"] = WordSortBy.DictionaryName,
-				["LanguageCode"]   = WordSortBy.Language,
-				["DateAdded"]      = WordSortBy.DateAdded,
+				["LanguageCode"] = WordSortBy.Language,
+				["DateAdded"] = WordSortBy.DateAdded,
 			};
 
 		private async void OnMyWordsPageEntered(object? sender, EventArgs e)
 		{
 			await ExecuteIfFreeAsync(async () =>
 			{
-				if (_user is null)
-				{
-					var userResult = await _userService.GetAsync(_view.CurrentUserName);
-					if (!userResult.Successful)
-					{
-						_view.ShowError(string.Format(Constants.UserNotFoundError, _view.CurrentUserName));
-						return;
-					}
-					_user = userResult.Value;
-					_wordTrainerService.SetUser(_user!);
-				}
-
 				await RefreshDictionariesAsync();
 
 				_myWordsPage = 1;
@@ -69,14 +57,63 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 			});
 		}
 
+		private async void OnEditWordRequested(object? sender, EventArgs e)
+		{
+			await ExecuteIfFreeAsync(EditSelectedWordAsync);
+		}
+
+		private async Task EditSelectedWordAsync()
+		{
+			var selected = _view.SelectedMyWordsWord;
+
+			if (selected is null) return;
+
+			var word = await _wordsClient.GetByIdAsync(selected.Id);
+
+			if (word is null)
+			{
+				_view.ShowError(Constants.MissingWord);
+			}
+			else
+			{
+				while (true)
+				{
+					var update = _view.EditWord(word);
+
+					if (update is null) return;
+
+					var result = await _wordsClient.UpdateAsync(update);
+
+					if (result.Successful) break;
+
+					_view.ShowError(result.ErrorMessage);
+
+					if (result.ErrorCode is "word.stale" or "word.not_found") break;
+
+					word = word with { Value = update.Value, Translations = update.Translations };
+				}
+			}
+
+			_wordTrainerService.ResetWords();
+			await LoadMyWordsPageAsync();
+		}
+
 		private async void OnDeleteMyWordsWordRequested(object? sender, EventArgs e)
 		{
 			await ExecuteIfFreeAsync(async () =>
 			{
 				var word = _view.SelectedMyWordsWord;
-				if (word is null || _user is null) return;
+				if (word is null) return;
 
-				await _wordService.DeleteAsync(word.Id, _user.Id);
+				var deletion = await _wordsClient.DeleteAsync(word.Id);
+
+				if (!deletion.Successful)
+				{
+					_view.ShowError(deletion.ErrorMessage);
+					return;
+				}
+
+				_wordTrainerService.ResetWords();
 				await LoadMyWordsPageAsync();
 			});
 		}
@@ -100,7 +137,9 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 				if (!ColumnSortMap.TryGetValue(columnName, out var sortBy)) return;
 
 				if (_myWordsSortBy == sortBy)
+				{
 					_myWordsSortDesc = !_myWordsSortDesc;
+				}
 				else
 				{
 					_myWordsSortBy = sortBy;
@@ -114,11 +153,14 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 
 		private async Task LoadMyWordsPageAsync()
 		{
-			if (_user is null) return;
+			if (_view.MyWordsDateFrom > _view.MyWordsDateTo)
+			{
+				_view.ShowError(Constants.InvalidDates);
+				return;
+			}
 
 			var request = new GetWordsPagedRequest
 			{
-				UserId = _user.Id,
 				Page = _myWordsPage,
 				PageSize = Constants.MyWordsPageSize,
 				DictionaryId = _view.MyWordsDictionaryId,
@@ -130,13 +172,13 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 				SortDesc = _myWordsSortDesc,
 			};
 
-			var result = await _wordService.GetPagedAsync(request);
+			var result = await _wordsClient.GetPagedAsync(request);
 
 			if (result.Items.Count == 0 && _myWordsPage > 1)
 			{
-				_myWordsPage--;
+				_myWordsPage = Math.Max(1, result.TotalPages);
 				request = request with { Page = _myWordsPage };
-				result = await _wordService.GetPagedAsync(request);
+				result = await _wordsClient.GetPagedAsync(request);
 			}
 
 			_view.LoadMyWordsPage(result);

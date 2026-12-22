@@ -1,5 +1,5 @@
 using Common.Wrappers;
-using VocabularyTrainer.Domain.Models;
+using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.WinApp.Infrastructure;
 
 namespace VocabularyTrainer.WinApp.Presenter.Main
@@ -10,20 +10,6 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 		{
 			await ExecuteIfFreeAsync(async () =>
 			{
-				if (_user is null)
-				{
-					var userResult = await _userService.GetAsync(_view.CurrentUserName);
-
-					if (!userResult.Successful)
-					{
-						_view.ShowError(string.Format(Constants.UserNotFoundError, _view.CurrentUserName));
-						return;
-					}
-
-					_user = userResult.Value;
-					_wordTrainerService.SetUser(_user!);
-				}
-
 				await EnsureAlgorithmsLoadedAsync();
 
 				await RefreshDictionariesAsync();
@@ -43,10 +29,9 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 				);
 
 				if (input is null) return;
-				if (!ValidateUser()) return;
 
-				var request = new AddDictionaryRequest(_user!.Id, input.Name, input.LanguageCode, input.AlgorithmCode);
-				var result = await _dictionaryService.AddAsync(request);
+				var request = new AddDictionaryRequest(input.Name, input.LanguageCode, input.AlgorithmCode);
+				var result = await _dictionariesClient.AddAsync(request);
 
 				if (!result.Successful)
 				{
@@ -66,8 +51,6 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 		{
 			await ExecuteIfFreeAsync(async () =>
 			{
-				if (!ValidateUser()) return;
-
 				var dictionaryId = _view.SelectedMyWordsDictionaryId;
 				if (dictionaryId is null) return;
 
@@ -80,8 +63,8 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 
 				var algorithmCode = ResolveAlgorithmCodeForUpdate(dictionaryId.Value);
 
-				var request = new UpdateDictionaryRequest(dictionaryId.Value, _user!.Id, name, _view.InputLanguageCode, algorithmCode);
-				var result = await _dictionaryService.UpdateAsync(request);
+				var request = new UpdateDictionaryRequest(dictionaryId.Value, name, _view.InputLanguageCode, algorithmCode);
+				var result = await _dictionariesClient.UpdateAsync(request);
 
 				if (!result.Successful)
 				{
@@ -92,6 +75,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 					return;
 				}
 
+				_wordTrainerService.ResetWords();
 				await RefreshDictionariesAsync();
 			});
 		}
@@ -100,8 +84,6 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 		{
 			await ExecuteIfFreeAsync(async () =>
 			{
-				if (!ValidateUser()) return;
-
 				var dictionaryId = _view.SelectedMyWordsDictionaryId;
 				if (dictionaryId is null) return;
 
@@ -111,12 +93,29 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 					return;
 				}
 
-				await _dictionaryService.DeleteAsync(dictionaryId.Value, _user!.Id);
+				var dictionary = _dictionaries.FirstOrDefault(d => d.Id == dictionaryId.Value);
+
+				if (dictionary is not null)
+				{
+					var confirmation = string.Format(Constants.DeleteDictionaryConfirmation, dictionary.Name, dictionary.WordCount);
+
+					if (!_view.Confirm(confirmation)) return;
+				}
+
+				var deletion = await _dictionariesClient.DeleteAsync(dictionaryId.Value);
+
+				if (!deletion.Successful)
+				{
+					_view.ShowError(deletion.ErrorMessage);
+					return;
+				}
 
 				await RefreshDictionariesAsync();
 				_view.ClearMyWordsDictionaryInput();
 
+				// SetScope is a no-op when the scope is already All, so the deleted dictionary's words must be dropped explicitly.
 				_wordTrainerService.SetScope(DictionaryScope.All);
+				_wordTrainerService.ResetWords();
 			});
 		}
 	}

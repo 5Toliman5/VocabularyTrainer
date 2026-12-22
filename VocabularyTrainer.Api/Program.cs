@@ -1,27 +1,83 @@
+using Microsoft.OpenApi.Extensions;
+using Microsoft.OpenApi;
+using Swashbuckle.AspNetCore.Swagger;
+using VocabularyTrainer.Api.Infrastructure;
+using VocabularyTrainer.Domain.Models;
+using VocabularyTrainer.DataAccess;
 using System.Reflection;
-using VocabularyTrainer.Api.BusinessLogic;
+using Microsoft.OpenApi.Models;
+using VocabularyTrainer.Application;
+using VocabularyTrainer.Api.Infrastructure.Auth;
 using VocabularyTrainer.Api.Middleware;
-using VocabularyTrainer.BusinessLogic.Services.Algorithms;
+using VocabularyTrainer.Application.Services.Algorithms;
+using VocabularyTrainer.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("Default")
-    ?? throw new InvalidOperationException("Connection string 'Default' is not configured.");
+var exportPath = args is ["--export-openapi", var path]
+	? path
+	: null;
+var connectionString = builder.Configuration.GetConnectionString("Default");
 
-builder.Services.AddApiBusinessLogic(connectionString);
-builder.Services.AddAutoMapper(typeof(Program));
-builder.Services.AddControllers();
+if (exportPath is null)
+{
+	if (string.IsNullOrWhiteSpace(connectionString))
+	{
+		throw new InvalidOperationException(
+			"Connection string 'Default' is not configured. Set it with " +
+			"'dotnet user-secrets set ConnectionStrings:Default \"...\" --project VocabularyTrainer.Api' " +
+			"or the ConnectionStrings__Default environment variable."
+		);
+	}
+
+	builder.Services.AddDataAccess(connectionString);
+	builder.Services.AddApplication();
+	builder.Services.AddInfrastructure(builder.Configuration);
+	builder.Services.AddApiAuthentication(builder.Configuration);
+}
+
+builder.Services.AddControllers(options => options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
+builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ApiErrors.Customize);
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new() { Title = "VocabularyTrainer API", Version = "v1" });
+	options.DocInclusionPredicate((version, api) => api.RelativePath?.StartsWith($"api/{version}/") == true);
+	options.MapType<DictionaryScope>(() => new OpenApiSchema { Type = "string", Description = "all or a positive dictionary id" });
+	options.OperationFilter<ApiOperationFilter>();
+	options.SchemaFilter<ContractSchemaFilter>();
+	options.SupportNonNullableReferenceTypes();
+	options.DescribeAllParametersInCamelCase();
 
-    var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
-    options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFile));
+	options.SwaggerDoc("v1", new() { Title = "VocabularyTrainer API", Version = "v1" });
+
+	var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+	options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFile));
+
+	var bearerScheme = new OpenApiSecurityScheme
+	{
+		Type = SecuritySchemeType.Http,
+		Scheme = "bearer",
+		BearerFormat = "JWT",
+		Description = "Access token from POST api/v1/auth/login.",
+		Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" },
+	};
+
+	options.AddSecurityDefinition("Bearer", bearerScheme);
 });
 
 var app = builder.Build();
+
+if (exportPath is not null)
+{
+	app.MapControllers();
+
+	var provider = app.Services.GetRequiredService<ISwaggerProvider>();
+	var document = provider.GetSwagger("v1");
+
+	await File.WriteAllTextAsync(exportPath, document.SerializeAsJson(OpenApiSpecVersion.OpenApi3_0));
+	return;
+}
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
@@ -30,8 +86,13 @@ await using (var scope = app.Services.CreateAsyncScope())
 
 app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
 
+app.UseStatusCodePages();
 app.UseSwagger();
 app.UseSwaggerUI();
+
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 

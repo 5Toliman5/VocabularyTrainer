@@ -75,14 +75,33 @@ namespace VocabularyTrainer.DataAccess.Repositories
 		{
 			try
 			{
-				return await dbContext.Dictionaries
+				await using var transaction = await dbContext.Database.BeginTransactionAsync();
+
+				var updated = await dbContext.Dictionaries
 					.Where(d => d.Id == request.DictionaryId && d.UserId == request.UserId)
 					.ExecuteUpdateAsync(setters => setters
 						.SetProperty(d => d.Name, request.Name)
 						.SetProperty(d => d.LanguageCode, request.LanguageCode)
 						.SetProperty(d => d.AlgorithmId, algorithmPersistenceId));
+
+				if (updated == 0) return 0;
+
+				var language = WordConstants.ResolveLanguage(request.LanguageCode);
+
+				await dbContext.Words
+					.Where(word => word.DictionaryId == request.DictionaryId && word.UserId == request.UserId)
+					.Where(word => word.LanguageCode != language)
+					.ExecuteUpdateAsync(setters => setters.SetProperty(word => word.LanguageCode, language));
+
+				await transaction.CommitAsync();
+
+				return updated;
 			}
 			catch (DbUpdateException ex) when (SqlServerDbErrors.IsUniqueViolation(ex))
+			{
+				throw new DuplicateKeyException("A dictionary with this name already exists.", ex);
+			}
+			catch (SqlException ex) when (ex.Number is 2601 or 2627)
 			{
 				throw new DuplicateKeyException("A dictionary with this name already exists.", ex);
 			}
@@ -92,13 +111,31 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 		}
 
-		public async Task DeleteAsync(int dictionaryId, int userId)
+		public async Task<bool> DeleteAsync(int dictionaryId, int userId)
 		{
 			try
 			{
-				await dbContext.Dictionaries
-					.Where(d => d.Id == dictionaryId && d.UserId == userId)
-					.ExecuteDeleteAsync();
+				await using var transaction = await dbContext.Database.BeginTransactionAsync();
+
+				// Serialize deletions for this user before counting the remaining dictionaries.
+				FormattableString query = $"SELECT ID AS [Value] FROM dbo.Users WITH (UPDLOCK) WHERE ID = {userId}";
+
+				await dbContext.Database.SqlQuery<int>(query).SingleOrDefaultAsync();
+
+				var owned = dbContext.Dictionaries.Where(item => item.UserId == userId);
+
+				if (!await owned.AnyAsync(item => item.Id == dictionaryId)) return false;
+
+				if (!await owned.AnyAsync(item => item.Id != dictionaryId))
+				{
+					throw new DomainValidationException("Cannot delete the last dictionary.");
+				}
+
+				var rows = await owned.Where(item => item.Id == dictionaryId).ExecuteDeleteAsync();
+
+				await transaction.CommitAsync();
+
+				return rows > 0;
 			}
 			catch (SqlException ex)
 			{

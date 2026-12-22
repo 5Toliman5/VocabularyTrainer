@@ -1,4 +1,4 @@
-using VocabularyTrainer.Domain.Models;
+using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.WinApp.Infrastructure;
 
 namespace VocabularyTrainer.WinApp.Presenter.Main
@@ -11,8 +11,6 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 			{
 				if (!_view.ValidateAddWordInput()) return;
 
-				if (!ValidateUser()) return;
-
 				var dictionaryId = _view.SelectedAddingDictionaryId;
 				if (dictionaryId is null)
 				{
@@ -23,7 +21,6 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 				var request = new AddWordRequest(
 					_view.InputWord,
 					_view.InputTranslations,
-					_user!.Id,
 					dictionaryId.Value
 				);
 
