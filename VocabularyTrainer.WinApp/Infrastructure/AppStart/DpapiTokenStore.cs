@@ -1,36 +1,76 @@
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Logging;
-using VocabularyTrainer.WinApp.ApiClient.Auth;
+using VocabularyTrainer.ApiClient.Auth;
 
 namespace VocabularyTrainer.WinApp.Infrastructure.AppStart
 {
 	// The refresh token is encrypted with the Windows user's DPAPI key, so other accounts on the PC cannot read it.
-	// The file is shared by every running instance of the app. Storage failures are logged, never thrown:
-	// the session keeps working for this run, it just will not survive a restart.
-	internal sealed class DpapiTokenStore(ILogger<DpapiTokenStore> logger) : ITokenStore
+	internal sealed class DpapiTokenStore : ITokenStore
 	{
 		private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("VocabularyTrainer.RefreshToken");
 
-		private static readonly string FilePath = Path.Combine(
+		private readonly ILogger<DpapiTokenStore> _logger;
+		private readonly string _filePath;
+
+		private static readonly string DefaultPath = Path.Combine(
 			Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
 			"VocabularyTrainer",
 			"session.dat"
 		);
 
+		public DpapiTokenStore(ILogger<DpapiTokenStore> logger) : this(logger, DefaultPath)
+		{
+		}
+
+		internal DpapiTokenStore(ILogger<DpapiTokenStore> logger, string filePath)
+		{
+			_logger = logger;
+			_filePath = filePath;
+		}
+
+		public async ValueTask<IDisposable?> AcquireAsync(CancellationToken cancellationToken)
+		{
+			var started = Environment.TickCount64;
+
+			while (true)
+			{
+				try
+				{
+					Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
+
+					return File.Open(_filePath + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+				}
+				catch (IOException ex) when ((ex.HResult & 0xffff) is 32 or 33)
+				{
+					if (Environment.TickCount64 - started > 20000)
+					{
+						throw new TimeoutException("Another instance is still updating the saved session.", ex);
+					}
+
+					await Task.Delay(100, cancellationToken);
+				}
+				catch (Exception ex) when (IsStorageError(ex))
+				{
+					_logger.LogWarning(ex, "Local session storage unavailable");
+					return null;
+				}
+			}
+		}
+
 		public string? Load()
 		{
-			if (!File.Exists(FilePath)) return null;
+			if (!File.Exists(_filePath)) return null;
 
 			try
 			{
-				var protectedBytes = File.ReadAllBytes(FilePath);
+				var protectedBytes = File.ReadAllBytes(_filePath);
 				var bytes = ProtectedData.Unprotect(protectedBytes, Entropy, DataProtectionScope.CurrentUser);
 				return Encoding.UTF8.GetString(bytes);
 			}
 			catch (Exception ex) when (IsStorageError(ex))
 			{
-				logger.LogWarning(ex, "Stored session could not be read");
+				_logger.LogWarning(ex, "Stored session could not be read");
 				return null;
 			}
 		}
@@ -39,18 +79,19 @@ namespace VocabularyTrainer.WinApp.Infrastructure.AppStart
 		{
 			try
 			{
-				Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+				Directory.CreateDirectory(Path.GetDirectoryName(_filePath)!);
 
 				var bytes = ProtectedData.Protect(Encoding.UTF8.GetBytes(refreshToken), Entropy, DataProtectionScope.CurrentUser);
 
 				// Write-then-rename so another instance reading concurrently never sees a half-written file.
-				var tempPath = FilePath + ".tmp";
+				var tempPath = _filePath + ".tmp";
 				File.WriteAllBytes(tempPath, bytes);
-				File.Move(tempPath, FilePath, overwrite: true);
+				File.Move(tempPath, _filePath, overwrite: true);
 			}
 			catch (Exception ex) when (IsStorageError(ex))
 			{
-				logger.LogWarning(ex, "Session could not be saved; sign-in will be required after restart");
+				_logger.LogWarning(ex, "Session could not be saved. Sign-in will be required after restart.");
+				Clear();
 			}
 		}
 
@@ -58,11 +99,11 @@ namespace VocabularyTrainer.WinApp.Infrastructure.AppStart
 		{
 			try
 			{
-				File.Delete(FilePath);
+				File.Delete(_filePath);
 			}
 			catch (Exception ex) when (IsStorageError(ex))
 			{
-				logger.LogWarning(ex, "Stored session could not be deleted");
+				_logger.LogWarning(ex, "Stored session could not be deleted");
 			}
 		}
 

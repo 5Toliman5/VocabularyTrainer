@@ -1,11 +1,56 @@
-using VocabularyTrainer.Domain.Models;
+using VocabularyTrainer.WinApp.Infrastructure;
+using VocabularyTrainer.Client.Core.Models;
 
 namespace VocabularyTrainer.WinApp
 {
 	public partial class MainForm
 	{
+		public event EventHandler<ReviewGrade>? GradeRequested;
+
+		private Button _hardButton;
+		private Button _easyButton;
+
+		private void InitializeGradeButtons()
+		{
+			_hardButton = CreateGradeButton(Constants.HardGrade, Constants.HardHint, ReviewGrade.Hard);
+			_easyButton = CreateGradeButton(Constants.EasyGrade, Constants.EasyHint, ReviewGrade.Easy);
+
+			SetGrades([]);
+		}
+
+		private Button CreateGradeButton(string text, string hint, ReviewGrade grade)
+		{
+			var button = new Button
+			{
+				Text = text,
+				Size = DeleteWordButton.Size,
+				UseVisualStyleBackColor = true,
+			};
+
+			button.Top = DeleteWordButton.Top;
+			button.Left = grade == ReviewGrade.Hard
+				? ShowTranslationButton.Left
+				: ShowNextButton.Right - button.Width;
+
+			button.Click += (_, _) => GradeRequested?.Invoke(this, grade);
+			_toolTip.SetToolTip(button, hint);
+
+			TrainYourselfPage.Controls.Add(button);
+			return button;
+		}
+
+		public void SetGrades(IReadOnlyList<ReviewGrade> grades)
+		{
+			_hardButton.Visible = grades.Contains(ReviewGrade.Hard);
+			_easyButton.Visible = grades.Contains(ReviewGrade.Easy);
+
+			ShowTranslationButton.Enabled = grades.Contains(ReviewGrade.Again);
+			ShowNextButton.Enabled = grades.Count == 0 || grades.Contains(ReviewGrade.Good);
+		}
+
 		public void ClearShowWordOutput()
 		{
+			DeleteWordButton.Enabled = false;
 			DisplayWordTextBox.Text = string.Empty;
 			DisplayTranslationTextBox.Text = string.Empty;
 			DictionaryOfWordLabel.Text = string.Empty;
@@ -13,12 +58,15 @@ namespace VocabularyTrainer.WinApp
 
 		public void DisplayNewWord(string word)
 		{
+			DeleteWordButton.Enabled = true;
 			DisplayWordTextBox.Text = word;
 		}
 
 		public void DisplayTranslation(string translation)
 		{
 			DisplayTranslationTextBox.Text = translation;
+			DisplayTranslationTextBox.Select(0, 0);
+			DisplayTranslationTextBox.ScrollToCaret();
 		}
 
 		public void SetCurrentWordDictionary(string dictionaryName)
@@ -31,7 +79,7 @@ namespace VocabularyTrainer.WinApp
 			ShowNextButton.Text = text;
 		}
 
-		private int? SelectedTrainingDictionaryId
+		public int? SelectedTrainingDictionaryId
 		{
 			get
 			{

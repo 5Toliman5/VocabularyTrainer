@@ -68,5 +68,6 @@
     <Build Include="WordTranslations.sql" />
     <Build Include="WordWeightBasedParams.sql" />
     <Build Include="WordSm2Params.sql" />
+    <Build Include="TrainingReviews.sql" />
   </ItemGroup>
 </Project>

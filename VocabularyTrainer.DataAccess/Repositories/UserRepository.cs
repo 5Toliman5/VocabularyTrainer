@@ -108,6 +108,27 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 		}
 
+		public async Task ReplacePasswordAsync(int userId, string passwordHash, int? keepSessionId)
+		{
+			try
+			{
+				await using var transaction = await dbContext.Database.BeginTransactionAsync();
+
+				await UpdatePasswordHashAsync(userId, passwordHash);
+
+				var sessions = dbContext.RefreshTokens.Where(t => t.UserId == userId && t.RevokedAt == null);
+
+				if (keepSessionId.HasValue) sessions = sessions.Where(t => t.Id != keepSessionId.Value);
+
+				await sessions.ExecuteUpdateAsync(setters => setters.SetProperty(t => t.RevokedAt, DateTime.UtcNow));
+				await transaction.CommitAsync();
+			}
+			catch (SqlException ex)
+			{
+				throw new DatabaseException("Failed to update password and sessions.", ex);
+			}
+		}
+
 		public async Task<int> UpdateDisplayNameAsync(int userId, string displayName)
 		{
 			try

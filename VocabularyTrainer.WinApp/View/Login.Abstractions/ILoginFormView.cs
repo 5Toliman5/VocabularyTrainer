@@ -20,6 +20,7 @@ namespace VocabularyTrainer.WinApp.View
 		string ResetEmail { get; }
 		string ResetCode { get; }
 		string ResetNewPassword { get; }
+		string ResetConfirmation { get; }
 
 		void SetBusy(bool busy);
 		void ShowError(string message);

@@ -1,5 +1,5 @@
 using System.Globalization;
-using VocabularyTrainer.Domain.Models;
+using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.WinApp.Infrastructure;
 using VocabularyTrainer.WinApp.View;
 

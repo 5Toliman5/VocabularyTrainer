@@ -16,6 +16,8 @@ namespace VocabularyTrainer.Domain.Repositories
 
 		Task UpdatePasswordHashAsync(int userId, string passwordHash);
 
+		Task ReplacePasswordAsync(int userId, string passwordHash, int? keepSessionId);
+
 		Task<int> UpdateDisplayNameAsync(int userId, string displayName);
 	}
 }

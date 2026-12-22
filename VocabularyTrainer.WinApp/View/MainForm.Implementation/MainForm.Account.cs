@@ -1,4 +1,4 @@
-using VocabularyTrainer.Domain.Models.Auth;
+using VocabularyTrainer.Client.Core.Models.Auth;
 using VocabularyTrainer.WinApp.Infrastructure;
 
 namespace VocabularyTrainer.WinApp
@@ -36,6 +36,7 @@ namespace VocabularyTrainer.WinApp
 		public void SetCurrentUser(string displayName)
 		{
 			_signedInAsValue.Text = displayName;
+			_toolTip.SetToolTip(_signedInAsValue, displayName);
 			_displayNameTextBox.Text = displayName;
 		}
 
@@ -66,13 +67,15 @@ namespace VocabularyTrainer.WinApp
 			MessageBox.Show(message, Constants.InfoCaption, MessageBoxButtons.OK, MessageBoxIcon.Information);
 
 		public bool Confirm(string message) =>
-			MessageBox.Show(message, Constants.ConfirmCaption, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+			MessageBox.Show(message, Constants.ConfirmCaption, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
 
 		private void InitializeAccountPage()
 		{
 			var columns = new TableLayoutPanel
 			{
-				Dock = DockStyle.Fill,
+				Dock = DockStyle.Top,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				ColumnCount = 2,
 				RowCount = 1,
 				Font = new Font(Font.FontFamily, 10F),
@@ -84,6 +87,7 @@ namespace VocabularyTrainer.WinApp
 			columns.Controls.Add(CreateStack(CreateProfileGroup(), CreatePasswordGroup()), 0, 0);
 			columns.Controls.Add(CreateStack(CreateSignInMethodsGroup(), CreateSessionsGroup()), 1, 0);
 
+			UserPage.AutoScroll = true;
 			UserPage.Controls.Add(columns);
 			UserPage.Enter += (_, _) => AccountPageEntered?.Invoke(this, EventArgs.Empty);
 		}
@@ -92,7 +96,7 @@ namespace VocabularyTrainer.WinApp
 		{
 			var grid = CreateGrid();
 
-			_signedInAsValue = new Label { AutoSize = true, Font = new Font(Font.FontFamily, 10F, FontStyle.Bold) };
+			_signedInAsValue = new Label { AutoEllipsis = true, Height = Font.Height, Font = new Font(Font.FontFamily, 10F, FontStyle.Bold) };
 			AddRow(grid, "Signed in as", _signedInAsValue);
 
 			_displayNameTextBox = new TextBox { MaxLength = 64 };
@@ -133,7 +137,7 @@ namespace VocabularyTrainer.WinApp
 		{
 			var grid = CreateGrid();
 
-			_identitiesListBox = new ListBox { Height = 62, IntegralHeight = false };
+			_identitiesListBox = new ListBox { Height = 52, IntegralHeight = false, HorizontalScrollbar = true };
 			grid.Controls.Add(_identitiesListBox);
 			grid.SetColumnSpan(_identitiesListBox, 2);
 			_identitiesListBox.Dock = DockStyle.Fill;
@@ -185,7 +189,7 @@ namespace VocabularyTrainer.WinApp
 				Text = text,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(6, 2, 6, 2),
+				Padding = new Padding(5, 1, 5, 1),
 				UseVisualStyleBackColor = true,
 			};
 
@@ -199,6 +203,8 @@ namespace VocabularyTrainer.WinApp
 			{
 				Dock = DockStyle.Fill,
 				ColumnCount = 1,
+				AutoSize = true,
+				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 			};
 
 			stack.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
@@ -262,7 +268,7 @@ namespace VocabularyTrainer.WinApp
 				Dock = DockStyle.Top,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(8),
+				Padding = new Padding(5),
 				ForeColor = Color.Black,
 			};
 

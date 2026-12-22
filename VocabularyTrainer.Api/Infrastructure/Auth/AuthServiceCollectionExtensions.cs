@@ -1,9 +1,10 @@
+using VocabularyTrainer.Domain.Repositories;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using VocabularyTrainer.BusinessLogic.Services.Auth;
+using VocabularyTrainer.Application.Services.Auth;
 using VocabularyTrainer.Domain.Services;
 
 namespace VocabularyTrainer.Api.Infrastructure.Auth
@@ -30,6 +31,7 @@ namespace VocabularyTrainer.Api.Infrastructure.Auth
 				{
 					// Keep "sub"/"name" as-is instead of remapping them to legacy WS-* claim URIs.
 					options.MapInboundClaims = false;
+					options.Events.OnTokenValidated = ValidateSessionAsync;
 					options.TokenValidationParameters = new TokenValidationParameters
 					{
 						ValidIssuer = jwtOptions.Issuer,
@@ -52,6 +54,22 @@ namespace VocabularyTrainer.Api.Infrastructure.Auth
 			});
 
 			return services;
+		}
+
+		private static async Task ValidateSessionAsync(TokenValidatedContext context)
+		{
+			var principal = context.Principal;
+
+			if (!int.TryParse(principal?.FindFirst("sub")?.Value, out var userId)
+				|| !int.TryParse(principal.FindFirst("sid")?.Value, out var sessionId))
+			{
+				context.Fail("Missing session identifier.");
+				return;
+			}
+
+			var sessions = context.HttpContext.RequestServices.GetRequiredService<IRefreshTokenRepository>();
+
+			if (!await sessions.IsActiveAsync(userId, sessionId)) context.Fail("Session expired.");
 		}
 
 		private static RateLimitPartition<string> CreateAuthPartition(HttpContext context, int permitsPerMinute)

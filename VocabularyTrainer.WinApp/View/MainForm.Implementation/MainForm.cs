@@ -1,5 +1,5 @@
 using System.Globalization;
-using VocabularyTrainer.Domain.Models;
+using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.WinApp.View;
 
 namespace VocabularyTrainer.WinApp
@@ -17,6 +17,16 @@ namespace VocabularyTrainer.WinApp
 		{
 			InitializeComponent();
 
+			MainTabControl.Dock = DockStyle.Fill;
+			DictionariesListBox.Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Bottom;
+			DictionariesListBox.HorizontalScrollbar = true;
+
+			TranslationsPanel.Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Right | AnchorStyles.Bottom;
+			AddDataButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+			InputWordTextBox.Anchor = DictionaryAddingComboBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+
+			MyWordsGrid.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+
 			_neutralCultures = CultureInfo.GetCultures(CultureTypes.NeutralCultures)
 				.Where(c => !string.IsNullOrEmpty(c.Name))
 				.OrderBy(c => c.EnglishName)
@@ -27,6 +37,7 @@ namespace VocabularyTrainer.WinApp
 			InitializeTranslationsEditor();
 			InitializeAccountPage();
 			InitializeToolTips();
+			InitializeGradeButtons();
 		}
 
 		public event EventHandler? TrainingPageEntered;
@@ -44,6 +55,7 @@ namespace VocabularyTrainer.WinApp
 		public event EventHandler? ApplyWordFilterRequested;
 		public event EventHandler? PreviousWordPageRequested;
 		public event EventHandler? NextWordPageRequested;
+		public event EventHandler? EditWordRequested;
 		public event EventHandler? DeleteMyWordsWordRequested;
 		public event EventHandler<string>? MyWordsSortChanged;
 		public event EventHandler? ResetWordFilterRequested;

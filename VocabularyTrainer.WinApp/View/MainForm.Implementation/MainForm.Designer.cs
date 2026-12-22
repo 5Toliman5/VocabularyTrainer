@@ -44,7 +44,6 @@ namespace VocabularyTrainer.WinApp
 			DictionaryAddingLabel = new Label();
 			DictionaryAddingComboBox = new ComboBox();
 			AddDataButton = new Button();
-			EnterHereLabel = new Label();
 			TranslationsLabel = new Label();
 			WordToLearnLabel = new Label();
 			TranslationsPanel = new FlowLayoutPanel();
@@ -127,7 +126,7 @@ namespace VocabularyTrainer.WinApp
 			// 
 			DictionaryOfWordLabel.Font = new Font("Comic Sans MS", 9F, FontStyle.Italic);
 			DictionaryOfWordLabel.ForeColor = Color.Gray;
-			DictionaryOfWordLabel.Location = new Point(145, 193);
+			DictionaryOfWordLabel.Location = new Point(145, 145);
 			DictionaryOfWordLabel.Name = "DictionaryOfWordLabel";
 			DictionaryOfWordLabel.Size = new Size(609, 20);
 			DictionaryOfWordLabel.TabIndex = 12;
@@ -166,11 +165,13 @@ namespace VocabularyTrainer.WinApp
 			// DisplayTranslationTextBox
 			// 
 			DisplayTranslationTextBox.BackColor = SystemColors.Control;
-			DisplayTranslationTextBox.Font = new Font("Comic Sans MS", 20.25F);
-			DisplayTranslationTextBox.Location = new Point(145, 217);
+			DisplayTranslationTextBox.Font = new Font("Segoe UI", 13F);
+			DisplayTranslationTextBox.Location = new Point(145, 170);
+			DisplayTranslationTextBox.Multiline = true;
+			DisplayTranslationTextBox.ScrollBars = ScrollBars.Vertical;
 			DisplayTranslationTextBox.Name = "DisplayTranslationTextBox";
 			DisplayTranslationTextBox.ReadOnly = true;
-			DisplayTranslationTextBox.Size = new Size(609, 55);
+			DisplayTranslationTextBox.Size = new Size(609, 104);
 			DisplayTranslationTextBox.TabIndex = 3;
 			DisplayTranslationTextBox.TextAlign = HorizontalAlignment.Center;
 			DisplayTranslationTextBox.KeyDown += TextBox_SwitchFocus;
@@ -198,7 +199,7 @@ namespace VocabularyTrainer.WinApp
 			// DisplayWordTextBox
 			// 
 			DisplayWordTextBox.Font = new Font("Comic Sans MS", 20.25F);
-			DisplayWordTextBox.Location = new Point(146, 135);
+			DisplayWordTextBox.Location = new Point(146, 83);
 			DisplayWordTextBox.Name = "DisplayWordTextBox";
 			DisplayWordTextBox.ReadOnly = true;
 			DisplayWordTextBox.Size = new Size(609, 55);
@@ -212,7 +213,6 @@ namespace VocabularyTrainer.WinApp
 			AddNewWordsPage.Controls.Add(DictionaryAddingLabel);
 			AddNewWordsPage.Controls.Add(DictionaryAddingComboBox);
 			AddNewWordsPage.Controls.Add(AddDataButton);
-			AddNewWordsPage.Controls.Add(EnterHereLabel);
 			AddNewWordsPage.Controls.Add(TranslationsLabel);
 			AddNewWordsPage.Controls.Add(WordToLearnLabel);
 			AddNewWordsPage.Controls.Add(TranslationsPanel);
@@ -241,9 +241,9 @@ namespace VocabularyTrainer.WinApp
 			// 
 			DictionaryAddingComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
 			DictionaryAddingComboBox.ForeColor = Color.Black;
-			DictionaryAddingComboBox.Location = new Point(143, 16);
+			DictionaryAddingComboBox.Location = new Point(204, 16);
 			DictionaryAddingComboBox.Name = "DictionaryAddingComboBox";
-			DictionaryAddingComboBox.Size = new Size(290, 41);
+			DictionaryAddingComboBox.Size = new Size(660, 41);
 			DictionaryAddingComboBox.TabIndex = 11;
 			// 
 			// AddDataButton
@@ -254,23 +254,16 @@ namespace VocabularyTrainer.WinApp
 			AddDataButton.Name = "AddDataButton";
 			AddDataButton.Size = new Size(660, 54);
 			AddDataButton.TabIndex = 9;
-			AddDataButton.Text = "Add the data!";
+			AddDataButton.Text = "Add word";
 			AddDataButton.UseVisualStyleBackColor = false;
 			AddDataButton.Click += AddNewWord;
 			// 
-			// EnterHereLabel
 			// 
-			EnterHereLabel.AutoSize = true;
-			EnterHereLabel.Location = new Point(6, 68);
-			EnterHereLabel.Name = "EnterHereLabel";
-			EnterHereLabel.Size = new Size(179, 33);
-			EnterHereLabel.TabIndex = 6;
-			EnterHereLabel.Text = "Enter here the";
 			// 
 			// TranslationsLabel
 			// 
 			TranslationsLabel.AutoSize = true;
-			TranslationsLabel.Location = new Point(14, 170);
+			TranslationsLabel.Location = new Point(14, 128);
 			TranslationsLabel.Name = "TranslationsLabel";
 			TranslationsLabel.Size = new Size(153, 33);
 			TranslationsLabel.TabIndex = 4;
@@ -279,26 +272,26 @@ namespace VocabularyTrainer.WinApp
 			// WordToLearnLabel
 			// 
 			WordToLearnLabel.AutoSize = true;
-			WordToLearnLabel.Location = new Point(14, 117);
+			WordToLearnLabel.Location = new Point(14, 75);
 			WordToLearnLabel.Name = "WordToLearnLabel";
 			WordToLearnLabel.Size = new Size(171, 33);
 			WordToLearnLabel.TabIndex = 3;
-			WordToLearnLabel.Text = "Word to learn";
+			WordToLearnLabel.Text = "Word or phrase";
 			// 
 			// TranslationsPanel
 			// 
 			TranslationsPanel.AutoScroll = true;
 			TranslationsPanel.FlowDirection = FlowDirection.TopDown;
-			TranslationsPanel.Location = new Point(204, 162);
+			TranslationsPanel.Location = new Point(204, 120);
 			TranslationsPanel.Name = "TranslationsPanel";
-			TranslationsPanel.Size = new Size(660, 242);
+			TranslationsPanel.Size = new Size(660, 284);
 			TranslationsPanel.TabIndex = 7;
 			TranslationsPanel.WrapContents = false;
 			// 
 			// AddMoreInfoButton
 			// 
 			AddMoreInfoButton.ForeColor = Color.Black;
-			AddMoreInfoButton.Location = new Point(14, 206);
+			AddMoreInfoButton.Location = new Point(14, 164);
 			AddMoreInfoButton.Name = "AddMoreInfoButton";
 			AddMoreInfoButton.Size = new Size(164, 40);
 			AddMoreInfoButton.TabIndex = 8;
@@ -310,7 +303,7 @@ namespace VocabularyTrainer.WinApp
 			// 
 			PinTranslationsButton.Appearance = Appearance.Button;
 			PinTranslationsButton.ForeColor = Color.Black;
-			PinTranslationsButton.Location = new Point(14, 252);
+			PinTranslationsButton.Location = new Point(14, 210);
 			PinTranslationsButton.Name = "PinTranslationsButton";
 			PinTranslationsButton.Size = new Size(164, 40);
 			PinTranslationsButton.TabIndex = 12;
@@ -321,12 +314,12 @@ namespace VocabularyTrainer.WinApp
 			// 
 			// InputWordTextBox
 			// 
-			InputWordTextBox.Location = new Point(204, 109);
+			InputWordTextBox.Location = new Point(204, 67);
 			InputWordTextBox.Name = "InputWordTextBox";
 			InputWordTextBox.Size = new Size(660, 41);
 			InputWordTextBox.TabIndex = 0;
 			InputWordTextBox.Tag = "word to learn";
-			InputWordTextBox.TextChanged += ValidateTextBox;
+			InputWordTextBox.MaxLength = 200;
 			// 
 			// MyDictionariesPage
 			// 
@@ -356,7 +349,7 @@ namespace VocabularyTrainer.WinApp
 			WordCountLabel.AutoSize = true;
 			WordCountLabel.Font = new Font("Comic Sans MS", 9F, FontStyle.Italic);
 			WordCountLabel.ForeColor = Color.Gray;
-			WordCountLabel.Location = new Point(6, 205);
+			WordCountLabel.Location = new Point(278, 215);
 			WordCountLabel.Name = "WordCountLabel";
 			WordCountLabel.Size = new Size(0, 22);
 			WordCountLabel.TabIndex = 8;
@@ -366,7 +359,7 @@ namespace VocabularyTrainer.WinApp
 			DictionariesListBox.ForeColor = Color.Black;
 			DictionariesListBox.Location = new Point(6, 10);
 			DictionariesListBox.Name = "DictionariesListBox";
-			DictionariesListBox.Size = new Size(266, 136);
+			DictionariesListBox.Size = new Size(266, 450);
 			DictionariesListBox.TabIndex = 0;
 			DictionariesListBox.SelectedIndexChanged += DictionariesListBox_SelectedIndexChanged;
 			// 
@@ -382,10 +375,10 @@ namespace VocabularyTrainer.WinApp
 			// 
 			// DictionaryNameInputTextBox
 			// 
-			DictionaryNameInputTextBox.Location = new Point(361, 13);
+			DictionaryNameInputTextBox.Location = new Point(400, 13);
 			DictionaryNameInputTextBox.MaxLength = 50;
 			DictionaryNameInputTextBox.Name = "DictionaryNameInputTextBox";
-			DictionaryNameInputTextBox.Size = new Size(411, 41);
+			DictionaryNameInputTextBox.Size = new Size(372, 41);
 			DictionaryNameInputTextBox.TabIndex = 2;
 			// 
 			// DictLanguageLabel
@@ -590,7 +583,7 @@ namespace VocabularyTrainer.WinApp
 			MyWordsPrevButton.Name = "MyWordsPrevButton";
 			MyWordsPrevButton.Size = new Size(70, 53);
 			MyWordsPrevButton.TabIndex = 9;
-			MyWordsPrevButton.Text = "< Prev";
+			MyWordsPrevButton.Text = "<";
 			MyWordsPrevButton.UseVisualStyleBackColor = true;
 			MyWordsPrevButton.Click += MyWordsPrevButton_Click;
 			// 
@@ -707,7 +700,6 @@ namespace VocabularyTrainer.WinApp
 		private Label DictionaryAddingLabel;
 		private ComboBox DictionaryAddingComboBox;
 		private Button AddDataButton;
-		private Label EnterHereLabel;
 		private Label TranslationsLabel;
 		private Label WordToLearnLabel;
 		private FlowLayoutPanel TranslationsPanel;

@@ -20,7 +20,7 @@ namespace VocabularyTrainer.Api.Infrastructure.Auth
 			_signingCredentials = new SigningCredentials(_options.CreateSigningKey(), SecurityAlgorithms.HmacSha256);
 		}
 
-		public AccessToken CreateAccessToken(UserModel user)
+		public AccessToken CreateAccessToken(UserModel user, int sessionId)
 		{
 			var now = DateTime.UtcNow;
 			var expiresAt = now + _options.AccessTokenLifetime;
@@ -36,6 +36,7 @@ namespace VocabularyTrainer.Api.Infrastructure.Auth
 				Claims = new Dictionary<string, object>
 				{
 					[JwtRegisteredClaimNames.Sub] = user.Id.ToString(CultureInfo.InvariantCulture),
+					["sid"] = sessionId.ToString(CultureInfo.InvariantCulture),
 					[JwtRegisteredClaimNames.Name] = user.DisplayName,
 					[JwtRegisteredClaimNames.Jti] = Guid.NewGuid().ToString("N"),
 				},

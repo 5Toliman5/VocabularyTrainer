@@ -4,11 +4,6 @@ namespace VocabularyTrainer.WinApp.View
 {
 	internal sealed class LoginForm : Form, ILoginFormView
 	{
-		private const int LabelLeft = 16;
-		private const int InputLeft = 150;
-		private const int InputWidth = 270;
-		private const int RowHeight = 40;
-
 		private readonly TabControl _tabs;
 		private readonly TabPage _signInPage;
 		private readonly Label _statusLabel;
@@ -27,6 +22,7 @@ namespace VocabularyTrainer.WinApp.View
 		private readonly TextBox _resetEmail;
 		private readonly TextBox _resetCode;
 		private readonly TextBox _resetNewPassword;
+		private readonly TextBox _resetConfirmation;
 
 		public event EventHandler? SignInRequested;
 		public event EventHandler? SendRegistrationCodeRequested;
@@ -46,28 +42,30 @@ namespace VocabularyTrainer.WinApp.View
 		public string ResetEmail => _resetEmail.Text.Trim();
 		public string ResetCode => _resetCode.Text.Trim();
 		public string ResetNewPassword => _resetNewPassword.Text;
+		public string ResetConfirmation => _resetConfirmation.Text;
 
 		public LoginForm()
 		{
+			SuspendLayout();
+			AutoScaleDimensions = new SizeF(96, 96);
+			AutoScaleMode = AutoScaleMode.Dpi;
+
 			Text = Constants.LoginDialogTitle;
 			FormBorderStyle = FormBorderStyle.FixedDialog;
 			MaximizeBox = false;
 			MinimizeBox = false;
 			StartPosition = FormStartPosition.CenterScreen;
-			ClientSize = new Size(470, 380);
+			ClientSize = new Size(480, 392);
+			Padding = new Padding(8);
 
-			_tabs = new TabControl
-			{
-				Location = new Point(8, 8),
-				Size = new Size(454, 310),
-			};
+			_tabs = new TabControl { Dock = DockStyle.Fill };
 
-			_signInPage = new TabPage("Sign in");
+			_signInPage = CreatePage("Sign in");
 			_signInLogin = AddRow(_signInPage, 0, "Email");
 			_signInPassword = AddRow(_signInPage, 1, "Password", isPassword: true);
 			var signInButton = AddButton(_signInPage, 2, "Sign in", (_, _) => SignInRequested?.Invoke(this, EventArgs.Empty));
 
-			var registerPage = new TabPage("Create account");
+			var registerPage = CreatePage("Create account");
 			_registerName = AddRow(registerPage, 0, "Name");
 			_registerEmail = AddRow(registerPage, 1, "Email");
 			var registerSendCodeButton = AddButton(registerPage, 2, "Send code", (_, _) => SendRegistrationCodeRequested?.Invoke(this, EventArgs.Empty));
@@ -76,12 +74,13 @@ namespace VocabularyTrainer.WinApp.View
 			_registerPasswordConfirmation = AddRow(registerPage, 5, "Repeat password", isPassword: true);
 			var registerButton = AddButton(registerPage, 6, "Create account", (_, _) => RegisterRequested?.Invoke(this, EventArgs.Empty));
 
-			var resetPage = new TabPage("Forgot password");
+			var resetPage = CreatePage("Forgot password");
 			_resetEmail = AddRow(resetPage, 0, "Email");
 			var resetSendCodeButton = AddButton(resetPage, 1, "Send code", (_, _) => SendResetCodeRequested?.Invoke(this, EventArgs.Empty));
 			_resetCode = AddRow(resetPage, 2, "Code from email");
 			_resetNewPassword = AddRow(resetPage, 3, "New password", isPassword: true);
-			var resetButton = AddButton(resetPage, 4, "Reset password", (_, _) => ResetPasswordRequested?.Invoke(this, EventArgs.Empty));
+			_resetConfirmation = AddRow(resetPage, 4, "Repeat password", isPassword: true);
+			var resetButton = AddButton(resetPage, 5, "Reset password", (_, _) => ResetPasswordRequested?.Invoke(this, EventArgs.Empty));
 
 			_tabs.TabPages.AddRange([_signInPage, registerPage, resetPage]);
 
@@ -96,13 +95,16 @@ namespace VocabularyTrainer.WinApp.View
 
 			_statusLabel = new Label
 			{
-				Location = new Point(16, 326),
-				Size = new Size(440, 46),
+				Dock = DockStyle.Bottom,
+				Height = 54,
+				TextAlign = ContentAlignment.MiddleLeft,
+				AutoEllipsis = true,
 				ForeColor = Color.Black,
 			};
 
 			Controls.AddRange([_tabs, _statusLabel]);
 			AcceptButton = signInButton;
+			ResumeLayout(true);
 
 			_toolTip.SetToolTip(_signInLogin, "The email you registered with (or any email added to your account).");
 			_toolTip.SetToolTip(_signInPassword, "Your account password.");
@@ -120,7 +122,18 @@ namespace VocabularyTrainer.WinApp.View
 			_toolTip.SetToolTip(resetSendCodeButton, "Email a 6-digit code to reset the password.");
 			_toolTip.SetToolTip(_resetCode, "The 6-digit code from the email. It expires after a short time; the email says when.");
 			_toolTip.SetToolTip(_resetNewPassword, "At least 8 characters. All devices will be signed out.");
+			_toolTip.SetToolTip(_resetConfirmation, "Repeat the new password to avoid typos.");
 			_toolTip.SetToolTip(resetButton, "Set the new password, then sign in with it.");
+		}
+
+		protected override void OnFormClosing(FormClosingEventArgs e)
+		{
+			if (!_tabs.Enabled && e.CloseReason == CloseReason.UserClosing && DialogResult != DialogResult.OK)
+			{
+				e.Cancel = true;
+			}
+
+			base.OnFormClosing(e);
 		}
 
 		protected override void Dispose(bool disposing)
@@ -153,6 +166,10 @@ namespace VocabularyTrainer.WinApp.View
 
 		public void ShowSignInPage(string login)
 		{
+			_resetCode.Clear();
+			_resetNewPassword.Clear();
+			_resetConfirmation.Clear();
+
 			_tabs.SelectedTab = _signInPage;
 			_signInLogin.Text = login;
 			_signInPassword.Clear();
@@ -175,26 +192,19 @@ namespace VocabularyTrainer.WinApp.View
 			}
 		}
 
+		private static TabPage CreatePage(string caption)
+		{
+			var page = new TabPage(caption);
+
+			page.Controls.Add(new DialogGrid());
+			return page;
+		}
+
 		private static TextBox AddRow(TabPage page, int row, string caption, bool isPassword = false)
 		{
-			var top = 16 + row * RowHeight;
+			var textBox = new TextBox { UseSystemPasswordChar = isPassword };
 
-			var label = new Label
-			{
-				Text = caption,
-				Location = new Point(LabelLeft, top + 3),
-				AutoSize = true,
-				ForeColor = Color.Black,
-			};
-
-			var textBox = new TextBox
-			{
-				Location = new Point(InputLeft, top),
-				Size = new Size(InputWidth, 24),
-				UseSystemPasswordChar = isPassword,
-			};
-
-			page.Controls.AddRange([label, textBox]);
+			((DialogGrid)page.Controls[0]).AddField(row, caption, textBox);
 			return textBox;
 		}
 
@@ -203,12 +213,12 @@ namespace VocabularyTrainer.WinApp.View
 			var button = new Button
 			{
 				Text = text,
-				Location = new Point(InputLeft, 14 + row * RowHeight),
-				Size = new Size(150, 30),
+				AutoSize = true,
+				Padding = new Padding(12, 2, 12, 2)
 			};
 
 			button.Click += onClick;
-			page.Controls.Add(button);
+			((DialogGrid)page.Controls[0]).AddAction(row, button);
 			return button;
 		}
 	}

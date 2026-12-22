@@ -4,7 +4,7 @@ namespace VocabularyTrainer.Domain.Repositories
 {
 	public interface IVerificationCodeRepository
 	{
-		Task<int> AddAsync(NewVerificationCode code);
+		Task<int?> TryReserveAsync(NewVerificationCode code, TimeSpan cooldown, int hourlyLimit);
 
 		Task DeleteAsync(int codeId);
 
@@ -12,11 +12,9 @@ namespace VocabularyTrainer.Domain.Repositories
 
 		Task<VerificationCodeInfo?> GetLatestAsync(string channel, string target, VerificationPurpose purpose);
 
-		Task<int> CountCreatedSinceAsync(string channel, string target, DateTime since);
-
-		Task IncrementAttemptsAsync(int codeId);
+		Task IncrementAttemptsAsync(int codeId, int maxAttempts);
 
 		// Returns false if the code was already consumed (concurrent verification).
-		Task<bool> ConsumeAsync(int codeId);
+		Task<bool> ConsumeAsync(int codeId, int maxAttempts);
 	}
 }
