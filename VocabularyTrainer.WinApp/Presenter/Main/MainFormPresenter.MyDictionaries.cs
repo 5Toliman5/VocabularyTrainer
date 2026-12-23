@@ -37,7 +37,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 				{
 					_view.ShowError(result.ErrorKind == ResultErrorKind.Conflict
 						? Constants.DuplicateDictionaryName
-						: result.ErrorMessage
+						: DisplayError(result)
 					);
 					return;
 				}
@@ -70,7 +70,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 				{
 					_view.ShowError(result.ErrorKind == ResultErrorKind.Conflict
 						? Constants.DuplicateDictionaryName
-						: result.ErrorMessage
+						: DisplayError(result)
 					);
 					return;
 				}
@@ -106,7 +106,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 
 				if (!deletion.Successful)
 				{
-					_view.ShowError(deletion.ErrorMessage);
+					_view.ShowError(DisplayError(deletion));
 					return;
 				}
 

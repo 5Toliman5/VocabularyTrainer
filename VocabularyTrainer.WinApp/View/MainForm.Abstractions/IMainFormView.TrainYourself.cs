@@ -14,6 +14,13 @@ namespace VocabularyTrainer.WinApp.View
 		int? SelectedTrainingDictionaryId { get; }
 
 		void SetGrades(IReadOnlyList<ReviewGrade> grades);
+		void SetTrainingBusy(bool busy);
+		void SetTrainingDeckRemaining(int remaining);
+		void ResetTrainingTable();
+		Task AnimateDiscardedWordAsync();
+		Task AnimateDiscardToDeckAsync();
+		Task AnimateDeletedWordAsync();
+		bool ConfirmWordDeletion(string word);
 		void ClearShowWordOutput();
 		void DisplayNewWord(string word);
 		void DisplayTranslation(string translation);

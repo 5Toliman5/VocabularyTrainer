@@ -58,13 +58,16 @@ namespace VocabularyTrainer.WinApp.View
 			SuspendLayout();
 			AutoScaleDimensions = new SizeF(96, 96);
 			AutoScaleMode = AutoScaleMode.Dpi;
+			UiTheme.StyleForm(this);
+			UiTheme.StyleToolTip(_toolTip);
 
 			Text = Constants.AddDictionaryDialogTitle;
 			FormBorderStyle = FormBorderStyle.FixedDialog;
 			MaximizeBox = false;
 			MinimizeBox = false;
 			StartPosition = FormStartPosition.CenterParent;
-			ClientSize = new Size(420, 220);
+			ClientSize = new Size(480, 268);
+			Padding = new Padding(16);
 
 			var grid = new DialogGrid();
 			_nameTextBox = new TextBox { MaxLength = 50 };
@@ -81,26 +84,27 @@ namespace VocabularyTrainer.WinApp.View
 			grid.AddField(1, "Language", _languageComboBox);
 			grid.AddField(2, "Algorithm", _algorithmComboBox);
 
-			var addButton = new Button { Text = "Add", AutoSize = true };
-			var cancelButton = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
+			var addButton = new DarkButton { Text = "Add", AutoSize = true, Padding = new Padding(14, 4, 14, 4) };
+			var cancelButton = new DarkButton { Text = "Cancel", AutoSize = true, Padding = new Padding(14, 4, 14, 4), DialogResult = DialogResult.Cancel };
 
 			addButton.Click += (_, _) => ConfirmRequested?.Invoke(this, EventArgs.Empty);
-			_toolTip.SetToolTip(cancelButton, "Close without adding a dictionary.");
+			_toolTip.SetToolTip(cancelButton, "Close without adding a deck.");
 
 			var actions = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
 
 			actions.Controls.AddRange([addButton, cancelButton]);
 			grid.AddAction(3, actions);
 			Controls.Add(grid);
+			UiTheme.StyleControls(this, [addButton]);
 
 			AcceptButton = addButton;
 			CancelButton = cancelButton;
 			ResumeLayout(true);
 
-			_toolTip.SetToolTip(_nameTextBox, "Name of the new dictionary, e.g. \"English B2\". Must be unique among your dictionaries.");
+			_toolTip.SetToolTip(_nameTextBox, "Name of the new deck, e.g. \"English B2\". Must be unique among your decks.");
 			_toolTip.SetToolTip(_languageComboBox, "Language of the words you will add. Start typing to find it.");
 			_toolTip.SetToolTip(_algorithmComboBox, "How words are picked for training. Weight-based: words you forget come back more often. SM-2: spaced repetition by due dates.");
-			_toolTip.SetToolTip(addButton, "Create the dictionary.");
+			_toolTip.SetToolTip(addButton, "Create the deck.");
 		}
 
 		protected override void Dispose(bool disposing)

@@ -27,7 +27,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 				var result = await _wordTrainerService.AddWordAsync(request);
 				if (!result.Successful)
 				{
-					_view.ShowError(result.ErrorMessage ?? "Failed to add the word.");
+					_view.ShowError(DisplayError(result) ?? "Failed to add the word.");
 					return;
 				}
 

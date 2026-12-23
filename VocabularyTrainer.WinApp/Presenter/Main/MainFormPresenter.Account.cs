@@ -30,7 +30,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 				}
 
 				_user = _accountClient.CurrentUser ?? _user;
-				_view.SetCurrentUser(_user.DisplayName);
+				_view.SetCurrentUser(_user);
 				_view.ShowInfo(Constants.DisplayNameSaved);
 			});
 		}

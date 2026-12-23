@@ -17,16 +17,6 @@ namespace VocabularyTrainer.WinApp
 		{
 			InitializeComponent();
 
-			MainTabControl.Dock = DockStyle.Fill;
-			DictionariesListBox.Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Bottom;
-			DictionariesListBox.HorizontalScrollbar = true;
-
-			TranslationsPanel.Anchor = AnchorStyles.Left | AnchorStyles.Top | AnchorStyles.Right | AnchorStyles.Bottom;
-			AddDataButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-			InputWordTextBox.Anchor = DictionaryAddingComboBox.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-
-			MyWordsGrid.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-
 			_neutralCultures = CultureInfo.GetCultures(CultureTypes.NeutralCultures)
 				.Where(c => !string.IsNullOrEmpty(c.Name))
 				.OrderBy(c => c.EnglishName)
@@ -34,10 +24,12 @@ namespace VocabularyTrainer.WinApp
 
 			InitializeLanguageComboBox();
 			InitializeMyWordsGrid();
-			InitializeTranslationsEditor();
 			InitializeAccountPage();
 			InitializeToolTips();
 			InitializeGradeButtons();
+			InitializeWorkspace();
+			InitializeTranslationsEditor();
+			ResumeLayout(true);
 		}
 
 		public event EventHandler? TrainingPageEntered;
@@ -71,7 +63,7 @@ namespace VocabularyTrainer.WinApp
 
 			try
 			{
-				PopulateTrainingComboBox(dictionaries);
+				PopulateTrainingDecks(dictionaries);
 				PopulateAddingComboBox(dictionaries);
 				PopulateMyDictionariesListBox(dictionaries);
 				PopulateMyWordsDictionaryFilter(dictionaries);

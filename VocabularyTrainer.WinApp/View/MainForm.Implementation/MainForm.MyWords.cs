@@ -1,5 +1,6 @@
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.WinApp.Infrastructure;
+using VocabularyTrainer.WinApp.View;
 
 namespace VocabularyTrainer.WinApp
 {
@@ -8,6 +9,7 @@ namespace VocabularyTrainer.WinApp
 		private IReadOnlyList<WordDto> _currentMyWordsWords = [];
 		private string _myWordsSortColumn = "DateAdded";
 		private bool _myWordsSortDesc = true;
+		private Button _editWordButton;
 
 		public int? MyWordsDictionaryId
 		{
@@ -101,19 +103,10 @@ namespace VocabularyTrainer.WinApp
 
 			MyWordsDateFromPicker.CustomFormat = MyWordsDateToPicker.CustomFormat = "dd.MM.yy";
 
-			MyWordsPageLabel.AutoSize = false;
-			MyWordsPageLabel.AutoEllipsis = true;
-			MyWordsPageLabel.Width = MyWordsNextButton.Left - MyWordsPageLabel.Left;
-
-			MyWordsPageLabel.Font = new Font("Segoe UI", 10F);
-			MyWordsPageLabel.TextAlign = ContentAlignment.MiddleCenter;
-			MyWordsPageLabel.Height = MyWordsNextButton.Height;
-
-			MyWordsPageLabel.Top = MyWordsNextButton.Top;
-			MyWordsPrevButton.Top = MyWordsNextButton.Top;
-
-			MyWordsPrevButton.Height = MyWordsNextButton.Height;
+			MyWordsPageLabel.Font = View.UiTheme.Small;
 			MyWordsSearchBox.KeyDown += OnSearchKeyDown;
+			MyWordsLanguageCombo.FormattingEnabled = true;
+			MyWordsLanguageCombo.Format += FormatLanguageFilter;
 
 			MyWordsGrid.AutoGenerateColumns = false;
 			MyWordsGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -123,15 +116,15 @@ namespace VocabularyTrainer.WinApp
 			MyWordsGrid.AllowUserToAddRows = false;
 			MyWordsGrid.AllowUserToDeleteRows = false;
 			MyWordsGrid.RowHeadersVisible = false;
-			MyWordsGrid.Font = new Font("Segoe UI", 9F);
-			MyWordsGrid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+			MyWordsGrid.Font = View.UiTheme.Small;
+			MyWordsGrid.ColumnHeadersDefaultCellStyle.Font = View.UiTheme.Body;
 			MyWordsGrid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.DisplayedCellsExceptHeaders;
 			MyWordsGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
 
 			MyWordsGrid.Columns.AddRange(
 				new DataGridViewTextBoxColumn { Name = "Value", DataPropertyName = "Value", HeaderText = "Word", FillWeight = 25, SortMode = DataGridViewColumnSortMode.Programmatic },
 				new DataGridViewTextBoxColumn { Name = "Translation", DataPropertyName = "PrimaryTranslation", HeaderText = "Translation", FillWeight = 28, SortMode = DataGridViewColumnSortMode.Programmatic },
-				new DataGridViewTextBoxColumn { Name = "DictionaryName", DataPropertyName = "DictionaryName", HeaderText = "Dictionary", FillWeight = 19, SortMode = DataGridViewColumnSortMode.Programmatic },
+				new DataGridViewTextBoxColumn { Name = "DictionaryName", DataPropertyName = "DictionaryName", HeaderText = Constants.DeckLabel, FillWeight = 19, SortMode = DataGridViewColumnSortMode.Programmatic },
 				new DataGridViewTextBoxColumn { Name = "LanguageCode", DataPropertyName = "LanguageCode", HeaderText = "Language", FillWeight = 14, MinimumWidth = 82, SortMode = DataGridViewColumnSortMode.Programmatic },
 				new DataGridViewTextBoxColumn
 				{
@@ -148,32 +141,21 @@ namespace VocabularyTrainer.WinApp
 			MyWordsGrid.ColumnHeaderMouseClick += MyWordsGrid_ColumnHeaderMouseClick;
 			MyWordsGrid.CellDoubleClick += OnWordDoubleClick;
 
-			var edit = new Button
+			_editWordButton = new DarkButton
 			{
 				Text = Constants.EditWord,
-				Size = MyWordsDeleteButton.Size,
-				Left = (MyWordsNextButton.Right + MyWordsDeleteButton.Left - MyWordsDeleteButton.Width) / 2,
-				Top = MyWordsDeleteButton.Top,
 				Enabled = false
 			};
 
-			edit.Click += (_, _) => EditWordRequested?.Invoke(this, EventArgs.Empty);
-			_toolTip.SetToolTip(edit, Constants.EditWordHint);
-			MyWordsPage.Controls.Add(edit);
-
-			Control[] footer = [MyWordsPrevButton, MyWordsPageLabel, MyWordsNextButton, edit, MyWordsDeleteButton];
-
-			foreach (var control in footer)
-			{
-				control.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-			}
+			_editWordButton.Click += (_, _) => EditWordRequested?.Invoke(this, EventArgs.Empty);
+			_toolTip.SetToolTip(_editWordButton, Constants.EditWordHint);
 
 			MyWordsDeleteButton.Enabled = false;
 			MyWordsGrid.SelectionChanged += UpdateActions;
 
 			void UpdateActions(object? sender, EventArgs args)
 			{
-				edit.Enabled = MyWordsDeleteButton.Enabled = SelectedMyWordsWord is not null;
+				_editWordButton.Enabled = MyWordsDeleteButton.Enabled = SelectedMyWordsWord is not null;
 			}
 		}
 
@@ -183,6 +165,11 @@ namespace VocabularyTrainer.WinApp
 
 			args.SuppressKeyPress = true;
 			ApplyWordFilterRequested?.Invoke(this, EventArgs.Empty);
+		}
+
+		private static void FormatLanguageFilter(object sender, ListControlConvertEventArgs args)
+		{
+			if (args.ListItem is string code && code.Length == 0) args.Value = Constants.AllLanguages;
 		}
 
 		private void OnWordDoubleClick(object? sender, DataGridViewCellEventArgs args)
@@ -206,7 +193,7 @@ namespace VocabularyTrainer.WinApp
 			var previousId = MyWordsDictionaryId;
 
 			MyWordsDictionaryCombo.Items.Clear();
-			MyWordsDictionaryCombo.Items.Add(new DictionaryComboItem(null, "All dictionaries"));
+			MyWordsDictionaryCombo.Items.Add(new DictionaryComboItem(null, Constants.AllDecks));
 
 			foreach (var dictionary in dictionaries)
 			{
@@ -310,15 +297,7 @@ namespace VocabularyTrainer.WinApp
 
 			var word = MyWordsGrid.SelectedRows[0].Cells["Value"].Value?.ToString() ?? string.Empty;
 
-			var confirm = MessageBox.Show(
-				string.Format(Constants.DeleteWordConfirmation, word),
-				"Delete word",
-				MessageBoxButtons.YesNo,
-				MessageBoxIcon.Warning,
-				MessageBoxDefaultButton.Button2
-			);
-
-			if (confirm == DialogResult.Yes)
+			if (ConfirmWordDeletion(word))
 			{
 				DeleteMyWordsWordRequested?.Invoke(sender, e);
 			}

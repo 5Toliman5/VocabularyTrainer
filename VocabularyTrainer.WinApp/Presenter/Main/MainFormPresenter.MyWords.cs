@@ -86,7 +86,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 
 					if (result.Successful) break;
 
-					_view.ShowError(result.ErrorMessage);
+					_view.ShowError(DisplayError(result));
 
 					if (result.ErrorCode is "word.stale" or "word.not_found") break;
 
@@ -109,7 +109,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 
 				if (!deletion.Successful)
 				{
-					_view.ShowError(deletion.ErrorMessage);
+					_view.ShowError(DisplayError(deletion));
 					return;
 				}
 

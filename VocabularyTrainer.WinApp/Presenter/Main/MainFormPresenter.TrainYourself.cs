@@ -17,11 +17,18 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 		{
 			await RefreshDictionariesAsync();
 
-			_wordTrainerService.SetScope(DictionaryScope.FromNullableId(_view.SelectedTrainingDictionaryId));
+			if (_wordTrainerService.SetScope(DictionaryScope.FromNullableId(_view.SelectedTrainingDictionaryId)))
+			{
+				_view.ResetTrainingTable();
+			}
 
 			if (_wordTrainerService.GetCurrentWord() is null)
 			{
 				await ShowNextWordAsync();
+			}
+			else
+			{
+				_view.SetTrainingDeckRemaining(Math.Max(0, _wordTrainerService.GetWordsCount() - 1));
 			}
 		}
 
@@ -34,6 +41,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 		{
 			if (!_wordTrainerService.SetScope(DictionaryScope.FromNullableId(dictionaryId))) return;
 
+			_view.ResetTrainingTable();
 			await ShowNextWordAsync();
 		}
 
@@ -62,6 +70,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 				if (!await HandleReviewAsync(result)) return;
 			}
 
+			await _view.AnimateDiscardedWordAsync();
 			await ShowNextWordAsync();
 		}
 
@@ -69,7 +78,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 		{
 			if (result.Successful) return true;
 
-			_view.ShowError(result.ErrorMessage);
+			_view.ShowError(DisplayError(result));
 
 			if (result.ErrorKind is ResultErrorKind.NotFound or ResultErrorKind.Validation or ResultErrorKind.Conflict)
 			{
@@ -123,16 +132,17 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 		{
 			var word = _wordTrainerService.GetCurrentWord();
 
-			if (word is null || !_view.Confirm(string.Format(Constants.DeleteWordConfirmation, word.Value))) return;
+			if (word is null || !_view.ConfirmWordDeletion(word.Value)) return;
 
 			var result = await _wordTrainerService.DeleteCurrentWordAsync();
 
 			if (!result.Successful)
 			{
-				_view.ShowError(result.ErrorMessage);
+				_view.ShowError(DisplayError(result));
 				return;
 			}
 
+			await _view.AnimateDeletedWordAsync();
 			await ShowNextWordAsync();
 		}
 
@@ -154,7 +164,18 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 			_view.ClearShowWordOutput();
 			_view.SetGrades([]);
 
+			var currentWord = _wordTrainerService.GetCurrentWord();
+			var startsNewRound = _wordTrainerService.GetWordsCount() <= (currentWord is null ? 0 : 1);
 			var word = await _wordTrainerService.GetNewWordAsync();
+			if (startsNewRound && word is not null)
+			{
+				await _view.AnimateDiscardToDeckAsync();
+			}
+
+			_view.SetTrainingDeckRemaining(word is null
+				? 0
+				: Math.Max(0, _wordTrainerService.GetWordsCount() - 1)
+			);
 
 			if (word is null)
 			{
@@ -163,8 +184,8 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 				return;
 			}
 
-			_view.DisplayNewWord(word.Value);
 			_view.SetCurrentWordDictionary(word.DictionaryName);
+			_view.DisplayNewWord(word.Value);
 
 			_view.SetShowNextButtonText(Constants.DefaultShowNextButtonText);
 			_view.SetGrades(word.SupportedGrades ?? [ReviewGrade.Again, ReviewGrade.Good]);

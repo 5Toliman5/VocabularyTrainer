@@ -160,7 +160,7 @@ FROM dbo.TrainingReviews WHERE WordId = @wordId ORDER BY ID;
 | Forgot password | — | — | — | — |
 | Train yourself | — | — | — | — |
 | Add new words | — | — | — | — |
-| My dictionaries | — | — | — | — |
+| My decks | — | — | — | — |
 | My words | — | — | — | — |
 | Account | — | — | — | — |
 | Add dictionary | — | — | — | — |
