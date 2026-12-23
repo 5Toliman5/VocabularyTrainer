@@ -19,7 +19,7 @@ For non-trivial behavior changes, follow [specs/README.md](specs/README.md): wri
 # Build C# projects (do NOT use VocabularyTrainer.sln — it includes the .sqlproj
 # which requires Visual Studio/SSDT and fails with the dotnet CLI)
 dotnet build VocabularyTrainer.Api
-dotnet build VocabularyTrainer.WinApp
+dotnet build VocabularyTrainer.WinApp -c Release
 
 # Run the REST API (port 8080 by default in IIS; dev port depends on launchSettings.json)
 dotnet run --project VocabularyTrainer.Api
@@ -30,6 +30,8 @@ dotnet run --project VocabularyTrainer.WinApp
 # Deploy API to local IIS
 powershell -File deploy-api.ps1
 ```
+
+Always rebuild WinApp in the Release configuration after making WinForms changes, even if a Debug build has already succeeded.
 
 There are no automated tests in this solution.
 

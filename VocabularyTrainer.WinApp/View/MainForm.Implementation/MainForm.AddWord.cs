@@ -1,5 +1,6 @@
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.WinApp.Infrastructure;
+using VocabularyTrainer.WinApp.View;
 
 namespace VocabularyTrainer.WinApp
 {
@@ -155,8 +156,7 @@ namespace VocabularyTrainer.WinApp
 		{
 			var row = new Panel
 			{
-				Margin = new Padding(0, 0, 0, 6),
-				Height = InputWordTextBox.Height + 4,
+				Margin = new Padding(0, 0, 0, 8),
 			};
 
 			var textBox = new TextBox { MaxLength = 500 };
@@ -167,11 +167,9 @@ namespace VocabularyTrainer.WinApp
 			};
 			kindCombo.SelectedIndexChanged += KindCombo_SelectedIndexChanged;
 
-			var removeButton = new Button
+			var removeButton = new DarkButton
 			{
 				Text = "−",
-				ForeColor = Color.Black,
-				UseVisualStyleBackColor = true,
 				TabStop = false,
 			};
 			removeButton.Click += RemoveTranslationRow_Click;
@@ -186,6 +184,7 @@ namespace VocabularyTrainer.WinApp
 			row.Controls.Add(removeButton);
 
 			TranslationsPanel.Controls.Add(row);
+			UiTheme.StyleControls(row, danger: [removeButton]);
 			LayoutTranslationRow(row);
 
 			RefreshKindCombos();
@@ -205,6 +204,7 @@ namespace VocabularyTrainer.WinApp
 		{
 			if (row.Tag is not TranslationRowTag fields) return;
 
+			row.Height = Math.Max(fields.TextBox.PreferredHeight, fields.Combo.PreferredHeight) + 10;
 			var gap = Math.Max(4, row.Height / 6);
 			var width = TranslationsPanel.Width - SystemInformation.VerticalScrollBarWidth - gap;
 
@@ -415,25 +415,6 @@ namespace VocabularyTrainer.WinApp
 		private void AddNewWord(object sender, EventArgs e)
 		{
 			AddWordRequested?.Invoke(sender, e);
-		}
-
-		private void TextBox_SwitchFocus(object? sender, KeyEventArgs e)
-		{
-			if (sender == DisplayTranslationTextBox && !e.Control) return;
-
-			if (e.KeyCode is Keys.Up or Keys.Down)
-			{
-				if (sender == DisplayWordTextBox)
-				{
-					DisplayTranslationTextBox.Focus();
-				}
-				else if (sender == DisplayTranslationTextBox)
-				{
-					DisplayWordTextBox.Focus();
-				}
-
-				e.Handled = true;
-			}
 		}
 
 		// Holds the controls of one translation row plus its current Kind.

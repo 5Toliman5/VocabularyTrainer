@@ -25,7 +25,7 @@ TrainingReviewRepository.ApplyOnceAsync checks ownership and locks the word (UPD
 
 At the service / API / WinApp boundaries the "which dictionaries to pull from" choice is expressed as a `DictionaryScope` value type (`Domain/Models/DictionaryScope.cs`) — never as a nullable `int? dictionaryId`. The two cases are named (`DictionaryScope.All` vs `DictionaryScope.Single(id)`) so callers can't accidentally mean "all" when they meant "unset".
 
-`DictionaryScope` implements `IParsable<T>`, so ASP.NET Core binds it directly from the query string with no custom binder: the wire format is `?scope=all` or `?scope=42`. `HttpTrainingClient` builds the same URL via `scope.ToString()`. When scope is omitted on the API the default is `DictionaryScope.All` (matches the WinApp's "All dictionaries" combo-box default).
+`DictionaryScope` implements `IParsable<T>`, so ASP.NET Core binds it directly from the query string with no custom binder: the wire format is `?scope=all` or `?scope=42`. `HttpTrainingClient` builds the same URL via `scope.ToString()`. When scope is omitted on the API the default is `DictionaryScope.All` (matches the WinApp's "All decks" selection default).
 
 Algorithm and repository layers use int? dictionaryId internally. For DictionaryScope.All, TrainingService shuffles dictionaries before selecting candidate IDs sequentially because all algorithms share the request-scoped DbContext. The training limit and word page size are each 1–200.
 

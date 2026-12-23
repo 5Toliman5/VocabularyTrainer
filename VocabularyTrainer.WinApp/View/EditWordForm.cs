@@ -1,5 +1,6 @@
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.WinApp.Infrastructure;
+using VocabularyTrainer.WinApp.View;
 
 namespace VocabularyTrainer.WinApp
 {
@@ -16,7 +17,7 @@ namespace VocabularyTrainer.WinApp
 			MultiSelect = false,
 			RowHeadersVisible = false,
 			AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells,
-			BackgroundColor = SystemColors.Window
+			BackgroundColor = UiTheme.Surface
 		};
 
 		public UpdateWordRequest? EditedWord { get; private set; }
@@ -30,8 +31,10 @@ namespace VocabularyTrainer.WinApp
 			StartPosition = FormStartPosition.CenterParent;
 
 			AutoScaleMode = AutoScaleMode.Dpi;
-			MinimumSize = new Size(540, 380);
-			ClientSize = new Size(680, 440);
+			UiTheme.StyleForm(this);
+			UiTheme.StyleToolTip(_hints);
+			UiTheme.SetMinimumSize(this, new Size(580, 420));
+			ClientSize = new Size(740, 490);
 
 			_value.Text = word.Value;
 			_hints.SetToolTip(_value, Constants.WordHint);
@@ -44,7 +47,7 @@ namespace VocabularyTrainer.WinApp
 				Dock = DockStyle.Fill,
 				ColumnCount = 1,
 				RowCount = 6,
-				Padding = new Padding(12)
+				Padding = new Padding(24)
 			};
 
 			layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -58,15 +61,16 @@ namespace VocabularyTrainer.WinApp
 				layout.RowStyles.Add(sizing);
 			}
 
-			layout.Controls.Add(new Label { Text = Constants.WordLabel, AutoSize = true });
+			layout.Controls.Add(new Label { Text = Constants.WordLabel, Font = UiTheme.Section, AutoSize = true });
 			layout.Controls.Add(_value);
-			layout.Controls.Add(new Label { Text = Constants.EntryHint, AutoSize = true });
+			layout.Controls.Add(new Label { Text = Constants.EntryHint, ForeColor = UiTheme.Muted, Font = UiTheme.Small, AutoSize = true });
 
 			layout.Controls.Add(_entries);
-			layout.Controls.Add(CreateEntryActions());
-			layout.Controls.Add(CreateDialogActions());
+			layout.Controls.Add(CreateEntryActions(out var remove));
+			layout.Controls.Add(CreateDialogActions(out var save));
 
 			Controls.Add(layout);
+			UiTheme.StyleControls(this, [save], [remove]);
 			ResumeLayout(true);
 		}
 
@@ -76,6 +80,7 @@ namespace VocabularyTrainer.WinApp
 			{
 				HeaderText = Constants.EntryKind,
 				DataSource = Enum.GetValues<TranslationKind>(),
+				FlatStyle = FlatStyle.Flat,
 				AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
 				MinimumWidth = 150,
 				SortMode = DataGridViewColumnSortMode.NotSortable
@@ -98,31 +103,33 @@ namespace VocabularyTrainer.WinApp
 			}
 		}
 
-		private FlowLayoutPanel CreateEntryActions()
+		private FlowLayoutPanel CreateEntryActions(out Button remove)
 		{
 			var panel = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
 
 			panel.Controls.Add(CreateButton(Constants.AddEntry, AddEntry));
-			panel.Controls.Add(CreateButton(Constants.RemoveEntry, RemoveEntry));
+			remove = CreateButton(Constants.RemoveEntry, RemoveEntry);
+			panel.Controls.Add(remove);
 
 			return panel;
 		}
 
-		private FlowLayoutPanel CreateDialogActions()
+		private FlowLayoutPanel CreateDialogActions(out Button save)
 		{
 			var panel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Fill };
 			var cancel = CreateButton(Constants.CancelWord, (_, _) => DialogResult = DialogResult.Cancel);
 
 			CancelButton = cancel;
 			panel.Controls.Add(cancel);
-			panel.Controls.Add(CreateButton(Constants.SaveWord, Save));
+			save = CreateButton(Constants.SaveWord, Save);
+			panel.Controls.Add(save);
 
 			return panel;
 		}
 
 		private Button CreateButton(string label, EventHandler handler)
 		{
-			var button = new Button { AutoSize = true, Text = label, Padding = new Padding(8, 3, 8, 3) };
+			var button = new DarkButton { AutoSize = true, Text = label, Padding = new Padding(12, 5, 12, 5) };
 
 			button.Click += handler;
 			_hints.SetToolTip(button, label);

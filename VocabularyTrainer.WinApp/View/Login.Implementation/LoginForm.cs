@@ -4,7 +4,9 @@ namespace VocabularyTrainer.WinApp.View
 {
 	internal sealed class LoginForm : Form, ILoginFormView
 	{
-		private readonly TabControl _tabs;
+		private readonly PageTabs _tabs;
+		private readonly TableLayoutPanel _navigation;
+		private readonly NavigationButton[] _navigationButtons;
 		private readonly TabPage _signInPage;
 		private readonly Label _statusLabel;
 		private readonly Dictionary<TabPage, Button> _acceptButtons;
@@ -49,16 +51,19 @@ namespace VocabularyTrainer.WinApp.View
 			SuspendLayout();
 			AutoScaleDimensions = new SizeF(96, 96);
 			AutoScaleMode = AutoScaleMode.Dpi;
+			UiTheme.StyleForm(this);
+			UiTheme.StyleToolTip(_toolTip);
 
 			Text = Constants.LoginDialogTitle;
-			FormBorderStyle = FormBorderStyle.FixedDialog;
+			FormBorderStyle = FormBorderStyle.Sizable;
 			MaximizeBox = false;
 			MinimizeBox = false;
 			StartPosition = FormStartPosition.CenterScreen;
-			ClientSize = new Size(480, 392);
-			Padding = new Padding(8);
+			ClientSize = new Size(570, 575);
+			UiTheme.SetMinimumSize(this, new Size(530, 425));
+			Padding = new Padding(24);
 
-			_tabs = new TabControl { Dock = DockStyle.Fill };
+			_tabs = new PageTabs { Dock = DockStyle.Fill, TabStop = false };
 
 			_signInPage = CreatePage("Sign in");
 			_signInLogin = AddRow(_signInPage, 0, "Email");
@@ -91,18 +96,48 @@ namespace VocabularyTrainer.WinApp.View
 				[resetPage] = resetButton,
 			};
 
-			_tabs.SelectedIndexChanged += OnTabChanged;
-
 			_statusLabel = new Label
 			{
 				Dock = DockStyle.Bottom,
 				Height = 54,
 				TextAlign = ContentAlignment.MiddleLeft,
 				AutoEllipsis = true,
-				ForeColor = Color.Black,
+				ForeColor = UiTheme.Muted,
+				Font = UiTheme.Small,
 			};
 
-			Controls.AddRange([_tabs, _statusLabel]);
+			_navigation = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, BackColor = UiTheme.Surface };
+			_navigation.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+			_navigationButtons = [
+				new NavigationButton(_signInPage.Text, "\uE77B"),
+				new NavigationButton(registerPage.Text, "\uE710"),
+				new NavigationButton(resetPage.Text, "\uE8D7")
+			];
+			for (var index = 0; index < _navigationButtons.Length; index++)
+			{
+				var button = _navigationButtons[index];
+				var pageIndex = index;
+				button.Dock = DockStyle.Fill;
+				button.Click += (_, _) => _tabs.SelectedIndex = pageIndex;
+				_navigation.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F / 3));
+				_navigation.Controls.Add(button, index, 0);
+			}
+
+			var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4 };
+			layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+			layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 55));
+			layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 50));
+			layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+			layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56));
+			layout.Controls.Add(new Label { Text = Constants.AppTitle, Font = UiTheme.Heading, ForeColor = UiTheme.Ink, Dock = DockStyle.Fill }, 0, 0);
+			layout.Controls.Add(_navigation, 0, 1);
+			layout.Controls.Add(_tabs, 0, 2);
+			layout.Controls.Add(_statusLabel, 0, 3);
+			Controls.Add(layout);
+			UiTheme.StyleControls(this, [signInButton, registerButton, resetButton]);
+			_tabs.SelectedIndexChanged += OnTabChanged;
+			Shown += OnTabChanged;
+			OnTabChanged(this, EventArgs.Empty);
 			AcceptButton = signInButton;
 			ResumeLayout(true);
 
@@ -149,18 +184,19 @@ namespace VocabularyTrainer.WinApp.View
 		public void SetBusy(bool busy)
 		{
 			_tabs.Enabled = !busy;
+			_navigation.Enabled = !busy;
 			UseWaitCursor = busy;
 		}
 
 		public void ShowError(string message)
 		{
-			_statusLabel.ForeColor = Color.Firebrick;
+			_statusLabel.ForeColor = UiTheme.Danger;
 			_statusLabel.Text = message;
 		}
 
 		public void ShowInfo(string message)
 		{
-			_statusLabel.ForeColor = Color.DarkGreen;
+			_statusLabel.ForeColor = UiTheme.Success;
 			_statusLabel.Text = message;
 		}
 
@@ -185,6 +221,10 @@ namespace VocabularyTrainer.WinApp.View
 		private void OnTabChanged(object? sender, EventArgs e)
 		{
 			_statusLabel.Text = string.Empty;
+			for (var i = 0; i < _navigationButtons.Length; i++)
+			{
+				_navigationButtons[i].SetSelected(i == _tabs.SelectedIndex);
+			}
 
 			if (_tabs.SelectedTab is not null && _acceptButtons.TryGetValue(_tabs.SelectedTab, out var button))
 			{
@@ -194,7 +234,7 @@ namespace VocabularyTrainer.WinApp.View
 
 		private static TabPage CreatePage(string caption)
 		{
-			var page = new TabPage(caption);
+			var page = new TabPage(caption) { BackColor = UiTheme.Surface };
 
 			page.Controls.Add(new DialogGrid());
 			return page;
@@ -210,11 +250,11 @@ namespace VocabularyTrainer.WinApp.View
 
 		private static Button AddButton(TabPage page, int row, string text, EventHandler onClick)
 		{
-			var button = new Button
+			var button = new DarkButton
 			{
 				Text = text,
 				AutoSize = true,
-				Padding = new Padding(12, 2, 12, 2)
+				Padding = new Padding(16, 5, 16, 5)
 			};
 
 			button.Click += onClick;

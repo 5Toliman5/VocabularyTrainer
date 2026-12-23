@@ -6,7 +6,8 @@ namespace VocabularyTrainer.WinApp.View
 		{
 			Dock = DockStyle.Fill;
 			AutoScroll = true;
-			Padding = new Padding(10);
+			Padding = new Padding(22);
+			BackColor = UiTheme.Surface;
 
 			ColumnCount = 2;
 			ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -19,10 +20,13 @@ namespace VocabularyTrainer.WinApp.View
 			{
 				Text = caption,
 				AutoSize = true,
-				Anchor = AnchorStyles.Left
+				Anchor = AnchorStyles.Left,
+				ForeColor = UiTheme.Muted,
+				Font = UiTheme.Small
 			};
 
 			input.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+			input.AccessibleName = caption;
 			Controls.Add(label, 0, row);
 			AddAction(row, input);
 		}
@@ -30,7 +34,7 @@ namespace VocabularyTrainer.WinApp.View
 		public void AddAction(int row, Control control)
 		{
 			RowStyles.Add(new RowStyle(SizeType.AutoSize));
-			control.Margin = new Padding(6, 5, 6, 5);
+			control.Margin = new Padding(12, 6, 0, 6);
 
 			Controls.Add(control, 1, row);
 		}

@@ -1,5 +1,7 @@
 using VocabularyTrainer.Client.Core.Models.Auth;
+using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.WinApp.Infrastructure;
+using VocabularyTrainer.WinApp.View;
 
 namespace VocabularyTrainer.WinApp
 {
@@ -33,11 +35,14 @@ namespace VocabularyTrainer.WinApp
 
 		public int? SelectedIdentityId => (_identitiesListBox.SelectedItem as IdentityItem)?.Id;
 
-		public void SetCurrentUser(string displayName)
+		public void SetCurrentUser(UserModel user)
 		{
-			_signedInAsValue.Text = displayName;
-			_toolTip.SetToolTip(_signedInAsValue, displayName);
-			_displayNameTextBox.Text = displayName;
+			_signedInAsValue.Text = user.DisplayName;
+			_toolTip.SetToolTip(_signedInAsValue, user.DisplayName);
+			_displayNameTextBox.Text = user.DisplayName;
+
+			_wordDeletionPreference.Load(user.Id);
+			_confirmWordDeletionOption.Checked = !_wordDeletionPreference.SkipConfirmation;
 		}
 
 		public void LoadIdentities(IReadOnlyList<UserIdentityDto> identities)
@@ -66,9 +71,6 @@ namespace VocabularyTrainer.WinApp
 		public void ShowInfo(string message) =>
 			MessageBox.Show(message, Constants.InfoCaption, MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-		public bool Confirm(string message) =>
-			MessageBox.Show(message, Constants.ConfirmCaption, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
-
 		private void InitializeAccountPage()
 		{
 			var columns = new TableLayoutPanel
@@ -78,25 +80,26 @@ namespace VocabularyTrainer.WinApp
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
 				ColumnCount = 2,
 				RowCount = 1,
-				Font = new Font(Font.FontFamily, 10F),
+				Font = UiTheme.Body,
 			};
 
 			columns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
 			columns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
 
-			columns.Controls.Add(CreateStack(CreateProfileGroup(), CreatePasswordGroup()), 0, 0);
+			columns.Controls.Add(CreateStack(CreateProfileGroup(), CreatePreferencesGroup(), CreatePasswordGroup()), 0, 0);
 			columns.Controls.Add(CreateStack(CreateSignInMethodsGroup(), CreateSessionsGroup()), 1, 0);
 
-			UserPage.AutoScroll = true;
-			UserPage.Controls.Add(columns);
-			UserPage.Enter += (_, _) => AccountPageEntered?.Invoke(this, EventArgs.Empty);
+			var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
+			scroll.Controls.Add(columns);
+			var page = PageLayout(UserPage);
+			Put(page, scroll, 0, 1);
 		}
 
-		private GroupBox CreateProfileGroup()
+		private Control CreateProfileGroup()
 		{
 			var grid = CreateGrid();
 
-			_signedInAsValue = new Label { AutoEllipsis = true, Height = Font.Height, Font = new Font(Font.FontFamily, 10F, FontStyle.Bold) };
+			_signedInAsValue = new Label { AutoEllipsis = true, Height = 28, Font = UiTheme.Section };
 			AddRow(grid, "Signed in as", _signedInAsValue);
 
 			_displayNameTextBox = new TextBox { MaxLength = 64 };
@@ -110,7 +113,22 @@ namespace VocabularyTrainer.WinApp
 			return CreateGroup("Profile", grid);
 		}
 
-		private GroupBox CreatePasswordGroup()
+		private Control CreatePreferencesGroup()
+		{
+			var grid = CreateGrid();
+			_confirmWordDeletionOption = new DarkCheckBox
+			{
+				Text = Constants.ConfirmWordDeletion,
+				AutoSize = true,
+				Checked = true,
+				Dock = DockStyle.Fill
+			};
+			_confirmWordDeletionOption.CheckedChanged += (_, _) => SetWordDeletionPreference(!_confirmWordDeletionOption.Checked);
+			grid.Controls.Add(_confirmWordDeletionOption);
+			return CreateGroup(Constants.Preferences, grid);
+		}
+
+		private Control CreatePasswordGroup()
 		{
 			var grid = CreateGrid();
 
@@ -133,15 +151,14 @@ namespace VocabularyTrainer.WinApp
 			return CreateGroup("Password", grid);
 		}
 
-		private GroupBox CreateSignInMethodsGroup()
+		private Control CreateSignInMethodsGroup()
 		{
 			var grid = CreateGrid();
 
 			_identitiesListBox = new ListBox { Height = 52, IntegralHeight = false, HorizontalScrollbar = true };
 			grid.Controls.Add(_identitiesListBox);
-			grid.SetColumnSpan(_identitiesListBox, 2);
 			_identitiesListBox.Dock = DockStyle.Fill;
-			_toolTip.SetToolTip(_identitiesListBox, "Ways you can sign in to this account. Any of them opens the same words and dictionaries on every device.");
+			_toolTip.SetToolTip(_identitiesListBox, "Ways you can sign in to this account. Any of them opens the same words and decks on every device.");
 
 			var removeButton = CreateButton("Remove selected", () => UnlinkIdentityRequested?.Invoke(this, EventArgs.Empty));
 			_toolTip.SetToolTip(removeButton, "Stop using the selected method to sign in. The last remaining method cannot be removed.");
@@ -166,7 +183,7 @@ namespace VocabularyTrainer.WinApp
 			return CreateGroup("Sign-in methods", grid);
 		}
 
-		private GroupBox CreateSessionsGroup()
+		private Control CreateSessionsGroup()
 		{
 			var grid = CreateGrid();
 
@@ -184,13 +201,12 @@ namespace VocabularyTrainer.WinApp
 		// onClick reads the event field at click time; passing the event itself here would capture null.
 		private static Button CreateButton(string text, Action onClick)
 		{
-			var button = new Button
+			var button = new DarkButton
 			{
 				Text = text,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(5, 1, 5, 1),
-				UseVisualStyleBackColor = true,
+				Padding = new Padding(10, 4, 10, 4),
 			};
 
 			button.Click += (_, _) => onClick();
@@ -222,11 +238,10 @@ namespace VocabularyTrainer.WinApp
 			var grid = new TableLayoutPanel
 			{
 				Dock = DockStyle.Fill,
-				ColumnCount = 2,
+				ColumnCount = 1,
 				AutoSize = true,
 			};
 
-			grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 			grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 			return grid;
 		}
@@ -238,10 +253,12 @@ namespace VocabularyTrainer.WinApp
 				Text = caption,
 				AutoSize = true,
 				Anchor = AnchorStyles.Left,
-				ForeColor = Color.Black,
+				ForeColor = UiTheme.Muted,
+				Font = UiTheme.Small,
 			};
 
 			input.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+			input.Margin = new Padding(0, 1, 0, 10);
 			grid.Controls.Add(label);
 			grid.Controls.Add(input);
 		}
@@ -257,21 +274,23 @@ namespace VocabularyTrainer.WinApp
 
 			row.Controls.AddRange(buttons);
 			grid.Controls.Add(row);
-			grid.SetColumnSpan(row, 2);
 		}
 
-		private static GroupBox CreateGroup(string title, Control content)
+		private static Control CreateGroup(string title, Control content)
 		{
-			var group = new GroupBox
+			var group = new TableLayoutPanel
 			{
-				Text = title,
 				Dock = DockStyle.Top,
 				AutoSize = true,
 				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				Padding = new Padding(5),
-				ForeColor = Color.Black,
+				ColumnCount = 1,
+				BackColor = UiTheme.Surface,
+				Padding = new Padding(16),
+				Margin = new Padding(0, 0, 12, 12),
 			};
 
+			group.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+			group.Controls.Add(new Label { Text = title, Font = UiTheme.Section, AutoSize = true, Margin = new Padding(0, 0, 0, 12) });
 			group.Controls.Add(content);
 			return group;
 		}
