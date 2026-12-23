@@ -1,4 +1,4 @@
-using VocabularyTrainer.Domain.Models;
+using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.WinApp.Infrastructure;
 
 namespace VocabularyTrainer.WinApp.Presenter.Main
@@ -21,18 +21,24 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 				var request = new AddWordRequest(
 					_view.InputWord,
 					_view.InputTranslations,
-					_user.Id,
 					dictionaryId.Value
 				);
 
 				var result = await _wordTrainerService.AddWordAsync(request);
 				if (!result.Successful)
 				{
-					_view.ShowError(result.ErrorMessage ?? "Failed to add the word.");
+					_view.ShowError(DisplayError(result) ?? "Failed to add the word.");
 					return;
 				}
 
-				_view.ClearAddWordInput();
+				await _view.ClearAddWordInputAsync();
+				var index = _dictionaries.FindIndex(deck => deck.Id == dictionaryId.Value);
+				if (index >= 0)
+				{
+					var deck = _dictionaries[index];
+					_dictionaries[index] = deck with { WordCount = deck.WordCount + 1 };
+					_view.LoadDictionaries(_dictionaries);
+				}
 			});
 		}
 	}

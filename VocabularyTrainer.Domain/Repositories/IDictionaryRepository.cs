@@ -12,6 +12,6 @@ namespace VocabularyTrainer.Domain.Repositories
 
 		Task<int> UpdateAsync(UpdateDictionaryRequest request, int algorithmPersistenceId);
 
-		Task DeleteAsync(int dictionaryId, int userId);
+		Task<bool> DeleteAsync(int dictionaryId, int userId);
 	}
 }

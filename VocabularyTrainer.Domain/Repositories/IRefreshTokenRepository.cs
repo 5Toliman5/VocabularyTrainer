@@ -8,12 +8,14 @@ namespace VocabularyTrainer.Domain.Repositories
 
 		Task<int> AddAsync(NewRefreshToken token);
 
-		// Returns false if the old token was revoked concurrently (another refresh won the race).
-		Task<bool> RotateAsync(int oldTokenId, NewRefreshToken replacement);
+		Task<bool> IsActiveAsync(int userId, int sessionId);
+
+		// Returns the replacement id or null if another request already revoked the token.
+		Task<int?> RotateAsync(int oldTokenId, NewRefreshToken replacement);
 
 		Task RevokeAsync(int tokenId);
 
-		Task RevokeAllForUserAsync(int userId, byte[]? exceptTokenHash = null);
+		Task RevokeAllForUserAsync(int userId);
 
 		Task<int> DeleteExpiredBeforeAsync(DateTime threshold);
 	}

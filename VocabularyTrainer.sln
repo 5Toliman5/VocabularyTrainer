@@ -5,7 +5,7 @@ VisualStudioVersion = 18.4.11626.88
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "VocabularyTrainer.Domain", "VocabularyTrainer.Domain", "{A4B5C6D7-E8F9-0123-DEFA-234567890123}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "VocabularyTrainer.BusinessLogic", "VocabularyTrainer.BusinessLogic", "{B5C6D7E8-F9A0-1234-EFAB-345678901234}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "VocabularyTrainer.Application", "VocabularyTrainer.Application", "{B5C6D7E8-F9A0-1234-EFAB-345678901234}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "VocabularyTrainer.Database", "VocabularyTrainer.Database", "{C6D7E8F9-A0B1-2345-FABC-456789012345}"
 EndProject
@@ -17,11 +17,13 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common", "Common\Common.csp
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VocabularyTrainer.Domain", "VocabularyTrainer.Domain\VocabularyTrainer.Domain.csproj", "{6BEF5A63-A141-4D95-B9CA-E6F8E6572AD2}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VocabularyTrainer.BusinessLogic", "VocabularyTrainer.BusinessLogic\VocabularyTrainer.BusinessLogic.csproj", "{CC37E9CF-B582-4A20-9E39-9CB052C26E53}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VocabularyTrainer.Application", "VocabularyTrainer.Application\VocabularyTrainer.Application.csproj", "{CC37E9CF-B582-4A20-9E39-9CB052C26E53}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VocabularyTrainer.WinApp", "VocabularyTrainer.WinApp\VocabularyTrainer.WinApp.csproj", "{5616AF35-D0F9-42DD-85D3-2EBF1AB137EA}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VocabularyTrainer.WinApp.ApiClient", "VocabularyTrainer.WinApp.ApiClient\VocabularyTrainer.WinApp.ApiClient.csproj", "{C3D4E5F6-A7B8-9012-CDEF-123456789012}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VocabularyTrainer.ApiClient", "VocabularyTrainer.ApiClient\VocabularyTrainer.ApiClient.csproj", "{C3D4E5F6-A7B8-9012-CDEF-123456789012}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VocabularyTrainer.Client.Core", "VocabularyTrainer.Client.Core\VocabularyTrainer.Client.Core.csproj", "{2A09287D-C007-4F91-8298-315083C9B374}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VocabularyTrainer.Api", "VocabularyTrainer.Api\VocabularyTrainer.Api.csproj", "{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}"
 EndProject
@@ -35,8 +37,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 	ProjectSection(SolutionItems) = preProject
 		.editorconfig = .editorconfig
 	EndProjectSection
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VocabularyTrainer.Api.BusinessLogic", "VocabularyTrainer.Api.BusinessLogic\VocabularyTrainer.Api.BusinessLogic.csproj", "{8FC2AB97-0F7E-4D72-B24F-CDB404999EDF}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VocabularyTrainer.Infrastructure", "VocabularyTrainer.Infrastructure\VocabularyTrainer.Infrastructure.csproj", "{137BB082-B3B4-40DB-9F88-59CB58B5ED08}"
 EndProject
@@ -99,17 +99,29 @@ Global
 		{5616AF35-D0F9-42DD-85D3-2EBF1AB137EA}.Release|x86.ActiveCfg = Release|Any CPU
 		{5616AF35-D0F9-42DD-85D3-2EBF1AB137EA}.Release|x86.Build.0 = Release|Any CPU
 		{C3D4E5F6-A7B8-9012-CDEF-123456789012}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2A09287D-C007-4F91-8298-315083C9B374}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{C3D4E5F6-A7B8-9012-CDEF-123456789012}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2A09287D-C007-4F91-8298-315083C9B374}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C3D4E5F6-A7B8-9012-CDEF-123456789012}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{2A09287D-C007-4F91-8298-315083C9B374}.Debug|x64.ActiveCfg = Debug|Any CPU
 		{C3D4E5F6-A7B8-9012-CDEF-123456789012}.Debug|x64.Build.0 = Debug|Any CPU
+		{2A09287D-C007-4F91-8298-315083C9B374}.Debug|x64.Build.0 = Debug|Any CPU
 		{C3D4E5F6-A7B8-9012-CDEF-123456789012}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{2A09287D-C007-4F91-8298-315083C9B374}.Debug|x86.ActiveCfg = Debug|Any CPU
 		{C3D4E5F6-A7B8-9012-CDEF-123456789012}.Debug|x86.Build.0 = Debug|Any CPU
+		{2A09287D-C007-4F91-8298-315083C9B374}.Debug|x86.Build.0 = Debug|Any CPU
 		{C3D4E5F6-A7B8-9012-CDEF-123456789012}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2A09287D-C007-4F91-8298-315083C9B374}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C3D4E5F6-A7B8-9012-CDEF-123456789012}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2A09287D-C007-4F91-8298-315083C9B374}.Release|Any CPU.Build.0 = Release|Any CPU
 		{C3D4E5F6-A7B8-9012-CDEF-123456789012}.Release|x64.ActiveCfg = Release|Any CPU
+		{2A09287D-C007-4F91-8298-315083C9B374}.Release|x64.ActiveCfg = Release|Any CPU
 		{C3D4E5F6-A7B8-9012-CDEF-123456789012}.Release|x64.Build.0 = Release|Any CPU
+		{2A09287D-C007-4F91-8298-315083C9B374}.Release|x64.Build.0 = Release|Any CPU
 		{C3D4E5F6-A7B8-9012-CDEF-123456789012}.Release|x86.ActiveCfg = Release|Any CPU
+		{2A09287D-C007-4F91-8298-315083C9B374}.Release|x86.ActiveCfg = Release|Any CPU
 		{C3D4E5F6-A7B8-9012-CDEF-123456789012}.Release|x86.Build.0 = Release|Any CPU
+		{2A09287D-C007-4F91-8298-315083C9B374}.Release|x86.Build.0 = Release|Any CPU
 		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Debug|x64.ActiveCfg = Debug|Any CPU
@@ -156,18 +168,6 @@ Global
 		{8AB77798-F91B-41C0-89CA-C210E57EABB1}.Release|Any CPU.Deploy.0 = Release|Any CPU
 		{8AB77798-F91B-41C0-89CA-C210E57EABB1}.Release|x64.ActiveCfg = Release|x64
 		{8AB77798-F91B-41C0-89CA-C210E57EABB1}.Release|x86.ActiveCfg = Release|x86
-		{8FC2AB97-0F7E-4D72-B24F-CDB404999EDF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{8FC2AB97-0F7E-4D72-B24F-CDB404999EDF}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{8FC2AB97-0F7E-4D72-B24F-CDB404999EDF}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{8FC2AB97-0F7E-4D72-B24F-CDB404999EDF}.Debug|x64.Build.0 = Debug|Any CPU
-		{8FC2AB97-0F7E-4D72-B24F-CDB404999EDF}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{8FC2AB97-0F7E-4D72-B24F-CDB404999EDF}.Debug|x86.Build.0 = Debug|Any CPU
-		{8FC2AB97-0F7E-4D72-B24F-CDB404999EDF}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{8FC2AB97-0F7E-4D72-B24F-CDB404999EDF}.Release|Any CPU.Build.0 = Release|Any CPU
-		{8FC2AB97-0F7E-4D72-B24F-CDB404999EDF}.Release|x64.ActiveCfg = Release|Any CPU
-		{8FC2AB97-0F7E-4D72-B24F-CDB404999EDF}.Release|x64.Build.0 = Release|Any CPU
-		{8FC2AB97-0F7E-4D72-B24F-CDB404999EDF}.Release|x86.ActiveCfg = Release|Any CPU
-		{8FC2AB97-0F7E-4D72-B24F-CDB404999EDF}.Release|x86.Build.0 = Release|Any CPU
 		{137BB082-B3B4-40DB-9F88-59CB58B5ED08}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{137BB082-B3B4-40DB-9F88-59CB58B5ED08}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{137BB082-B3B4-40DB-9F88-59CB58B5ED08}.Debug|x64.ActiveCfg = Debug|Any CPU
@@ -189,11 +189,11 @@ Global
 		{CC37E9CF-B582-4A20-9E39-9CB052C26E53} = {B5C6D7E8-F9A0-1234-EFAB-345678901234}
 		{5616AF35-D0F9-42DD-85D3-2EBF1AB137EA} = {E2F3A4B5-C6D7-8901-BCDE-F12345678912}
 		{C3D4E5F6-A7B8-9012-CDEF-123456789012} = {E2F3A4B5-C6D7-8901-BCDE-F12345678912}
+		{2A09287D-C007-4F91-8298-315083C9B374} = {E2F3A4B5-C6D7-8901-BCDE-F12345678912}
 		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890} = {F3A4B5C6-D7E8-9012-CDEF-123456789123}
 		{B2C3D4E5-F6A7-8901-BCDE-F12345678901} = {F3A4B5C6-D7E8-9012-CDEF-123456789123}
 		{5A41918F-58B4-425F-96F9-D1761DA470C2} = {F3A4B5C6-D7E8-9012-CDEF-123456789123}
 		{8AB77798-F91B-41C0-89CA-C210E57EABB1} = {C6D7E8F9-A0B1-2345-FABC-456789012345}
-		{8FC2AB97-0F7E-4D72-B24F-CDB404999EDF} = {F3A4B5C6-D7E8-9012-CDEF-123456789123}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {F9FF25D6-0F68-436E-A93F-F63E6DE4C54C}

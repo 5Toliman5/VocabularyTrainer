@@ -1,5 +1,5 @@
 using Common.Wrappers;
-using VocabularyTrainer.Domain.Models;
+using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.WinApp.Infrastructure;
 
 namespace VocabularyTrainer.WinApp.Presenter.Main
@@ -30,20 +30,21 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 
 				if (input is null) return;
 
-				var request = new AddDictionaryRequest(_user.Id, input.Name, input.LanguageCode, input.AlgorithmCode);
-				var result = await _dictionaryService.AddAsync(request);
+				var request = new AddDictionaryRequest(input.Name, input.LanguageCode, input.AlgorithmCode, input.Color.ToArgb() & 0xFFFFFF);
+				var result = await _dictionariesClient.AddAsync(request);
 
 				if (!result.Successful)
 				{
 					_view.ShowError(result.ErrorKind == ResultErrorKind.Conflict
 						? Constants.DuplicateDictionaryName
-						: result.ErrorMessage
+						: DisplayError(result)
 					);
 					return;
 				}
 
 				await RefreshDictionariesAsync();
 				_view.ClearMyWordsDictionaryInput();
+				_view.SelectDeck(result.Value.Id);
 			});
 		}
 
@@ -63,19 +64,21 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 
 				var algorithmCode = ResolveAlgorithmCodeForUpdate(dictionaryId.Value);
 
-				var request = new UpdateDictionaryRequest(dictionaryId.Value, _user.Id, name, _view.InputLanguageCode, algorithmCode);
-				var result = await _dictionaryService.UpdateAsync(request);
+				var request = new UpdateDictionaryRequest(dictionaryId.Value, name, _view.InputLanguageCode, algorithmCode, _view.SelectedDictionaryColorRgb);
+				var result = await _dictionariesClient.UpdateAsync(request);
 
 				if (!result.Successful)
 				{
 					_view.ShowError(result.ErrorKind == ResultErrorKind.Conflict
 						? Constants.DuplicateDictionaryName
-						: result.ErrorMessage
+						: DisplayError(result)
 					);
 					return;
 				}
 
+				_wordTrainerService.ResetWords();
 				await RefreshDictionariesAsync();
+				_view.CloseDeckSettings();
 			});
 		}
 
@@ -101,10 +104,17 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 					if (!_view.Confirm(confirmation)) return;
 				}
 
-				await _dictionaryService.DeleteAsync(dictionaryId.Value, _user.Id);
+				var deletion = await _dictionariesClient.DeleteAsync(dictionaryId.Value);
+
+				if (!deletion.Successful)
+				{
+					_view.ShowError(DisplayError(deletion));
+					return;
+				}
 
 				await RefreshDictionariesAsync();
 				_view.ClearMyWordsDictionaryInput();
+				_view.CloseDeckSettings();
 
 				// SetScope is a no-op when the scope is already All, so the deleted dictionary's words must be dropped explicitly.
 				_wordTrainerService.SetScope(DictionaryScope.All);

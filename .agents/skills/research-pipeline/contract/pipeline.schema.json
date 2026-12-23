@@ -1,0 +1,303 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "research-pipeline/1",
+  "title": "research-pipeline content contract",
+  "description": "Structured research content used by scripts/pipeline.mjs to generate an HTML page. Each i18n string is Russian by default, or an object with ru and en values. English can also be added using a separate overlay; see SKILL.md.",
+  "type": "object",
+  "required": ["schema", "meta", "phases"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "research-pipeline/1" },
+
+    "meta": {
+      "type": "object",
+      "required": ["title"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "$ref": "#/$defs/i18n", "description": "Descriptive page title, e.g. 'Тренировка слов'." },
+        "subtitle": { "$ref": "#/$defs/i18n", "description": "A few words next to the title, e.g. 'how it works now'." },
+        "generated": { "type": "string", "description": "Date of the research, YYYY-MM-DD." },
+        "default_lang": { "enum": ["ru", "en"], "description": "Language shown first. Default ru." }
+      }
+    },
+
+    "intro": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Top of the page: the answer in one paragraph, then how to read it.",
+      "properties": {
+        "summary": { "$ref": "#/$defs/i18n" },
+        "points": { "type": "array", "items": { "$ref": "#/$defs/i18n" }, "description": "Optional short extra paragraphs (how to read the page, legend)." }
+      }
+    },
+
+    "layers": {
+      "type": "array",
+      "description": "WHO / WHERE the code runs (UI, Backend, DB trigger, external service...). Shown as small badges on a step. Not the same as `stores`.",
+      "items": {
+        "type": "object", "required": ["id", "label", "tone"], "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "label": { "$ref": "#/$defs/i18n" },
+          "tone": { "$ref": "#/$defs/tone" }
+        }
+      }
+    },
+
+    "stores": {
+      "type": "array",
+      "description": "WHERE DATA LIVES: every database / vault / external service / telemetry store the flow reads or writes. A step lists which of them it touches and how. The page builds the 'which store takes part in which phase' matrix and the store filter from this.",
+      "items": {
+        "type": "object", "required": ["id", "label", "kind"], "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "label": { "$ref": "#/$defs/i18n", "description": "Short: 'Postgres', 'Vault', 'Ultravox'." },
+          "kind": { "enum": ["database", "vault", "external", "telemetry", "cache", "queue", "file"] },
+          "engine": { "type": "string", "description": "Product / schema, e.g. 'PostgreSQL (Supabase), schema public'." },
+          "description": { "$ref": "#/$defs/i18n", "description": "What this store holds for THIS flow and who may access it." },
+          "tone": { "$ref": "#/$defs/tone", "description": "Optional colour override. Default comes from `kind`." }
+        }
+      }
+    },
+
+    "tables": {
+      "type": "array",
+      "description": "Tables / collections / keys inside the stores. Powers the table filter and the auto-generated data map (with 'used in steps' computed from the steps).",
+      "items": {
+        "type": "object", "required": ["store", "name", "purpose"], "additionalProperties": false,
+        "properties": {
+          "store": { "$ref": "#/$defs/id", "description": "Id from `stores`." },
+          "name": { "type": "string", "minLength": 1, "description": "Exactly as the steps spell it in `stores[].tables`." },
+          "purpose": { "$ref": "#/$defs/i18n", "description": "What is in there (key columns, what matters for this flow)." },
+          "writers": { "$ref": "#/$defs/i18n", "description": "Who writes it and when (step numbers are fine)." }
+        }
+      }
+    },
+
+    "tracks": {
+      "type": "array",
+      "description": "Optional branches of the flow (e.g. 'regular' vs 'master'). A step with `track` belongs to one branch; a step without `track` belongs to all. Adds a branch switch to the header.",
+      "items": {
+        "type": "object", "required": ["id", "label"], "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "label": { "$ref": "#/$defs/i18n" },
+          "tone": { "$ref": "#/$defs/tone" }
+        }
+      }
+    },
+
+    "issues": {
+      "type": "array",
+      "description": "Problems / open decisions found in the flow (a bug, a risk). Steps point to them with `issues`; the page marks those steps and renders a section with the options and which steps each option touches.",
+      "items": {
+        "type": "object", "required": ["id", "label", "title"], "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "label": { "$ref": "#/$defs/i18n", "description": "Short badge text, e.g. 'Validation'." },
+          "title": { "$ref": "#/$defs/i18n" },
+          "scenario": { "$ref": "#/$defs/i18n", "description": "How the problem happens, as a chain of steps (mention step numbers)." },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object", "required": ["title"], "additionalProperties": false,
+              "properties": {
+                "title": { "$ref": "#/$defs/i18n" },
+                "touches": { "type": "array", "items": { "type": "string" }, "description": "Step ids this option changes." },
+                "needs_decision": { "type": "boolean", "description": "true when it changes a rule (security, product) and someone must decide." },
+                "note": { "$ref": "#/$defs/i18n", "description": "Risk or comment." }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "phases": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The pipeline, in the order things happen. A phase is a stage (catalog setup, install, backend call, runtime...). Each phase has steps.",
+      "items": {
+        "type": "object", "required": ["id", "title", "steps"], "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "title": { "$ref": "#/$defs/i18n" },
+          "actor": { "$ref": "#/$defs/i18n", "description": "Who acts / where: 'org admin · Install page'." },
+          "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } }
+        }
+      }
+    },
+
+    "comparisons": {
+      "type": "array",
+      "description": "Side-by-side tables (e.g. 'regular vs master'). Mark the column to emphasise with accent.",
+      "items": {
+        "type": "object", "required": ["id", "title", "columns", "rows"], "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "title": { "$ref": "#/$defs/i18n" },
+          "columns": {
+            "type": "array", "minItems": 2,
+            "items": {
+              "type": "object", "required": ["label"], "additionalProperties": false,
+              "properties": { "label": { "$ref": "#/$defs/i18n" }, "accent": { "type": "boolean" } }
+            },
+            "description": "The compared things (the row-label column is implicit and has no header)."
+          },
+          "rows": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/i18n" },
+              "description": "[row label, cell for column 1, cell for column 2, ...]: length = columns + 1."
+            }
+          }
+        }
+      }
+    },
+
+    "caveats": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/i18n" },
+      "description": "What was NOT verified or not read. Required in spirit: a research page that hides its gaps is wrong."
+    },
+
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["path"], "additionalProperties": false,
+        "properties": { "path": { "type": "string" }, "note": { "$ref": "#/$defs/i18n" } }
+      },
+      "description": "Files and documentation the research is based on. Add the branch or commit in a note when useful."
+    }
+  },
+
+  "$defs": {
+    "i18n": {
+      "x-i18n": true,
+      "description": "Plain string = Russian. Object = {ru, en}. Inline markup: `code`, **bold**, [text](https://url).",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object", "required": ["ru"], "additionalProperties": false,
+          "properties": { "ru": { "type": "string", "minLength": 1 }, "en": { "type": "string", "minLength": 1 } }
+        }
+      ]
+    },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "description": "Letters, digits, . _ -  (no spaces). Unique inside its list." },
+    "tone": { "enum": ["blue", "violet", "green", "amber", "teal", "red", "gray"] },
+
+    "step": {
+      "type": "object", "required": ["id", "title", "summary"], "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "description": "Unique across the whole page. Number them by phase: '3.3', '1.A'." },
+        "title": { "$ref": "#/$defs/i18n" },
+        "summary": { "$ref": "#/$defs/i18n", "description": "ONE line shown while collapsed. Say what the step does, not what it is called." },
+        "layers": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "Ids from `layers`." },
+        "track": { "$ref": "#/$defs/id", "description": "Id from `tracks`; omit for 'all branches'." },
+        "stores": {
+          "type": "array",
+          "description": "Every data store this step touches, with tables and how. Do not skip reads: a read of a table is what explains a failure later.",
+          "items": {
+            "type": "object", "required": ["store", "access"], "additionalProperties": false,
+            "properties": {
+              "store": { "$ref": "#/$defs/id", "description": "Id from `stores`." },
+              "tables": { "type": "array", "items": { "type": "string" }, "description": "Names as in `tables[].name`." },
+              "access": { "enum": ["read", "write", "update", "delete", "call"], "description": "write = create/insert; update = change existing; call = invoke an external service." },
+              "note": { "$ref": "#/$defs/i18n", "description": "Which columns / what exactly. Short." }
+            }
+          }
+        },
+        "issues": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "Ids from `issues` that happen at / because of this step." },
+        "blocks": { "type": "array", "items": { "$ref": "#/$defs/block" }, "description": "The body shown when the step is expanded." },
+        "where": {
+          "type": "array",
+          "description": "Code / doc locations that prove the step.",
+          "items": {
+            "type": "object", "required": ["path"], "additionalProperties": false,
+            "properties": {
+              "path": { "type": "string", "minLength": 1 },
+              "symbol": { "type": "string" },
+              "lines": { "type": "string", "description": "e.g. '156-189'" },
+              "note": { "$ref": "#/$defs/i18n" }
+            }
+          }
+        }
+      }
+    },
+
+    "block": {
+      "x-discriminator": "type",
+      "oneOf": [
+        { "$ref": "#/$defs/blockText" },
+        { "$ref": "#/$defs/blockHeading" },
+        { "$ref": "#/$defs/blockList" },
+        { "$ref": "#/$defs/blockCode" },
+        { "$ref": "#/$defs/blockCallout" },
+        { "$ref": "#/$defs/blockCompare" },
+        { "$ref": "#/$defs/blockTable" }
+      ]
+    },
+    "blockText": {
+      "type": "object", "required": ["type", "text"], "additionalProperties": false,
+      "properties": { "type": { "const": "text" }, "text": { "$ref": "#/$defs/i18n" } }
+    },
+    "blockHeading": {
+      "type": "object", "required": ["type", "text"], "additionalProperties": false,
+      "properties": { "type": { "const": "heading" }, "text": { "$ref": "#/$defs/i18n" } }
+    },
+    "blockList": {
+      "type": "object", "required": ["type", "items"], "additionalProperties": false,
+      "properties": {
+        "type": { "const": "list" },
+        "ordered": { "type": "boolean" },
+        "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/i18n" } }
+      }
+    },
+    "blockCode": {
+      "type": "object", "required": ["type", "text"], "additionalProperties": false,
+      "properties": {
+        "type": { "const": "code" },
+        "text": { "type": "string", "minLength": 1, "description": "Verbatim code / payload / SQL. NOT translated: keep identifiers and comments you want kept in English. Short excerpts only." },
+        "lang": { "type": "string" },
+        "caption": { "$ref": "#/$defs/i18n" }
+      }
+    },
+    "blockCallout": {
+      "type": "object", "required": ["type", "tone", "text"], "additionalProperties": false,
+      "properties": {
+        "type": { "const": "callout" },
+        "tone": { "enum": ["note", "warn", "ok"], "description": "warn = problem (red); note = caveat / design rationale; ok = confirmed good." },
+        "title": { "$ref": "#/$defs/i18n" },
+        "text": { "$ref": "#/$defs/i18n" },
+        "hint": { "$ref": "#/$defs/i18n", "description": "Muted second line (e.g. which fix option addresses it)." }
+      }
+    },
+    "blockCompare": {
+      "type": "object", "required": ["type", "columns"], "additionalProperties": false,
+      "properties": {
+        "type": { "const": "compare" },
+        "title": { "$ref": "#/$defs/i18n" },
+        "columns": {
+          "type": "array", "minItems": 2, "maxItems": 3,
+          "items": {
+            "type": "object", "required": ["label", "items"], "additionalProperties": false,
+            "properties": {
+              "label": { "$ref": "#/$defs/i18n" },
+              "accent": { "type": "boolean" },
+              "items": { "type": "array", "items": { "$ref": "#/$defs/i18n" } }
+            }
+          }
+        }
+      }
+    },
+    "blockTable": {
+      "type": "object", "required": ["type", "columns", "rows"], "additionalProperties": false,
+      "properties": {
+        "type": { "const": "table" },
+        "title": { "$ref": "#/$defs/i18n" },
+        "columns": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/i18n" } },
+        "rows": { "type": "array", "minItems": 1, "items": { "type": "array", "items": { "$ref": "#/$defs/i18n" } } }
+      }
+    }
+  }
+}

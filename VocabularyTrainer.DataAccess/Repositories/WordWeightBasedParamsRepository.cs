@@ -1,16 +1,12 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using VocabularyTrainer.DataAccess;
 using VocabularyTrainer.Domain.Entities;
 using VocabularyTrainer.Domain.Exceptions;
 using VocabularyTrainer.Domain.Repositories;
 
 namespace VocabularyTrainer.DataAccess.Repositories
 {
-	public class WordWeightBasedParamsRepository(
-		IVocabularyTrainerDbContext dbContext,
-		IServiceScopeFactory serviceScopeFactory)
+	public class WordWeightBasedParamsRepository(IVocabularyTrainerDbContext dbContext)
 		: IWordWeightBasedParamsRepository
 	{
 		public async Task<List<(int WordId, int? Weight)>> GetCandidatePoolAsync(int userId, int? dictionaryId)
@@ -66,21 +62,11 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					return;
 				}
 
-				try
-				{
-					dbContext.WordWeightBasedParams.Add(new WordWeightBasedParams { WordId = wordId, Weight = weight });
-					await dbContext.SaveChangesAsync();
-				}
-				catch (DbUpdateException ex) when (SqlServerDbErrors.IsUniqueViolation(ex))
-				{
-					await using var retryScope = serviceScopeFactory.CreateAsyncScope();
-					var retryDbContext = retryScope.ServiceProvider.GetRequiredService<IVocabularyTrainerDbContext>();
-					await retryDbContext.WordWeightBasedParams
-						.Where(p => p.WordId == wordId)
-						.ExecuteUpdateAsync(s => s.SetProperty(p => p.Weight, weight));
-				}
+				dbContext.WordWeightBasedParams.Add(new WordWeightBasedParams { WordId = wordId, Weight = weight });
+
+				await dbContext.SaveChangesAsync();
 			}
-			catch (SqlException ex)
+			catch (Exception ex) when (ex is SqlException or DbUpdateException)
 			{
 				throw new DatabaseException("Failed to upsert weight-based params.", ex);
 			}

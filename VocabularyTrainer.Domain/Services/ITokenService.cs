@@ -5,6 +5,6 @@ namespace VocabularyTrainer.Domain.Services
 {
 	public interface ITokenService
 	{
-		AccessToken CreateAccessToken(UserModel user);
+		AccessToken CreateAccessToken(UserModel user, int sessionId);
 	}
 }

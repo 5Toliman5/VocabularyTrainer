@@ -40,13 +40,12 @@ namespace VocabularyTrainer.Domain.Models.Auth
 		ClientInfo Client
 	);
 
-	// CurrentRefreshToken identifies the caller's own session, which stays signed in; all other sessions are revoked.
 	public record ChangePasswordRequest
 	(
 		int UserId,
 		string? CurrentPassword,
 		string NewPassword,
-		string? CurrentRefreshToken
+		int SessionId
 	);
 
 	public record LinkIdentityRequest

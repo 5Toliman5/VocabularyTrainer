@@ -14,6 +14,8 @@ namespace VocabularyTrainer.Domain.Entities
 		[MaxLength(10)]
 		public string? LanguageCode { get; set; }
 
+		public int? ColorRgb { get; set; }
+
 		[Required]
 		public int AlgorithmId { get; set; }
 

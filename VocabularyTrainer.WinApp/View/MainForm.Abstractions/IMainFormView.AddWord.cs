@@ -1,4 +1,4 @@
-using VocabularyTrainer.Domain.Models;
+using VocabularyTrainer.Client.Core.Models;
 
 namespace VocabularyTrainer.WinApp.View
 {
@@ -11,7 +11,7 @@ namespace VocabularyTrainer.WinApp.View
 		int? SelectedAddingDictionaryId { get; }
 
 		bool ValidateAddWordInput();
-		void ClearAddWordInput();
+		Task ClearAddWordInputAsync();
 		void ShowAddingDictionaryError(string message);
 	}
 }

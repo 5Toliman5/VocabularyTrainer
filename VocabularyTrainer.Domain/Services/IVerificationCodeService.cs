@@ -8,8 +8,8 @@ namespace VocabularyTrainer.Domain.Services
 		bool IsChannelSupported(string channel);
 
 		// Target must already be normalized for the channel.
-		Task<Result> SendAsync(string channel, string target, VerificationPurpose purpose);
+		Task<Result> SendAsync(string channel, string target, VerificationPurpose purpose, int? userId = null);
 
-		Task<Result> VerifyAsync(string channel, string target, VerificationPurpose purpose, string code);
+		Task<Result> VerifyAsync(string channel, string target, VerificationPurpose purpose, string code, int? userId = null);
 	}
 }

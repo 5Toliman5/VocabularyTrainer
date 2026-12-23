@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
-using VocabularyTrainer.WinApp.ApiClient.Auth;
+using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.WinApp.Infrastructure.AppStart;
 using VocabularyTrainer.WinApp.Presenter.Login;
 using VocabularyTrainer.WinApp.Presenter.Main;
@@ -16,14 +16,15 @@ namespace VocabularyTrainer.WinApp
 			Application.ThreadException += Application_ThreadException;
 			AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
 
-			Application.EnableVisualStyles();
-			Application.SetCompatibleTextRenderingDefault(false);
 			ApplicationConfiguration.Initialize();
+			Application.SetColorMode(View.UiTheme.Theme == View.AppTheme.Daylight ? SystemColorMode.Classic : SystemColorMode.Dark);
 
 			try
 			{
 				var services = DependencyResolver.ConstructServices();
-				using var serviceProvider = services.BuildServiceProvider();
+				using var root = services.BuildServiceProvider(validateScopes: true);
+				using var session = root.CreateScope();
+				var serviceProvider = session.ServiceProvider;
 
 				if (!SignIn(serviceProvider)) return;
 
@@ -54,9 +55,22 @@ namespace VocabularyTrainer.WinApp
 			var accountClient = serviceProvider.GetRequiredService<IAccountClient>();
 
 			// Task.Run: no UI SynchronizationContext to deadlock on before the message loop starts.
-			var restored = Task.Run(accountClient.TryRestoreSessionAsync).GetAwaiter().GetResult();
+			while (true)
+			{
+				var restored = Task.Run(accountClient.TryRestoreSessionAsync).GetAwaiter().GetResult();
 
-			if (restored) return true;
+				if (restored) return true;
+				if (!accountClient.RestoreUnavailable) break;
+
+				var choice = MessageBox.Show(
+					Infrastructure.Constants.RetryRestore,
+					Infrastructure.Constants.InfoCaption,
+					MessageBoxButtons.RetryCancel,
+					MessageBoxIcon.Warning
+				);
+
+				if (choice == DialogResult.Cancel) break;
+			}
 
 			return serviceProvider.GetRequiredService<LoginFormPresenter>().ShowModal(null);
 		}

@@ -6,6 +6,7 @@ namespace VocabularyTrainer.Domain.Models
 		int UserId,
 		string Name,
 		string? LanguageCode,
-		string AlgorithmCode
+		string AlgorithmCode,
+		int? ColorRgb = null
 	);
 }

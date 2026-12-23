@@ -16,6 +16,7 @@ namespace VocabularyTrainer.DataAccess
 		public DbSet<WordTranslation> WordTranslations => Set<WordTranslation>();
 		public DbSet<WordWeightBasedParams> WordWeightBasedParams => Set<WordWeightBasedParams>();
 		public DbSet<WordSm2Params> WordSm2Params => Set<WordSm2Params>();
+		public DbSet<TrainingReview> TrainingReviews => Set<TrainingReview>();
 
 		public VocabularyTrainerDbContext(DbContextOptions<VocabularyTrainerDbContext> options) : base(options)
 		{
@@ -33,6 +34,7 @@ namespace VocabularyTrainer.DataAccess
 			modelBuilder.ApplyConfiguration(new WordTranslationConfiguration());
 			modelBuilder.ApplyConfiguration(new WordWeightBasedParamsConfiguration());
 			modelBuilder.ApplyConfiguration(new WordSm2ParamsConfiguration());
+			modelBuilder.ApplyConfiguration(new TrainingReviewConfiguration());
 		}
 	}
 }

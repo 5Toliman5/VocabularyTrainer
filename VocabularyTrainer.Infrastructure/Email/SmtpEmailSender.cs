@@ -29,7 +29,7 @@ namespace VocabularyTrainer.Infrastructure.Email
 			await client.SendAsync(new SendRequest(mime), cancellationToken);
 			await client.DisconnectAsync(quit: true, cancellationToken);
 
-			logger.LogInformation("Email '{Subject}' sent via {Host}:{Port}", message.Subject, _options.Host, _options.Port);
+			logger.LogInformation("Email delivered via {Host}:{Port}", _options.Host, _options.Port);
 		}
 
 		private MimeMessage BuildMimeMessage(EmailMessage message)

@@ -1,7 +1,7 @@
 using Common.Wrappers;
 using Microsoft.Extensions.Logging;
-using VocabularyTrainer.WinApp.ApiClient;
-using VocabularyTrainer.WinApp.ApiClient.Auth;
+using VocabularyTrainer.ApiClient;
+using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.WinApp.Infrastructure;
 using VocabularyTrainer.WinApp.View;
 
@@ -98,6 +98,12 @@ namespace VocabularyTrainer.WinApp.Presenter.Login
 				if (IsAnyEmpty(view.ResetEmail, view.ResetCode, view.ResetNewPassword))
 				{
 					view.ShowError(Constants.ResetFieldsRequired);
+					return;
+				}
+
+				if (view.ResetNewPassword != view.ResetConfirmation)
+				{
+					view.ShowError(Constants.PasswordsDoNotMatch);
 					return;
 				}
 

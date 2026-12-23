@@ -5,6 +5,8 @@ CREATE TABLE [dbo].[Dictionaries]
 	[Name]         [nvarchar](50) NOT NULL,
 	[LanguageCode] [nvarchar](10) NULL,
 	[AlgorithmId]  [int] NOT NULL FOREIGN KEY REFERENCES Algorithms(ID),
+	[ColorRgb]     [int] NULL,
+	CONSTRAINT [CK_Dictionaries_ColorRgb] CHECK ([ColorRgb] IS NULL OR [ColorRgb] BETWEEN 0 AND 16777215),
 	CONSTRAINT [UQ_Dictionaries_UserId_Name] UNIQUE ([UserId], [Name])
 )
 GO

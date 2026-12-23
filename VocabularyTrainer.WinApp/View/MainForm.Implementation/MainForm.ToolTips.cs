@@ -1,3 +1,5 @@
+using VocabularyTrainer.WinApp.View;
+
 namespace VocabularyTrainer.WinApp
 {
 	public partial class MainForm
@@ -14,43 +16,36 @@ namespace VocabularyTrainer.WinApp
 		private void InitializeToolTips()
 		{
 			components.Add(_toolTip);
-
-			// Train yourself
-			_toolTip.SetToolTip(DictionaryTrainingComboBox, "Which dictionary to train. \"All dictionaries\" mixes words from every dictionary.");
-			_toolTip.SetToolTip(DisplayWordTextBox, "The word to recall. Try to remember its translation before revealing it.");
-			_toolTip.SetToolTip(DisplayTranslationTextBox, "The translation appears here after you click \"Translation\".");
-			_toolTip.SetToolTip(ShowTranslationButton, "Reveal the translation. The word counts as forgotten and will be shown more often.");
-			_toolTip.SetToolTip(ShowNextButton, "Without revealing: you remembered the word, it will be shown less often. After revealing: go to the next word.");
-			_toolTip.SetToolTip(DeleteWordButton, "Delete the current word from its dictionary for good.");
+			UiTheme.StyleToolTip(_toolTip);
 
 			// Add new words
-			_toolTip.SetToolTip(DictionaryAddingComboBox, "Dictionary the new word will be added to.");
-			_toolTip.SetToolTip(InputWordTextBox, "The word or phrase you want to learn, in the dictionary's language.");
-			_toolTip.SetToolTip(TranslationsPanel, "Translations and hints. The first \"Translation\" row is the one shown during training.");
+			_toolTip.SetToolTip(DictionaryAddingComboBox, "Deck the new word will be added to.");
+			_toolTip.SetToolTip(InputWordTextBox, "The word or phrase you want to learn, in the deck's language.");
+			_toolTip.SetToolTip(TranslationsPanel, "Training shows all entries. The first translation appears in My words.");
 			_toolTip.SetToolTip(AddMoreInfoButton, "Add another row: one more translation, an explanation or a mnemonic.");
 			_toolTip.SetToolTip(PinTranslationsButton, "Keep the extra rows after adding a word, so the next word starts with the same row layout.");
-			_toolTip.SetToolTip(AddDataButton, "Save the word with its translations to the selected dictionary.");
+			_toolTip.SetToolTip(AddDataButton, "Save the word with its translations to the selected deck.");
 
-			// My dictionaries
-			_toolTip.SetToolTip(DictionariesListBox, "Your dictionaries. Select one to edit or delete it.");
-			_toolTip.SetToolTip(DictionaryNameInputTextBox, "Name of the selected dictionary; must be unique among your dictionaries.");
-			_toolTip.SetToolTip(LanguageComboBox, "Language of the words in this dictionary.");
+			// My decks
+			_toolTip.SetToolTip(DictionariesListBox, "Your decks. Select one to edit or delete it.");
+			_toolTip.SetToolTip(DictionaryNameInputTextBox, "Name of the selected deck; must be unique among your decks.");
+			_toolTip.SetToolTip(LanguageComboBox, "Language of the words in this deck.");
 			_toolTip.SetToolTip(MyDictionariesAlgorithmComboBox, "How words are picked for training. Switching keeps the progress of the other algorithm.");
-			_toolTip.SetToolTip(AddDictionaryButton, "Create a new dictionary.");
-			_toolTip.SetToolTip(UpdateDictionaryButton, "Save name, language and algorithm of the selected dictionary.");
-			_toolTip.SetToolTip(DeleteDictionaryButton, "Delete the selected dictionary together with all its words and their training progress. Your last dictionary cannot be deleted.");
+			_toolTip.SetToolTip(AddDictionaryButton, "Create a new deck.");
+			_toolTip.SetToolTip(UpdateDictionaryButton, "Save name, language and algorithm of the selected deck.");
+			_toolTip.SetToolTip(DeleteDictionaryButton, "Delete the selected deck together with all its words and their training progress. Your last deck cannot be deleted.");
 
 			// My words
-			_toolTip.SetToolTip(MyWordsDictionaryCombo, "Show words from this dictionary only.");
+			_toolTip.SetToolTip(MyWordsDictionaryCombo, "Show words from this deck only.");
 			_toolTip.SetToolTip(MyWordsLanguageCombo, "Show words in this language only.");
-			_toolTip.SetToolTip(MyWordsSearchBox, "Search in words and translations.");
+			_toolTip.SetToolTip(MyWordsSearchBox, "Search in words and translations. Press Enter to apply filters.");
 			_toolTip.SetToolTip(MyWordsDateFromPicker, "Show words added on or after this date.");
 			_toolTip.SetToolTip(MyWordsDateToPicker, "Show words added on or before this date.");
+			_toolTip.SetToolTip(_myWordsQuickDates, "Choose a date range, then select Search to apply it.");
 			_toolTip.SetToolTip(MyWordsApplyButton, "Apply the filters above.");
 			_toolTip.SetToolTip(MyWordsResetButton, "Clear all filters and sorting.");
-			_toolTip.SetToolTip(MyWordsGrid, "Click a column header to sort by it; click again to reverse the order.");
-			_toolTip.SetToolTip(MyWordsPrevButton, "Previous page.");
-			_toolTip.SetToolTip(MyWordsNextButton, "Next page.");
+			_toolTip.SetToolTip(MyWordsGrid, "Scroll to load more. Double-click a word to edit it; click a column header to sort.");
+			_toolTip.SetToolTip(_loadMoreWordsButton, "Load more words without changing the current selection.");
 			_toolTip.SetToolTip(MyWordsDeleteButton, "Delete the selected word for good.");
 		}
 	}

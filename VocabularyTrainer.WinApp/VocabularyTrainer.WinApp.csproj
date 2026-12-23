@@ -4,6 +4,7 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <StartupObject></StartupObject>
@@ -11,6 +12,7 @@
 
   <ItemGroup>
     <Content Include="icon.ico" />
+    <EmbeddedResource Include="Assets\Decks\paper.png;Assets\Decks\deck.png;Assets\Decks\pen.png" />
     <Content Include="appsettings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -27,9 +29,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Common\Common.csproj" />
-    <ProjectReference Include="..\VocabularyTrainer.WinApp.ApiClient\VocabularyTrainer.WinApp.ApiClient.csproj" />
-    <ProjectReference Include="..\VocabularyTrainer.BusinessLogic\VocabularyTrainer.BusinessLogic.csproj" />
-    <ProjectReference Include="..\VocabularyTrainer.Domain\VocabularyTrainer.Domain.csproj" />
+    <ProjectReference Include="..\VocabularyTrainer.ApiClient\VocabularyTrainer.ApiClient.csproj" />
+    <ProjectReference Include="..\VocabularyTrainer.Client.Core\VocabularyTrainer.Client.Core.csproj" />
   </ItemGroup>
 
 </Project>

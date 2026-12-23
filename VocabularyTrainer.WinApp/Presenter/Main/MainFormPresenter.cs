@@ -1,9 +1,9 @@
+using Common.Wrappers;
 using Microsoft.Extensions.Logging;
-using VocabularyTrainer.Domain.Exceptions;
-using VocabularyTrainer.Domain.Models;
-using VocabularyTrainer.Domain.Services;
-using VocabularyTrainer.WinApp.ApiClient;
-using VocabularyTrainer.WinApp.ApiClient.Auth;
+using VocabularyTrainer.Client.Core.Models;
+using VocabularyTrainer.Client.Core.Services;
+using VocabularyTrainer.ApiClient;
+using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.WinApp.Infrastructure;
 using VocabularyTrainer.WinApp.Presenter.AddDictionary;
 using VocabularyTrainer.WinApp.View;
@@ -16,8 +16,8 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 		private readonly IAccountClient _accountClient;
 		private readonly IAccountSettingsClient _accountSettingsClient;
 		private readonly IWordTrainerService _wordTrainerService;
-		private readonly IDictionaryService _dictionaryService;
-		private readonly IWordService _wordService;
+		private readonly IDictionariesClient _dictionariesClient;
+		private readonly IWordsClient _wordsClient;
 		private readonly IAlgorithmCatalog _algorithmCatalog;
 		private readonly ILogger<MainFormPresenter> _logger;
 		private readonly AddDictionaryFormPresenter _addDictionaryFormPresenter;
@@ -32,8 +32,8 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 			IAccountClient accountClient,
 			IAccountSettingsClient accountSettingsClient,
 			IWordTrainerService wordTrainerService,
-			IDictionaryService dictionaryService,
-			IWordService wordService,
+			IDictionariesClient dictionariesClient,
+			IWordsClient wordsClient,
 			IAlgorithmCatalog algorithmCatalog,
 			AddDictionaryFormPresenter addDictionaryFormPresenter,
 			ILogger<MainFormPresenter> logger)
@@ -42,16 +42,15 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 			_accountClient = accountClient;
 			_accountSettingsClient = accountSettingsClient;
 			_wordTrainerService = wordTrainerService;
-			_dictionaryService = dictionaryService;
-			_wordService = wordService;
+			_dictionariesClient = dictionariesClient;
+			_wordsClient = wordsClient;
 			_algorithmCatalog = algorithmCatalog;
 			_addDictionaryFormPresenter = addDictionaryFormPresenter;
 			_logger = logger;
 
 			// The presenter is only created after the startup sign-in succeeded.
 			_user = accountClient.CurrentUser ?? throw new InvalidOperationException("No user is signed in.");
-			_wordTrainerService.SetUser(_user);
-			_view.SetCurrentUser(_user.DisplayName);
+			_view.SetCurrentUser(_user);
 
 			SubscribeToEvents();
 		}
@@ -59,6 +58,9 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 		public void Dispose()
 		{
 			_view.TrainingPageEntered -= OnTrainingPageEntered;
+			_view.GradeRequested -= OnGradeRequested;
+			_view.DiscardRequested -= OnDiscardRequested;
+			_view.EarlyPracticeRequested -= OnEarlyPracticeRequested;
 			_view.LogoutRequested -= OnLogoutRequested;
 			_view.TrainingDictionaryChanged -= OnTrainingDictionaryChanged;
 			_view.AddWordRequested -= OnAddWordRequested;
@@ -73,9 +75,14 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 			_view.ApplyWordFilterRequested -= OnApplyWordFilterRequested;
 			_view.PreviousWordPageRequested -= OnPreviousWordPageRequested;
 			_view.NextWordPageRequested -= OnNextWordPageRequested;
+			_view.EditWordRequested -= OnEditWordRequested;
 			_view.DeleteMyWordsWordRequested -= OnDeleteMyWordsWordRequested;
 			_view.MyWordsSortChanged -= OnMyWordsSortChanged;
 			_view.ResetWordFilterRequested -= OnResetWordFilterRequested;
+			_view.MyWordsSelectionChanged -= OnMyWordsSelectionChanged;
+			_view.MyWordsPageSizeChanged -= OnMyWordsPageSizeChanged;
+			_view.RetryMyWordsRequested -= OnRetryMyWordsRequested;
+			_view.RemoveMyWordsFilterRequested -= OnRemoveMyWordsFilterRequested;
 			_view.AccountPageEntered -= OnAccountPageEntered;
 			_view.SaveDisplayNameRequested -= OnSaveDisplayNameRequested;
 			_view.ChangePasswordRequested -= OnChangePasswordRequested;
@@ -88,6 +95,9 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 		private void SubscribeToEvents()
 		{
 			_view.TrainingPageEntered += OnTrainingPageEntered;
+			_view.GradeRequested += OnGradeRequested;
+			_view.DiscardRequested += OnDiscardRequested;
+			_view.EarlyPracticeRequested += OnEarlyPracticeRequested;
 			_view.LogoutRequested += OnLogoutRequested;
 			_view.TrainingDictionaryChanged += OnTrainingDictionaryChanged;
 			_view.AddWordRequested += OnAddWordRequested;
@@ -102,9 +112,14 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 			_view.ApplyWordFilterRequested += OnApplyWordFilterRequested;
 			_view.PreviousWordPageRequested += OnPreviousWordPageRequested;
 			_view.NextWordPageRequested += OnNextWordPageRequested;
+			_view.EditWordRequested += OnEditWordRequested;
 			_view.DeleteMyWordsWordRequested += OnDeleteMyWordsWordRequested;
 			_view.MyWordsSortChanged += OnMyWordsSortChanged;
 			_view.ResetWordFilterRequested += OnResetWordFilterRequested;
+			_view.MyWordsSelectionChanged += OnMyWordsSelectionChanged;
+			_view.MyWordsPageSizeChanged += OnMyWordsPageSizeChanged;
+			_view.RetryMyWordsRequested += OnRetryMyWordsRequested;
+			_view.RemoveMyWordsFilterRequested += OnRemoveMyWordsFilterRequested;
 			_view.AccountPageEntered += OnAccountPageEntered;
 			_view.SaveDisplayNameRequested += OnSaveDisplayNameRequested;
 			_view.ChangePasswordRequested += OnChangePasswordRequested;
@@ -120,6 +135,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 			try
 			{
 				_isBusy = true;
+				_view.SetTrainingBusy(true);
 				await action();
 			}
 			catch (SessionExpiredException)
@@ -132,11 +148,6 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 				_logger.LogError(ex, "API request failed");
 				_view.ShowError(Constants.ServerUnavailable);
 			}
-			catch (DatabaseException ex)
-			{
-				_logger.LogError(ex, "Database error");
-				_view.ShowError(Constants.DatabaseError);
-			}
 			catch (Exception ex)
 			{
 				_logger.LogError(ex, "Unexpected error");
@@ -145,7 +156,20 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 			finally
 			{
 				_isBusy = false;
+				_view.SetTrainingBusy(false);
 			}
+		}
+
+		private static string DisplayError(IResult result)
+		{
+			return result.ErrorCode switch
+			{
+				"dictionary.not_found" => Constants.DeckNotFound,
+				"dictionary.already_exists" => Constants.DuplicateDictionaryName,
+				"dictionary.last_remaining" => Constants.CannotDeleteLastDictionary,
+				"training.invalid_grade" => Constants.UnsupportedDeckGrade,
+				_ => result.ErrorMessage
+			};
 		}
 
 		private async void OnLogoutRequested(object? sender, EventArgs e)
@@ -159,7 +183,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 
 		private async Task RefreshDictionariesAsync()
 		{
-			_dictionaries = await _dictionaryService.GetAllAsync(_user.Id);
+			_dictionaries = await _dictionariesClient.GetAllAsync();
 			_view.LoadDictionaries(_dictionaries);
 		}
 

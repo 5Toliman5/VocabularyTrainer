@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Linq;
-using VocabularyTrainer.Domain.Models;
+using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.WinApp.Infrastructure;
 
 namespace VocabularyTrainer.WinApp.View
@@ -10,6 +10,9 @@ namespace VocabularyTrainer.WinApp.View
 		private readonly TextBox _nameTextBox;
 		private readonly ComboBox _languageComboBox;
 		private readonly ComboBox _algorithmComboBox;
+		private readonly Button _colorButton;
+		private Color _dictionaryColor = Color.FromArgb(56, 83, 145);
+		public Color DictionaryColor => _dictionaryColor;
 		private readonly ToolTip _toolTip = new() { AutoPopDelay = 15000, InitialDelay = 500, ShowAlways = true };
 		private CultureInfo[] _neutralCultures = [];
 
@@ -55,88 +58,69 @@ namespace VocabularyTrainer.WinApp.View
 
 		public AddDictionaryForm()
 		{
+			SuspendLayout();
+			AutoScaleDimensions = new SizeF(96, 96);
+			AutoScaleMode = AutoScaleMode.Dpi;
+			UiTheme.StyleForm(this);
+			UiTheme.StyleToolTip(_toolTip);
+
 			Text = Constants.AddDictionaryDialogTitle;
 			FormBorderStyle = FormBorderStyle.FixedDialog;
 			MaximizeBox = false;
 			MinimizeBox = false;
 			StartPosition = FormStartPosition.CenterParent;
-			ClientSize = new Size(420, 220);
+			ClientSize = new Size(480, 330);
+			Padding = new Padding(16);
 
-			var nameLabel = new Label
-			{
-				Text = "Name",
-				Location = new Point(16, 20),
-				AutoSize = true,
-				ForeColor = Color.Black
-			};
-
-			_nameTextBox = new TextBox
-			{
-				Location = new Point(120, 17),
-				Size = new Size(280, 24),
-				MaxLength = 50
-			};
-
-			var languageLabel = new Label
-			{
-				Text = "Language",
-				Location = new Point(16, 60),
-				AutoSize = true,
-				ForeColor = Color.Black
-			};
+			var grid = new DialogGrid();
+			_nameTextBox = new TextBox { MaxLength = 50 };
 
 			_languageComboBox = new ComboBox
 			{
-				Location = new Point(120, 57),
-				Size = new Size(280, 24),
 				AutoCompleteMode = AutoCompleteMode.SuggestAppend,
 				AutoCompleteSource = AutoCompleteSource.ListItems
 			};
 
-			var algorithmLabel = new Label
-			{
-				Text = "Algorithm",
-				Location = new Point(16, 100),
-				AutoSize = true,
-				ForeColor = Color.Black
-			};
+			_algorithmComboBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
 
-			_algorithmComboBox = new ComboBox
-			{
-				Location = new Point(120, 97),
-				Size = new Size(280, 24),
-				DropDownStyle = ComboBoxStyle.DropDownList
-			};
+			grid.AddField(0, "Name", _nameTextBox);
+			grid.AddField(1, "Language", _languageComboBox);
+			grid.AddField(2, "Algorithm", _algorithmComboBox);
+			_colorButton = new DarkButton { Text = "Color: #385391…" };
+			_colorButton.Click += ChooseColor;
+			grid.AddField(3, "Deck color", _colorButton);
 
-			var addButton = new Button
-			{
-				Text = "Add",
-				Size = new Size(100, 34),
-				Location = new Point(100, 165)
-			};
+			var addButton = new DarkButton { Text = "Add", AutoSize = true, Padding = new Padding(14, 4, 14, 4) };
+			var cancelButton = new DarkButton { Text = "Cancel", AutoSize = true, Padding = new Padding(14, 4, 14, 4), DialogResult = DialogResult.Cancel };
+
 			addButton.Click += (_, _) => ConfirmRequested?.Invoke(this, EventArgs.Empty);
+			_toolTip.SetToolTip(cancelButton, "Close without adding a deck.");
 
-			var cancelButton = new Button
-			{
-				Text = "Cancel",
-				Size = new Size(100, 34),
-				Location = new Point(220, 165),
-				DialogResult = DialogResult.Cancel
-			};
+			var actions = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
 
-			Controls.AddRange(new Control[] {
-				nameLabel, _nameTextBox,
-				languageLabel, _languageComboBox,
-				algorithmLabel, _algorithmComboBox,
-				addButton, cancelButton
-			});
+			actions.Controls.AddRange([addButton, cancelButton]);
+			grid.AddAction(4, actions);
+			Controls.Add(grid);
+			UiTheme.StyleControls(this, [addButton]);
+
 			AcceptButton = addButton;
 			CancelButton = cancelButton;
+			ResumeLayout(true);
 
-			_toolTip.SetToolTip(_nameTextBox, "Name of the new dictionary, e.g. \"English B2\". Must be unique among your dictionaries.");
+			_toolTip.SetToolTip(_nameTextBox, "Name of the new deck, e.g. \"English B2\". Must be unique among your decks.");
 			_toolTip.SetToolTip(_languageComboBox, "Language of the words you will add. Start typing to find it.");
+			_toolTip.SetToolTip(_colorButton, "Choose the color for this deck on this computer.");
 			_toolTip.SetToolTip(_algorithmComboBox, "How words are picked for training. Weight-based: words you forget come back more often. SM-2: spaced repetition by due dates.");
-			_toolTip.SetToolTip(addButton, "Create the dictionary.");
+			_toolTip.SetToolTip(addButton, "Create the deck.");
+		}
+
+		private void ChooseColor(object sender, EventArgs args)
+		{
+			using var dialog = new ColorDialog { Color = _dictionaryColor, FullOpen = true };
+			if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+			_dictionaryColor = dialog.Color;
+			_colorButton.Text = $"Color: #{_dictionaryColor.R:X2}{_dictionaryColor.G:X2}{_dictionaryColor.B:X2}";
 		}
 
 		protected override void Dispose(bool disposing)

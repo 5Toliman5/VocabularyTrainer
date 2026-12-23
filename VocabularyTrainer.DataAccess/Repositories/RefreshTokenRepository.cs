@@ -49,38 +49,50 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 		}
 
-		public async Task<bool> RotateAsync(int oldTokenId, NewRefreshToken replacement)
+		public async Task<bool> IsActiveAsync(int userId, int sessionId)
 		{
-			int revoked;
-
 			try
 			{
-				// Compare-and-swap on RevokedAt: of two parallel refreshes with the same token only one wins.
-				revoked = await dbContext.RefreshTokens
-					.Where(t => t.Id == oldTokenId && t.RevokedAt == null)
-					.ExecuteUpdateAsync(setters => setters.SetProperty(t => t.RevokedAt, DateTime.UtcNow));
+				var now = DateTime.UtcNow;
+
+				return await dbContext.RefreshTokens
+					.Where(token => token.Id == sessionId && token.UserId == userId)
+					.AnyAsync(token => token.RevokedAt == null && token.ExpiresAt > now && !token.User.IsBlocked);
 			}
 			catch (SqlException ex)
 			{
-				throw new DatabaseException("Failed to rotate refresh token in the database.", ex);
+				throw new DatabaseException("Failed to check session.", ex);
 			}
+		}
 
-			if (revoked == 0) return false;
-
-			var newTokenId = await AddAsync(replacement);
-
+		public async Task<int?> RotateAsync(int oldTokenId, NewRefreshToken replacement)
+		{
 			try
 			{
+				await using var transaction = await dbContext.Database.BeginTransactionAsync();
+				var now = DateTime.UtcNow;
+
+				var revoked = await dbContext.RefreshTokens
+					.Where(t => t.Id == oldTokenId && t.UserId == replacement.UserId)
+					.Where(t => t.RevokedAt == null && t.ExpiresAt > now)
+					.ExecuteUpdateAsync(setters => setters.SetProperty(t => t.RevokedAt, now));
+
+				if (revoked == 0) return null;
+
+				var newTokenId = await AddAsync(replacement);
+
 				await dbContext.RefreshTokens
 					.Where(t => t.Id == oldTokenId)
 					.ExecuteUpdateAsync(setters => setters.SetProperty(t => t.ReplacedById, newTokenId));
+
+				await transaction.CommitAsync();
+
+				return newTokenId;
 			}
-			catch (SqlException ex)
+			catch (Exception ex) when (ex is SqlException or DbUpdateException)
 			{
 				throw new DatabaseException("Failed to rotate refresh token in the database.", ex);
 			}
-
-			return true;
 		}
 
 		public async Task RevokeAsync(int tokenId)
@@ -111,13 +123,12 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 		}
 
-		public async Task RevokeAllForUserAsync(int userId, byte[]? exceptTokenHash = null)
+		public async Task RevokeAllForUserAsync(int userId)
 		{
 			try
 			{
 				await dbContext.RefreshTokens
 					.Where(t => t.UserId == userId && t.RevokedAt == null)
-					.Where(t => exceptTokenHash == null || t.TokenHash != exceptTokenHash)
 					.ExecuteUpdateAsync(setters => setters.SetProperty(t => t.RevokedAt, DateTime.UtcNow));
 			}
 			catch (SqlException ex)

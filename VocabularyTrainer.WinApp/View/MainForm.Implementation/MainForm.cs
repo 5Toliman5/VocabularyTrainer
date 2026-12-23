@@ -1,5 +1,6 @@
 using System.Globalization;
-using VocabularyTrainer.Domain.Models;
+using VocabularyTrainer.Client.Core.Models;
+using VocabularyTrainer.WinApp.Infrastructure;
 using VocabularyTrainer.WinApp.View;
 
 namespace VocabularyTrainer.WinApp
@@ -15,6 +16,7 @@ namespace VocabularyTrainer.WinApp
 
 		public MainForm()
 		{
+			CardStyle.Theme = ThemePreference.Load(ThemePreference.Card, CardTheme.Old);
 			InitializeComponent();
 
 			_neutralCultures = CultureInfo.GetCultures(CultureTypes.NeutralCultures)
@@ -24,9 +26,13 @@ namespace VocabularyTrainer.WinApp
 
 			InitializeLanguageComboBox();
 			InitializeMyWordsGrid();
-			InitializeTranslationsEditor();
 			InitializeAccountPage();
 			InitializeToolTips();
+			InitializeGradeButtons();
+
+			InitializeWorkspace();
+			InitializeTranslationsEditor();
+			ResumeLayout(true);
 		}
 
 		public event EventHandler? TrainingPageEntered;
@@ -44,9 +50,14 @@ namespace VocabularyTrainer.WinApp
 		public event EventHandler? ApplyWordFilterRequested;
 		public event EventHandler? PreviousWordPageRequested;
 		public event EventHandler? NextWordPageRequested;
+		public event EventHandler? EditWordRequested;
 		public event EventHandler? DeleteMyWordsWordRequested;
 		public event EventHandler<string>? MyWordsSortChanged;
 		public event EventHandler? ResetWordFilterRequested;
+		public event EventHandler? MyWordsSelectionChanged;
+		public event EventHandler? MyWordsPageSizeChanged;
+		public event EventHandler? RetryMyWordsRequested;
+		public event EventHandler<string>? RemoveMyWordsFilterRequested;
 
 		public void ShowError(string message) =>
 			MessageBox.Show(message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -59,7 +70,13 @@ namespace VocabularyTrainer.WinApp
 
 			try
 			{
-				PopulateTrainingComboBox(dictionaries);
+				_deckColors.Reset();
+				foreach (var dictionary in dictionaries)
+				{
+					if (dictionary.ColorRgb.HasValue) _deckColors.SetServerColor(dictionary.Id, dictionary.ColorRgb.Value);
+				}
+
+				PopulateTrainingDecks(dictionaries);
 				PopulateAddingComboBox(dictionaries);
 				PopulateMyDictionariesListBox(dictionaries);
 				PopulateMyWordsDictionaryFilter(dictionaries);

@@ -1,4 +1,4 @@
-using VocabularyTrainer.Domain.Models.Auth;
+using VocabularyTrainer.Client.Core.Models.Auth;
 
 namespace VocabularyTrainer.WinApp.View
 {

@@ -19,7 +19,7 @@ namespace VocabularyTrainer.DataAccess.Configurations
 			builder.Property(w => w.LanguageCode)   .HasMaxLength(10) .IsRequired();
 
 			builder.Property(w => w.DateAdded)   .HasDefaultValueSql("GETUTCDATE()");
-			builder.Property(w => w.DateModified).HasDefaultValueSql("GETUTCDATE()");
+			builder.Property(w => w.DateModified).HasDefaultValueSql("GETUTCDATE()").IsConcurrencyToken();
 
 			builder.HasIndex(w => new { w.UserId, w.DictionaryId, w.NormalizedText })
 			       .IsUnique()

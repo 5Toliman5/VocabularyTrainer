@@ -1,9 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog;
-using VocabularyTrainer.WinApp.ApiClient;
-using VocabularyTrainer.WinApp.ApiClient.Auth;
-using VocabularyTrainer.BusinessLogic;
+using VocabularyTrainer.ApiClient;
+using VocabularyTrainer.ApiClient.Auth;
 
 namespace VocabularyTrainer.WinApp.Infrastructure.AppStart
 {
@@ -14,9 +13,8 @@ namespace VocabularyTrainer.WinApp.Infrastructure.AppStart
 		{
 			ConfigureLogging(services, config.LogsDirectory);
 
-			services.AddSingleton<ITokenStore, DpapiTokenStore>();
+			services.AddScoped<ITokenStore, DpapiTokenStore>();
 			services.AddApiClient(config.ApiBaseUrl, Constants.ClientType);
-			services.AddVocabularyTrainerForApiClient();
 
 			return services;
 		}

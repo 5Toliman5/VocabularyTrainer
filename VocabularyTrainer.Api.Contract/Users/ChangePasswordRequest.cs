@@ -1,6 +1,6 @@
 namespace VocabularyTrainer.Api.Contract.Users
 {
-	// CurrentRefreshToken: the caller's own session stays signed in; every other session is revoked.
+	// Legacy clients may still send this token. The validated access token identifies the session.
 	// CurrentPassword may be empty only for accounts that have no password yet.
 	public record ChangePasswordRequest
 	(
