@@ -57,14 +57,10 @@ namespace VocabularyTrainer.WinApp
 
 		public void ClearMyWordsDictionaryInput()
 		{
-			DictionaryNameInputTextBox.Text = string.Empty;
-			LanguageComboBox.Text = string.Empty;
-			LanguageComboBox.SelectedIndex = -1;
-			MyDictionariesAlgorithmComboBox.SelectedIndex = -1;
-			DictionariesListBox.SelectedIndex = -1;
-			WordCountLabel.Text = string.Empty;
-			UpdateDictionaryButton.Enabled = false;
-			DeleteDictionaryButton.Enabled = false;
+			if (DictionariesListBox.Items.Count > 0 && DictionariesListBox.SelectedIndex < 0)
+			{
+				DictionariesListBox.SelectedIndex = 0;
+			}
 		}
 
 		public void LoadAlgorithms(IReadOnlyList<AlgorithmInfo> algorithms)
@@ -110,28 +106,50 @@ namespace VocabularyTrainer.WinApp
 			LanguageComboBox.AutoCompleteSource = AutoCompleteSource.ListItems;
 		}
 
+		private bool _refreshingDeckList;
+
 		private void PopulateMyDictionariesListBox(IReadOnlyList<DictionaryDto> dictionaries)
 		{
+			if (DictionariesListBox.Items.Cast<DictionaryDto>().SequenceEqual(dictionaries)) return;
+
 			var previousId = SelectedMyWordsDictionaryId;
-
-			DictionariesListBox.Items.Clear();
-
-			foreach (var dictionary in dictionaries)
+			var topIndex = DictionariesListBox.TopIndex;
+			_refreshingDeckList = true;
+			DictionariesListBox.BeginUpdate();
+			try
 			{
-				DictionariesListBox.Items.Add(dictionary);
-			}
-
-			if (previousId.HasValue)
-			{
-				for (int i = 0; i < DictionariesListBox.Items.Count; i++)
+				var sameOrder = DictionariesListBox.Items.Cast<DictionaryDto>().Select(deck => deck.Id).SequenceEqual(dictionaries.Select(deck => deck.Id));
+				if (sameOrder)
 				{
-					if (((DictionaryDto)DictionariesListBox.Items[i]).Id == previousId)
+					for (var index = 0; index < dictionaries.Count; index++)
 					{
-						DictionariesListBox.SelectedIndex = i;
-						return;
+						if (!Equals(DictionariesListBox.Items[index], dictionaries[index])) DictionariesListBox.Items[index] = dictionaries[index];
 					}
 				}
+				else
+				{
+					DictionariesListBox.Items.Clear();
+					foreach (var dictionary in dictionaries)
+					{
+						DictionariesListBox.Items.Add(dictionary);
+					}
+				}
+
+				if (DictionariesListBox.Items.Count > 0)
+				{
+					var selected = dictionaries.ToList().FindIndex(deck => deck.Id == previousId);
+					DictionariesListBox.SelectedIndex = Math.Max(0, selected);
+					DictionariesListBox.TopIndex = Math.Clamp(topIndex, 0, DictionariesListBox.Items.Count - 1);
+				}
 			}
+			finally
+			{
+				_refreshingDeckList = false;
+				ResizeDeckItems(DictionariesListBox, EventArgs.Empty);
+				DictionariesListBox.EndUpdate();
+			}
+
+			DictionariesListBox_SelectedIndexChanged(this, EventArgs.Empty);
 		}
 
 		private void MyDictionariesPage_Enter(object sender, EventArgs e)
@@ -141,8 +159,11 @@ namespace VocabularyTrainer.WinApp
 
 		private void DictionariesListBox_SelectedIndexChanged(object sender, EventArgs e)
 		{
+			if (_refreshingDeckList) return;
+
 			if (DictionariesListBox.SelectedItem is not DictionaryDto selected)
 			{
+				UpdateDeckPreview(null);
 				WordCountLabel.Text = string.Empty;
 				UpdateDictionaryButton.Enabled = false;
 				DeleteDictionaryButton.Enabled = false;
@@ -150,12 +171,13 @@ namespace VocabularyTrainer.WinApp
 			}
 
 			DictionaryNameInputTextBox.Text = selected.Name;
+			UpdateDeckPreview(selected);
 
 			var pluralSuffix = selected.WordCount == 1
 				? ""
 				: "s";
 
-			WordCountLabel.Text = $"{selected.WordCount} word{pluralSuffix}";
+			WordCountLabel.Text = $"{selected.WordCount} card{pluralSuffix}";
 			UpdateDictionaryButton.Enabled = true;
 			DeleteDictionaryButton.Enabled = true;
 

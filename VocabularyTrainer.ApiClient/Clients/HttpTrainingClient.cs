@@ -10,11 +10,19 @@ namespace VocabularyTrainer.ApiClient.Clients
 {
 	internal class HttpTrainingClient(HttpClient httpClient) : ITrainingClient
 	{
-		public async Task<List<WordDto>> GetCandidatesAsync(DictionaryScope scope, int limit)
+		public async Task<List<WordDto>> GetCandidatesAsync(DictionaryScope scope, int limit, bool includeEarly = false, int afterWordId = 0)
 		{
-			var url = $"api/v1/training/candidates?scope={scope}&limit={limit}";
+			var url = $"api/v1/training/candidates?scope={scope}&limit={limit}&includeEarly={includeEarly.ToString().ToLowerInvariant()}&afterWordId={afterWordId}";
 			var response = await httpClient.GetFromJsonAsync<List<CWordResponse>>(url) ?? [];
 			return response.Select(ClientMapping.ToWord).ToList();
+		}
+
+		public async Task<DateTime?> GetNextDueAtAsync(DictionaryScope scope)
+		{
+			var status = await httpClient.GetFromJsonAsync<VocabularyTrainer.Api.Contract.Words.TrainingStatusResponse>(
+				$"api/v1/training/status?scope={scope}"
+			);
+			return status?.NextDueAt;
 		}
 
 		public async Task<Result> ApplyReviewAsync(ReviewWordRequest request)

@@ -40,7 +40,6 @@ namespace VocabularyTrainer.WinApp
 			_signedInAsValue.Text = user.DisplayName;
 			_toolTip.SetToolTip(_signedInAsValue, user.DisplayName);
 			_displayNameTextBox.Text = user.DisplayName;
-
 			_wordDeletionPreference.Load(user.Id);
 			_confirmWordDeletionOption.Checked = !_wordDeletionPreference.SkipConfirmation;
 		}

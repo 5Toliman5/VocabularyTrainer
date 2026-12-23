@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <Content Include="icon.ico" />
+    <EmbeddedResource Include="Assets\Decks\paper.png;Assets\Decks\deck.png;Assets\Decks\pen.png" />
     <Content Include="appsettings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

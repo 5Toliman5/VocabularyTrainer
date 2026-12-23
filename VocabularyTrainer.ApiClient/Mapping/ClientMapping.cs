@@ -65,7 +65,7 @@ namespace VocabularyTrainer.ApiClient
 
 		public static DictionaryDto ToDictionary(DictionaryResponse item)
 		{
-			return new DictionaryDto(item.Id, item.Name, item.LanguageCode, item.AlgorithmCode, item.WordCount);
+			return new DictionaryDto(item.Id, item.Name, item.LanguageCode, item.AlgorithmCode, item.WordCount, item.ColorRgb);
 		}
 
 		public static AlgorithmInfo ToAlgorithm(AlgorithmInfoResponse item)

@@ -5,6 +5,7 @@ namespace VocabularyTrainer.Client.Core.Models
 		int DictionaryId,
 		string Name,
 		string? LanguageCode,
-		string AlgorithmCode
+		string AlgorithmCode,
+		int? ColorRgb = null
 	);
 }

@@ -11,10 +11,11 @@ namespace VocabularyTrainer.Application.Services
 		ITrainingAlgorithmRegistry registry,
 		IDictionaryRepository dictionaries,
 		IWordRepository words,
-		ITrainingReviewRepository reviews)
+		ITrainingReviewRepository reviews,
+		IWordSm2ParamsRepository sm2)
 		: IApiTrainingService
 	{
-		public async Task<Result<List<WordDto>>> GetCandidatesAsync(int userId, DictionaryScope scope, int limit)
+		public async Task<Result<List<WordDto>>> GetCandidatesAsync(int userId, DictionaryScope scope, int limit, bool includeEarly = false, int afterWordId = 0)
 		{
 			if (limit is < 1 or > 200)
 			{
@@ -51,7 +52,7 @@ namespace VocabularyTrainer.Application.Services
 				algorithms.Add(id, resolved.Value);
 			}
 
-			var ids = await SelectIdsAsync(userId, algorithms, limit);
+			var ids = await SelectIdsAsync(userId, algorithms, limit, includeEarly, afterWordId);
 			var loaded = await words.GetByIdsAsync(userId, ids);
 			var byId = loaded.ToDictionary(word => word.Id);
 
@@ -75,8 +76,24 @@ namespace VocabularyTrainer.Application.Services
 		private static async Task<List<int>> SelectIdsAsync(
 			int userId,
 			Dictionary<int, IWordTrainingAlgorithm> algorithms,
-			int limit)
+			int limit,
+			bool includeEarly,
+			int afterWordId)
 		{
+			if (includeEarly)
+			{
+				List<int> earlyIds = [];
+				foreach (var (dictionaryId, algorithm) in algorithms)
+				{
+					if (algorithm.Info.Code != AlgorithmCodes.Sm2) continue;
+
+					var ids = await algorithm.GetCandidateIdsAsync(userId, dictionaryId, limit, true, afterWordId);
+					earlyIds.AddRange(ids);
+				}
+
+				return earlyIds.OrderBy(id => id).Take(limit).ToList();
+			}
+
 			Queue<Queue<int>> batches = new();
 
 			// Algorithms share a scoped DbContext and must run sequentially.
@@ -101,6 +118,27 @@ namespace VocabularyTrainer.Application.Services
 			}
 
 			return selected;
+		}
+
+		public async Task<Result<DateTime?>> GetNextDueAtAsync(int userId, DictionaryScope scope)
+		{
+			var available = await dictionaries.GetAllAsync(userId);
+			if (!scope.IsAll && !available.Any(dictionary => dictionary.Id == scope.DictionaryId))
+			{
+				return Result<DateTime?>.Failure("Deck not found.", ResultErrorKind.NotFound, "dictionary.not_found");
+			}
+
+			DateTime? next = null;
+			var sm2Decks = available.Where(dictionary =>
+				(scope.IsAll || dictionary.Id == scope.DictionaryId) && dictionary.AlgorithmCode == AlgorithmCodes.Sm2);
+
+			foreach (var dictionary in sm2Decks)
+			{
+				var due = await sm2.GetNextDueAtAsync(userId, dictionary.Id);
+				if (due.HasValue && (!next.HasValue || due < next)) next = due;
+			}
+
+			return Result<DateTime?>.Success(next);
 		}
 
 		public async Task<Result> ApplyReviewAsync(ReviewWordRequest request)

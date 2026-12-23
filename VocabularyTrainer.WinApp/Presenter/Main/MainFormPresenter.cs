@@ -59,6 +59,8 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 		{
 			_view.TrainingPageEntered -= OnTrainingPageEntered;
 			_view.GradeRequested -= OnGradeRequested;
+			_view.DiscardRequested -= OnDiscardRequested;
+			_view.EarlyPracticeRequested -= OnEarlyPracticeRequested;
 			_view.LogoutRequested -= OnLogoutRequested;
 			_view.TrainingDictionaryChanged -= OnTrainingDictionaryChanged;
 			_view.AddWordRequested -= OnAddWordRequested;
@@ -77,6 +79,10 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 			_view.DeleteMyWordsWordRequested -= OnDeleteMyWordsWordRequested;
 			_view.MyWordsSortChanged -= OnMyWordsSortChanged;
 			_view.ResetWordFilterRequested -= OnResetWordFilterRequested;
+			_view.MyWordsSelectionChanged -= OnMyWordsSelectionChanged;
+			_view.MyWordsPageSizeChanged -= OnMyWordsPageSizeChanged;
+			_view.RetryMyWordsRequested -= OnRetryMyWordsRequested;
+			_view.RemoveMyWordsFilterRequested -= OnRemoveMyWordsFilterRequested;
 			_view.AccountPageEntered -= OnAccountPageEntered;
 			_view.SaveDisplayNameRequested -= OnSaveDisplayNameRequested;
 			_view.ChangePasswordRequested -= OnChangePasswordRequested;
@@ -90,6 +96,8 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 		{
 			_view.TrainingPageEntered += OnTrainingPageEntered;
 			_view.GradeRequested += OnGradeRequested;
+			_view.DiscardRequested += OnDiscardRequested;
+			_view.EarlyPracticeRequested += OnEarlyPracticeRequested;
 			_view.LogoutRequested += OnLogoutRequested;
 			_view.TrainingDictionaryChanged += OnTrainingDictionaryChanged;
 			_view.AddWordRequested += OnAddWordRequested;
@@ -108,6 +116,10 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 			_view.DeleteMyWordsWordRequested += OnDeleteMyWordsWordRequested;
 			_view.MyWordsSortChanged += OnMyWordsSortChanged;
 			_view.ResetWordFilterRequested += OnResetWordFilterRequested;
+			_view.MyWordsSelectionChanged += OnMyWordsSelectionChanged;
+			_view.MyWordsPageSizeChanged += OnMyWordsPageSizeChanged;
+			_view.RetryMyWordsRequested += OnRetryMyWordsRequested;
+			_view.RemoveMyWordsFilterRequested += OnRemoveMyWordsFilterRequested;
 			_view.AccountPageEntered += OnAccountPageEntered;
 			_view.SaveDisplayNameRequested += OnSaveDisplayNameRequested;
 			_view.ChangePasswordRequested += OnChangePasswordRequested;

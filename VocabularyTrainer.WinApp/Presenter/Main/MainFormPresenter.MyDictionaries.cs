@@ -30,7 +30,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 
 				if (input is null) return;
 
-				var request = new AddDictionaryRequest(input.Name, input.LanguageCode, input.AlgorithmCode);
+				var request = new AddDictionaryRequest(input.Name, input.LanguageCode, input.AlgorithmCode, input.Color.ToArgb() & 0xFFFFFF);
 				var result = await _dictionariesClient.AddAsync(request);
 
 				if (!result.Successful)
@@ -44,6 +44,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 
 				await RefreshDictionariesAsync();
 				_view.ClearMyWordsDictionaryInput();
+				_view.SelectDeck(result.Value.Id);
 			});
 		}
 
@@ -63,7 +64,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 
 				var algorithmCode = ResolveAlgorithmCodeForUpdate(dictionaryId.Value);
 
-				var request = new UpdateDictionaryRequest(dictionaryId.Value, name, _view.InputLanguageCode, algorithmCode);
+				var request = new UpdateDictionaryRequest(dictionaryId.Value, name, _view.InputLanguageCode, algorithmCode, _view.SelectedDictionaryColorRgb);
 				var result = await _dictionariesClient.UpdateAsync(request);
 
 				if (!result.Successful)
@@ -77,6 +78,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 
 				_wordTrainerService.ResetWords();
 				await RefreshDictionariesAsync();
+				_view.CloseDeckSettings();
 			});
 		}
 
@@ -112,6 +114,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 
 				await RefreshDictionariesAsync();
 				_view.ClearMyWordsDictionaryInput();
+				_view.CloseDeckSettings();
 
 				// SetScope is a no-op when the scope is already All, so the deleted dictionary's words must be dropped explicitly.
 				_wordTrainerService.SetScope(DictionaryScope.All);

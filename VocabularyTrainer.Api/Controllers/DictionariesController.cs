@@ -33,7 +33,7 @@ namespace VocabularyTrainer.Api.Controllers
 		[ProducesResponseType(201, Type = typeof(DictionaryResponse))]
 		public async Task<IActionResult> Add([FromBody] AddDictionaryRequest request)
 		{
-			var domainRequest = new DomainAddDictRequest(CurrentUserId, request.Name, request.LanguageCode, request.AlgorithmCode);
+			var domainRequest = new DomainAddDictRequest(CurrentUserId, request.Name, request.LanguageCode, request.AlgorithmCode, request.ColorRgb);
 			var result = await service.AddAsync(domainRequest);
 
 			if (!result.Successful) return ResolveFailure(result);
@@ -47,7 +47,7 @@ namespace VocabularyTrainer.Api.Controllers
 		public async Task<IActionResult> Update(int dictionaryId, [FromBody] UpdateDictionaryRequest request)
 		{
 			var domainRequest = new DomainUpdateDictRequest(
-				dictionaryId, CurrentUserId, request.Name, request.LanguageCode, request.AlgorithmCode);
+				dictionaryId, CurrentUserId, request.Name, request.LanguageCode, request.AlgorithmCode, request.ColorRgb);
 
 			var result = await service.UpdateAsync(domainRequest);
 

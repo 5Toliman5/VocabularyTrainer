@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Drawing.Text;
+using System.Runtime.InteropServices;
 using VocabularyTrainer.WinApp.Infrastructure;
 
 namespace VocabularyTrainer.WinApp.View
@@ -14,7 +15,7 @@ namespace VocabularyTrainer.WinApp.View
 		private readonly TrainingTextBox _word;
 		private readonly TrainingTextBox _translation;
 		private readonly Panel _face;
-		private readonly System.Windows.Forms.Timer _timer = new() { Interval = 16 };
+		private readonly System.Windows.Forms.Timer _timer = new() { Interval = 8 };
 		private readonly Stopwatch _clock = new();
 		private readonly Dictionary<Side, CardTexture> _textures = [];
 
@@ -48,6 +49,7 @@ namespace VocabularyTrainer.WinApp.View
 		public event MouseEventHandler CardMouseDoubleClick;
 		public bool IsAnimating => _motion != Motion.None;
 		public bool ShowingTranslation => _side == Side.Translation;
+		public bool HasDiscard => _discardCount > 0;
 
 		public FlashcardDeck(TrainingTextBox word, TrainingTextBox translation)
 		{
@@ -60,13 +62,13 @@ namespace VocabularyTrainer.WinApp.View
 			SetStyle(ControlStyles.Selectable, true);
 			TabStop = true;
 			AccessibleName = Constants.ChooseDeck;
-			_word.BackColor = DeckArtwork.WordPaper;
-			_translation.BackColor = DeckArtwork.TranslationPaper;
+
 			_word.Dock = _translation.Dock = DockStyle.None;
 			_word.Cursor = _translation.Cursor = Cursors.IBeam;
 			_word.TextChanged += OnCardTextChanged;
 			_translation.TextChanged += OnCardTextChanged;
-			_face = new Panel { BackColor = DeckArtwork.WordPaper, Visible = false, Cursor = Cursors.Hand };
+			_face = new Panel { Visible = false, Cursor = Cursors.Hand };
+			ApplyTheme();
 			_face.Controls.AddRange([_word, _translation]);
 			foreach (Control control in new Control[] { _face, _word, _translation })
 			{
@@ -77,6 +79,18 @@ namespace VocabularyTrainer.WinApp.View
 			}
 			Controls.Add(_face);
 			_timer.Tick += OnAnimationTick;
+		}
+
+		public void ApplyTheme()
+		{
+			var palette = CardStyle.Palette;
+			_word.BackColor = palette.WordPaper;
+			_word.ForeColor = palette.WordInk;
+			_translation.BackColor = palette.TranslationPaper;
+			_translation.ForeColor = palette.TranslationInk;
+			_face.BackColor = PaperFor(_side);
+			ClearTextures();
+			Invalidate();
 		}
 
 		public void SetDeckAppearance(string name, Color color, bool mixed)
@@ -90,7 +104,7 @@ namespace VocabularyTrainer.WinApp.View
 		public void SetRemaining(int count)
 		{
 			_remaining = Math.Max(0, count);
-			AccessibleDescription = $"{_deckName}, {_remaining}";
+			AccessibleDescription = $"{_deckName}, {_remaining} more cards in the current batch. Press Enter to choose a deck.";
 			Invalidate();
 		}
 
@@ -210,7 +224,7 @@ namespace VocabularyTrainer.WinApp.View
 			_dragging = false;
 			CloseDragWindow();
 			Capture = false;
-			_face.Visible = _side is Side.Word or Side.Translation;
+			_face.Visible = !IsAnimating && _side is (Side.Word or Side.Translation);
 			Invalidate();
 			if (!dragged)
 			{
@@ -310,7 +324,7 @@ namespace VocabularyTrainer.WinApp.View
 			_previousSide = _side;
 			_side = side;
 			_motion = motion;
-			if (motion == Motion.None || !animate || !Visible || !IsHandleCreated)
+			if (motion == Motion.None || !animate || !AnimationsEnabled() || !Visible || !IsHandleCreated)
 			{
 				CompleteAnimation();
 				return;
@@ -321,6 +335,15 @@ namespace VocabularyTrainer.WinApp.View
 			AnimationStateChanged?.Invoke(this, EventArgs.Empty);
 			Invalidate();
 		}
+
+		private static bool AnimationsEnabled()
+		{
+			return !SystemParametersInfo(0x1042, 0, out var enabled, 0) || enabled;
+		}
+
+		[DllImport("user32.dll", SetLastError = true)]
+		[return: MarshalAs(UnmanagedType.Bool)]
+		private static extern bool SystemParametersInfo(uint action, uint parameter, [MarshalAs(UnmanagedType.Bool)] out bool value, uint flags);
 
 		private void OnAnimationTick(object sender, EventArgs args)
 		{
@@ -389,9 +412,11 @@ namespace VocabularyTrainer.WinApp.View
 			Invalidate();
 		}
 
-		private static Color PaperFor(Side side) => side == Side.Translation || side == Side.Message
-			? DeckArtwork.TranslationPaper
-			: DeckArtwork.WordPaper;
+		private static bool IsTranslationSide(Side side) => side is Side.Translation or Side.Message;
+
+		private static Color PaperFor(Side side) => IsTranslationSide(side)
+			? CardStyle.Palette.TranslationPaper
+			: CardStyle.Palette.WordPaper;
 
 		protected override void OnResize(EventArgs e)
 		{
@@ -438,7 +463,7 @@ namespace VocabularyTrainer.WinApp.View
 			_dragging = false;
 			_dragPending = false;
 			CloseDragWindow();
-			_face.Visible = _side is Side.Word or Side.Translation;
+			_face.Visible = !IsAnimating && _side is (Side.Word or Side.Translation);
 			Invalidate();
 		}
 
@@ -579,13 +604,13 @@ namespace VocabularyTrainer.WinApp.View
 			var (deck, card, discard) = GetGeometry();
 			var visibleRemaining = _remaining;
 			if (_motion == Motion.Draw && Progress < 0.14f) visibleRemaining++;
-			DeckArtwork.DrawStack(graphics, StackTop(deck, visibleRemaining), _deckColor, Pixels(1), _mixedDeck, visibleRemaining);
+			DeckVisuals.Stack(graphics, deck, _deckColor, string.Empty, visibleRemaining);
 			DrawScissors(graphics);
 			DrawDiscardPile(graphics, discard, deck);
-			DrawStationLabel(graphics, deck, _deckName, _remaining.ToString());
+			DrawStationLabel(graphics, deck, _deckName + " ▾", $"{_remaining} in batch");
 			if (_discardCount > 0)
 			{
-				DrawStationLabel(graphics, discard, Constants.DiscardPile, _discardCount.ToString());
+				DrawStationLabel(graphics, discard, Constants.DiscardPile, $"{_discardCount} in pile");
 			}
 
 			if (Focused && ShowFocusCues)
@@ -706,8 +731,8 @@ namespace VocabularyTrainer.WinApp.View
 		{
 			using var titleFont = new Font("Georgia", 10f, FontStyle.Bold, GraphicsUnit.Point);
 			using var numberFont = new Font("Georgia", 12f, FontStyle.Regular, GraphicsUnit.Point);
-			using var title = new SolidBrush(Color.FromArgb(255, 250, 239));
-			using var number = new SolidBrush(Color.FromArgb(255, 234, 184));
+			using var title = new SolidBrush(UiTheme.Palette.TableInk);
+			using var number = new SolidBrush(UiTheme.Palette.TableDetail);
 			using var format = new StringFormat { Alignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
 			var label = new RectangleF(station.X, station.Bottom + Pixels(13), station.Width, Pixels(23));
 			graphics.DrawString(name, titleFont, title, label, format);
@@ -738,8 +763,8 @@ namespace VocabularyTrainer.WinApp.View
 			shadow.Offset(Pixels(2), Pixels(8));
 			DeckArtwork.FillRounded(graphics, shadow, Pixels(11), Color.FromArgb(76, Color.Black));
 			shadow.Offset(-Pixels(1), -Pixels(5));
-			DeckArtwork.FillRounded(graphics, shadow, Pixels(9), DeckArtwork.Blend(DeckArtwork.WordPaper, Color.White, 0.24f));
-			DeckArtwork.DrawPaper(graphics, card, _cardColor, PaperFor(_side), Pixels(1));
+			DeckArtwork.FillRounded(graphics, shadow, Pixels(9), CardStyle.Palette.Edge);
+			CardStyle.Draw(graphics, card, IsTranslationSide(_side), Pixels(9), Pixels(1));
 		}
 
 		private void DrawIncoming(Graphics graphics, RectangleF deck, RectangleF card)
@@ -837,7 +862,7 @@ namespace VocabularyTrainer.WinApp.View
 			var bottom = sine > 0
 				? corners[3]
 				: corners[2];
-			using var edge = new SolidBrush(DeckArtwork.Blend(DeckArtwork.WordPaper, Color.White, 0.44f));
+			using var edge = new SolidBrush(CardStyle.Palette.Edge);
 			graphics.FillPolygon(edge, [top, new(top.X + offset, top.Y), new(bottom.X + offset, bottom.Y), bottom]);
 		}
 
@@ -891,7 +916,7 @@ namespace VocabularyTrainer.WinApp.View
 			using var attributes = new ImageAttributes();
 			attributes.SetColorMatrix(new ColorMatrix { Matrix33 = opacity });
 			graphics.DrawImage(texture, Rectangle.Round(card), 0, 0, texture.Width, texture.Height, GraphicsUnit.Pixel, attributes);
-			using var tornEdge = new Pen(Color.FromArgb((int)(215 * opacity), DeckArtwork.Blend(DeckArtwork.WordPaper, Color.White, 0.7f)), Pixels(1.7f));
+			using var tornEdge = new Pen(Color.FromArgb((int)(215 * opacity), DeckArtwork.Blend(CardStyle.Palette.WordPaper, Color.White, 0.7f)), Pixels(1.7f));
 			graphics.DrawLines(tornEdge, seam);
 			graphics.Restore(state);
 		}
@@ -913,7 +938,7 @@ namespace VocabularyTrainer.WinApp.View
 			}
 			else
 			{
-				DeckArtwork.DrawPaper(graphics, area, _cardColor, PaperFor(side), Pixels(1));
+				CardStyle.Draw(graphics, area, IsTranslationSide(side), Pixels(9), Pixels(1));
 				DrawPreview(graphics, area, side);
 			}
 
@@ -929,7 +954,9 @@ namespace VocabularyTrainer.WinApp.View
 			var text = side == Side.Word
 				? _word.Text
 				: _translation.Text;
-			using var brush = new SolidBrush(UiTheme.Ink);
+			using var brush = new SolidBrush(side == Side.Word
+				? CardStyle.Palette.WordInk
+				: CardStyle.Palette.TranslationInk);
 			using var format = new StringFormat
 			{
 				Alignment = StringAlignment.Center,
@@ -937,7 +964,10 @@ namespace VocabularyTrainer.WinApp.View
 				Trimming = StringTrimming.EllipsisCharacter,
 				FormatFlags = StringFormatFlags.LineLimit
 			};
-			graphics.DrawString(text, UiTheme.CardText, brush, body, format);
+			var font = side == Side.Word
+				? _word.Font
+				: _translation.Font;
+			graphics.DrawString(text, font, brush, body, format);
 		}
 
 		private void ClearTextures()

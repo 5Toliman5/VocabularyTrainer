@@ -14,6 +14,8 @@ namespace VocabularyTrainer.Client.Core.Services
 		void ResetWords();
 
 		Task LoadWordsAsync();
+		Task StartEarlyPracticeAsync();
+		Task<DateTime?> GetNextDueAtAsync();
 		WordDto? GetCurrentWord();
 		Task<WordDto?> GetNewWordAsync();
 

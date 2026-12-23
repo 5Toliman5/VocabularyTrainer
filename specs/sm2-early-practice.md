@@ -1,0 +1,15 @@
+# SM-2 early practice
+
+## Goal
+Explain an empty training queue separately from a truly empty deck. For SM-2, show the next scheduled time in local time and allow the learner to start early practice explicitly.
+
+## Behavior
+- Existing candidate route defaults to due-only. An additive includeEarly option selects future SM-2 cards without affecting other algorithms. The current user's ownership and requested scope apply.
+- An additive status endpoint returns the earliest scheduled SM-2 date for the selected scope. Empty decks remain identified using dictionary word counts. Mixed scopes use their actual available candidates.
+- Early practice loads the selected SM-2 cards in pages and runs one finite snapshot, then returns to due-only mode; normal refresh does not silently start early practice. Changing scope exits early mode.
+- Successful early SM-2 reviews preserve scheduling parameters; Again resets the schedule normally. All reviews use the existing idempotent review transaction and history. Normal on-time SM-2 updates are unchanged.
+- After a successful check finds no cards and the discard pile is empty, hide Refresh. Practice now remains available for SM-2; an empty deck still offers Add word. If there are discarded cards, Refresh remains available to return them to the deck; when the next review time arrives, Refresh becomes available again even if the pile is empty. Failed checks leave Refresh available for retry.
+- An older API without the new status endpoint reports an error instead of falsely presenting a date.
+
+## Verification
+Build API and WinApp Release and update OpenAPI. A temporary harness checked successful early reviews, early Again, on-time Good, pagination across 450 cards, finite practice and return to normal mode. Interactive API/database and WinForms checks, including ownership, empty and mixed scopes, and error handling, require running services and remain unverified.

@@ -28,9 +28,7 @@ namespace VocabularyTrainer.WinApp
 		{
 			get
 			{
-				return DictionaryAddingComboBox.SelectedItem is DictionaryComboItem item
-					? item.Id
-					: null;
+				return SelectedMyWordsDictionaryId;
 			}
 		}
 
@@ -85,8 +83,9 @@ namespace VocabularyTrainer.WinApp
 			return true;
 		}
 
-		public void ClearAddWordInput()
+		public async Task ClearAddWordInputAsync()
 		{
+			var word = InputWordTextBox.Text;
 			InputWordTextBox.Text = string.Empty;
 			AddWordsErrorProvider.Clear();
 
@@ -98,6 +97,12 @@ namespace VocabularyTrainer.WinApp
 			{
 				ResetTranslationRows();
 			}
+
+			await StartCardSavedAnimationAsync(word);
+			if (IsDisposed || Disposing) return;
+
+			_focusAfterCardSave = true;
+			if (!_trainingBusy) SetDeckWorkspaceBusy(false);
 		}
 
 		private void PinTranslationsButton_CheckedChanged(object? sender, EventArgs e)
@@ -109,7 +114,8 @@ namespace VocabularyTrainer.WinApp
 		{
 			var hasExtraRows = GetTranslationRows().Count > 1;
 
-			PinTranslationsButton.Enabled = hasExtraRows;
+			PinTranslationsButton.Enabled = hasExtraRows && !_deckWorkspaceLocked;
+			PinTranslationsButton.Visible = hasExtraRows;
 
 			if (!hasExtraRows && PinTranslationsButton.Checked)
 			{
@@ -127,7 +133,7 @@ namespace VocabularyTrainer.WinApp
 
 		public void ShowAddingDictionaryError(string message)
 		{
-			AddWordsErrorProvider.SetError(DictionaryAddingComboBox, message);
+			AddWordsErrorProvider.SetError(AddDictionaryButton, message);
 		}
 
 		private void InitializeTranslationsEditor()
@@ -159,11 +165,12 @@ namespace VocabularyTrainer.WinApp
 				Margin = new Padding(0, 0, 0, 8),
 			};
 
-			var textBox = new TextBox { MaxLength = 500 };
+			var textBox = new TextBox { MaxLength = 500, ReadOnly = _deckWorkspaceLocked, Font = InputWordTextBox.Font };
 
 			var kindCombo = new ComboBox
 			{
 				DropDownStyle = ComboBoxStyle.DropDownList,
+				Font = AddDataButton.Font,
 			};
 			kindCombo.SelectedIndexChanged += KindCombo_SelectedIndexChanged;
 
@@ -178,14 +185,16 @@ namespace VocabularyTrainer.WinApp
 			_toolTip.SetToolTip(kindCombo, "Translation: shown in training. Explanation: meaning in other words. Mnemonic: a memory hook.");
 			_toolTip.SetToolTip(removeButton, "Remove this row.");
 
-			row.Tag = new TranslationRowTag(textBox, kindCombo, removeButton, kind);
-			row.Controls.Add(textBox);
+			var frame = new DeckInputFrame(textBox);
+			row.Tag = new TranslationRowTag(textBox, frame, kindCombo, removeButton, kind);
+			row.Controls.Add(frame);
 			row.Controls.Add(kindCombo);
 			row.Controls.Add(removeButton);
 
 			TranslationsPanel.Controls.Add(row);
 			UiTheme.StyleControls(row, danger: [removeButton]);
 			LayoutTranslationRow(row);
+			ApplyEditorTheme();
 
 			RefreshKindCombos();
 			RefreshRemoveButtonsVisibility();
@@ -198,25 +207,53 @@ namespace VocabularyTrainer.WinApp
 			{
 				LayoutTranslationRow(row);
 			}
+
+			TranslationsPanel.PerformLayout();
 		}
 
 		private void LayoutTranslationRow(Control row)
 		{
 			if (row.Tag is not TranslationRowTag fields) return;
 
-			row.Height = Math.Max(fields.TextBox.PreferredHeight, fields.Combo.PreferredHeight) + 10;
-			var gap = Math.Max(4, row.Height / 6);
-			var width = TranslationsPanel.Width - SystemInformation.VerticalScrollBarWidth - gap;
-
+			var gap = 6 * DeviceDpi / 96;
+			var reserve = TranslationsPanel.Controls.Count > 1
+				? SystemInformation.VerticalScrollBarWidth + gap
+				: 0;
+			var width = TranslationsPanel.ClientSize.Width - reserve;
 			row.Width = Math.Max(width, 1);
-
-			var side = row.Height - 4;
-			fields.RemoveButton.SetBounds(row.Width - side, 2, side, side);
-
+			var side = Math.Max(fields.TextBox.PreferredHeight + 10 * DeviceDpi / 96, fields.Combo.PreferredHeight);
 			var kindWidth = TextRenderer.MeasureText("Explanation", TranslationsPanel.Font).Width + side;
-			fields.Combo.SetBounds(fields.RemoveButton.Left - gap - kindWidth, 2, kindWidth, side);
+			var showRemove = TranslationsPanel.Controls.Count > 1;
+			var showKind = showRemove || fields.Kind != TranslationKind.Translation;
+			fields.Combo.Visible = showKind;
 
-			fields.TextBox.SetBounds(0, 2, Math.Max(1, fields.Combo.Left - gap), side);
+			if (!showKind)
+			{
+				row.Height = side + 4;
+				fields.Frame.SetBounds(0, 2, row.Width, side);
+				return;
+			}
+
+			if (row.Width < 320 * DeviceDpi / 96)
+			{
+				row.Height = side * 2 + gap + 4;
+				fields.Frame.SetBounds(0, 2, row.Width, side);
+				fields.RemoveButton.SetBounds(row.Width - side, side + gap + 2, side, side);
+				var available = showRemove
+					? row.Width - side - gap
+					: row.Width;
+				fields.Combo.SetBounds(0, side + gap + 2, Math.Max(1, Math.Min(kindWidth, available)), side);
+			}
+			else
+			{
+				row.Height = side + 4;
+				fields.RemoveButton.SetBounds(row.Width - side, 2, side, side);
+				var right = showRemove
+					? fields.RemoveButton.Left - gap
+					: row.Width;
+				fields.Combo.SetBounds(right - kindWidth, 2, kindWidth, side);
+				fields.Frame.SetBounds(0, 2, Math.Max(1, fields.Combo.Left - gap), side);
+			}
 		}
 
 		private void KindCombo_SelectedIndexChanged(object? sender, EventArgs e)
@@ -239,6 +276,7 @@ namespace VocabularyTrainer.WinApp
 			}
 
 			RefreshKindCombos();
+			ResizeTranslationRows(this, EventArgs.Empty);
 		}
 
 		private void RemoveTranslationRow_Click(object? sender, EventArgs e)
@@ -313,16 +351,19 @@ namespace VocabularyTrainer.WinApp
 		{
 			var rows = GetTranslationRows();
 			var hideRemove = rows.Count <= 1;
+			TranslationsPanel.AutoScroll = !hideRemove;
 
 			foreach (var row in rows)
 			{
 				row.RemoveButton.Visible = !hideRemove;
+				row.Frame.Parent.Margin = hideRemove ? Padding.Empty : new Padding(0, 0, 0, 6);
+				LayoutTranslationRow(row.Frame.Parent);
 			}
 		}
 
 		private void RefreshAddMoreInfoButton()
 		{
-			AddMoreInfoButton.Enabled = FindFirstAvailableKind() is not null;
+			AddMoreInfoButton.Enabled = !_deckWorkspaceLocked && FindFirstAvailableKind() is not null;
 		}
 
 		// Picks the next kind to add when "+ Add a translation" is clicked.
@@ -420,6 +461,7 @@ namespace VocabularyTrainer.WinApp
 		// Holds the controls of one translation row plus its current Kind.
 		private sealed record TranslationRowTag(
 			TextBox TextBox,
+			DeckInputFrame Frame,
 			ComboBox Combo,
 			Button RemoveButton,
 			TranslationKind Kind);

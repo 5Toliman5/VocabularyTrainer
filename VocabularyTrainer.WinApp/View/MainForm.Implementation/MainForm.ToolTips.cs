@@ -41,11 +41,11 @@ namespace VocabularyTrainer.WinApp
 			_toolTip.SetToolTip(MyWordsSearchBox, "Search in words and translations. Press Enter to apply filters.");
 			_toolTip.SetToolTip(MyWordsDateFromPicker, "Show words added on or after this date.");
 			_toolTip.SetToolTip(MyWordsDateToPicker, "Show words added on or before this date.");
+			_toolTip.SetToolTip(_myWordsQuickDates, "Choose a date range, then select Search to apply it.");
 			_toolTip.SetToolTip(MyWordsApplyButton, "Apply the filters above.");
 			_toolTip.SetToolTip(MyWordsResetButton, "Clear all filters and sorting.");
-			_toolTip.SetToolTip(MyWordsGrid, "Double-click a word to edit it. Click a column header to sort.");
-			_toolTip.SetToolTip(MyWordsPrevButton, "Previous page.");
-			_toolTip.SetToolTip(MyWordsNextButton, "Next page.");
+			_toolTip.SetToolTip(MyWordsGrid, "Scroll to load more. Double-click a word to edit it; click a column header to sort.");
+			_toolTip.SetToolTip(_loadMoreWordsButton, "Load more words without changing the current selection.");
 			_toolTip.SetToolTip(MyWordsDeleteButton, "Delete the selected word for good.");
 		}
 	}

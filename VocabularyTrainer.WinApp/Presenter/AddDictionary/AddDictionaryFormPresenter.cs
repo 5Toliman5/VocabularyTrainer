@@ -31,7 +31,7 @@ namespace VocabularyTrainer.WinApp.Presenter.AddDictionary
 			try
 			{
 				return form.ShowDialog(owner) == DialogResult.OK
-					? new DictionaryInputEventArgs(form.DictionaryName, form.DictionaryLanguageCode, form.DictionaryAlgorithmCode)
+					? new DictionaryInputEventArgs(form.DictionaryName, form.DictionaryLanguageCode, form.DictionaryAlgorithmCode, form.DictionaryColor)
 					: null;
 			}
 			finally

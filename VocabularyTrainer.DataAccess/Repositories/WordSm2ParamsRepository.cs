@@ -9,7 +9,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 	public class WordSm2ParamsRepository(IVocabularyTrainerDbContext dbContext)
 		: IWordSm2ParamsRepository
 	{
-		public async Task<List<int>> GetCandidateIdsAsync(int userId, int? dictionaryId, int limit)
+		public async Task<List<int>> GetCandidateIdsAsync(int userId, int? dictionaryId, int limit, bool includeEarly = false, int afterWordId = 0)
 		{
 			try
 			{
@@ -20,6 +20,14 @@ namespace VocabularyTrainer.DataAccess.Repositories
 				}
 
 				var nowUtc = DateTime.UtcNow;
+				if (includeEarly)
+				{
+					return await q.Where(word => word.Id > afterWordId)
+						.OrderBy(word => word.Id)
+						.Take(limit)
+						.Select(word => word.Id)
+						.ToListAsync();
+				}
 
 				return await q
 					.Where(w => w.Sm2Params == null
@@ -35,6 +43,20 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			catch (SqlException ex)
 			{
 				throw new DatabaseException("Failed to load SM-2 candidate ids.", ex);
+			}
+		}
+
+		public async Task<DateTime?> GetNextDueAtAsync(int userId, int dictionaryId)
+		{
+			try
+			{
+				return await dbContext.Words.AsNoTracking()
+					.Where(word => word.UserId == userId && word.DictionaryId == dictionaryId && word.Sm2Params != null)
+					.MinAsync(word => word.Sm2Params!.NextDueAt);
+			}
+			catch (SqlException ex)
+			{
+				throw new DatabaseException("Failed to load the next SM-2 review date.", ex);
 			}
 		}
 

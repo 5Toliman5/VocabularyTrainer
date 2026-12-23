@@ -58,6 +58,7 @@ namespace VocabularyTrainer.WinApp.View
 		{
 			private readonly DeckChoice _choice;
 			private readonly bool _selected;
+			private bool _hovered;
 
 			public DeckTile(DeckChoice choice, bool selected)
 			{
@@ -65,31 +66,73 @@ namespace VocabularyTrainer.WinApp.View
 				_selected = selected;
 				Text = choice.Name;
 				AccessibleName = choice.Name;
-				AccessibleDescription = choice.Details;
+				AccessibleDescription = selected
+					? $"{choice.Details}, {Constants.SelectedDeck}"
+					: choice.Details;
 				Size = new Size(180, 148);
 				Margin = new Padding(5);
 				FlatStyle = FlatStyle.Flat;
 				Cursor = Cursors.Hand;
 				UseVisualStyleBackColor = false;
+				SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+			}
+
+			protected override void OnMouseEnter(EventArgs e)
+			{
+				base.OnMouseEnter(e);
+				_hovered = true;
+				Invalidate();
+			}
+
+			protected override void OnMouseLeave(EventArgs e)
+			{
+				base.OnMouseLeave(e);
+				_hovered = false;
+				Invalidate();
+			}
+
+			protected override void OnGotFocus(EventArgs e)
+			{
+				base.OnGotFocus(e);
+				Invalidate();
+			}
+
+			protected override void OnLostFocus(EventArgs e)
+			{
+				base.OnLostFocus(e);
+				Invalidate();
 			}
 
 			protected override void OnPaint(PaintEventArgs e)
 			{
 				var scale = DeviceDpi / 96f;
-				var background = _selected || ClientRectangle.Contains(PointToClient(Cursor.Position))
+				var background = _selected
 					? UiTheme.Selected
-					: UiTheme.Surface;
+					: _hovered
+						? UiTheme.AlternateSurface
+						: UiTheme.Surface;
 				e.Graphics.Clear(background);
 				e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-				using var border = new Pen(_selected || Focused
+				using var border = new Pen(_selected
 					? UiTheme.Accent
 					: UiTheme.Border
 				);
 				e.Graphics.DrawRectangle(border, 0, 0, Width - 1, Height - 1);
+				if (Focused && ShowFocusCues)
+				{
+					var focus = Rectangle.Inflate(ClientRectangle, -4, -4);
+					ControlPaint.DrawFocusRectangle(e.Graphics, focus);
+				}
+				if (_selected)
+				{
+					var marker = Rectangle.FromLTRB(Width - (int)(28 * scale), (int)(4 * scale), Width - (int)(5 * scale), (int)(28 * scale));
+					TextRenderer.DrawText(e.Graphics, "✓", UiTheme.Body, marker, UiTheme.Accent,
+						TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+				}
 
 				var deckWidth = Math.Min(112 * scale, Width - 24 * scale);
 				var deck = new RectangleF((Width - deckWidth) / 2 - 3 * scale, 12 * scale, deckWidth, deckWidth * 0.59f);
-				DeckArtwork.DrawStack(e.Graphics, deck, _choice.Color, scale * 0.75f, _choice.Id is null, (int)Math.Min(_choice.Count, 7));
+				DeckVisuals.Stack(e.Graphics, deck, _choice.Color, string.Empty, (int)Math.Min(_choice.Count, 7));
 
 				var title = Rectangle.FromLTRB((int)(6 * scale), (int)(91 * scale), Width - (int)(6 * scale), (int)(126 * scale));
 				TextRenderer.DrawText(e.Graphics, _choice.Name, Font, title, UiTheme.Ink,

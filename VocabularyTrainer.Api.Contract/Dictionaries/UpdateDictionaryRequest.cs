@@ -4,6 +4,7 @@ namespace VocabularyTrainer.Api.Contract.Dictionaries
     (
         string Name,
         string? LanguageCode,
-        string AlgorithmCode
+        string AlgorithmCode,
+        int? ColorRgb = null
     );
 }

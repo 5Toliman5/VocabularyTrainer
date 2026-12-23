@@ -55,20 +55,48 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 			await ExecuteIfFreeAsync(() => GradeAndAdvanceAsync(grade));
 		}
 
-		private async Task GradeAndAdvanceAsync(ReviewGrade grade)
+		private async void OnDiscardRequested(object? sender, EventArgs e)
+		{
+			await ExecuteIfFreeAsync(DiscardWithHighestGradeAsync);
+		}
+
+		private async void OnEarlyPracticeRequested(object? sender, EventArgs e)
+		{
+			await ExecuteIfFreeAsync(StartEarlyPracticeAsync);
+		}
+
+		private async Task StartEarlyPracticeAsync()
+		{
+			await _wordTrainerService.StartEarlyPracticeAsync();
+			await _view.AnimateDiscardToDeckAsync();
+			await ShowNextWordAsync();
+		}
+
+		private async Task DiscardWithHighestGradeAsync()
+		{
+			var word = _wordTrainerService.GetCurrentWord();
+			if (word is null) return;
+
+			var grades = word.SupportedGrades ?? [ReviewGrade.Again, ReviewGrade.Good];
+			if (grades.Count == 0) return;
+
+			await GradeAndAdvanceAsync(grades.Max(), allowWithoutReveal: true);
+		}
+
+		private async Task GradeAndAdvanceAsync(ReviewGrade grade, bool allowWithoutReveal = false)
 		{
 			if (_wordTrainerService.GetCurrentWord() is null)
 			{
+				await _view.AnimateDiscardToDeckAsync();
 				await EnterTrainingAsync();
 				return;
 			}
 
-			if (!_translationWasShown)
-			{
-				var result = await _wordTrainerService.ReviewCurrentWordAsync(grade);
+			if (!_translationWasShown && !allowWithoutReveal) return;
 
-				if (!await HandleReviewAsync(result)) return;
-			}
+			var result = await _wordTrainerService.ReviewCurrentWordAsync(grade);
+
+			if (!await HandleReviewAsync(result)) return;
 
 			await _view.AnimateDiscardedWordAsync();
 			await ShowNextWordAsync();
@@ -94,23 +122,17 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 			await ExecuteIfFreeAsync(RevealTranslationAsync);
 		}
 
-		private async Task RevealTranslationAsync()
+		private Task RevealTranslationAsync()
 		{
 			var currentWord = _wordTrainerService.GetCurrentWord();
 
-			if (currentWord is null || _translationWasShown) return;
-
-			var result = await _wordTrainerService.ReviewCurrentWordAsync(ReviewGrade.Again);
-
-			if (!await HandleReviewAsync(result)) return;
+			if (currentWord is null || _translationWasShown) return Task.CompletedTask;
 
 			var lines = currentWord.Translations.OrderBy(entry => entry.Kind).Select(FormatEntry);
 
-			_view.DisplayTranslation(string.Join(Environment.NewLine, lines));
-			_view.SetShowNextButtonText(Constants.ChangedShowNextButtonText);
-			_view.SetGrades([]);
-
 			_translationWasShown = true;
+			_view.DisplayTranslation(string.Join(Environment.NewLine, lines));
+			return Task.CompletedTask;
 		}
 
 		private static string FormatEntry(WordTranslationDto entry)
@@ -132,7 +154,7 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 		{
 			var word = _wordTrainerService.GetCurrentWord();
 
-			if (word is null || !_view.ConfirmWordDeletion(word.Value)) return;
+			if (word is null || !_view.ConfirmTrainingWordDeletion(word.Value)) return;
 
 			var result = await _wordTrainerService.DeleteCurrentWordAsync();
 
@@ -162,6 +184,10 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 		{
 			_translationWasShown = false;
 			_view.ClearShowWordOutput();
+			_view.SetShowNextButtonText(Constants.RefreshTraining);
+			_view.SetTrainingQueueEmpty(false);
+			_view.SetNextTrainingDue(null);
+			_view.SetEarlyPracticeAvailable(false);
 			_view.SetGrades([]);
 
 			var currentWord = _wordTrainerService.GetCurrentWord();
@@ -179,12 +205,32 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 
 			if (word is null)
 			{
-				_view.DisplayTranslation(EmptyTrainingMessage());
-				_view.SetShowNextButtonText(Constants.RefreshTraining);
+				var id = _view.SelectedTrainingDictionaryId;
+				var selected = _dictionaries.Where(dictionary => id is null || dictionary.Id == id).ToList();
+				var hasSm2Words = selected.Any(dictionary => dictionary.WordCount > 0 && dictionary.AlgorithmCode == AlgorithmCodes.Sm2);
+				var message = EmptyTrainingMessage();
+
+				if (hasSm2Words)
+				{
+					var next = await _wordTrainerService.GetNextDueAtAsync();
+					_view.SetNextTrainingDue(next);
+					message = "SM-2 has scheduled these cards for later.";
+					if (next.HasValue)
+					{
+						message += $"{Environment.NewLine}{Environment.NewLine}Next review: {next.Value.ToLocalTime():g}.";
+					}
+					message += $"{Environment.NewLine}{Environment.NewLine}Practice now: remembered keeps the schedule; Again resets it.";
+					_view.SetEarlyPracticeAvailable(true);
+				}
+
+				_view.SetTrainingQueueEmpty(true);
+				_view.DisplayTranslation(message);
 				return;
 			}
 
 			_view.SetCurrentWordDictionary(word.DictionaryName);
+			var algorithmCode = word.AlgorithmCode ?? _dictionaries.FirstOrDefault(dictionary => dictionary.Id == word.DictionaryId)?.AlgorithmCode;
+			_view.SetTrainingAlgorithm(algorithmCode);
 			_view.DisplayNewWord(word.Value);
 
 			_view.SetShowNextButtonText(Constants.DefaultShowNextButtonText);

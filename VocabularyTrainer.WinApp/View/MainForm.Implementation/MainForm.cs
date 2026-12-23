@@ -1,5 +1,6 @@
 using System.Globalization;
 using VocabularyTrainer.Client.Core.Models;
+using VocabularyTrainer.WinApp.Infrastructure;
 using VocabularyTrainer.WinApp.View;
 
 namespace VocabularyTrainer.WinApp
@@ -15,6 +16,7 @@ namespace VocabularyTrainer.WinApp
 
 		public MainForm()
 		{
+			CardStyle.Theme = ThemePreference.Load(ThemePreference.Card, CardTheme.Old);
 			InitializeComponent();
 
 			_neutralCultures = CultureInfo.GetCultures(CultureTypes.NeutralCultures)
@@ -27,6 +29,7 @@ namespace VocabularyTrainer.WinApp
 			InitializeAccountPage();
 			InitializeToolTips();
 			InitializeGradeButtons();
+
 			InitializeWorkspace();
 			InitializeTranslationsEditor();
 			ResumeLayout(true);
@@ -51,6 +54,10 @@ namespace VocabularyTrainer.WinApp
 		public event EventHandler? DeleteMyWordsWordRequested;
 		public event EventHandler<string>? MyWordsSortChanged;
 		public event EventHandler? ResetWordFilterRequested;
+		public event EventHandler? MyWordsSelectionChanged;
+		public event EventHandler? MyWordsPageSizeChanged;
+		public event EventHandler? RetryMyWordsRequested;
+		public event EventHandler<string>? RemoveMyWordsFilterRequested;
 
 		public void ShowError(string message) =>
 			MessageBox.Show(message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -63,6 +70,12 @@ namespace VocabularyTrainer.WinApp
 
 			try
 			{
+				_deckColors.Reset();
+				foreach (var dictionary in dictionaries)
+				{
+					if (dictionary.ColorRgb.HasValue) _deckColors.SetServerColor(dictionary.Id, dictionary.ColorRgb.Value);
+				}
+
 				PopulateTrainingDecks(dictionaries);
 				PopulateAddingComboBox(dictionaries);
 				PopulateMyDictionariesListBox(dictionaries);

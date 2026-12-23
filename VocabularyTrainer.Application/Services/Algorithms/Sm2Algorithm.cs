@@ -32,14 +32,16 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			AlgorithmCost.Free,
 			[ReviewGrade.Again, ReviewGrade.Hard, ReviewGrade.Good, ReviewGrade.Easy]);
 
-		public Task<List<int>> GetCandidateIdsAsync(int userId, int? dictionaryId, int limit)
-			=> sm2Repository.GetCandidateIdsAsync(userId, dictionaryId, limit);
+		public Task<List<int>> GetCandidateIdsAsync(int userId, int? dictionaryId, int limit, bool includeEarly = false, int afterWordId = 0)
+			=> sm2Repository.GetCandidateIdsAsync(userId, dictionaryId, limit, includeEarly, afterWordId);
 
 		public async Task ApplyReviewAsync(WordDto card, ReviewGrade grade)
 		{
 			var responseQuality = MapToResponseQuality(grade);
 			var priorParams = await sm2Repository.GetAsync(card.Id);
 			var nowUtc = DateTime.UtcNow;
+
+			if (priorParams?.NextDueAt > nowUtc && grade != ReviewGrade.Again) return;
 
 			var easeFactor = priorParams?.EaseFactor ?? DefaultEaseFactor;
 			var repetitions = priorParams?.Repetitions ?? 0;

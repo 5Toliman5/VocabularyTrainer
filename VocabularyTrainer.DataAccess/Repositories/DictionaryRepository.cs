@@ -19,7 +19,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Where(d => d.UserId == userId)
 					.OrderBy(d => d.Name)
 					.Select(d => new DictionaryDto(
-						d.Id, d.Name, d.LanguageCode, d.Algorithm.Code, d.Words.Count))
+						d.Id, d.Name, d.LanguageCode, d.Algorithm.Code, d.Words.Count, d.ColorRgb))
 					.ToListAsync();
 			}
 			catch (SqlException ex)
@@ -36,7 +36,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.AsNoTracking()
 					.Where(d => d.Id == dictionaryId && d.UserId == userId)
 					.Select(d => new DictionaryDto(
-						d.Id, d.Name, d.LanguageCode, d.Algorithm.Code, d.Words.Count))
+						d.Id, d.Name, d.LanguageCode, d.Algorithm.Code, d.Words.Count, d.ColorRgb))
 					.SingleOrDefaultAsync();
 			}
 			catch (SqlException ex)
@@ -53,6 +53,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 				Name = request.Name,
 				LanguageCode = request.LanguageCode,
 				AlgorithmId = algorithmPersistenceId,
+				ColorRgb = request.ColorRgb,
 			};
 
 			try
@@ -82,7 +83,8 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.ExecuteUpdateAsync(setters => setters
 						.SetProperty(d => d.Name, request.Name)
 						.SetProperty(d => d.LanguageCode, request.LanguageCode)
-						.SetProperty(d => d.AlgorithmId, algorithmPersistenceId));
+						.SetProperty(d => d.AlgorithmId, algorithmPersistenceId)
+						.SetProperty(d => d.ColorRgb, d => request.ColorRgb ?? d.ColorRgb));
 
 				if (updated == 0) return 0;
 

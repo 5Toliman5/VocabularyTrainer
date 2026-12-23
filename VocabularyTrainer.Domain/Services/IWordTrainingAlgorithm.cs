@@ -8,7 +8,7 @@ namespace VocabularyTrainer.Domain.Services
 	{
 		AlgorithmInfo Info { get; }
 
-		Task<List<int>> GetCandidateIdsAsync(int userId, int? dictionaryId, int limit);
+		Task<List<int>> GetCandidateIdsAsync(int userId, int? dictionaryId, int limit, bool includeEarly = false, int afterWordId = 0);
 
 		// Applies the user's grade to the card and persists updated parameters.
 		Task ApplyReviewAsync(WordDto card, ReviewGrade grade);

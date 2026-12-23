@@ -35,7 +35,8 @@ namespace VocabularyTrainer.WinApp
 			MyDictionariesPage = new TabPage(Constants.MyDecks) { Name = nameof(MyDictionariesPage) };
 			MyWordsPage = new TabPage("My words") { Name = nameof(MyWordsPage) };
 			UserPage = new TabPage("Account") { Name = nameof(UserPage) };
-			MainTabControl.TabPages.AddRange([TrainYourselfPage, AddNewWordsPage, MyDictionariesPage, MyWordsPage, UserPage]);
+			AppearancePage = new TabPage(Constants.Appearance) { Name = nameof(AppearancePage) };
+			MainTabControl.TabPages.AddRange([TrainYourselfPage, MyDictionariesPage, MyWordsPage, AppearancePage, UserPage]);
 
 			DisplayWordTextBox = CreateTrainingTextBox(nameof(DisplayWordTextBox));
 			DisplayTranslationTextBox = CreateTrainingTextBox(nameof(DisplayTranslationTextBox));
@@ -43,7 +44,7 @@ namespace VocabularyTrainer.WinApp
 			DisplayTranslationTextBox.KeyDown += TextBox_SwitchFocus;
 			ShowTranslationButton = new DarkButton { Name = nameof(ShowTranslationButton), Text = Constants.ShowFlashcardTranslation };
 			ShowNextButton = new DarkButton { Name = nameof(ShowNextButton), Text = Constants.DefaultShowNextButtonText };
-			DeleteWordButton = new DarkButton { Name = nameof(DeleteWordButton), Text = "Delete", Enabled = false };
+			DeleteWordButton = new DarkButton { Name = nameof(DeleteWordButton), Text = "Delete word…", Enabled = false };
 			ShowTranslationButton.Click += ShowTranslation;
 			ShowNextButton.Click += ShowNextWord;
 			DeleteWordButton.Click += DeleteWord;
@@ -111,6 +112,7 @@ namespace VocabularyTrainer.WinApp
 		private TabPage MyDictionariesPage;
 		private TabPage MyWordsPage;
 		private TabPage UserPage;
+		private TabPage AppearancePage;
 		// Train yourself
 		private TrainingTextBox DisplayWordTextBox;
 		private TrainingTextBox DisplayTranslationTextBox;

@@ -8,7 +8,7 @@ namespace VocabularyTrainer.WinApp.View
 
 		public bool SkipFutureConfirmations => _skip?.Checked == true;
 
-		public ConfirmationDialog(string title, string message, string confirmLabel, string word = null)
+		public ConfirmationDialog(string title, string message, string confirmLabel, string word = null, bool allowSkip = true)
 		{
 			SuspendLayout();
 			AutoScaleDimensions = new SizeF(96, 96);
@@ -30,7 +30,7 @@ namespace VocabularyTrainer.WinApp.View
 
 			if (word is not null)
 			{
-				var card = new TextBox { Text = word, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, WordWrap = true, Dock = DockStyle.Fill, Font = UiTheme.Section };
+				var card = new Label { Text = word, AutoEllipsis = true, Dock = DockStyle.Fill, Font = UiTheme.Section, ForeColor = UiTheme.Ink, TextAlign = ContentAlignment.MiddleLeft };
 				layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
 				layout.Controls.Add(card);
 			}
@@ -38,7 +38,7 @@ namespace VocabularyTrainer.WinApp.View
 			layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 			layout.Controls.Add(new Label { Text = message, ForeColor = UiTheme.Ink, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft });
 
-			if (word is not null)
+			if (word is not null && allowSkip)
 			{
 				_skip = new DarkCheckBox { Text = Constants.DontAskForWordDeletion, AutoSize = true, Dock = DockStyle.Fill };
 				layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));

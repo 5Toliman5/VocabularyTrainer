@@ -21,7 +21,7 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			AlgorithmCost.Free,
 			[ReviewGrade.Again, ReviewGrade.Good]);
 
-		public async Task<List<int>> GetCandidateIdsAsync(int userId, int? dictionaryId, int limit)
+		public async Task<List<int>> GetCandidateIdsAsync(int userId, int? dictionaryId, int limit, bool includeEarly = false, int afterWordId = 0)
 		{
 			var pool = await weightRepository.GetCandidatePoolAsync(userId, dictionaryId);
 

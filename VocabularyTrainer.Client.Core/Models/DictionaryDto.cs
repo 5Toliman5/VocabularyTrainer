@@ -6,7 +6,8 @@ namespace VocabularyTrainer.Client.Core.Models
 		string Name,
 		string? LanguageCode,
 		string AlgorithmCode,
-		int WordCount = 0
+		int WordCount = 0,
+		int? ColorRgb = null
 	)
 	{
 		public override string ToString()

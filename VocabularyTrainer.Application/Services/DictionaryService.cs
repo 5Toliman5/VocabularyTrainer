@@ -20,7 +20,7 @@ namespace VocabularyTrainer.Application.Services
 
 		public async Task<Result<DictionaryDto>> AddAsync(AddDictionaryRequest request)
 		{
-			var algorithm = await ValidateAsync(request.Name, request.LanguageCode, request.AlgorithmCode);
+			var algorithm = await ValidateAsync(request.Name, request.LanguageCode, request.AlgorithmCode, request.ColorRgb);
 
 			if (!algorithm.Successful) return Result<DictionaryDto>.Failure(algorithm);
 
@@ -28,7 +28,7 @@ namespace VocabularyTrainer.Application.Services
 			{
 				var dictionaryId = await dictionaryRepository.AddAsync(request, algorithm.Value);
 				return Result<DictionaryDto>.Success(new DictionaryDto(
-					dictionaryId, request.Name, request.LanguageCode, request.AlgorithmCode));
+					dictionaryId, request.Name, request.LanguageCode, request.AlgorithmCode, 0, request.ColorRgb));
 			}
 			catch (DuplicateKeyException ex)
 			{
@@ -46,7 +46,7 @@ namespace VocabularyTrainer.Application.Services
 
 		public async Task<Result> UpdateAsync(UpdateDictionaryRequest request)
 		{
-			var algorithm = await ValidateAsync(request.Name, request.LanguageCode, request.AlgorithmCode);
+			var algorithm = await ValidateAsync(request.Name, request.LanguageCode, request.AlgorithmCode, request.ColorRgb);
 
 			if (!algorithm.Successful) return Result.Failure(algorithm);
 
@@ -92,12 +92,12 @@ namespace VocabularyTrainer.Application.Services
 			}
 		}
 
-		private async Task<Result<int>> ValidateAsync(string name, string? languageCode, string algorithmCode)
+		private async Task<Result<int>> ValidateAsync(string name, string? languageCode, string algorithmCode, int? colorRgb)
 		{
-			if (string.IsNullOrWhiteSpace(name) || name.Length > 50 || languageCode?.Length > 10)
+			if (string.IsNullOrWhiteSpace(name) || name.Length > 50 || languageCode?.Length > 10 || colorRgb is < 0 or > 16777215)
 			{
 				return Result<int>.Failure(
-					"Provide a name of 1 to 50 characters and a language code of at most 10 characters.",
+					"Provide a name of 1 to 50 characters, a language code of at most 10 characters and an RGB color between 0 and 16777215.",
 					ResultErrorKind.Validation,
 					"dictionary.invalid_details"
 				);

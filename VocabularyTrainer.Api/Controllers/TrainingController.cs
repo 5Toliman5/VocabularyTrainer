@@ -18,13 +18,28 @@ namespace VocabularyTrainer.Api.Controllers
 		[ProducesResponseType(200, Type = typeof(IEnumerable<WordResponse>))]
 		public async Task<IActionResult> GetCandidates(
 			[FromQuery] DictionaryScope scope,
-			[FromQuery, Range(1, 200)] int limit = WordConstants.DefaultCandidateBatchSize)
+			[FromQuery, Range(1, 200)] int limit = WordConstants.DefaultCandidateBatchSize,
+			[FromQuery] bool includeEarly = false,
+			[FromQuery, Range(0, int.MaxValue)] int afterWordId = 0)
 		{
-			var result = await service.GetCandidatesAsync(CurrentUserId, scope, limit);
+			var result = await service.GetCandidatesAsync(CurrentUserId, scope, limit, includeEarly, afterWordId);
 
 			if (!result.Successful) return ResolveFailure(result);
 
 			return Ok(result.Value.Select(ApiMappings.ToResponse));
+		}
+
+		[HttpGet("status")]
+		[ProducesResponseType(200, Type = typeof(VocabularyTrainer.Api.Contract.Words.TrainingStatusResponse))]
+		public async Task<IActionResult> GetStatus([FromQuery] DictionaryScope scope)
+		{
+			var result = await service.GetNextDueAtAsync(CurrentUserId, scope);
+			if (!result.Successful) return ResolveFailure(result);
+
+			var next = result.Value.HasValue
+				? DateTime.SpecifyKind(result.Value.Value, DateTimeKind.Utc)
+				: (DateTime?)null;
+			return Ok(new VocabularyTrainer.Api.Contract.Words.TrainingStatusResponse(next));
 		}
 
 		[HttpPost("review/{wordId:int}")]

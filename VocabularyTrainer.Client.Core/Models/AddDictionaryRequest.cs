@@ -4,6 +4,7 @@ namespace VocabularyTrainer.Client.Core.Models
 	(
 		string Name,
 		string? LanguageCode,
-		string AlgorithmCode = AlgorithmCodes.Default
+		string AlgorithmCode = AlgorithmCodes.Default,
+		int? ColorRgb = null
 	);
 }

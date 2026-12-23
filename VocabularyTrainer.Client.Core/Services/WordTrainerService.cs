@@ -19,6 +19,7 @@ namespace VocabularyTrainer.Client.Core.Services
 			}
 
 			session.Scope = scope;
+			session.EarlyBatch = false;
 			session.Words.Clear();
 			session.CurrentWord = null;
 			return true;
@@ -28,6 +29,7 @@ namespace VocabularyTrainer.Client.Core.Services
 		{
 			_session.Words.Clear();
 			_session.CurrentWord = null;
+			_session.EarlyBatch = false;
 		}
 
 		public int GetWordsCount() => _session.Words.Count;
@@ -47,6 +49,29 @@ namespace VocabularyTrainer.Client.Core.Services
 
 		public WordDto? GetCurrentWord() => _session.CurrentWord;
 
+		public async Task StartEarlyPracticeAsync()
+		{
+			const int pageSize = 200;
+			List<WordDto> batch = [];
+			var afterWordId = 0;
+
+			while (true)
+			{
+				var page = await trainingClient.GetCandidatesAsync(_session.Scope, pageSize, includeEarly: true, afterWordId);
+				batch.AddRange(page);
+				if (page.Count < pageSize) break;
+
+				afterWordId = page[^1].Id;
+			}
+
+			_session.Words.Clear();
+			_session.Words.AddRange(batch);
+			_session.CurrentWord = null;
+			_session.EarlyBatch = true;
+		}
+
+		public Task<DateTime?> GetNextDueAtAsync() => trainingClient.GetNextDueAtAsync(_session.Scope);
+
 		public async Task<WordDto?> GetNewWordAsync()
 		{
 			var session = _session;
@@ -59,6 +84,12 @@ namespace VocabularyTrainer.Client.Core.Services
 
 			if (session.Words.IsNullOrEmpty())
 			{
+				if (session.EarlyBatch)
+				{
+					session.EarlyBatch = false;
+					return null;
+				}
+
 				await LoadWordsAsync();
 			}
 

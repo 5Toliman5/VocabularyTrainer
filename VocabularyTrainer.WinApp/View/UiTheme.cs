@@ -1,26 +1,33 @@
+using VocabularyTrainer.WinApp.Infrastructure;
+
 namespace VocabularyTrainer.WinApp.View
 {
 	internal static class UiTheme
 	{
-		public static readonly Color Canvas = Color.FromArgb(21, 26, 34);
-		public static readonly Color Surface = Color.FromArgb(32, 39, 51);
-		public static readonly Color Input = Color.FromArgb(25, 31, 41);
-		public static readonly Color AlternateSurface = Color.FromArgb(36, 44, 57);
-		public static readonly Color Ink = Color.FromArgb(224, 230, 239);
-		public static readonly Color Muted = Color.FromArgb(169, 181, 198);
-		public static readonly Color Border = Color.FromArgb(58, 69, 86);
-		public static readonly Color Accent = Color.FromArgb(143, 174, 255);
-		public static readonly Color Selected = Color.FromArgb(45, 59, 90);
-		public static readonly Color Primary = Color.FromArgb(54, 83, 157);
-		public static readonly Color PrimaryHover = Color.FromArgb(65, 98, 177);
-		public static readonly Color PrimaryPressed = Color.FromArgb(43, 69, 139);
-		public static readonly Color Danger = Color.FromArgb(242, 151, 156);
-		public static readonly Color Success = Color.FromArgb(135, 211, 174);
+		// Declared first: every colour below is read from the palette chosen at startup.
+		public static readonly AppTheme Theme = ThemePreference.Load(ThemePreference.App, AppTheme.Midnight);
+		public static readonly AppPalette Palette = AppPalette.Of(Theme);
+		public static readonly Color Canvas = Palette.Canvas;
+		public static readonly Color Surface = Palette.Surface;
+		public static readonly Color Input = Palette.Input;
+		public static readonly Color AlternateSurface = Palette.AlternateSurface;
+		public static readonly Color Ink = Palette.Ink;
+		public static readonly Color Muted = Palette.Muted;
+		public static readonly Color Border = Palette.Border;
+		public static readonly Color Accent = Palette.Accent;
+		public static readonly Color Selected = Palette.Selected;
+		public static readonly Color Primary = Palette.Primary;
+		public static readonly Color PrimaryHover = Palette.PrimaryHover;
+		public static readonly Color PrimaryPressed = Palette.PrimaryPressed;
+		public static readonly Color OnPrimary = Palette.OnPrimary;
+		public static readonly Color Danger = Palette.Danger;
+		public static readonly Color Success = Palette.Success;
 		public static readonly Font Body = new("Segoe UI", 11F);
 		public static readonly Font Small = new("Segoe UI", 10F);
 		public static readonly Font Heading = new("Segoe UI Semibold", 21F);
 		public static readonly Font Section = new("Segoe UI Semibold", 13F);
 		public static readonly Font CardText = new("Segoe UI", 24F);
+		public static readonly Font CardMessage = new("Segoe UI", 14F);
 
 		public static void StyleForm(Form form)
 		{
@@ -113,8 +120,13 @@ namespace VocabularyTrainer.WinApp.View
 				}
 				else if (control is TextBox textBox)
 				{
-					if (textBox is not TrainingTextBox) textBox.BackColor = Input;
-					textBox.ForeColor = Ink;
+					// Flashcard text boxes own their paper and ink colours.
+					if (textBox is not TrainingTextBox)
+					{
+						textBox.BackColor = Input;
+						textBox.ForeColor = Ink;
+					}
+
 					textBox.BorderStyle = textBox is TrainingTextBox
 						? BorderStyle.None
 						: BorderStyle.FixedSingle;
@@ -217,7 +229,7 @@ namespace VocabularyTrainer.WinApp.View
 
 				button.ForeColor = danger
 					? Danger
-					: Ink;
+					: primary ? OnPrimary : Ink;
 			}
 		}
 
@@ -261,6 +273,9 @@ namespace VocabularyTrainer.WinApp.View
 
 	internal sealed class DarkButton : Button
 	{
+		[System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+		internal bool RoundedStyle { get; set; }
+
 		protected override void OnPaint(PaintEventArgs e)
 		{
 			var area = ClientRectangle;
@@ -274,12 +289,30 @@ namespace VocabularyTrainer.WinApp.View
 					: FlatAppearance.MouseOverBackColor;
 			}
 
-			e.Graphics.Clear(background);
+			if (RoundedStyle)
+			{
+				var parentColor = Parent?.BackColor ?? UiTheme.Canvas;
+				e.Graphics.Clear(parentColor.A == 0 ? CardStyle.Palette.WordPaper : parentColor);
+				e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+				DeckArtwork.FillRounded(e.Graphics, Rectangle.Inflate(area, -1, -1), 8, background);
+			}
+			else
+			{
+				e.Graphics.Clear(background);
+			}
 			var border = Focused && ShowFocusCues
 				? UiTheme.Accent
 				: FlatAppearance.BorderColor;
 			using var pen = new Pen(border);
-			e.Graphics.DrawRectangle(pen, 0, 0, area.Width - 1, area.Height - 1);
+			if (RoundedStyle)
+			{
+				using var path = DeckVisuals.Rounded(Rectangle.Inflate(area, -1, -1), 8);
+				e.Graphics.DrawPath(pen, path);
+			}
+			else
+			{
+				e.Graphics.DrawRectangle(pen, 0, 0, area.Width - 1, area.Height - 1);
+			}
 
 			var color = Enabled
 				? ForeColor
@@ -365,3 +398,5 @@ namespace VocabularyTrainer.WinApp.View
 		}
 	}
 }
+
+

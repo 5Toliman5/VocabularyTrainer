@@ -10,7 +10,7 @@ namespace VocabularyTrainer.WinApp.View
 			using var graphics = Graphics.FromImage(bitmap);
 			graphics.SmoothingMode = SmoothingMode.AntiAlias;
 			using var baseBrush = new LinearGradientBrush(new Rectangle(Point.Empty, size),
-				Color.FromArgb(53, 40, 35), Color.FromArgb(25, 22, 23), 85f);
+				UiTheme.Palette.TableTop, UiTheme.Palette.TableBottom, 85f);
 			graphics.FillRectangle(baseBrush, new Rectangle(Point.Empty, size));
 
 			var random = new Random(742);
@@ -20,7 +20,7 @@ namespace VocabularyTrainer.WinApp.View
 				var offset = random.NextSingle() * 5 * scale;
 				var amplitude = (random.NextSingle() - 0.5f) * 7 * scale;
 				var alpha = random.Next(5, 23);
-				using var pen = new Pen(Color.FromArgb(alpha, random.Next(2) == 0 ? Color.Black : Color.Peru), Math.Max(0.65f, scale * 0.65f));
+				using var pen = new Pen(Color.FromArgb(alpha, random.Next(2) == 0 ? Color.Black : UiTheme.Palette.TableGrain), Math.Max(0.65f, scale * 0.65f));
 				graphics.DrawBezier(pen, new PointF(-10, y + offset),
 					new PointF(size.Width * 0.30f, y + amplitude),
 					new PointF(size.Width * 0.70f, y - amplitude),
@@ -28,7 +28,7 @@ namespace VocabularyTrainer.WinApp.View
 			}
 
 			using var seam = new Pen(Color.FromArgb(45, Color.Black), scale);
-			using var highlight = new Pen(Color.FromArgb(18, Color.Peru), scale);
+			using var highlight = new Pen(Color.FromArgb(18, UiTheme.Palette.TableGrain), scale);
 			for (var y = 62 * scale; y < size.Height; y += 86 * scale)
 			{
 				graphics.DrawLine(seam, 0, y, size.Width, y);

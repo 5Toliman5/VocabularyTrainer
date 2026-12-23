@@ -10,6 +10,9 @@ namespace VocabularyTrainer.WinApp.View
 		private readonly TextBox _nameTextBox;
 		private readonly ComboBox _languageComboBox;
 		private readonly ComboBox _algorithmComboBox;
+		private readonly Button _colorButton;
+		private Color _dictionaryColor = Color.FromArgb(56, 83, 145);
+		public Color DictionaryColor => _dictionaryColor;
 		private readonly ToolTip _toolTip = new() { AutoPopDelay = 15000, InitialDelay = 500, ShowAlways = true };
 		private CultureInfo[] _neutralCultures = [];
 
@@ -66,7 +69,7 @@ namespace VocabularyTrainer.WinApp.View
 			MaximizeBox = false;
 			MinimizeBox = false;
 			StartPosition = FormStartPosition.CenterParent;
-			ClientSize = new Size(480, 268);
+			ClientSize = new Size(480, 330);
 			Padding = new Padding(16);
 
 			var grid = new DialogGrid();
@@ -83,6 +86,9 @@ namespace VocabularyTrainer.WinApp.View
 			grid.AddField(0, "Name", _nameTextBox);
 			grid.AddField(1, "Language", _languageComboBox);
 			grid.AddField(2, "Algorithm", _algorithmComboBox);
+			_colorButton = new DarkButton { Text = "Color: #385391…" };
+			_colorButton.Click += ChooseColor;
+			grid.AddField(3, "Deck color", _colorButton);
 
 			var addButton = new DarkButton { Text = "Add", AutoSize = true, Padding = new Padding(14, 4, 14, 4) };
 			var cancelButton = new DarkButton { Text = "Cancel", AutoSize = true, Padding = new Padding(14, 4, 14, 4), DialogResult = DialogResult.Cancel };
@@ -93,7 +99,7 @@ namespace VocabularyTrainer.WinApp.View
 			var actions = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
 
 			actions.Controls.AddRange([addButton, cancelButton]);
-			grid.AddAction(3, actions);
+			grid.AddAction(4, actions);
 			Controls.Add(grid);
 			UiTheme.StyleControls(this, [addButton]);
 
@@ -103,8 +109,18 @@ namespace VocabularyTrainer.WinApp.View
 
 			_toolTip.SetToolTip(_nameTextBox, "Name of the new deck, e.g. \"English B2\". Must be unique among your decks.");
 			_toolTip.SetToolTip(_languageComboBox, "Language of the words you will add. Start typing to find it.");
+			_toolTip.SetToolTip(_colorButton, "Choose the color for this deck on this computer.");
 			_toolTip.SetToolTip(_algorithmComboBox, "How words are picked for training. Weight-based: words you forget come back more often. SM-2: spaced repetition by due dates.");
 			_toolTip.SetToolTip(addButton, "Create the deck.");
+		}
+
+		private void ChooseColor(object sender, EventArgs args)
+		{
+			using var dialog = new ColorDialog { Color = _dictionaryColor, FullOpen = true };
+			if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+			_dictionaryColor = dialog.Color;
+			_colorButton.Text = $"Color: #{_dictionaryColor.R:X2}{_dictionaryColor.G:X2}{_dictionaryColor.B:X2}";
 		}
 
 		protected override void Dispose(bool disposing)

@@ -17,7 +17,7 @@ namespace VocabularyTrainer.WinApp
 			AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
 
 			ApplicationConfiguration.Initialize();
-			Application.SetColorMode(SystemColorMode.Dark);
+			Application.SetColorMode(View.UiTheme.Theme == View.AppTheme.Daylight ? SystemColorMode.Classic : SystemColorMode.Dark);
 
 			try
 			{

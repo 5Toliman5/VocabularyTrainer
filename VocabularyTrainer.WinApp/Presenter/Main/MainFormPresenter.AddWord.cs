@@ -31,7 +31,14 @@ namespace VocabularyTrainer.WinApp.Presenter.Main
 					return;
 				}
 
-				_view.ClearAddWordInput();
+				await _view.ClearAddWordInputAsync();
+				var index = _dictionaries.FindIndex(deck => deck.Id == dictionaryId.Value);
+				if (index >= 0)
+				{
+					var deck = _dictionaries[index];
+					_dictionaries[index] = deck with { WordCount = deck.WordCount + 1 };
+					_view.LoadDictionaries(_dictionaries);
+				}
 			});
 		}
 	}

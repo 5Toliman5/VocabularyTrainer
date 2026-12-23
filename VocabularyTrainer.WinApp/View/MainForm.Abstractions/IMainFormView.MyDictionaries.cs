@@ -17,8 +17,11 @@ namespace VocabularyTrainer.WinApp.View
 		string InputDictionaryName { get; }
 		string InputLanguageCode { get; }
 		string SelectedDictionaryAlgorithmCode { get; }
+		int SelectedDictionaryColorRgb { get; }
 
 		void ClearMyWordsDictionaryInput();
 		void LoadAlgorithms(IReadOnlyList<AlgorithmInfo> algorithms);
+		void CloseDeckSettings();
+		void SelectDeck(int id);
 	}
 }
