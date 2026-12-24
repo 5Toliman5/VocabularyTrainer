@@ -1,3 +1,4 @@
+using Common;
 using System.ComponentModel.DataAnnotations;
 
 namespace VocabularyTrainer.Domain.Entities
@@ -10,13 +11,13 @@ namespace VocabularyTrainer.Domain.Entities
 		[Required]
 		public int DictionaryId { get; set; }
 
-		[Required, MaxLength(200)]
+		[Required, MaxLength(ValidationLimits.WordLength)]
 		public string Value { get; set; } = null!;
 
-		[Required, MaxLength(200)]
+		[Required, MaxLength(ValidationLimits.WordLength)]
 		public string NormalizedText { get; set; } = null!;
 
-		[Required, MaxLength(10)]
+		[Required, MaxLength(ValidationLimits.LanguageCodeLength)]
 		public string LanguageCode { get; set; } = null!;
 
 		public DateTime DateAdded { get; set; }

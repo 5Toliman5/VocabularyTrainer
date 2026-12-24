@@ -1,0 +1,35 @@
+using VocabularyTrainer.Client.Core.Models;
+
+namespace VocabularyTrainer.WinApp.Features.Training
+{
+	public interface ITrainingView
+	{
+		event EventHandler? TrainingPageEntered;
+		event EventHandler<ReviewGrade>? GradeRequested;
+		event EventHandler? DiscardRequested;
+		event EventHandler? EarlyPracticeRequested;
+		event EventHandler<int?>? TrainingDictionaryChanged;
+		event EventHandler? DeleteWordRequested;
+		event EventHandler? ShowNextWordRequested;
+		event EventHandler? ShowTranslationRequested;
+
+		int? SelectedTrainingDictionaryId { get; }
+
+		void SetGrades(IReadOnlyList<ReviewGrade> grades);
+		void SetTrainingAlgorithm(string? algorithmCode);
+		void SetEarlyPracticeAvailable(bool available);
+		void SetNextTrainingDue(DateTime? dueAt);
+		void SetTrainingQueueEmpty(bool empty);
+		void SetTrainingDeckRemaining(int remaining);
+		void ResetTrainingTable();
+		Task AnimateDiscardedWordAsync();
+		Task AnimateDiscardToDeckAsync();
+		Task AnimateDeletedWordAsync();
+		bool ConfirmTrainingWordDeletion(string word);
+		void ClearShowWordOutput();
+		void DisplayNewWord(string word);
+		void DisplayTranslation(string translation);
+		void SetCurrentWordDictionary(string dictionaryName);
+		void SetShowNextButtonText(string text);
+	}
+}

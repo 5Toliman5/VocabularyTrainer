@@ -9,7 +9,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 	public class WordSm2ParamsRepository(IVocabularyTrainerDbContext dbContext)
 		: IWordSm2ParamsRepository
 	{
-		public async Task<List<int>> GetCandidateIdsAsync(int userId, int? dictionaryId, int limit, bool includeEarly = false, int afterWordId = 0)
+		public async Task<List<int>> GetDueIdsAsync(int userId, int? dictionaryId, int limit)
 		{
 			try
 			{
@@ -20,14 +20,6 @@ namespace VocabularyTrainer.DataAccess.Repositories
 				}
 
 				var nowUtc = DateTime.UtcNow;
-				if (includeEarly)
-				{
-					return await q.Where(word => word.Id > afterWordId)
-						.OrderBy(word => word.Id)
-						.Take(limit)
-						.Select(word => word.Id)
-						.ToListAsync();
-				}
 
 				return await q
 					.Where(w => w.Sm2Params == null
@@ -38,6 +30,23 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.ThenBy(w => w.Id)
 					.Take(limit)
 					.Select(w => w.Id)
+					.ToListAsync();
+			}
+			catch (SqlException ex)
+			{
+				throw new DatabaseException("Failed to load SM-2 candidate ids.", ex);
+			}
+		}
+
+		public async Task<List<int>> GetEarlyIdsAsync(int userId, int dictionaryId, int limit, int afterWordId)
+		{
+			try
+			{
+				return await dbContext.Words.AsNoTracking()
+					.Where(word => word.UserId == userId && word.DictionaryId == dictionaryId && word.Id > afterWordId)
+					.OrderBy(word => word.Id)
+					.Take(limit)
+					.Select(word => word.Id)
 					.ToListAsync();
 			}
 			catch (SqlException ex)

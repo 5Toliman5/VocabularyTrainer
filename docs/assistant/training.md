@@ -10,7 +10,7 @@ The first Translation entry supplies the primary translation. Creation and editi
 
 Each `Dictionary` references an `Algorithm` (FK `AlgorithmId → Algorithms.ID`) that selects a training algorithm at runtime via `ITrainingAlgorithmRegistry`. The algorithm-specific data lives in **satellite tables** (1:1 with `Words`), not on `Words` itself, so a word can carry parameters for multiple algorithms in parallel and switching algorithms doesn't destroy prior progress.
 
-The `Algorithms` table is a small lookup of `(ID, Code)` pairs. The string `Code` (e.g. `"WeightBased"`, `"Sm2"`) is the stable identifier exposed to all upper layers (Domain DTOs, API contracts, WinApp). The integer `Id` only exists inside `DataAccess`/SQL for proper normalisation. On the API host, **`DictionaryService`** resolves `Code → Id` for writes (via `IAlgorithmRepository.GetIdByCodeAsync` and `ITrainingAlgorithmRegistry`), passes the FK into `IDictionaryRepository`, and **`DictionaryRepository`** persists it; reads still map `Id → Code` via the `Algorithm` navigation property. The lookup table is **auto-seeded at API startup** by `AlgorithmsSeeder` (which iterates `ITrainingAlgorithmRegistry.All` and inserts any missing code), so adding a new algorithm only requires adding a new `IWordTrainingAlgorithm` and registering it in DI — no manual SQL needed.
+The `Algorithms` table is a small lookup of `(ID, Code)` pairs. The string `Code` (e.g. `"WeightBased"`, `"Sm2"`) is the stable identifier exposed to all upper layers (Domain DTOs, API contracts, WinApp). The integer `Id` only exists inside `DataAccess`/SQL for proper normalisation. On the API host, **`DictionaryService`** resolves `Code → Id` for writes (via `IAlgorithmRepository.GetIdByCodeAsync` and `ITrainingAlgorithmRegistry`), passes the FK into `IDictionaryRepository`, and **`DictionaryRepository`** persists it; reads still map `Id → Code` via the `Algorithm` navigation property. The lookup table is **auto-seeded at API startup** by `AlgorithmsSeeder` (which iterates `ITrainingAlgorithmRegistry.All` and inserts any missing code), so a new algorithm needs no manual SQL for that table — see the steps below.
 
 Available algorithms:
 
@@ -18,6 +18,8 @@ Available algorithms:
 - **`Sm2`** (free) — classic SuperMemo-2 spaced-repetition algorithm. `WordSm2Params` stores `Repetitions`, `IntervalDays`, `EaseFactor` (default 2.50), `Lapses`, `LastReviewedAt`, `NextDueAt`. Candidates are words whose `NextDueAt <= UTCNOW` (or never reviewed). All EF/interval math is done in `decimal` to avoid float drift. Supported grades: `Again`, `Hard`, `Good`, `Easy`.
 
 SM-2 also supports explicit early practice. Candidate selection may include future cards when requested; a successful review before `NextDueAt` preserves the scheduled parameters, while `Again` resets the schedule normally. Both are still recorded in review history. The training status endpoint reports the earliest SM-2 date for the selected scope.
+
+An algorithm that postpones cards implements `IScheduledTrainingAlgorithm`, which adds early practice and the next due date; TrainingService relies on that interface, not on algorithm codes.
 
 Algorithms return ordered candidate IDs. TrainingService merges them round-robin and loads only the final selection through IWordRepository.GetByIdsAsync. Each training card carries AlgorithmCode and SupportedGrades. Enforce supported grades on the server.
 
@@ -35,6 +37,7 @@ When adding a new algorithm:
 
 1. Create a satellite table `Word<Algo>Params` with `WordId` PK + FK to `Words(ID)` and `ON DELETE CASCADE`.
 2. Add a Domain entity, repository interface, and EF Core configuration mirroring the existing pair.
-3. Implement `IWordTrainingAlgorithm` under `Application/Services/Algorithms/`. Pick a unique `Code` constant; expose its `AlgorithmInfo` (display name, description, cost, supported `ReviewGrade`s).
+3. Implement `IWordTrainingAlgorithm` under `Application/Services/Algorithms/`. Pick a unique `Code` constant; expose its `AlgorithmInfo` (display name, description, cost, supported `ReviewGrade`s). Implement `IScheduledTrainingAlgorithm` instead if it schedules due dates.
 4. Register both the repository (in `DataAccess.DependencyInjection`) and the algorithm (in `Application.DependencyInjection.AddTrainingAlgorithmsScoped`).
 5. The `Algorithms` row is created automatically on next API startup. Nothing extra in SQL.
+6. Add an `AlgorithmPresentation` entry in WinApp for its names, help text and grade labels.

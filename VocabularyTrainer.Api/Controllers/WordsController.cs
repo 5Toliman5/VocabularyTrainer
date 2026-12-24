@@ -1,3 +1,4 @@
+using Common;
 using UpdateWordRequest = VocabularyTrainer.Api.Contract.Words.UpdateWordRequest;
 using DomainUpdateWordRequest = VocabularyTrainer.Domain.Models.UpdateWordRequest;
 using Microsoft.AspNetCore.Mvc;
@@ -47,7 +48,7 @@ namespace VocabularyTrainer.Api.Controllers
 		{
 			var match = await service.GetByIdAsync(wordId, CurrentUserId);
 			return match is null
-				? Missing("word.not_found")
+				? Missing(ErrorCodes.Word.NotFound)
 				: Ok(match.ToResponse());
 		}
 

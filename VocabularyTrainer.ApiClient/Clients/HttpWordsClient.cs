@@ -1,4 +1,5 @@
 using CUpdateWordRequest = VocabularyTrainer.Api.Contract.Words.UpdateWordRequest;
+using System.Globalization;
 using System.Net;
 using Common.Wrappers;
 using System.Net.Http.Json;
@@ -86,6 +87,14 @@ namespace VocabularyTrainer.ApiClient.Clients
 			return await ApiFailures.ToFailureAsync(response) ?? Result.Success();
 		}
 
+		// The server compares against UTC, and an unescaped offset's "+" would arrive as a space.
+		private static string ToQueryDate(DateTime value)
+		{
+			var utc = value.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
+
+			return Uri.EscapeDataString(utc);
+		}
+
 		private static string BuildPagedUrl(GetWordsPagedRequest request)
 		{
 			var sb = new StringBuilder($"api/v1/words/paged?page={request.Page}&pageSize={request.PageSize}");
@@ -107,12 +116,12 @@ namespace VocabularyTrainer.ApiClient.Clients
 
 			if (request.DateFrom.HasValue)
 			{
-				sb.Append($"&dateFrom={request.DateFrom.Value:O}");
+				sb.Append($"&dateFrom={ToQueryDate(request.DateFrom.Value)}");
 			}
 
 			if (request.DateTo.HasValue)
 			{
-				sb.Append($"&dateTo={request.DateTo.Value:O}");
+				sb.Append($"&dateTo={ToQueryDate(request.DateTo.Value)}");
 			}
 
 			sb.Append($"&sortBy={request.SortBy}&sortDesc={request.SortDesc}");

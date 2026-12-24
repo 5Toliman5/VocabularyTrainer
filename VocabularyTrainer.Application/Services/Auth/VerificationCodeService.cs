@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using Common;
 using Common.Wrappers;
 using Microsoft.Extensions.Options;
 using VocabularyTrainer.Domain.Models.Auth;
@@ -59,7 +60,7 @@ namespace VocabularyTrainer.Application.Services.Auth
 				return Result.Failure(
 					"Too many codes requested. Please wait before requesting another.",
 					ResultErrorKind.TooManyRequests,
-					"auth.code_rate_limited"
+					ErrorCodes.Auth.CodeRateLimited
 				);
 			}
 

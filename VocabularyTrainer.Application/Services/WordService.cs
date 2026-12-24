@@ -1,4 +1,5 @@
 using VocabularyTrainer.Application.Abstractions;
+using Common;
 using Common.Wrappers;
 using VocabularyTrainer.Domain.Exceptions;
 using VocabularyTrainer.Domain.Models;
@@ -31,11 +32,11 @@ namespace VocabularyTrainer.Application.Services
 			}
 			catch (DuplicateKeyException ex)
 			{
-				return Result<int>.Failure(ex.Message, ResultErrorKind.Conflict, "word.already_exists");
+				return Result<int>.Failure(ex.Message, ResultErrorKind.Conflict, ErrorCodes.Word.AlreadyExists);
 			}
 			catch (EntityNotFoundException ex)
 			{
-				return Result<int>.Failure(ex.Message, ResultErrorKind.NotFound, "dictionary.not_found");
+				return Result<int>.Failure(ex.Message, ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
 			}
 			catch (DomainValidationException ex)
 			{
@@ -51,7 +52,7 @@ namespace VocabularyTrainer.Application.Services
 
 			if (request.ExpectedDateModified == default)
 			{
-				return Result.Failure("ExpectedDateModified is required.", ResultErrorKind.Validation, "word.version_required");
+				return Result.Failure("ExpectedDateModified is required.", ResultErrorKind.Validation, ErrorCodes.Word.VersionRequired);
 			}
 
 			try
@@ -60,35 +61,35 @@ namespace VocabularyTrainer.Application.Services
 
 				return updated
 					? Result.Success()
-					: Result.Failure("Word not found.", ResultErrorKind.NotFound, "word.not_found");
+					: Result.Failure("Word not found.", ResultErrorKind.NotFound, ErrorCodes.Word.NotFound);
 			}
 			catch (DuplicateKeyException ex)
 			{
-				return Result.Failure(ex.Message, ResultErrorKind.Conflict, "word.already_exists");
+				return Result.Failure(ex.Message, ResultErrorKind.Conflict, ErrorCodes.Word.AlreadyExists);
 			}
 			catch (StaleWordException ex)
 			{
-				return Result.Failure(ex.Message, ResultErrorKind.Conflict, "word.stale");
+				return Result.Failure(ex.Message, ResultErrorKind.Conflict, ErrorCodes.Word.Stale);
 			}
 		}
 
 		private static Result<string> Validate(string value, IReadOnlyList<WordTranslationDto> entries)
 		{
-			if (string.IsNullOrWhiteSpace(value) || value.Length > 200)
+			if (string.IsNullOrWhiteSpace(value) || value.Length > ValidationLimits.WordLength)
 			{
 				return Result<string>.Failure(
-					"Word value must contain 1 to 200 characters.",
+					$"Word value must contain 1 to {ValidationLimits.WordLength} characters.",
 					ResultErrorKind.Validation,
-					"word.invalid_value"
+					ErrorCodes.Word.InvalidValue
 				);
 			}
 
 			if (entries is not { Count: > 0 } || entries.Any(IsInvalid))
 			{
 				return Result<string>.Failure(
-					"Each entry must have a valid kind and 1 to 500 characters.",
+					$"Each entry must have a valid kind and 1 to {ValidationLimits.TranslationLength} characters.",
 					ResultErrorKind.Validation,
-					"word.invalid_translation"
+					ErrorCodes.Word.InvalidTranslation
 				);
 			}
 
@@ -97,14 +98,14 @@ namespace VocabularyTrainer.Application.Services
 				return Result<string>.Failure(
 					"At least one translation is required.",
 					ResultErrorKind.Validation,
-					"word.translation_required"
+					ErrorCodes.Word.TranslationRequired
 				);
 			}
 
 			var normalized = WordTextNormalizer.Normalize(value);
 
-			return normalized.Length is 0 or > 200
-				? Result<string>.Failure("Invalid normalized word.", ResultErrorKind.Validation, "word.invalid_value")
+			return normalized.Length is 0 or > ValidationLimits.WordLength
+				? Result<string>.Failure("Invalid normalized word.", ResultErrorKind.Validation, ErrorCodes.Word.InvalidValue)
 				: Result<string>.Success(normalized);
 		}
 
@@ -115,20 +116,20 @@ namespace VocabularyTrainer.Application.Services
 				var rowsDeleted = await wordRepository.DeleteAsync(wordId, userId);
 				if (rowsDeleted == 0)
 				{
-					return Result.Failure($"Word {wordId} was not found.", ResultErrorKind.NotFound, "word.not_found");
+					return Result.Failure($"Word {wordId} was not found.", ResultErrorKind.NotFound, ErrorCodes.Word.NotFound);
 				}
 
 				return Result.Success();
 			}
 			catch (EntityNotFoundException ex)
 			{
-				return Result.Failure(ex.Message, ResultErrorKind.NotFound, "word.not_found");
+				return Result.Failure(ex.Message, ResultErrorKind.NotFound, ErrorCodes.Word.NotFound);
 			}
 		}
 
 		private static bool IsInvalid(WordTranslationDto item)
 		{
-			return string.IsNullOrWhiteSpace(item?.Text) || item.Text.Length > 500 || !Enum.IsDefined(item.Kind);
+			return string.IsNullOrWhiteSpace(item?.Text) || item.Text.Length > ValidationLimits.TranslationLength || !Enum.IsDefined(item.Kind);
 		}
 	}
 }
