@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using VocabularyTrainer.Domain.Entities;
 using VocabularyTrainer.Domain.Exceptions;
@@ -29,7 +29,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				return rows.Select(x => (x.Id, x.Weight)).ToList();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to load weight-based candidate pool.", ex);
 			}
@@ -43,7 +43,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.AsNoTracking()
 					.SingleOrDefaultAsync(p => p.WordId == wordId);
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to load weight-based params.", ex);
 			}
@@ -66,7 +66,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				await dbContext.SaveChangesAsync();
 			}
-			catch (Exception ex) when (ex is SqlException or DbUpdateException)
+			catch (Exception ex) when (ex is DbException or DbUpdateException)
 			{
 				throw new DatabaseException("Failed to upsert weight-based params.", ex);
 			}

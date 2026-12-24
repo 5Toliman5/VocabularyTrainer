@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using VocabularyTrainer.DataAccess;
 using VocabularyTrainer.Domain.Entities;
@@ -8,7 +8,7 @@ using VocabularyTrainer.Domain.Repositories;
 
 namespace VocabularyTrainer.DataAccess.Repositories
 {
-	public class DictionaryRepository(IVocabularyTrainerDbContext dbContext) : IDictionaryRepository
+	internal sealed class DictionaryRepository(IVocabularyTrainerDbContext dbContext, ISqlDialect dialect) : IDictionaryRepository
 	{
 		public async Task<List<DictionaryDto>> GetAllAsync(int userId)
 		{
@@ -22,7 +22,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 						d.Id, d.Name, d.LanguageCode, d.Algorithm.Code, d.Words.Count, d.ColorRgb))
 					.ToListAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to retrieve dictionaries from the database.", ex);
 			}
@@ -39,7 +39,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 						d.Id, d.Name, d.LanguageCode, d.Algorithm.Code, d.Words.Count, d.ColorRgb))
 					.SingleOrDefaultAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to retrieve dictionary from the database.", ex);
 			}
@@ -62,11 +62,11 @@ namespace VocabularyTrainer.DataAccess.Repositories
 				await dbContext.SaveChangesAsync();
 				return entity.Id;
 			}
-			catch (DbUpdateException ex) when (SqlServerDbErrors.IsUniqueViolation(ex))
+			catch (DbUpdateException ex) when (dialect.IsUniqueViolation(ex))
 			{
 				throw new DuplicateKeyException("A dictionary with this name already exists.", ex);
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to add dictionary to the database.", ex);
 			}
@@ -99,15 +99,15 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				return updated;
 			}
-			catch (DbUpdateException ex) when (SqlServerDbErrors.IsUniqueViolation(ex))
+			catch (DbUpdateException ex) when (dialect.IsUniqueViolation(ex))
 			{
 				throw new DuplicateKeyException("A dictionary with this name already exists.", ex);
 			}
-			catch (SqlException ex) when (ex.Number is 2601 or 2627)
+			catch (DbException ex) when (dialect.IsUniqueViolation(ex))
 			{
 				throw new DuplicateKeyException("A dictionary with this name already exists.", ex);
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to update dictionary in the database.", ex);
 			}
@@ -120,9 +120,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 				await using var transaction = await dbContext.Database.BeginTransactionAsync();
 
 				// Serialize deletions for this user before counting the remaining dictionaries.
-				FormattableString query = $"SELECT ID AS [Value] FROM dbo.Users WITH (UPDLOCK) WHERE ID = {userId}";
-
-				await dbContext.Database.SqlQuery<int>(query).SingleOrDefaultAsync();
+				await dialect.LockUserAsync(dbContext, userId);
 
 				var owned = dbContext.Dictionaries.Where(item => item.UserId == userId);
 
@@ -139,7 +137,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				return rows > 0;
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to delete dictionary from the database.", ex);
 			}

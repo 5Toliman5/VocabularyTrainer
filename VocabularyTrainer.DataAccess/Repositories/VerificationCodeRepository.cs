@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using VocabularyTrainer.Domain.Entities;
 using VocabularyTrainer.Domain.Exceptions;
@@ -46,7 +46,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				return entity.Id;
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to add verification code to the database.", ex);
 			}
@@ -60,7 +60,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Where(c => c.Id == codeId)
 					.ExecuteDeleteAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to delete verification code from the database.", ex);
 			}
@@ -74,7 +74,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Where(c => c.ExpiresAt < threshold)
 					.ExecuteDeleteAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to delete expired verification codes from the database.", ex);
 			}
@@ -92,7 +92,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Select(c => new VerificationCodeInfo(c.Id, c.CodeHash, c.CreatedAt, c.ExpiresAt, c.AttemptCount, c.ConsumedAt))
 					.FirstOrDefaultAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to retrieve verification code from the database.", ex);
 			}
@@ -106,7 +106,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Where(c => c.Id == codeId && c.ConsumedAt == null && c.AttemptCount < maxAttempts)
 					.ExecuteUpdateAsync(setters => setters.SetProperty(c => c.AttemptCount, c => c.AttemptCount + 1));
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to update verification code in the database.", ex);
 			}
@@ -123,7 +123,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				return affected > 0;
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to update verification code in the database.", ex);
 			}

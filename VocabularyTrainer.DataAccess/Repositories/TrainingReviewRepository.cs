@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using VocabularyTrainer.Domain.Entities;
 using VocabularyTrainer.Domain.Exceptions;
@@ -7,7 +7,7 @@ using VocabularyTrainer.Domain.Repositories;
 
 namespace VocabularyTrainer.DataAccess.Repositories
 {
-	internal sealed class TrainingReviewRepository(IVocabularyTrainerDbContext db) : ITrainingReviewRepository
+	internal sealed class TrainingReviewRepository(IVocabularyTrainerDbContext db, ISqlDialect dialect) : ITrainingReviewRepository
 	{
 		private const string ReviewConflict = "ReviewId has already been used for a different review.";
 
@@ -17,7 +17,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			{
 				await using var transaction = await db.Database.BeginTransactionAsync();
 
-				var algorithmCode = await LockWordAsync(request);
+				var algorithmCode = await dialect.LockWordForReviewAsync(db, request);
 
 				if (algorithmCode is null)
 				{
@@ -43,30 +43,15 @@ namespace VocabularyTrainer.DataAccess.Repositories
 				await db.SaveChangesAsync();
 				await transaction.CommitAsync();
 			}
-			catch (DbUpdateException ex) when (SqlServerDbErrors.IsUniqueViolation(ex))
+			catch (DbUpdateException ex) when (dialect.IsUniqueViolation(ex))
 			{
 				// Concurrent reuse of the same key on two different words.
 				throw new DuplicateKeyException(ReviewConflict, ex);
 			}
-			catch (Exception ex) when (ex is SqlException or DbUpdateException)
+			catch (Exception ex) when (ex is DbException or DbUpdateException)
 			{
 				throw new DatabaseException("Failed to record training review.", ex);
 			}
-		}
-
-		private Task<string?> LockWordAsync(ReviewWordRequest request)
-		{
-			// The word exists even on the first review, when there is no algorithm state to lock yet.
-			FormattableString query = $"""
-				SELECT a.Code AS [Value]
-				FROM dbo.Words AS w WITH (UPDLOCK)
-				JOIN dbo.Dictionaries AS d WITH (HOLDLOCK) ON d.ID = w.DictionaryId
-				JOIN dbo.Algorithms AS a ON a.ID = d.AlgorithmId
-				WHERE w.ID = {request.WordId} AND w.UserId = {request.UserId}
-					AND d.ID = {request.DictionaryId} AND d.UserId = {request.UserId}
-				""";
-
-			return db.Database.SqlQuery<string>(query).SingleOrDefaultAsync();
 		}
 
 		private async Task<bool> IsReplayAsync(ReviewWordRequest request)

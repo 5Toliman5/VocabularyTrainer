@@ -1,8 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
-using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.WinApp.AppStart;
-using VocabularyTrainer.WinApp.Features.Login;
 using VocabularyTrainer.WinApp.Features.Shell;
 using VocabularyTrainer.WinApp.Preferences;
 using VocabularyTrainer.WinApp.Shared;
@@ -32,7 +30,7 @@ namespace VocabularyTrainer.WinApp
 				using var session = root.CreateScope();
 				var serviceProvider = session.ServiceProvider;
 
-				if (!SignIn(serviceProvider)) return;
+				if (!serviceProvider.GetRequiredService<IStartupSignIn>().SignIn()) return;
 
 				var mainForm = serviceProvider.GetRequiredService<MainForm>();
 				_ = serviceProvider.GetRequiredService<MainFormPresenter>();
@@ -53,32 +51,6 @@ namespace VocabularyTrainer.WinApp
 			{
 				Log.CloseAndFlush();
 			}
-		}
-
-		// Silent sign-in with the stored refresh token first; the login dialog only when that is not possible.
-		private static bool SignIn(IServiceProvider serviceProvider)
-		{
-			var accountClient = serviceProvider.GetRequiredService<IAccountClient>();
-
-			// Task.Run: no UI SynchronizationContext to deadlock on before the message loop starts.
-			while (true)
-			{
-				var restored = Task.Run(accountClient.TryRestoreSessionAsync).GetAwaiter().GetResult();
-
-				if (restored) return true;
-				if (!accountClient.RestoreUnavailable) break;
-
-				var choice = MessageBox.Show(
-					Constants.RetryRestore,
-					Constants.InfoCaption,
-					MessageBoxButtons.RetryCancel,
-					MessageBoxIcon.Warning
-				);
-
-				if (choice == DialogResult.Cancel) break;
-			}
-
-			return serviceProvider.GetRequiredService<LoginFormPresenter>().ShowModal(null);
 		}
 
 		private static void Application_ThreadException(object sender, ThreadExceptionEventArgs e)

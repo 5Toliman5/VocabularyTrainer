@@ -12,6 +12,8 @@ namespace VocabularyTrainer.DataAccess
 			services.AddDbContext<VocabularyTrainerDbContext>(opts => opts.UseSqlServer(connectionString));
 			services.AddScoped<IVocabularyTrainerDbContext>(sp => sp.GetRequiredService<VocabularyTrainerDbContext>());
 
+			services.AddSingleton<ISqlDialect, SqlServerDialect>();
+
 			services.AddScoped<IUserRepository, UserRepository>();
 			services.AddScoped<IUserIdentityRepository, UserIdentityRepository>();
 			services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();

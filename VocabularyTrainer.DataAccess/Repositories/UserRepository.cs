@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using VocabularyTrainer.Domain.Entities;
 using VocabularyTrainer.Domain.Exceptions;
@@ -8,7 +8,7 @@ using VocabularyTrainer.Domain.Repositories;
 
 namespace VocabularyTrainer.DataAccess.Repositories
 {
-	public class UserRepository(IVocabularyTrainerDbContext dbContext) : IUserRepository
+	internal sealed class UserRepository(IVocabularyTrainerDbContext dbContext, ISqlDialect dialect) : IUserRepository
 	{
 		public async Task<UserModel?> GetByIdAsync(int userId)
 		{
@@ -20,7 +20,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Select(u => new UserModel(u.Id, u.DisplayName))
 					.SingleOrDefaultAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to retrieve user from the database.", ex);
 			}
@@ -36,7 +36,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Select(u => new UserCredentials(u.Id, u.DisplayName, u.PasswordHash, u.IsBlocked))
 					.SingleOrDefaultAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to retrieve user from the database.", ex);
 			}
@@ -52,7 +52,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Select(i => new UserCredentials(i.User.Id, i.User.DisplayName, i.User.PasswordHash, i.User.IsBlocked))
 					.SingleOrDefaultAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to retrieve user from the database.", ex);
 			}
@@ -84,11 +84,11 @@ namespace VocabularyTrainer.DataAccess.Repositories
 				await dbContext.SaveChangesAsync();
 				return user.Id;
 			}
-			catch (DbUpdateException ex) when (SqlServerDbErrors.IsUniqueViolation(ex))
+			catch (DbUpdateException ex) when (dialect.IsUniqueViolation(ex))
 			{
 				throw new DuplicateKeyException("This sign-in identity is already registered.", ex);
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to create user in the database.", ex);
 			}
@@ -102,7 +102,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Where(u => u.Id == userId)
 					.ExecuteUpdateAsync(setters => setters.SetProperty(u => u.PasswordHash, passwordHash));
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to update user password in the database.", ex);
 			}
@@ -123,7 +123,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 				await sessions.ExecuteUpdateAsync(setters => setters.SetProperty(t => t.RevokedAt, DateTime.UtcNow));
 				await transaction.CommitAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to update password and sessions.", ex);
 			}
@@ -137,7 +137,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Where(u => u.Id == userId)
 					.ExecuteUpdateAsync(setters => setters.SetProperty(u => u.DisplayName, displayName));
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to update user name in the database.", ex);
 			}
