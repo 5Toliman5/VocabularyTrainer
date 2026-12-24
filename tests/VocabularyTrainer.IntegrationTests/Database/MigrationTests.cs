@@ -1,0 +1,78 @@
+using Microsoft.Extensions.DependencyInjection;
+using VocabularyTrainer.Domain.Models;
+using VocabularyTrainer.Domain.Repositories;
+using VocabularyTrainer.IntegrationTests.Support;
+
+namespace VocabularyTrainer.IntegrationTests.DatabaseTests
+{
+	public class MigrationTests(SqlServerFixture server)
+	{
+		private const string LegacySchema = """
+			CREATE TABLE dbo.Users (ID INT IDENTITY PRIMARY KEY, Name NVARCHAR(50) NOT NULL UNIQUE,
+				Login NVARCHAR(50) NULL, Password NVARCHAR(50) NULL, Info NVARCHAR(200) NULL);
+			CREATE TABLE dbo.Dictionaries (ID INT IDENTITY PRIMARY KEY, UserId INT NOT NULL REFERENCES dbo.Users(ID),
+				Name NVARCHAR(50) NOT NULL, LanguageCode NVARCHAR(10) NULL);
+			CREATE TABLE dbo.Words (ID INT IDENTITY PRIMARY KEY, Value NVARCHAR(200) NOT NULL, Translation NVARCHAR(500) NULL);
+			CREATE TABLE dbo.UserWords (UserId INT NOT NULL REFERENCES dbo.Users(ID),
+				DictionaryId INT NOT NULL REFERENCES dbo.Dictionaries(ID), WordId INT NOT NULL REFERENCES dbo.Words(ID),
+				Weight INT NOT NULL, DateAdded DATETIME2 NOT NULL, DateModified DATETIME2 NOT NULL);
+
+			INSERT dbo.Users (Name, Login, Password) VALUES (N'Old user', N'old', N'secret');
+			INSERT dbo.Dictionaries (UserId, Name, LanguageCode) VALUES (1, N'English', N'en');
+			INSERT dbo.Words (Value, Translation) VALUES (N'House', N'дом');
+			INSERT dbo.UserWords VALUES (1, 1, 1, 7, '2024-01-02', '2024-01-03');
+			""";
+
+		private static readonly string[] Migrations =
+		[
+			"001_phase1.sql", "002_auth.sql", "003_words_cascade_on_dictionary_delete.sql",
+			"004_training_reviews.sql", "005_dictionary_color.sql",
+		];
+
+		[Fact]
+		public async Task Migrations_KeepLegacyDataAndCanBeRerun()
+		{
+			var connectionString = await server.CreateEmptyDatabaseAsync();
+			await SqlServerFixture.ExecuteAsync(connectionString, LegacySchema);
+
+			await MigrateAsync(connectionString);
+			await MigrateAsync(connectionString);
+
+			await using var services = DatabaseFixture.BuildServices(connectionString);
+			await using var scope = services.CreateAsyncScope();
+			var provider = scope.ServiceProvider;
+
+			var user = await provider.GetRequiredService<IUserRepository>().GetByIdAsync(1);
+			var dictionary = Assert.Single(await provider.GetRequiredService<IDictionaryRepository>().GetAllAsync(1));
+			var word = Assert.Single(await provider.GetRequiredService<IWordRepository>().GetAllAsync(1));
+			var weight = await provider.GetRequiredService<IWordWeightBasedParamsRepository>().GetAsync(word.Id);
+
+			Assert.Equal("Old user", user.DisplayName);
+			Assert.Equal(AlgorithmCodes.WeightBased, dictionary.AlgorithmCode);
+			Assert.Equal("House", word.Value);
+			Assert.Equal("en", word.LanguageCode);
+			Assert.Equal("дом", word.PrimaryTranslation);
+			Assert.Equal(new DateTime(2024, 1, 2), word.DateAdded);
+			Assert.Equal(7, weight.Weight);
+		}
+
+		[Fact]
+		public async Task Migrations_AreHarmlessOnAFreshSchema()
+		{
+			var connectionString = await server.CreateDatabaseAsync();
+
+			await MigrateAsync(connectionString);
+
+			var tables = await SqlServerFixture.ScalarAsync<int>(connectionString, "SELECT COUNT(*) FROM sys.tables");
+			Assert.Equal(11, tables);
+		}
+
+		private static async Task MigrateAsync(string connectionString)
+		{
+			foreach (var migration in Migrations)
+			{
+				await SqlServerFixture.RunScriptAsync(connectionString, Path.Combine("Migrations", migration));
+			}
+		}
+	}
+}

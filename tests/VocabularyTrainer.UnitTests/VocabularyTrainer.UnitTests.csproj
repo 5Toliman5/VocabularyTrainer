@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+	</PropertyGroup>
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\Common\Common.csproj" />
+		<ProjectReference Include="..\..\VocabularyTrainer.Domain\VocabularyTrainer.Domain.csproj" />
+		<ProjectReference Include="..\..\VocabularyTrainer.Application\VocabularyTrainer.Application.csproj" />
+		<ProjectReference Include="..\..\VocabularyTrainer.Infrastructure\VocabularyTrainer.Infrastructure.csproj" />
+		<ProjectReference Include="..\..\VocabularyTrainer.Api\VocabularyTrainer.Api.csproj" />
+		<ProjectReference Include="..\..\VocabularyTrainer.ApiClient\VocabularyTrainer.ApiClient.csproj" />
+		<ProjectReference Include="..\..\VocabularyTrainer.Client.Core\VocabularyTrainer.Client.Core.csproj" />
+	</ItemGroup>
+</Project>
