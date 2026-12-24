@@ -1,3 +1,4 @@
+using Common;
 using System.ComponentModel.DataAnnotations;
 using VocabularyTrainer.Domain.Models;
 
@@ -8,7 +9,7 @@ namespace VocabularyTrainer.Domain.Entities
 		[Required]
 		public int WordId { get; set; }
 
-		[Required, MaxLength(500)]
+		[Required, MaxLength(ValidationLimits.TranslationLength)]
 		public string Text { get; set; } = null!;
 
 		public TranslationKind Kind { get; set; } = TranslationKind.Translation;

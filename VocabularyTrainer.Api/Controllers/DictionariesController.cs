@@ -1,3 +1,4 @@
+using Common;
 using Microsoft.AspNetCore.Mvc;
 using VocabularyTrainer.Application.Abstractions;
 using VocabularyTrainer.Api.Contract.Dictionaries;
@@ -25,7 +26,7 @@ namespace VocabularyTrainer.Api.Controllers
 			var dictionary = await service.GetByIdAsync(dictionaryId, CurrentUserId);
 
 			return dictionary is null
-				? Missing("dictionary.not_found")
+				? Missing(ErrorCodes.Dictionary.NotFound)
 				: Ok(dictionary.ToResponse());
 		}
 

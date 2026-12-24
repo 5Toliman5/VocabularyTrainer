@@ -5,7 +5,7 @@ using VocabularyTrainer.Domain.Services;
 
 namespace VocabularyTrainer.Application.Services.Algorithms
 {
-	public class Sm2Algorithm(IWordSm2ParamsRepository sm2Repository) : IWordTrainingAlgorithm
+	public class Sm2Algorithm(IWordSm2ParamsRepository sm2Repository) : IScheduledTrainingAlgorithm
 	{
 		public const string Code = AlgorithmCodes.Sm2;
 		public const decimal MinEaseFactor = 1.30m;
@@ -32,8 +32,14 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			AlgorithmCost.Free,
 			[ReviewGrade.Again, ReviewGrade.Hard, ReviewGrade.Good, ReviewGrade.Easy]);
 
-		public Task<List<int>> GetCandidateIdsAsync(int userId, int? dictionaryId, int limit, bool includeEarly = false, int afterWordId = 0)
-			=> sm2Repository.GetCandidateIdsAsync(userId, dictionaryId, limit, includeEarly, afterWordId);
+		public Task<List<int>> GetCandidateIdsAsync(int userId, int? dictionaryId, int limit)
+			=> sm2Repository.GetDueIdsAsync(userId, dictionaryId, limit);
+
+		public Task<List<int>> GetEarlyCandidateIdsAsync(int userId, int dictionaryId, int limit, int afterWordId)
+			=> sm2Repository.GetEarlyIdsAsync(userId, dictionaryId, limit, afterWordId);
+
+		public Task<DateTime?> GetNextDueAtAsync(int userId, int dictionaryId)
+			=> sm2Repository.GetNextDueAtAsync(userId, dictionaryId);
 
 		public async Task ApplyReviewAsync(WordDto card, ReviewGrade grade)
 		{

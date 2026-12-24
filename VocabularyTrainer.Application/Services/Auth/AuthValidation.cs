@@ -1,3 +1,4 @@
+using Common;
 using Common.Wrappers;
 using VocabularyTrainer.Domain.Models.Auth;
 
@@ -7,7 +8,7 @@ namespace VocabularyTrainer.Application.Services.Auth
 	{
 		public const int MinPasswordLength = 8;
 		public const int MaxPasswordLength = 128;
-		public const int MaxDisplayNameLength = 64;
+		public const int MaxDisplayNameLength = ValidationLimits.DisplayNameLength;
 		public const int MaxClientTypeLength = 20;
 		public const int MaxDeviceNameLength = 128;
 

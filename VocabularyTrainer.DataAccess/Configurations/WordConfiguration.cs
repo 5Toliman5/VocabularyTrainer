@@ -1,3 +1,4 @@
+using Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using VocabularyTrainer.Domain.Entities;
@@ -14,9 +15,9 @@ namespace VocabularyTrainer.DataAccess.Configurations
 
 			builder.Property(w => w.UserId)         .IsRequired();
 			builder.Property(w => w.DictionaryId)   .IsRequired();
-			builder.Property(w => w.Value)          .HasMaxLength(200).IsRequired();
-			builder.Property(w => w.NormalizedText) .HasMaxLength(200).IsRequired();
-			builder.Property(w => w.LanguageCode)   .HasMaxLength(10) .IsRequired();
+			builder.Property(w => w.Value).HasMaxLength(ValidationLimits.WordLength).IsRequired();
+			builder.Property(w => w.NormalizedText).HasMaxLength(ValidationLimits.WordLength).IsRequired();
+			builder.Property(w => w.LanguageCode).HasMaxLength(ValidationLimits.LanguageCodeLength).IsRequired();
 
 			builder.Property(w => w.DateAdded)   .HasDefaultValueSql("GETUTCDATE()");
 			builder.Property(w => w.DateModified).HasDefaultValueSql("GETUTCDATE()").IsConcurrencyToken();

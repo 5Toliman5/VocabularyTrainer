@@ -1,10 +1,11 @@
+using Common;
 using System.ComponentModel.DataAnnotations;
 
 namespace VocabularyTrainer.Domain.Entities
 {
 	public class User : EntityBase
 	{
-		[Required, MaxLength(64)]
+		[Required, MaxLength(ValidationLimits.DisplayNameLength)]
 		public string DisplayName { get; set; } = null!;
 
 		// Null for accounts created through an external provider that never set a password.

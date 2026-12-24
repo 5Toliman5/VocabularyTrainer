@@ -21,7 +21,7 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			AlgorithmCost.Free,
 			[ReviewGrade.Again, ReviewGrade.Good]);
 
-		public async Task<List<int>> GetCandidateIdsAsync(int userId, int? dictionaryId, int limit, bool includeEarly = false, int afterWordId = 0)
+		public async Task<List<int>> GetCandidateIdsAsync(int userId, int? dictionaryId, int limit)
 		{
 			var pool = await weightRepository.GetCandidatePoolAsync(userId, dictionaryId);
 
@@ -51,7 +51,7 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 
 		public async Task ApplyReviewAsync(WordDto card, ReviewGrade grade)
 		{
-			var current = (await weightRepository.GetAsync(card.Id))?.Weight ?? 0;
+			var current = (await weightRepository.GetAsync(card.Id))?.Weight ?? NewCardWeight;
 			var updated = grade switch
 			{
 				ReviewGrade.Again => Math.Min(MaxWeight, current + 1),

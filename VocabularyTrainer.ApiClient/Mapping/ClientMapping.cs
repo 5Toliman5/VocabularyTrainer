@@ -21,7 +21,7 @@ namespace VocabularyTrainer.ApiClient
 				Translations = item.Translations.Select(ToTranslation).ToList(),
 				AlgorithmCode = item.AlgorithmCode,
 				SupportedGrades = item.SupportedGrades?.Select(g => (ReviewGrade)g).ToList(),
-				DateAdded = item.DateAdded,
+				DateAdded = ToLocalTime(item.DateAdded),
 				DateModified = item.DateModified,
 			};
 		}
@@ -43,9 +43,19 @@ namespace VocabularyTrainer.ApiClient
 				Value = item.Value,
 				LanguageCode = item.LanguageCode,
 				Translations = translations,
-				DateAdded = item.DateAdded,
+				DateAdded = ToLocalTime(item.DateAdded),
 				DateModified = item.DateModified,
 			};
+		}
+
+		// The server sends UTC, usually without a marker. DateModified stays untouched: it is the concurrency token.
+		private static DateTime ToLocalTime(DateTime value)
+		{
+			var utc = value.Kind == DateTimeKind.Unspecified
+				? DateTime.SpecifyKind(value, DateTimeKind.Utc)
+				: value;
+
+			return utc.ToLocalTime();
 		}
 
 		private static WordTranslationDto ToTranslation(Wire.WordTranslationDto item)

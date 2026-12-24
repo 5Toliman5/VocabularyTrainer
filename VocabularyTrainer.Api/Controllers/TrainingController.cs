@@ -1,3 +1,4 @@
+using Common;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using VocabularyTrainer.Api.Infrastructure;
@@ -18,7 +19,7 @@ namespace VocabularyTrainer.Api.Controllers
 		[ProducesResponseType(200, Type = typeof(IEnumerable<WordResponse>))]
 		public async Task<IActionResult> GetCandidates(
 			[FromQuery] DictionaryScope scope,
-			[FromQuery, Range(1, 200)] int limit = WordConstants.DefaultCandidateBatchSize,
+			[FromQuery, Range(1, ValidationLimits.MaxCandidateLimit)] int limit = WordConstants.DefaultCandidateBatchSize,
 			[FromQuery] bool includeEarly = false,
 			[FromQuery, Range(0, int.MaxValue)] int afterWordId = 0)
 		{

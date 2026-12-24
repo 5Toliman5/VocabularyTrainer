@@ -1,3 +1,4 @@
+using Common;
 namespace VocabularyTrainer.Api.Infrastructure;
 
 internal static class ApiErrors
@@ -13,8 +14,8 @@ internal static class ApiErrors
 	internal static string DefaultCode(int status) => status switch
 	{
 		400 => "request.invalid",
-		401 => "auth.unauthorized",
-		403 => "auth.forbidden",
+		401 => ErrorCodes.Auth.Unauthorized,
+		403 => ErrorCodes.Auth.Forbidden,
 		404 => "resource.not_found",
 		405 => "request.method_not_allowed",
 		409 => "resource.conflict",

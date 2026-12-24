@@ -1,3 +1,4 @@
+using Common;
 using Common.Extensions;
 using Common.Wrappers;
 using VocabularyTrainer.Client.Core.Models;
@@ -51,7 +52,7 @@ namespace VocabularyTrainer.Client.Core.Services
 
 		public async Task StartEarlyPracticeAsync()
 		{
-			const int pageSize = 200;
+			const int pageSize = ValidationLimits.MaxCandidateLimit;
 			List<WordDto> batch = [];
 			var afterWordId = 0;
 

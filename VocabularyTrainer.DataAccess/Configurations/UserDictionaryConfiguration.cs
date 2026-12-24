@@ -1,3 +1,4 @@
+using Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using VocabularyTrainer.Domain.Entities;
@@ -13,8 +14,8 @@ namespace VocabularyTrainer.DataAccess.Configurations
 			builder.Property(d => d.Id).HasColumnName("ID");
 
 			builder.Property(d => d.UserId)       .IsRequired();
-			builder.Property(d => d.Name)         .HasMaxLength(50).IsRequired();
-			builder.Property(d => d.LanguageCode) .HasMaxLength(10);
+			builder.Property(d => d.Name).HasMaxLength(ValidationLimits.DictionaryNameLength).IsRequired();
+			builder.Property(d => d.LanguageCode).HasMaxLength(ValidationLimits.LanguageCodeLength);
 			builder.Property(d => d.AlgorithmId)  .IsRequired();
 
 			builder.HasIndex(d => new { d.UserId, d.Name })

@@ -1,9 +1,11 @@
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using VocabularyTrainer.ApiClient.Auth;
-using VocabularyTrainer.WinApp.Infrastructure.AppStart;
-using VocabularyTrainer.WinApp.Presenter.Login;
-using VocabularyTrainer.WinApp.Presenter.Main;
+using VocabularyTrainer.WinApp.AppStart;
+using VocabularyTrainer.WinApp.Features.Login;
+using VocabularyTrainer.WinApp.Features.Shell;
+using VocabularyTrainer.WinApp.Shared;
+using VocabularyTrainer.WinApp.Styling;
 
 namespace VocabularyTrainer.WinApp
 {
@@ -17,7 +19,7 @@ namespace VocabularyTrainer.WinApp
 			AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
 
 			ApplicationConfiguration.Initialize();
-			Application.SetColorMode(View.UiTheme.Theme == View.AppTheme.Daylight ? SystemColorMode.Classic : SystemColorMode.Dark);
+			Application.SetColorMode(UiTheme.Theme == AppTheme.Daylight ? SystemColorMode.Classic : SystemColorMode.Dark);
 
 			try
 			{
@@ -63,8 +65,8 @@ namespace VocabularyTrainer.WinApp
 				if (!accountClient.RestoreUnavailable) break;
 
 				var choice = MessageBox.Show(
-					Infrastructure.Constants.RetryRestore,
-					Infrastructure.Constants.InfoCaption,
+					Constants.RetryRestore,
+					Constants.InfoCaption,
 					MessageBoxButtons.RetryCancel,
 					MessageBoxIcon.Warning
 				);

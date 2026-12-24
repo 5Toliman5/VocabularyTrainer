@@ -1,4 +1,5 @@
 using VocabularyTrainer.Application.Abstractions;
+using Common;
 using Common.Wrappers;
 using VocabularyTrainer.Domain.Exceptions;
 using VocabularyTrainer.Domain.Models;
@@ -11,18 +12,17 @@ namespace VocabularyTrainer.Application.Services
 		ITrainingAlgorithmRegistry registry,
 		IDictionaryRepository dictionaries,
 		IWordRepository words,
-		ITrainingReviewRepository reviews,
-		IWordSm2ParamsRepository sm2)
+		ITrainingReviewRepository reviews)
 		: IApiTrainingService
 	{
 		public async Task<Result<List<WordDto>>> GetCandidatesAsync(int userId, DictionaryScope scope, int limit, bool includeEarly = false, int afterWordId = 0)
 		{
-			if (limit is < 1 or > 200)
+			if (limit is < 1 or > ValidationLimits.MaxCandidateLimit)
 			{
 				return Result<List<WordDto>>.Failure(
-					"Training limit must be between 1 and 200.",
+					$"Training limit must be between 1 and {ValidationLimits.MaxCandidateLimit}.",
 					ResultErrorKind.Validation,
-					"training.invalid_limit"
+					ErrorCodes.Training.InvalidLimit
 				);
 			}
 
@@ -85,9 +85,9 @@ namespace VocabularyTrainer.Application.Services
 				List<int> earlyIds = [];
 				foreach (var (dictionaryId, algorithm) in algorithms)
 				{
-					if (algorithm.Info.Code != AlgorithmCodes.Sm2) continue;
+					if (algorithm is not IScheduledTrainingAlgorithm scheduled) continue;
 
-					var ids = await algorithm.GetCandidateIdsAsync(userId, dictionaryId, limit, true, afterWordId);
+					var ids = await scheduled.GetEarlyCandidateIdsAsync(userId, dictionaryId, limit, afterWordId);
 					earlyIds.AddRange(ids);
 				}
 
@@ -125,16 +125,18 @@ namespace VocabularyTrainer.Application.Services
 			var available = await dictionaries.GetAllAsync(userId);
 			if (!scope.IsAll && !available.Any(dictionary => dictionary.Id == scope.DictionaryId))
 			{
-				return Result<DateTime?>.Failure("Deck not found.", ResultErrorKind.NotFound, "dictionary.not_found");
+				return Result<DateTime?>.Failure("Deck not found.", ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
 			}
 
 			DateTime? next = null;
-			var sm2Decks = available.Where(dictionary =>
-				(scope.IsAll || dictionary.Id == scope.DictionaryId) && dictionary.AlgorithmCode == AlgorithmCodes.Sm2);
+			var scoped = available.Where(dictionary => scope.IsAll || dictionary.Id == scope.DictionaryId);
 
-			foreach (var dictionary in sm2Decks)
+			foreach (var dictionary in scoped)
 			{
-				var due = await sm2.GetNextDueAtAsync(userId, dictionary.Id);
+				if (!registry.IsKnown(dictionary.AlgorithmCode)) continue;
+				if (registry.GetByCode(dictionary.AlgorithmCode) is not IScheduledTrainingAlgorithm scheduled) continue;
+
+				var due = await scheduled.GetNextDueAtAsync(userId, dictionary.Id);
 				if (due.HasValue && (!next.HasValue || due < next)) next = due;
 			}
 
@@ -145,7 +147,7 @@ namespace VocabularyTrainer.Application.Services
 		{
 			if (request.ReviewId == Guid.Empty)
 			{
-				return Result.Failure("ReviewId cannot be empty.", ResultErrorKind.Validation, "training.invalid_review_id");
+				return Result.Failure("ReviewId cannot be empty.", ResultErrorKind.Validation, ErrorCodes.Training.InvalidReviewId);
 			}
 
 			var outcome = Result.Success();
@@ -158,11 +160,11 @@ namespace VocabularyTrainer.Application.Services
 			}
 			catch (EntityNotFoundException ex)
 			{
-				return Result.Failure(ex.Message, ResultErrorKind.NotFound, "word.not_found");
+				return Result.Failure(ex.Message, ResultErrorKind.NotFound, ErrorCodes.Word.NotFound);
 			}
 			catch (DuplicateKeyException ex)
 			{
-				return Result.Failure(ex.Message, ResultErrorKind.Conflict, "training.review_conflict");
+				return Result.Failure(ex.Message, ResultErrorKind.Conflict, ErrorCodes.Training.ReviewConflict);
 			}
 
 			async Task<bool> TryApplyAlgorithmAsync(string algorithmCode)
@@ -172,7 +174,7 @@ namespace VocabularyTrainer.Application.Services
 					outcome = Result.Failure(
 						"Training algorithm is unavailable for this word.",
 						ResultErrorKind.Validation,
-						"training.unknown_algorithm"
+						ErrorCodes.Training.UnknownAlgorithm
 					);
 
 					return false;
@@ -185,7 +187,7 @@ namespace VocabularyTrainer.Application.Services
 					outcome = Result.Failure(
 						"This grade is not supported by the dictionary's algorithm.",
 						ResultErrorKind.Validation,
-						"training.invalid_grade"
+						ErrorCodes.Training.InvalidGrade
 					);
 
 					return false;

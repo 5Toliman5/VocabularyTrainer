@@ -1,3 +1,4 @@
+using Common;
 using System.ComponentModel.DataAnnotations;
 
 namespace VocabularyTrainer.Domain.Entities
@@ -8,10 +9,10 @@ namespace VocabularyTrainer.Domain.Entities
 		public int UserId { get; set; }
 
 		[Required]
-		[MaxLength(50)]
+		[MaxLength(ValidationLimits.DictionaryNameLength)]
 		public string Name { get; set; } = null!;
 
-		[MaxLength(10)]
+		[MaxLength(ValidationLimits.LanguageCodeLength)]
 		public string? LanguageCode { get; set; }
 
 		public int? ColorRgb { get; set; }
