@@ -12,6 +12,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="VocabularyTrainer.WinApp.Tests" />
+    <InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Content Include="icon.ico" />
     <EmbeddedResource Include="Assets\Decks\paper.png;Assets\Decks\deck.png;Assets\Decks\pen.png" />
     <Content Include="appsettings.json">

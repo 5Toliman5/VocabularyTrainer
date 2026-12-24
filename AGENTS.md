@@ -33,7 +33,19 @@ powershell -File deploy-api.ps1
 
 Always rebuild WinApp in the Release configuration after making WinForms changes, even if a Debug build has already succeeded.
 
-There are no automated tests in this solution.
+Tests use xUnit v3 on Microsoft.Testing.Platform (opted in by `global.json`) and live in `tests/`:
+
+```powershell
+dotnet test --project tests/VocabularyTrainer.UnitTests
+dotnet test --project tests/VocabularyTrainer.IntegrationTests
+dotnet test --project tests/VocabularyTrainer.WinApp.Tests
+```
+
+- `UnitTests` needs nothing but the SDK.
+- `IntegrationTests` runs SQL Server in a container (Testcontainers), so Docker must be running; never point it at a local SQL Server. Only the OpenAPI snapshot test runs without Docker.
+- `WinApp.Tests` is Windows-only and opens windows off screen.
+
+CI runs all three in `.github/workflows/tests.yml`. Add `--coverage` to collect code coverage. A new SQL script or migration must also be added to the lists in `SqlServerFixture` and `MigrationTests`.
 
 ## Architecture
 
