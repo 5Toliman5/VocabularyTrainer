@@ -14,7 +14,7 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 			var center = new PointF(area.Left + area.Width / 2, area.Top + area.Height / 2);
 			using var halo = new SolidBrush(hover
 				? Color.FromArgb(95, 220, 102, 75)
-				: Color.FromArgb(25, 255, 255, 255)
+				: Color.FromArgb(25, UiTheme.Palette.TableInk)
 			);
 			graphics.FillEllipse(halo, area.X + Pixels(10), area.Y, area.Width - Pixels(20), area.Height);
 

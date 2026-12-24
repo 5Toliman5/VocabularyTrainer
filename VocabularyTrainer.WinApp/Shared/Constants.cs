@@ -27,9 +27,9 @@ namespace VocabularyTrainer.WinApp.Shared
 		public const string AppThemeMidnight = "Midnight";
 		public const string AppThemeMidnightHint = "Dark blue, the original look.";
 		public const string AppThemeDaylight = "Daylight";
-		public const string AppThemeDaylightHint = "Light, warm white with an oak table.";
+		public const string AppThemeDaylightHint = "Light, warm white with a marble table.";
 		public const string AppThemeEmerald = "Emerald Club";
-		public const string AppThemeEmeraldHint = "Green felt and gold.";
+		public const string AppThemeEmeraldHint = "Green velvet and gold.";
 		public const string RestartToApply = "Restart to apply";
 		public const string ThemeNotSaved = "The theme could not be saved for the next start.";
 		public const string CardCount = "{0} cards";
