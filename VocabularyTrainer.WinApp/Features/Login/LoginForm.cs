@@ -66,27 +66,27 @@ namespace VocabularyTrainer.WinApp.Features.Login
 
 			_tabs = new PageTabs { Dock = DockStyle.Fill, TabStop = false };
 
-			_signInPage = CreatePage("Sign in");
-			_signInLogin = AddRow(_signInPage, 0, "Email");
-			_signInPassword = AddRow(_signInPage, 1, "Password", isPassword: true);
-			var signInButton = AddButton(_signInPage, 2, "Sign in", (_, _) => SignInRequested?.Invoke(this, EventArgs.Empty));
+			_signInPage = CreatePage(Constants.SignIn);
+			_signInLogin = AddRow(_signInPage, 0, Constants.EmailLabel);
+			_signInPassword = AddRow(_signInPage, 1, Constants.PasswordLabel, isPassword: true);
+			var signInButton = AddButton(_signInPage, 2, Constants.SignIn, (_, _) => SignInRequested?.Invoke(this, EventArgs.Empty));
 
-			var registerPage = CreatePage("Create account");
-			_registerName = AddRow(registerPage, 0, "Name");
-			_registerEmail = AddRow(registerPage, 1, "Email");
-			var registerSendCodeButton = AddButton(registerPage, 2, "Send code", (_, _) => SendRegistrationCodeRequested?.Invoke(this, EventArgs.Empty));
-			_registerCode = AddRow(registerPage, 3, "Code from email");
-			_registerPassword = AddRow(registerPage, 4, "Password", isPassword: true);
-			_registerPasswordConfirmation = AddRow(registerPage, 5, "Repeat password", isPassword: true);
-			var registerButton = AddButton(registerPage, 6, "Create account", (_, _) => RegisterRequested?.Invoke(this, EventArgs.Empty));
+			var registerPage = CreatePage(Constants.CreateAccount);
+			_registerName = AddRow(registerPage, 0, Constants.PersonNameLabel);
+			_registerEmail = AddRow(registerPage, 1, Constants.EmailLabel);
+			var registerSendCodeButton = AddButton(registerPage, 2, Constants.SendCode, (_, _) => SendRegistrationCodeRequested?.Invoke(this, EventArgs.Empty));
+			_registerCode = AddRow(registerPage, 3, Constants.CodeFromEmail);
+			_registerPassword = AddRow(registerPage, 4, Constants.PasswordLabel, isPassword: true);
+			_registerPasswordConfirmation = AddRow(registerPage, 5, Constants.RepeatPassword, isPassword: true);
+			var registerButton = AddButton(registerPage, 6, Constants.CreateAccount, (_, _) => RegisterRequested?.Invoke(this, EventArgs.Empty));
 
-			var resetPage = CreatePage("Forgot password");
-			_resetEmail = AddRow(resetPage, 0, "Email");
-			var resetSendCodeButton = AddButton(resetPage, 1, "Send code", (_, _) => SendResetCodeRequested?.Invoke(this, EventArgs.Empty));
-			_resetCode = AddRow(resetPage, 2, "Code from email");
-			_resetNewPassword = AddRow(resetPage, 3, "New password", isPassword: true);
-			_resetConfirmation = AddRow(resetPage, 4, "Repeat password", isPassword: true);
-			var resetButton = AddButton(resetPage, 5, "Reset password", (_, _) => ResetPasswordRequested?.Invoke(this, EventArgs.Empty));
+			var resetPage = CreatePage(Constants.ForgotPassword);
+			_resetEmail = AddRow(resetPage, 0, Constants.EmailLabel);
+			var resetSendCodeButton = AddButton(resetPage, 1, Constants.SendCode, (_, _) => SendResetCodeRequested?.Invoke(this, EventArgs.Empty));
+			_resetCode = AddRow(resetPage, 2, Constants.CodeFromEmail);
+			_resetNewPassword = AddRow(resetPage, 3, Constants.NewPassword, isPassword: true);
+			_resetConfirmation = AddRow(resetPage, 4, Constants.RepeatPassword, isPassword: true);
+			var resetButton = AddButton(resetPage, 5, Constants.ResetPassword, (_, _) => ResetPasswordRequested?.Invoke(this, EventArgs.Empty));
 
 			_tabs.TabPages.AddRange([_signInPage, registerPage, resetPage]);
 
@@ -142,24 +142,24 @@ namespace VocabularyTrainer.WinApp.Features.Login
 			AcceptButton = signInButton;
 			ResumeLayout(true);
 
-			_toolTip.SetToolTip(_signInLogin, "The email you registered with (or any email added to your account).");
-			_toolTip.SetToolTip(_signInPassword, "Your account password.");
-			_toolTip.SetToolTip(signInButton, "Sign in. You stay signed in on this computer until you sign out.");
+			_toolTip.SetToolTip(_signInLogin, Constants.SignInLoginHint);
+			_toolTip.SetToolTip(_signInPassword, Constants.SignInPasswordHint);
+			_toolTip.SetToolTip(signInButton, Constants.SignInHint);
 
-			_toolTip.SetToolTip(_registerName, "How the app should call you. You can change it later on the Account tab.");
-			_toolTip.SetToolTip(_registerEmail, "Your email. It is used to sign in and to recover the password.");
-			_toolTip.SetToolTip(registerSendCodeButton, "Email a 6-digit confirmation code to the address above.");
-			_toolTip.SetToolTip(_registerCode, "The 6-digit code from the email. It expires after a short time; the email says when.");
-			_toolTip.SetToolTip(_registerPassword, "At least 8 characters.");
-			_toolTip.SetToolTip(_registerPasswordConfirmation, "Type the password again to avoid typos.");
-			_toolTip.SetToolTip(registerButton, "Create the account and sign in.");
+			_toolTip.SetToolTip(_registerName, Constants.RegisterNameHint);
+			_toolTip.SetToolTip(_registerEmail, Constants.RegisterEmailHint);
+			_toolTip.SetToolTip(registerSendCodeButton, Constants.SendCodeHint);
+			_toolTip.SetToolTip(_registerCode, Constants.CodeFromEmailHint);
+			_toolTip.SetToolTip(_registerPassword, Constants.PasswordRuleHint);
+			_toolTip.SetToolTip(_registerPasswordConfirmation, Constants.RepeatPasswordHint);
+			_toolTip.SetToolTip(registerButton, Constants.RegisterHint);
 
-			_toolTip.SetToolTip(_resetEmail, "The email of your account.");
-			_toolTip.SetToolTip(resetSendCodeButton, "Email a 6-digit code to reset the password.");
-			_toolTip.SetToolTip(_resetCode, "The 6-digit code from the email. It expires after a short time; the email says when.");
-			_toolTip.SetToolTip(_resetNewPassword, "At least 8 characters. All devices will be signed out.");
-			_toolTip.SetToolTip(_resetConfirmation, "Repeat the new password to avoid typos.");
-			_toolTip.SetToolTip(resetButton, "Set the new password, then sign in with it.");
+			_toolTip.SetToolTip(_resetEmail, Constants.ResetEmailHint);
+			_toolTip.SetToolTip(resetSendCodeButton, Constants.ResetSendCodeHint);
+			_toolTip.SetToolTip(_resetCode, Constants.CodeFromEmailHint);
+			_toolTip.SetToolTip(_resetNewPassword, Constants.ResetNewPasswordHint);
+			_toolTip.SetToolTip(_resetConfirmation, Constants.ResetConfirmationHint);
+			_toolTip.SetToolTip(resetButton, Constants.ResetPasswordHint);
 		}
 
 		protected override void OnFormClosing(FormClosingEventArgs e)

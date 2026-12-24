@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AllLanguages" xml:space="preserve"><value>All languages</value></data>
+  <data name="SearchWords" xml:space="preserve"><value>Search words...</value></data>
+  <data name="TranslationHeading" xml:space="preserve"><value>Translation</value></data>
+  <data name="DeckLabel" xml:space="preserve"><value>Deck</value></data>
+  <data name="AllDecks" xml:space="preserve"><value>All decks</value></data>
+  <data name="MyDecks" xml:space="preserve"><value>Add Words &amp; Decks</value></data>
+  <data name="ChooseDeck" xml:space="preserve"><value>Choose a deck</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="CardThemeHeading" xml:space="preserve"><value>Card theme</value></data>
+  <data name="CardThemeOld" xml:space="preserve"><value>Parchment</value></data>
+  <data name="CardThemeOldHint" xml:space="preserve"><value>Aged paper, like old playing cards.</value></data>
+  <data name="CardThemeClassic" xml:space="preserve"><value>Silver Ace</value></data>
+  <data name="CardThemeClassicHint" xml:space="preserve"><value>Polished silver cards with dark ink.</value></data>
+  <data name="CardThemeBlueprint" xml:space="preserve"><value>Blueprint</value></data>
+  <data name="CardThemeBlueprintHint" xml:space="preserve"><value>Drafting paper with a white grid.</value></data>
+  <data name="CardThemeRoyal" xml:space="preserve"><value>Royal Velvet</value></data>
+  <data name="CardThemeRoyalHint" xml:space="preserve"><value>Burgundy and violet velvet with gold.</value></data>
+  <data name="AppThemeHeading" xml:space="preserve"><value>App theme</value></data>
+  <data name="AppThemeMidnight" xml:space="preserve"><value>Midnight</value></data>
+  <data name="AppThemeMidnightHint" xml:space="preserve"><value>Dark blue, the original look.</value></data>
+  <data name="AppThemeDaylight" xml:space="preserve"><value>Daylight</value></data>
+  <data name="AppThemeDaylightHint" xml:space="preserve"><value>Light, warm white with a marble table.</value></data>
+  <data name="AppThemeEmerald" xml:space="preserve"><value>Emerald Club</value></data>
+  <data name="AppThemeEmeraldHint" xml:space="preserve"><value>Green velvet and gold.</value></data>
+  <data name="RestartToApply" xml:space="preserve"><value>Restart to apply</value></data>
+  <data name="ThemeNotSaved" xml:space="preserve"><value>The theme could not be saved for the next start.</value></data>
+  <data name="DiscardPile" xml:space="preserve"><value>Discard</value></data>
+  <data name="EmptyDeck" xml:space="preserve"><value>Empty deck</value></data>
+  <data name="ShowFlashcardTranslation" xml:space="preserve"><value>Flip</value></data>
+  <data name="ShowFlashcardWord" xml:space="preserve"><value>Flip back</value></data>
+  <data name="TranslationRequired" xml:space="preserve"><value>At least one translation is required.</value></data>
+  <data name="DefaultShowNextButtonText" xml:space="preserve"><value>Good</value></data>
+  <data name="GoodGrade" xml:space="preserve"><value>Good</value></data>
+  <data name="IRemember" xml:space="preserve"><value>I remember!</value></data>
+  <data name="AgainGrade" xml:space="preserve"><value>Again</value></data>
+  <data name="RememberGrade" xml:space="preserve"><value>Remember</value></data>
+  <data name="DontRememberGrade" xml:space="preserve"><value>Don't remember</value></data>
+  <data name="ChangedShowNextButtonText" xml:space="preserve"><value>Next word</value></data>
+  <data name="StartDictionary" xml:space="preserve"><value>Create your first deck and add a word in Add Words &amp; Decks.</value></data>
+  <data name="StartWords" xml:space="preserve"><value>This selection is empty. Add a word in Add new words.</value></data>
+  <data name="RefreshTraining" xml:space="preserve"><value>Refresh</value></data>
+  <data name="DictionaryNameRequired" xml:space="preserve"><value>Deck name cannot be empty.</value></data>
+  <data name="AddDictionaryDialogTitle" xml:space="preserve"><value>Add deck</value></data>
+  <data name="ValidationCaption" xml:space="preserve"><value>Validation</value></data>
+  <data name="DuplicateDictionaryName" xml:space="preserve"><value>A deck with this name already exists.</value></data>
+  <data name="CannotDeleteLastDictionary" xml:space="preserve"><value>Cannot delete the last deck.</value></data>
+  <data name="DeckNotFound" xml:space="preserve"><value>Deck not found.</value></data>
+  <data name="UnsupportedDeckGrade" xml:space="preserve"><value>This grade is not supported by the deck's algorithm.</value></data>
+  <data name="DeleteDictionaryConfirmation" xml:space="preserve"><value>Delete deck '{0}' and all its words ({1})? Their training progress is lost too. This cannot be undone.</value></data>
+  <data name="HardGrade" xml:space="preserve"><value>Hard</value></data>
+  <data name="EasyGrade" xml:space="preserve"><value>Easy</value></data>
+  <data name="HardHint" xml:space="preserve"><value>Remembered with difficulty. Record Hard and continue.</value></data>
+  <data name="EasyHint" xml:space="preserve"><value>Remembered immediately. Record Easy and continue.</value></data>
+  <data name="TrainingHelpTitle" xml:space="preserve"><value>How training works</value></data>
+  <data name="TrainingAlgorithmMixed" xml:space="preserve"><value>Algorithms vary</value></data>
+  <data name="TrainingAlgorithmUnknown" xml:space="preserve"><value>Algorithm unavailable</value></data>
+  <data name="TrainingAlgorithmWeight" xml:space="preserve"><value>Weight-based</value></data>
+  <data name="TrainingAlgorithmSm2" xml:space="preserve"><value>SM-2</value></data>
+  <data name="TrainingAlgorithmLabel" xml:space="preserve"><value>Algorithm: {0}  ⓘ</value></data>
+  <data name="SelectedDeck" xml:space="preserve"><value>Selected</value></data>
+  <data name="TrainingHelpControlsTitle" xml:space="preserve"><value>Cards and controls</value></data>
+  <data name="TrainingHelpControls" xml:space="preserve"><value>Flip or double-click the left half of the card to see the answer; this does not record a grade. Flip back returns to the word. A single click on the right half sends the card to Discard.&#13;
+&#13;
+I remember, or dragging to Discard, records the highest available grade without needing to reveal the answer. After revealing it, choose a grade to continue.&#13;
+&#13;
+Delete word or dragging to the scissors permanently deletes the word and its history after confirmation. Refresh checks for available cards and returns the discard pile to the deck.</value></data>
+  <data name="TrainingHelpWeightTitle" xml:space="preserve"><value>Weight-based</value></data>
+  <data name="TrainingHelpWeight" xml:space="preserve"><value>Words you find difficult are more likely to appear; there is no fixed date for the next appearance.&#13;
+&#13;
+Don't remember: increase the word's weight, so it is more likely to appear.&#13;
+Remember: decrease its weight, so it is less likely to appear. I remember and Discard use Remember.</value></data>
+  <data name="TrainingHelpSm2Title" xml:space="preserve"><value>SM-2 · spaced repetition</value></data>
+  <data name="TrainingHelpSm2" xml:space="preserve"><value>Cards appear when their scheduled review time arrives. Successful reviews advance the schedule; the rating affects the ease used for future intervals.&#13;
+&#13;
+Again: forgot the word; reset its repetition schedule.&#13;
+Hard: remembered with difficulty.&#13;
+Good: remembered correctly.&#13;
+Easy: remembered easily. I remember and Discard use Easy.&#13;
+&#13;
+Practice now allows early review. A successful early answer keeps the existing schedule; Again resets it.</value></data>
+  <data name="TrainingHelpMixed" xml:space="preserve"><value>All decks can include different algorithms. The current card uses its own deck's algorithm and supported grades.</value></data>
+  <data name="TrainingHelpUnknown" xml:space="preserve"><value>Details for this algorithm are not available here. The buttons shown are the grades supported by the current card.</value></data>
+  <data name="TrainingHelpClose" xml:space="preserve"><value>Got it</value></data>
+  <data name="TrainingHelpCurrentDeck" xml:space="preserve"><value>Deck: {0}</value></data>
+  <data name="TrainingHelpAlgorithmTitle" xml:space="preserve"><value>Current algorithm</value></data>
+  <data name="TrainingHelpAllAlgorithmsTitle" xml:space="preserve"><value>Algorithms</value></data>
+  <data name="UnexpectedError" xml:space="preserve"><value>An unexpected error occurred: {0}</value></data>
+  <data name="NoDictionaryAvailable" xml:space="preserve"><value>No decks found. Please create a deck first.</value></data>
+  <data name="DeleteCardTitle" xml:space="preserve"><value>Delete this card?</value></data>
+  <data name="DeleteWordWarning" xml:space="preserve"><value>This word and its training history will be permanently deleted.</value></data>
+  <data name="DontAskForWordDeletion" xml:space="preserve"><value>Don't ask again when deleting words</value></data>
+  <data name="ConfirmWordDeletion" xml:space="preserve"><value>Confirm before deleting words</value></data>
+  <data name="Preferences" xml:space="preserve"><value>Preferences</value></data>
+  <data name="PreferenceSaveFailed" xml:space="preserve"><value>The preference could not be saved to this device.</value></data>
+  <data name="ConfirmAction" xml:space="preserve"><value>Confirm</value></data>
+  <data name="EditWord" xml:space="preserve"><value>Edit word</value></data>
+  <data name="EditWordHint" xml:space="preserve"><value>Edit the selected word, translations and hints without resetting progress.</value></data>
+  <data name="WordLabel" xml:space="preserve"><value>Word or phrase</value></data>
+  <data name="WordHint" xml:space="preserve"><value>Enter up to 200 characters.</value></data>
+  <data name="EntryKind" xml:space="preserve"><value>Kind</value></data>
+  <data name="EntryText" xml:space="preserve"><value>Text</value></data>
+  <data name="EntryHint" xml:space="preserve"><value>Choose a kind and enter up to 500 characters. The first translation is the primary one.</value></data>
+  <data name="AddEntry" xml:space="preserve"><value>Add entry</value></data>
+  <data name="RemoveEntry" xml:space="preserve"><value>Remove entry</value></data>
+  <data name="SaveWord" xml:space="preserve"><value>Save changes</value></data>
+  <data name="CancelWord" xml:space="preserve"><value>Cancel</value></data>
+  <data name="MissingWord" xml:space="preserve"><value>This word is no longer available. The list will be refreshed.</value></data>
+  <data name="EmptyEntry" xml:space="preserve"><value>Enter the word and fill in each row, or remove unused rows.</value></data>
+  <data name="NoCards" xml:space="preserve"><value>No cards due right now. Choose another deck or add a word.</value></data>
+  <data name="InvalidDates" xml:space="preserve"><value>The start date must be on or before the end date.</value></data>
+  <data name="ExplanationLabel" xml:space="preserve"><value>Explanation</value></data>
+  <data name="MnemonicLabel" xml:space="preserve"><value>Mnemonic</value></data>
+  <data name="NoWordsMatchFilter" xml:space="preserve"><value>No words match the current filters.</value></data>
+  <data name="MyWordsNoResults" xml:space="preserve"><value>0 words</value></data>
+  <data name="MyWordsNoDetails" xml:space="preserve"><value>No words to show.</value></data>
+  <data name="MyWordsApplyFilters" xml:space="preserve"><value>Apply filters</value></data>
+  <data name="MyWordsDraftFilters" xml:space="preserve"><value>Filters changed — apply to update results.</value></data>
+  <data name="MyWordsSearchHint" xml:space="preserve"><value>Search includes all entries. Select a word to see matches.</value></data>
+  <data name="MyWordsStaleResults" xml:space="preserve"><value>Could not update results. Previous results shown; editing and deletion are unavailable. Retry or change filters.</value></data>
+  <data name="MyWordsSavedMoved" xml:space="preserve"><value>Word saved. It moved or no longer matches the current filters; search to find it.</value></data>
+  <data name="MyWordsSelectWord" xml:space="preserve"><value>Select a word to see details.</value></data>
+  <data name="MyWordsLoadingWord" xml:space="preserve"><value>Loading word…</value></data>
+  <data name="MyWordsUnavailableWord" xml:space="preserve"><value>This word is no longer available. Refresh the list.</value></data>
+  <data name="MyWordsDetailsFailed" xml:space="preserve"><value>Could not load word details. Use Retry details to try again.</value></data>
+  <data name="MyWordsDeckUnavailable" xml:space="preserve"><value>The selected deck is no longer available. Showing all decks.</value></data>
+  <data name="MyWordsLoadingMore" xml:space="preserve"><value>Loading more words…</value></data>
+  <data name="MyWordsUpdating" xml:space="preserve"><value>Updating results…</value></data>
+  <data name="MyWordsEmptyCollection" xml:space="preserve"><value>Your collection is empty. Choose Add words to get started.</value></data>
+  <data name="MyWordsNoMatches" xml:space="preserve"><value>No words match these filters. Choose Reset to see all words.</value></data>
+  <data name="MyWordsLoadMoreFailed" xml:space="preserve"><value>Could not load more words. Try again.</value></data>
+  <data name="DeckAlgorithmWeight" xml:space="preserve"><value>Weighted practice</value></data>
+  <data name="DeckAlgorithmSm2" xml:space="preserve"><value>Spaced repetition</value></data>
+  <data name="Sm2ScheduledMessage" xml:space="preserve"><value>SM-2 has scheduled these cards for later.</value></data>
+  <data name="NextReview" xml:space="preserve"><value>Next review: {0:g}.</value></data>
+  <data name="PracticeNowExplanation" xml:space="preserve"><value>Practice now: remembered keeps the schedule; Again resets it.</value></data>
+  <data name="TrainingTitle" xml:space="preserve"><value>Train yourself</value></data>
+  <data name="MyWordsTitle" xml:space="preserve"><value>My words</value></data>
+  <data name="AccountTitle" xml:space="preserve"><value>Account</value></data>
+  <data name="ErrorCaption" xml:space="preserve"><value>Error</value></data>
+  <data name="LoginDialogTitle" xml:space="preserve"><value>Vocabulary Trainer — Sign in</value></data>
+  <data name="RetryRestore" xml:space="preserve"><value>Could not restore your saved session. Retry after reconnecting, or choose Cancel to sign in manually.</value></data>
+  <data name="SessionExpired" xml:space="preserve"><value>Your session has expired. Please sign in again.</value></data>
+  <data name="ServerUnavailable" xml:space="preserve"><value>Cannot reach the server. Please check your connection and try again.</value></data>
+  <data name="LoginAndPasswordRequired" xml:space="preserve"><value>Please enter your email and password.</value></data>
+  <data name="EmailRequired" xml:space="preserve"><value>Please enter your email.</value></data>
+  <data name="RegistrationFieldsRequired" xml:space="preserve"><value>Please fill in name, email, code and password.</value></data>
+  <data name="ResetFieldsRequired" xml:space="preserve"><value>Please fill in email, code and new password.</value></data>
+  <data name="PasswordsDoNotMatch" xml:space="preserve"><value>Passwords do not match.</value></data>
+  <data name="CodeSent" xml:space="preserve"><value>A code has been sent to {0}. The email says how long it is valid.</value></data>
+  <data name="PasswordResetDone" xml:space="preserve"><value>Password changed. Please sign in with the new password.</value></data>
+  <data name="InfoCaption" xml:space="preserve"><value>Vocabulary Trainer</value></data>
+  <data name="ConfirmCaption" xml:space="preserve"><value>Please confirm</value></data>
+  <data name="DisplayNameRequired" xml:space="preserve"><value>Please enter a name.</value></data>
+  <data name="DisplayNameSaved" xml:space="preserve"><value>Name saved.</value></data>
+  <data name="NewPasswordRequired" xml:space="preserve"><value>Please enter a new password.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Password changed. You stay signed in here; other devices were signed out.</value></data>
+  <data name="LinkEmailFieldsRequired" xml:space="preserve"><value>Please enter the email and the code from it.</value></data>
+  <data name="EmailLinked" xml:space="preserve"><value>Email added. You can now sign in with it.</value></data>
+  <data name="SelectSignInMethod" xml:space="preserve"><value>Please select a sign-in method in the list.</value></data>
+  <data name="UnlinkIdentityConfirmation" xml:space="preserve"><value>Remove this sign-in method? You will no longer be able to sign in with it.</value></data>
+  <data name="SignOutEverywhereConfirmation" xml:space="preserve"><value>Sign out on all devices, including this one?</value></data>
+  <data name="SignedInAs" xml:space="preserve"><value>Signed in as</value></data>
+  <data name="NameLabel" xml:space="preserve"><value>Name</value></data>
+  <data name="SaveName" xml:space="preserve"><value>Save name</value></data>
+  <data name="SaveNameHint" xml:space="preserve"><value>Save the new name for this account on all devices.</value></data>
+  <data name="ProfileGroup" xml:space="preserve"><value>Profile</value></data>
+  <data name="CurrentPassword" xml:space="preserve"><value>Current password</value></data>
+  <data name="CurrentPasswordHint" xml:space="preserve"><value>Your current password. Leave empty only if the account never had one (e.g. created via Telegram).</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>New password</value></data>
+  <data name="PasswordRuleHint" xml:space="preserve"><value>At least 8 characters.</value></data>
+  <data name="RepeatNewPassword" xml:space="preserve"><value>Repeat new password</value></data>
+  <data name="RepeatNewPasswordHint" xml:space="preserve"><value>Type the new password again to avoid typos.</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>Change password</value></data>
+  <data name="ChangePasswordHint" xml:space="preserve"><value>Set the new password. This device stays signed in; all other devices are signed out.</value></data>
+  <data name="PasswordGroup" xml:space="preserve"><value>Password</value></data>
+  <data name="PasswordLabel" xml:space="preserve"><value>Password</value></data>
+  <data name="IdentitiesHint" xml:space="preserve"><value>Ways you can sign in to this account. Any of them opens the same words and decks on every device.</value></data>
+  <data name="RemoveSelected" xml:space="preserve"><value>Remove selected</value></data>
+  <data name="RemoveSelectedHint" xml:space="preserve"><value>Stop using the selected method to sign in. The last remaining method cannot be removed.</value></data>
+  <data name="AddEmail" xml:space="preserve"><value>Add email</value></data>
+  <data name="AddEmailHint" xml:space="preserve"><value>Another email address you want to sign in with. It must not belong to a different account.</value></data>
+  <data name="SendCode" xml:space="preserve"><value>Send code</value></data>
+  <data name="SendCodeHint" xml:space="preserve"><value>Email a 6-digit confirmation code to the address above.</value></data>
+  <data name="CodeFromEmail" xml:space="preserve"><value>Code from email</value></data>
+  <data name="CodeFromEmailHint" xml:space="preserve"><value>The 6-digit code from the email. It expires after a short time; the email says when.</value></data>
+  <data name="LinkEmailHint" xml:space="preserve"><value>Confirm the code and add the email as a sign-in method.</value></data>
+  <data name="SignInMethodsGroup" xml:space="preserve"><value>Sign-in methods</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="SignOutHint" xml:space="preserve"><value>Sign out on this computer. Your data stays in your account.</value></data>
+  <data name="SignOutEverywhere" xml:space="preserve"><value>Sign out everywhere</value></data>
+  <data name="SignOutEverywhereHint" xml:space="preserve"><value>Sign out on all devices, including this one. Use it if you think someone else has access.</value></data>
+  <data name="SessionsGroup" xml:space="preserve"><value>Sessions</value></data>
+  <data name="EmailLabel" xml:space="preserve"><value>Email</value></data>
+  <data name="PhoneLabel" xml:space="preserve"><value>Phone</value></data>
+  <data name="AddWordFailed" xml:space="preserve"><value>Failed to add the word.</value></data>
+  <data name="LanguageLabel" xml:space="preserve"><value>Language</value></data>
+  <data name="AlgorithmLabel" xml:space="preserve"><value>Algorithm</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="DeckNameHint" xml:space="preserve"><value>Name of the selected deck; must be unique among your decks.</value></data>
+  <data name="DeckLanguageHint" xml:space="preserve"><value>Language of the words in this deck.</value></data>
+  <data name="DeckAlgorithmHint" xml:space="preserve"><value>How words are picked for training. Switching keeps the progress of the other algorithm.</value></data>
+  <data name="UpdateDeckHint" xml:space="preserve"><value>Save name, language and algorithm of the selected deck.</value></data>
+  <data name="DeleteDeckHint" xml:space="preserve"><value>Delete the selected deck together with all its words and their training progress. Your last deck cannot be deleted.</value></data>
+  <data name="DeckSettings" xml:space="preserve"><value>Deck settings</value></data>
+  <data name="DeckColor" xml:space="preserve"><value>Deck color</value></data>
+  <data name="DiscardDeckSettings" xml:space="preserve"><value>Discard unsaved deck settings?</value></data>
+  <data name="Translations" xml:space="preserve"><value>Translations</value></data>
+  <data name="AddShort" xml:space="preserve"><value>+ Add</value></data>
+  <data name="Pin" xml:space="preserve"><value>Pin</value></data>
+  <data name="Pinned" xml:space="preserve"><value>Pinned</value></data>
+  <data name="AddWord" xml:space="preserve"><value>Add word</value></data>
+  <data name="AddNewDeck" xml:space="preserve"><value>Add new...</value></data>
+  <data name="InputWordHint" xml:space="preserve"><value>The word or phrase you want to learn, in the deck's language.</value></data>
+  <data name="TranslationsHint" xml:space="preserve"><value>Training shows all entries. The first translation appears in My words.</value></data>
+  <data name="AddRowHint" xml:space="preserve"><value>Add another row: one more translation, an explanation or a mnemonic.</value></data>
+  <data name="PinRowsHint" xml:space="preserve"><value>Keep the extra rows after adding a word, so the next word starts with the same row layout.</value></data>
+  <data name="AddDataHint" xml:space="preserve"><value>Save the word with its translations to the selected deck.</value></data>
+  <data name="DeckListHint" xml:space="preserve"><value>Your decks. Select one to edit or delete it.</value></data>
+  <data name="NewDeckHint" xml:space="preserve"><value>Create a new deck.</value></data>
+  <data name="DecksSubtitle" xml:space="preserve"><value>Create cards and manage your decks</value></data>
+  <data name="NewDeckButton" xml:space="preserve"><value>+ New deck</value></data>
+  <data name="WordColumn" xml:space="preserve"><value>Word</value></data>
+  <data name="AddCard" xml:space="preserve"><value>Add card</value></data>
+  <data name="AddDetail" xml:space="preserve"><value>+ Add detail</value></data>
+  <data name="AddDetailShort" xml:space="preserve"><value>+ Detail</value></data>
+  <data name="ChooseDeckForCard" xml:space="preserve"><value>Choose a deck for the new card</value></data>
+  <data name="CreateDeckFirst" xml:space="preserve"><value>Create a deck to add cards</value></data>
+  <data name="NoLanguage" xml:space="preserve"><value>No language</value></data>
+  <data name="Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="CancelDeckHint" xml:space="preserve"><value>Close without adding a deck.</value></data>
+  <data name="NewDeckNameHint" xml:space="preserve"><value>Name of the new deck, e.g. "English B2". Must be unique among your decks.</value></data>
+  <data name="NewDeckLanguageHint" xml:space="preserve"><value>Language of the words you will add. Start typing to find it.</value></data>
+  <data name="ColorHint" xml:space="preserve"><value>Choose the color for this deck on this computer.</value></data>
+  <data name="NewDeckAlgorithmHint" xml:space="preserve"><value>How words are picked for training. Weight-based: words you forget come back more often. SM-2: spaced repetition by due dates.</value></data>
+  <data name="CreateDeckHint" xml:space="preserve"><value>Create the deck.</value></data>
+  <data name="RowTextHint" xml:space="preserve"><value>Translation, explanation or memory hook for the word, depending on the type on the right.</value></data>
+  <data name="RowKindHint" xml:space="preserve"><value>Translation: shown in training. Explanation: meaning in other words. Mnemonic: a memory hook.</value></data>
+  <data name="RemoveRowHint" xml:space="preserve"><value>Remove this row.</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="CreateAccount" xml:space="preserve"><value>Create account</value></data>
+  <data name="RepeatPassword" xml:space="preserve"><value>Repeat password</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Forgot password</value></data>
+  <data name="ResetPassword" xml:space="preserve"><value>Reset password</value></data>
+  <data name="SignInLoginHint" xml:space="preserve"><value>The email you registered with (or any email added to your account).</value></data>
+  <data name="SignInPasswordHint" xml:space="preserve"><value>Your account password.</value></data>
+  <data name="SignInHint" xml:space="preserve"><value>Sign in. You stay signed in on this computer until you sign out.</value></data>
+  <data name="RegisterNameHint" xml:space="preserve"><value>How the app should call you. You can change it later on the Account tab.</value></data>
+  <data name="RegisterEmailHint" xml:space="preserve"><value>Your email. It is used to sign in and to recover the password.</value></data>
+  <data name="RepeatPasswordHint" xml:space="preserve"><value>Type the password again to avoid typos.</value></data>
+  <data name="RegisterHint" xml:space="preserve"><value>Create the account and sign in.</value></data>
+  <data name="ResetEmailHint" xml:space="preserve"><value>The email of your account.</value></data>
+  <data name="ResetSendCodeHint" xml:space="preserve"><value>Email a 6-digit code to reset the password.</value></data>
+  <data name="ResetNewPasswordHint" xml:space="preserve"><value>At least 8 characters. All devices will be signed out.</value></data>
+  <data name="ResetConfirmationHint" xml:space="preserve"><value>Repeat the new password to avoid typos.</value></data>
+  <data name="ResetPasswordHint" xml:space="preserve"><value>Set the new password, then sign in with it.</value></data>
+  <data name="DeleteWordButton" xml:space="preserve"><value>Delete word…</value></data>
+  <data name="ChooseTrainingDeck" xml:space="preserve"><value>Choose training deck</value></data>
+  <data name="TrainingProgress" xml:space="preserve"><value>Training progress</value></data>
+  <data name="PracticeNow" xml:space="preserve"><value>Practice now</value></data>
+  <data name="PracticeNowHint" xml:space="preserve"><value>Practice before the scheduled date. Correct answers keep the current schedule; Again resets it.</value></data>
+  <data name="ChooseDecksHint" xml:space="preserve"><value>Choose which decks to train.</value></data>
+  <data name="AlgorithmHelpHint" xml:space="preserve"><value>Learn about the current algorithm, ratings and controls.</value></data>
+  <data name="RevealHint" xml:space="preserve"><value>Reveal the answer without recording a grade.</value></data>
+  <data name="RememberedHint" xml:space="preserve"><value>Remembered correctly. Drag to Discard to record the highest available grade.</value></data>
+  <data name="DeleteWordHint" xml:space="preserve"><value>Permanently delete this word and its training history.</value></data>
+  <data name="AgainHint" xml:space="preserve"><value>I did not remember this word.</value></data>
+  <data name="HighestGradeHint" xml:space="preserve"><value>Record the highest available grade without revealing the answer.</value></data>
+  <data name="RecordGradeHint" xml:space="preserve"><value>Record this grade and continue to the next card.</value></data>
+  <data name="RefreshHint" xml:space="preserve"><value>Return discarded cards to the deck and check for available words.</value></data>
+  <data name="CheckWordsHint" xml:space="preserve"><value>Check for available words.</value></data>
+  <data name="NoCurrentCard" xml:space="preserve"><value>No current card</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="From" xml:space="preserve"><value>From</value></data>
+  <data name="To" xml:space="preserve"><value>To</value></data>
+  <data name="DeleteSelected" xml:space="preserve"><value>Delete selected</value></data>
+  <data name="Reset" xml:space="preserve"><value>Reset</value></data>
+  <data name="FilterDeckHint" xml:space="preserve"><value>Show words from this deck only.</value></data>
+  <data name="FilterLanguageHint" xml:space="preserve"><value>Show words in this language only.</value></data>
+  <data name="SearchBoxHint" xml:space="preserve"><value>Search in words and translations. Press Enter to apply filters.</value></data>
+  <data name="DateFromHint" xml:space="preserve"><value>Show words added on or after this date.</value></data>
+  <data name="DateToHint" xml:space="preserve"><value>Show words added on or before this date.</value></data>
+  <data name="QuickDatesHint" xml:space="preserve"><value>Choose a date range, then select Search to apply it.</value></data>
+  <data name="ApplyFiltersHint" xml:space="preserve"><value>Apply the filters above.</value></data>
+  <data name="ResetHint" xml:space="preserve"><value>Clear all filters and sorting.</value></data>
+  <data name="GridHint" xml:space="preserve"><value>Scroll to load more. Double-click a word to edit it; click a column header to sort.</value></data>
+  <data name="LoadMoreHint" xml:space="preserve"><value>Load more words without changing the current selection.</value></data>
+  <data name="DeleteSelectedHint" xml:space="preserve"><value>Delete the selected word for good.</value></data>
+  <data name="WordsPerPage" xml:space="preserve"><value>Words per page</value></data>
+  <data name="QuickDateFilter" xml:space="preserve"><value>Quick added date filter</value></data>
+  <data name="LoadMore" xml:space="preserve"><value>Load more</value></data>
+  <data name="LoadMoreWords" xml:space="preserve"><value>Load more words</value></data>
+  <data name="SelectedWordDetails" xml:space="preserve"><value>Selected word details</value></data>
+  <data name="WordsStatus" xml:space="preserve"><value>Words status</value></data>
+  <data name="FilterStatus" xml:space="preserve"><value>Filter status</value></data>
+  <data name="Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="RetryLoadingWords" xml:space="preserve"><value>Retry loading words</value></data>
+  <data name="RetryDetails" xml:space="preserve"><value>Retry details</value></data>
+  <data name="Details" xml:space="preserve"><value>Details</value></data>
+  <data name="ShowWordDetails" xml:space="preserve"><value>Show selected word details</value></data>
+  <data name="DateFilterError" xml:space="preserve"><value>Date filter error</value></data>
+  <data name="MyWordsSubtitle" xml:space="preserve"><value>Your vocabulary, ready to explore</value></data>
+  <data name="FilterByDeck" xml:space="preserve"><value>Filter by deck</value></data>
+  <data name="FilterByLanguage" xml:space="preserve"><value>Filter by language</value></data>
+  <data name="SearchWordsAndTranslations" xml:space="preserve"><value>Search words and translations</value></data>
+  <data name="AddedFromDate" xml:space="preserve"><value>Added from date</value></data>
+  <data name="AddedToDate" xml:space="preserve"><value>Added to date</value></data>
+  <data name="FiltersCollapsed" xml:space="preserve"><value>Filters ▾</value></data>
+  <data name="FiltersExpanded" xml:space="preserve"><value>Filters ▴</value></data>
+  <data name="ShowDateFilters" xml:space="preserve"><value>Show date filters</value></data>
+  <data name="HideDateFilters" xml:space="preserve"><value>Hide date filters</value></data>
+  <data name="DateFiltersCollapsed" xml:space="preserve"><value>Date filters are collapsed.</value></data>
+  <data name="DateFiltersExpanded" xml:space="preserve"><value>Date filters are expanded.</value></data>
+  <data name="AddWords" xml:space="preserve"><value>Add words</value></data>
+  <data name="WordDetails" xml:space="preserve"><value>Word details</value></data>
+  <data name="FiltersChangedDescription" xml:space="preserve"><value>Filters changed; apply to update results.</value></data>
+  <data name="ApplyFiltersDescription" xml:space="preserve"><value>Apply filters.</value></data>
+  <data name="AnyTime" xml:space="preserve"><value>Any time</value></data>
+  <data name="Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Last7Days" xml:space="preserve"><value>Last 7 days</value></data>
+  <data name="Last30Days" xml:space="preserve"><value>Last 30 days</value></data>
+  <data name="CustomDates" xml:space="preserve"><value>Custom dates</value></data>
+  <data name="AddedColumn" xml:space="preserve"><value>Added</value></data>
+  <data name="WordsList" xml:space="preserve"><value>Words list</value></data>
+  <data name="GridKeyboardHint" xml:space="preserve"><value>Press Control and 1 through 5 to sort by word, translation, deck, language or date. Press again to reverse the order.</value></data>
+  <data name="DisplayNameHint" xml:space="preserve"><value>How the app greets you. Visible only to you; 1–{0} characters.</value></data>
+  <data name="ColorButton" xml:space="preserve"><value>Color: {0}</value></data>
+  <data name="WordRequired" xml:space="preserve"><value>Please enter the word to learn.</value></data>
+  <data name="TableDescription" xml:space="preserve"><value>{0}. Cards left in the current batch: {1}. Press Enter to choose a deck.</value></data>
+  <data name="InBatch" xml:space="preserve"><value>{0} in batch</value></data>
+  <data name="InPile" xml:space="preserve"><value>{0} in pile</value></data>
+  <data name="BatchAfterCard" xml:space="preserve"><value>In this batch: {0} after this card</value></data>
+  <data name="ReviewedThisSession" xml:space="preserve"><value>Reviewed this session: {0}</value></data>
+  <data name="WordAccessibleName" xml:space="preserve"><value>Word: {0}</value></data>
+  <data name="AnswerAccessibleName" xml:space="preserve"><value>Answer: {0}</value></data>
+  <data name="StatusAccessibleName" xml:space="preserve"><value>Training status: {0}</value></data>
+  <data name="WordDetailsText" xml:space="preserve"><value>{0}
+
+{1}
+
+Deck: {2}
+Language: {3}
+Added: {4:d}</value></data>
+  <data name="SearchChip" xml:space="preserve"><value>Search: {0}</value></data>
+  <data name="LanguageChip" xml:space="preserve"><value>Language: {0}</value></data>
+  <data name="FromChip" xml:space="preserve"><value>From: {0:d}</value></data>
+  <data name="ToChip" xml:space="preserve"><value>To: {0:d}</value></data>
+  <data name="RemoveFilter" xml:space="preserve"><value>Remove filter: {0}</value></data>
+  <data name="WordsLoaded" xml:space="preserve"><value>Words loaded: {0} of {1}</value></data>
+  <data name="SortedAscending" xml:space="preserve"><value>Sorted by {0}, ascending. Press Control and 1 through 5 to sort.</value></data>
+  <data name="SortedDescending" xml:space="preserve"><value>Sorted by {0}, descending. Press Control and 1 through 5 to sort.</value></data>
+  <data name="Cards_One" xml:space="preserve"><value>{0} card</value></data>
+  <data name="Cards_Few" xml:space="preserve"><value>{0} cards</value></data>
+  <data name="Cards_Many" xml:space="preserve"><value>{0} cards</value></data>
+  <data name="LanguageHeading" xml:space="preserve"><value>Language</value></data>
+  <data name="LanguageHint" xml:space="preserve"><value>Language of the app. Takes effect after a restart.</value></data>
+  <data name="LanguageNotSaved" xml:space="preserve"><value>The language could not be saved for the next start.</value></data>
+  <data name="StartupErrorCaption" xml:space="preserve"><value>Startup Error</value></data>
+  <data name="StartupError" xml:space="preserve"><value>Failed to start the application.
+
+Details: {0}</value></data>
+  <data name="ApplicationErrorCaption" xml:space="preserve"><value>Application Error</value></data>
+  <data name="GlobalError" xml:space="preserve"><value>An unexpected error occurred. Please try reloading the application.</value></data>
+  <data name="ErrorDetails" xml:space="preserve"><value>Details: {0}</value></data>
+  <data name="PersonNameLabel" xml:space="preserve"><value>Name</value></data>
+</root>

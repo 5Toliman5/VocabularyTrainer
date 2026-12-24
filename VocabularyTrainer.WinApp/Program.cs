@@ -4,6 +4,7 @@ using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.WinApp.AppStart;
 using VocabularyTrainer.WinApp.Features.Login;
 using VocabularyTrainer.WinApp.Features.Shell;
+using VocabularyTrainer.WinApp.Preferences;
 using VocabularyTrainer.WinApp.Shared;
 using VocabularyTrainer.WinApp.Styling;
 
@@ -17,6 +18,9 @@ namespace VocabularyTrainer.WinApp
 			Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
 			Application.ThreadException += Application_ThreadException;
 			AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
+
+			// Before anything reads a text: several classes capture them in static fields.
+			LanguagePreference.Apply();
 
 			ApplicationConfiguration.Initialize();
 			Application.SetColorMode(UiTheme.Theme == AppTheme.Daylight ? SystemColorMode.Classic : SystemColorMode.Dark);
@@ -40,8 +44,8 @@ namespace VocabularyTrainer.WinApp
 				Log.Fatal(ex, "Fatal error during application startup");
 				Log.CloseAndFlush();
 				MessageBox.Show(
-					$"Failed to start the application.\n\nDetails: {ex.Message}",
-					"Startup Error",
+					string.Format(Constants.StartupError, ex.Message),
+					Constants.StartupErrorCaption,
 					MessageBoxButtons.OK,
 					MessageBoxIcon.Error);
 			}
@@ -93,11 +97,11 @@ namespace VocabularyTrainer.WinApp
 
 		private static void ShowGlobalExceptionMessage(Exception? ex)
 		{
-			var message = "An unexpected error occurred. Please try reloading the application.";
+			var message = Constants.GlobalError;
 			if (ex is not null)
-				message += $"\n\nDetails: {ex.Message}";
+				message += $"\n\n{string.Format(Constants.ErrorDetails, ex.Message)}";
 
-			MessageBox.Show(message, "Application Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+			MessageBox.Show(message, Constants.ApplicationErrorCaption, MessageBoxButtons.OK, MessageBoxIcon.Error);
 		}
 	}
 }

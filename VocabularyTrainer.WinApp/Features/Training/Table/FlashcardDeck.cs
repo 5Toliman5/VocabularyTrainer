@@ -100,7 +100,7 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 		public void SetRemaining(int count)
 		{
 			_remaining = Math.Max(0, count);
-			AccessibleDescription = $"{_deckName}, {_remaining} more cards in the current batch. Press Enter to choose a deck.";
+			AccessibleDescription = string.Format(Constants.TableDescription, _deckName, _remaining);
 			Invalidate();
 		}
 
@@ -525,10 +525,10 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 			painter.DrawScissors(graphics, scissors, _dragging && scissors.Contains(_dragPoint));
 			float? recycled = motion == CardMotion.Recycle ? _animation.Progress : null;
 			_discardPile.Draw(graphics, table.Discard, table.Deck, DeviceDpi / 96f, recycled);
-			painter.DrawStationLabel(graphics, table.Deck, _deckName + " ▾", $"{_remaining} in batch");
+			painter.DrawStationLabel(graphics, table.Deck, _deckName + " ▾", string.Format(Constants.InBatch, _remaining));
 			if (_discardPile.Count > 0)
 			{
-				painter.DrawStationLabel(graphics, table.Discard, Constants.DiscardPile, $"{_discardPile.Count} in pile");
+				painter.DrawStationLabel(graphics, table.Discard, Constants.DiscardPile, string.Format(Constants.InPile, _discardPile.Count));
 			}
 
 			if (Focused && ShowFocusCues)

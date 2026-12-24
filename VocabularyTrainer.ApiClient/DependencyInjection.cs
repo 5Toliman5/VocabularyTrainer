@@ -68,11 +68,11 @@ namespace VocabularyTrainer.ApiClient
 
 			public AuthTransport(Uri address)
 			{
-				var handler = new SocketsHttpHandler
+				var handler = new AcceptLanguageHandler(new SocketsHttpHandler
 				{
 					UseCookies = false,
 					PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-				};
+				});
 
 				Invoker = new HttpMessageInvoker(handler);
 

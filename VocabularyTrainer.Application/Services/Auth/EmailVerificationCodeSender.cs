@@ -1,3 +1,4 @@
+using VocabularyTrainer.Application.Resources;
 using VocabularyTrainer.Domain.Models.Auth;
 using VocabularyTrainer.Domain.Services;
 
@@ -11,26 +12,27 @@ namespace VocabularyTrainer.Application.Services.Auth
 		{
 			var action = purpose switch
 			{
-				VerificationPurpose.Register => "finish creating your account",
-				VerificationPurpose.ResetPassword => "reset your password",
-				VerificationPurpose.LinkIdentity => "add this email to your account",
-				_ => "confirm your email",
+				VerificationPurpose.Register => Messages.EmailRegister,
+				VerificationPurpose.ResetPassword => Messages.EmailResetPassword,
+				VerificationPurpose.LinkIdentity => Messages.EmailLinkIdentity,
+				_ => Messages.EmailConfirm,
 			};
 
 			var minutes = (int)Math.Ceiling(lifetime.TotalMinutes);
+			var expiry = string.Format(Messages.EmailExpiry, minutes);
 
 			var text =
-				$"Your Vocabulary Trainer code: {code}\n\n" +
-				$"Enter it to {action}. The code expires in {minutes} minutes.\n\n" +
-				"If you did not request this code, just ignore this email.";
+				$"{Messages.EmailIntro} {code}\n\n" +
+				$"{action} {expiry}\n\n" +
+				Messages.EmailIgnore;
 
 			var html =
-				$"<p>Your Vocabulary Trainer code:</p>" +
+				$"<p>{Messages.EmailIntro}</p>" +
 				$"<p style=\"font-size:28px;font-weight:bold;letter-spacing:4px\">{code}</p>" +
-				$"<p>Enter it to {action}. The code expires in {minutes} minutes.</p>" +
-				"<p style=\"color:#777\">If you did not request this code, just ignore this email.</p>";
+				$"<p>{action} {expiry}</p>" +
+				$"<p style=\"color:#777\">{Messages.EmailIgnore}</p>";
 
-			var message = new EmailMessage(target, $"{code} is your Vocabulary Trainer code", text, html);
+			var message = new EmailMessage(target, string.Format(Messages.EmailSubject, code), text, html);
 			return emailSender.SendAsync(message);
 		}
 	}

@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AllLanguages" xml:space="preserve"><value>Все языки</value></data>
+  <data name="SearchWords" xml:space="preserve"><value>Поиск слов...</value></data>
+  <data name="TranslationHeading" xml:space="preserve"><value>Перевод</value></data>
+  <data name="DeckLabel" xml:space="preserve"><value>Колода</value></data>
+  <data name="AllDecks" xml:space="preserve"><value>Все колоды</value></data>
+  <data name="MyDecks" xml:space="preserve"><value>Слова и колоды</value></data>
+  <data name="ChooseDeck" xml:space="preserve"><value>Выберите колоду</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Оформление</value></data>
+  <data name="CardThemeHeading" xml:space="preserve"><value>Тема карточек</value></data>
+  <data name="CardThemeOld" xml:space="preserve"><value>Пергамент</value></data>
+  <data name="CardThemeOldHint" xml:space="preserve"><value>Состаренная бумага, как у старых игральных карт.</value></data>
+  <data name="CardThemeClassic" xml:space="preserve"><value>Серебряный туз</value></data>
+  <data name="CardThemeClassicHint" xml:space="preserve"><value>Полированные серебряные карты с тёмными чернилами.</value></data>
+  <data name="CardThemeBlueprint" xml:space="preserve"><value>Чертёж</value></data>
+  <data name="CardThemeBlueprintHint" xml:space="preserve"><value>Чертёжная бумага с белой сеткой.</value></data>
+  <data name="CardThemeRoyal" xml:space="preserve"><value>Королевский бархат</value></data>
+  <data name="CardThemeRoyalHint" xml:space="preserve"><value>Бордовый и фиолетовый бархат с золотом.</value></data>
+  <data name="AppThemeHeading" xml:space="preserve"><value>Тема приложения</value></data>
+  <data name="AppThemeMidnight" xml:space="preserve"><value>Полночь</value></data>
+  <data name="AppThemeMidnightHint" xml:space="preserve"><value>Тёмно-синяя, исходное оформление.</value></data>
+  <data name="AppThemeDaylight" xml:space="preserve"><value>Дневная</value></data>
+  <data name="AppThemeDaylightHint" xml:space="preserve"><value>Светлая, тёплый белый и мраморный стол.</value></data>
+  <data name="AppThemeEmerald" xml:space="preserve"><value>Изумрудный клуб</value></data>
+  <data name="AppThemeEmeraldHint" xml:space="preserve"><value>Зелёный бархат и золото.</value></data>
+  <data name="RestartToApply" xml:space="preserve"><value>Перезапустить</value></data>
+  <data name="ThemeNotSaved" xml:space="preserve"><value>Не удалось сохранить тему для следующего запуска.</value></data>
+  <data name="DiscardPile" xml:space="preserve"><value>Сброс</value></data>
+  <data name="EmptyDeck" xml:space="preserve"><value>Пустая колода</value></data>
+  <data name="ShowFlashcardTranslation" xml:space="preserve"><value>Перевернуть</value></data>
+  <data name="ShowFlashcardWord" xml:space="preserve"><value>Обратно</value></data>
+  <data name="TranslationRequired" xml:space="preserve"><value>Нужен хотя бы один перевод.</value></data>
+  <data name="DefaultShowNextButtonText" xml:space="preserve"><value>Хорошо</value></data>
+  <data name="GoodGrade" xml:space="preserve"><value>Хорошо</value></data>
+  <data name="IRemember" xml:space="preserve"><value>Помню!</value></data>
+  <data name="AgainGrade" xml:space="preserve"><value>Снова</value></data>
+  <data name="RememberGrade" xml:space="preserve"><value>Помню</value></data>
+  <data name="DontRememberGrade" xml:space="preserve"><value>Не помню</value></data>
+  <data name="ChangedShowNextButtonText" xml:space="preserve"><value>Дальше</value></data>
+  <data name="StartDictionary" xml:space="preserve"><value>Создайте первую колоду и добавьте слово в разделе «Слова и колоды».</value></data>
+  <data name="StartWords" xml:space="preserve"><value>В этой выборке пусто. Добавьте слово в разделе «Слова и колоды».</value></data>
+  <data name="RefreshTraining" xml:space="preserve"><value>Обновить</value></data>
+  <data name="DictionaryNameRequired" xml:space="preserve"><value>Название колоды не может быть пустым.</value></data>
+  <data name="AddDictionaryDialogTitle" xml:space="preserve"><value>Новая колода</value></data>
+  <data name="ValidationCaption" xml:space="preserve"><value>Проверка</value></data>
+  <data name="DuplicateDictionaryName" xml:space="preserve"><value>Колода с таким названием уже есть.</value></data>
+  <data name="CannotDeleteLastDictionary" xml:space="preserve"><value>Нельзя удалить последнюю колоду.</value></data>
+  <data name="DeckNotFound" xml:space="preserve"><value>Колода не найдена.</value></data>
+  <data name="UnsupportedDeckGrade" xml:space="preserve"><value>Алгоритм колоды не поддерживает эту оценку.</value></data>
+  <data name="DeleteDictionaryConfirmation" xml:space="preserve"><value>Удалить колоду «{0}» и все её слова ({1})? Прогресс их изучения тоже будет потерян. Это нельзя отменить.</value></data>
+  <data name="HardGrade" xml:space="preserve"><value>Трудно</value></data>
+  <data name="EasyGrade" xml:space="preserve"><value>Легко</value></data>
+  <data name="HardHint" xml:space="preserve"><value>Вспомнил с трудом. Записать «Трудно» и продолжить.</value></data>
+  <data name="EasyHint" xml:space="preserve"><value>Вспомнил сразу. Записать «Легко» и продолжить.</value></data>
+  <data name="TrainingHelpTitle" xml:space="preserve"><value>Как устроена тренировка</value></data>
+  <data name="TrainingAlgorithmMixed" xml:space="preserve"><value>Разные алгоритмы</value></data>
+  <data name="TrainingAlgorithmUnknown" xml:space="preserve"><value>Алгоритм недоступен</value></data>
+  <data name="TrainingAlgorithmWeight" xml:space="preserve"><value>По весам</value></data>
+  <data name="TrainingAlgorithmSm2" xml:space="preserve"><value>SM-2</value></data>
+  <data name="TrainingAlgorithmLabel" xml:space="preserve"><value>Алгоритм: {0}  ⓘ</value></data>
+  <data name="SelectedDeck" xml:space="preserve"><value>Выбрана</value></data>
+  <data name="TrainingHelpControlsTitle" xml:space="preserve"><value>Карточки и управление</value></data>
+  <data name="TrainingHelpControls" xml:space="preserve"><value>Переверните карточку кнопкой или двойным щелчком по левой половине, чтобы увидеть ответ; оценка при этом не записывается. «Обратно» возвращает к слову. Одиночный щелчок по правой половине отправляет карточку в сброс.&#13;
+&#13;
+«Помню!» или перетаскивание в сброс записывает высшую доступную оценку, даже если ответ не открыт. Открыв ответ, выберите оценку, чтобы продолжить.&#13;
+&#13;
+«Удалить слово» или перетаскивание на ножницы после подтверждения безвозвратно удаляет слово и его историю. «Обновить» проверяет, есть ли доступные карточки, и возвращает сброс в колоду.</value></data>
+  <data name="TrainingHelpWeightTitle" xml:space="preserve"><value>По весам</value></data>
+  <data name="TrainingHelpWeight" xml:space="preserve"><value>Трудные для вас слова выпадают чаще; точной даты следующего показа нет.&#13;
+&#13;
+«Не помню»: вес слова растёт, и оно выпадает чаще.&#13;
+«Помню»: вес уменьшается, и слово выпадает реже. «Помню!» и сброс засчитываются как «Помню».</value></data>
+  <data name="TrainingHelpSm2Title" xml:space="preserve"><value>SM-2 · интервальное повторение</value></data>
+  <data name="TrainingHelpSm2" xml:space="preserve"><value>Карточки появляются, когда наступает запланированное время повторения. Успешные ответы продвигают расписание; оценка влияет на коэффициент будущих интервалов.&#13;
+&#13;
+Снова: слово забыто; расписание повторений сбрасывается.&#13;
+Трудно: вспомнил с трудом.&#13;
+Хорошо: вспомнил правильно.&#13;
+Легко: вспомнил без усилий. «Помню!» и сброс засчитываются как «Легко».&#13;
+&#13;
+«Повторить сейчас» позволяет заниматься досрочно. Успешный досрочный ответ сохраняет расписание; «Снова» сбрасывает его.</value></data>
+  <data name="TrainingHelpMixed" xml:space="preserve"><value>Среди всех колод могут быть разные алгоритмы. Для текущей карточки действуют алгоритм и оценки её колоды.</value></data>
+  <data name="TrainingHelpUnknown" xml:space="preserve"><value>Описание этого алгоритма здесь недоступно. Кнопки показывают оценки, которые поддерживает текущая карточка.</value></data>
+  <data name="TrainingHelpClose" xml:space="preserve"><value>Понятно</value></data>
+  <data name="TrainingHelpCurrentDeck" xml:space="preserve"><value>Колода: {0}</value></data>
+  <data name="TrainingHelpAlgorithmTitle" xml:space="preserve"><value>Текущий алгоритм</value></data>
+  <data name="TrainingHelpAllAlgorithmsTitle" xml:space="preserve"><value>Алгоритмы</value></data>
+  <data name="UnexpectedError" xml:space="preserve"><value>Произошла непредвиденная ошибка: {0}</value></data>
+  <data name="NoDictionaryAvailable" xml:space="preserve"><value>Колод нет. Сначала создайте колоду.</value></data>
+  <data name="DeleteCardTitle" xml:space="preserve"><value>Удалить эту карточку?</value></data>
+  <data name="DeleteWordWarning" xml:space="preserve"><value>Слово и история его изучения будут удалены безвозвратно.</value></data>
+  <data name="DontAskForWordDeletion" xml:space="preserve"><value>Больше не спрашивать при удалении слов</value></data>
+  <data name="ConfirmWordDeletion" xml:space="preserve"><value>Подтверждать удаление</value></data>
+  <data name="Preferences" xml:space="preserve"><value>Настройки</value></data>
+  <data name="PreferenceSaveFailed" xml:space="preserve"><value>Не удалось сохранить настройку на этом устройстве.</value></data>
+  <data name="ConfirmAction" xml:space="preserve"><value>Подтвердить</value></data>
+  <data name="EditWord" xml:space="preserve"><value>Изменить слово</value></data>
+  <data name="EditWordHint" xml:space="preserve"><value>Изменить выбранное слово, переводы и подсказки без сброса прогресса.</value></data>
+  <data name="WordLabel" xml:space="preserve"><value>Слово или фраза</value></data>
+  <data name="WordHint" xml:space="preserve"><value>Не более 200 символов.</value></data>
+  <data name="EntryKind" xml:space="preserve"><value>Тип</value></data>
+  <data name="EntryText" xml:space="preserve"><value>Текст</value></data>
+  <data name="EntryHint" xml:space="preserve"><value>Выберите тип и введите не более 500 символов. Первый перевод считается основным.</value></data>
+  <data name="AddEntry" xml:space="preserve"><value>Добавить строку</value></data>
+  <data name="RemoveEntry" xml:space="preserve"><value>Убрать строку</value></data>
+  <data name="SaveWord" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="CancelWord" xml:space="preserve"><value>Отмена</value></data>
+  <data name="MissingWord" xml:space="preserve"><value>Это слово больше недоступно. Список будет обновлён.</value></data>
+  <data name="EmptyEntry" xml:space="preserve"><value>Введите слово и заполните все строки или уберите лишние.</value></data>
+  <data name="NoCards" xml:space="preserve"><value>Сейчас нет карточек для повторения. Выберите другую колоду или добавьте слово.</value></data>
+  <data name="InvalidDates" xml:space="preserve"><value>Начальная дата должна быть не позже конечной.</value></data>
+  <data name="ExplanationLabel" xml:space="preserve"><value>Объяснение</value></data>
+  <data name="MnemonicLabel" xml:space="preserve"><value>Мнемоника</value></data>
+  <data name="NoWordsMatchFilter" xml:space="preserve"><value>Нет слов, подходящих под фильтры.</value></data>
+  <data name="MyWordsNoResults" xml:space="preserve"><value>0 слов</value></data>
+  <data name="MyWordsNoDetails" xml:space="preserve"><value>Нет слов для показа.</value></data>
+  <data name="MyWordsApplyFilters" xml:space="preserve"><value>Применить</value></data>
+  <data name="MyWordsDraftFilters" xml:space="preserve"><value>Фильтры изменены — примените их, чтобы обновить список.</value></data>
+  <data name="MyWordsSearchHint" xml:space="preserve"><value>Поиск идёт по всем строкам. Выберите слово, чтобы увидеть совпадения.</value></data>
+  <data name="MyWordsStaleResults" xml:space="preserve"><value>Не удалось обновить список. Показаны прежние результаты; изменение и удаление недоступны. Повторите или измените фильтры.</value></data>
+  <data name="MyWordsSavedMoved" xml:space="preserve"><value>Слово сохранено. Оно переместилось или не подходит под фильтры; найдите его поиском.</value></data>
+  <data name="MyWordsSelectWord" xml:space="preserve"><value>Выберите слово, чтобы увидеть подробности.</value></data>
+  <data name="MyWordsLoadingWord" xml:space="preserve"><value>Загрузка слова…</value></data>
+  <data name="MyWordsUnavailableWord" xml:space="preserve"><value>Это слово больше недоступно. Обновите список.</value></data>
+  <data name="MyWordsDetailsFailed" xml:space="preserve"><value>Не удалось загрузить подробности. Нажмите «Повторить».</value></data>
+  <data name="MyWordsDeckUnavailable" xml:space="preserve"><value>Выбранная колода больше недоступна. Показаны все колоды.</value></data>
+  <data name="MyWordsLoadingMore" xml:space="preserve"><value>Загрузка слов…</value></data>
+  <data name="MyWordsUpdating" xml:space="preserve"><value>Обновление списка…</value></data>
+  <data name="MyWordsEmptyCollection" xml:space="preserve"><value>Коллекция пуста. Нажмите «Добавить слова», чтобы начать.</value></data>
+  <data name="MyWordsNoMatches" xml:space="preserve"><value>Под фильтры ничего не подходит. Нажмите «Сбросить», чтобы увидеть все слова.</value></data>
+  <data name="MyWordsLoadMoreFailed" xml:space="preserve"><value>Не удалось загрузить ещё слова. Попробуйте снова.</value></data>
+  <data name="DeckAlgorithmWeight" xml:space="preserve"><value>Практика по весам</value></data>
+  <data name="DeckAlgorithmSm2" xml:space="preserve"><value>Интервальное повторение</value></data>
+  <data name="Sm2ScheduledMessage" xml:space="preserve"><value>SM-2 запланировал эти карточки на потом.</value></data>
+  <data name="NextReview" xml:space="preserve"><value>Следующее повторение: {0:g}.</value></data>
+  <data name="PracticeNowExplanation" xml:space="preserve"><value>Повторить сейчас: верный ответ сохраняет расписание; «Снова» сбрасывает его.</value></data>
+  <data name="TrainingTitle" xml:space="preserve"><value>Тренировка</value></data>
+  <data name="MyWordsTitle" xml:space="preserve"><value>Мои слова</value></data>
+  <data name="AccountTitle" xml:space="preserve"><value>Аккаунт</value></data>
+  <data name="ErrorCaption" xml:space="preserve"><value>Ошибка</value></data>
+  <data name="LoginDialogTitle" xml:space="preserve"><value>Vocabulary Trainer — вход</value></data>
+  <data name="RetryRestore" xml:space="preserve"><value>Не удалось восстановить сохранённый сеанс. Подключитесь и повторите или нажмите «Отмена», чтобы войти вручную.</value></data>
+  <data name="SessionExpired" xml:space="preserve"><value>Сеанс истёк. Войдите снова.</value></data>
+  <data name="ServerUnavailable" xml:space="preserve"><value>Сервер недоступен. Проверьте подключение и повторите.</value></data>
+  <data name="LoginAndPasswordRequired" xml:space="preserve"><value>Введите email и пароль.</value></data>
+  <data name="EmailRequired" xml:space="preserve"><value>Введите email.</value></data>
+  <data name="RegistrationFieldsRequired" xml:space="preserve"><value>Заполните имя, email, код и пароль.</value></data>
+  <data name="ResetFieldsRequired" xml:space="preserve"><value>Заполните email, код и новый пароль.</value></data>
+  <data name="PasswordsDoNotMatch" xml:space="preserve"><value>Пароли не совпадают.</value></data>
+  <data name="CodeSent" xml:space="preserve"><value>Код отправлен на {0}. Срок его действия указан в письме.</value></data>
+  <data name="PasswordResetDone" xml:space="preserve"><value>Пароль изменён. Войдите с новым паролем.</value></data>
+  <data name="InfoCaption" xml:space="preserve"><value>Vocabulary Trainer</value></data>
+  <data name="ConfirmCaption" xml:space="preserve"><value>Подтверждение</value></data>
+  <data name="DisplayNameRequired" xml:space="preserve"><value>Введите имя.</value></data>
+  <data name="DisplayNameSaved" xml:space="preserve"><value>Имя сохранено.</value></data>
+  <data name="NewPasswordRequired" xml:space="preserve"><value>Введите новый пароль.</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Пароль изменён. Здесь вы остаётесь в системе; на других устройствах выполнен выход.</value></data>
+  <data name="LinkEmailFieldsRequired" xml:space="preserve"><value>Введите email и код из письма.</value></data>
+  <data name="EmailLinked" xml:space="preserve"><value>Email добавлен. Теперь с ним можно входить.</value></data>
+  <data name="SelectSignInMethod" xml:space="preserve"><value>Выберите способ входа в списке.</value></data>
+  <data name="UnlinkIdentityConfirmation" xml:space="preserve"><value>Убрать этот способ входа? Войти с ним больше не получится.</value></data>
+  <data name="SignOutEverywhereConfirmation" xml:space="preserve"><value>Выйти на всех устройствах, включая это?</value></data>
+  <data name="SignedInAs" xml:space="preserve"><value>Вы вошли как</value></data>
+  <data name="NameLabel" xml:space="preserve"><value>Название</value></data>
+  <data name="SaveName" xml:space="preserve"><value>Сохранить имя</value></data>
+  <data name="SaveNameHint" xml:space="preserve"><value>Сохранить новое имя аккаунта на всех устройствах.</value></data>
+  <data name="ProfileGroup" xml:space="preserve"><value>Профиль</value></data>
+  <data name="CurrentPassword" xml:space="preserve"><value>Текущий пароль</value></data>
+  <data name="CurrentPasswordHint" xml:space="preserve"><value>Ваш текущий пароль. Оставьте пустым, только если его никогда не было (например, аккаунт создан через Telegram).</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>Новый пароль</value></data>
+  <data name="PasswordRuleHint" xml:space="preserve"><value>Не менее 8 символов.</value></data>
+  <data name="RepeatNewPassword" xml:space="preserve"><value>Повторите новый пароль</value></data>
+  <data name="RepeatNewPasswordHint" xml:space="preserve"><value>Введите новый пароль ещё раз, чтобы избежать опечаток.</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>Сменить пароль</value></data>
+  <data name="ChangePasswordHint" xml:space="preserve"><value>Задать новый пароль. Это устройство останется в системе, на остальных будет выполнен выход.</value></data>
+  <data name="PasswordGroup" xml:space="preserve"><value>Пароль</value></data>
+  <data name="PasswordLabel" xml:space="preserve"><value>Пароль</value></data>
+  <data name="IdentitiesHint" xml:space="preserve"><value>Способы входа в аккаунт. Любой из них открывает те же слова и колоды на всех устройствах.</value></data>
+  <data name="RemoveSelected" xml:space="preserve"><value>Убрать выбранный</value></data>
+  <data name="RemoveSelectedHint" xml:space="preserve"><value>Отключить вход выбранным способом. Последний способ убрать нельзя.</value></data>
+  <data name="AddEmail" xml:space="preserve"><value>Добавить email</value></data>
+  <data name="AddEmailHint" xml:space="preserve"><value>Ещё один email для входа. Он не должен принадлежать другому аккаунту.</value></data>
+  <data name="SendCode" xml:space="preserve"><value>Отправить код</value></data>
+  <data name="SendCodeHint" xml:space="preserve"><value>Отправить 6-значный код подтверждения на указанный выше адрес.</value></data>
+  <data name="CodeFromEmail" xml:space="preserve"><value>Код из письма</value></data>
+  <data name="CodeFromEmailHint" xml:space="preserve"><value>6-значный код из письма. Он действует недолго; срок указан в письме.</value></data>
+  <data name="LinkEmailHint" xml:space="preserve"><value>Подтвердить код и добавить email как способ входа.</value></data>
+  <data name="SignInMethodsGroup" xml:space="preserve"><value>Способы входа</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Выйти</value></data>
+  <data name="SignOutHint" xml:space="preserve"><value>Выйти на этом компьютере. Данные останутся в аккаунте.</value></data>
+  <data name="SignOutEverywhere" xml:space="preserve"><value>Выйти везде</value></data>
+  <data name="SignOutEverywhereHint" xml:space="preserve"><value>Выйти на всех устройствах, включая это. Используйте, если доступ мог получить кто-то другой.</value></data>
+  <data name="SessionsGroup" xml:space="preserve"><value>Сеансы</value></data>
+  <data name="EmailLabel" xml:space="preserve"><value>Email</value></data>
+  <data name="PhoneLabel" xml:space="preserve"><value>Телефон</value></data>
+  <data name="AddWordFailed" xml:space="preserve"><value>Не удалось добавить слово.</value></data>
+  <data name="LanguageLabel" xml:space="preserve"><value>Язык</value></data>
+  <data name="AlgorithmLabel" xml:space="preserve"><value>Алгоритм</value></data>
+  <data name="Save" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="Delete" xml:space="preserve"><value>Удалить</value></data>
+  <data name="DeckNameHint" xml:space="preserve"><value>Название выбранной колоды; не должно повторяться.</value></data>
+  <data name="DeckLanguageHint" xml:space="preserve"><value>Язык слов в этой колоде.</value></data>
+  <data name="DeckAlgorithmHint" xml:space="preserve"><value>Как выбираются слова для тренировки. При смене прогресс другого алгоритма сохраняется.</value></data>
+  <data name="UpdateDeckHint" xml:space="preserve"><value>Сохранить название, язык и алгоритм выбранной колоды.</value></data>
+  <data name="DeleteDeckHint" xml:space="preserve"><value>Удалить колоду вместе со всеми словами и прогрессом. Последнюю колоду удалить нельзя.</value></data>
+  <data name="DeckSettings" xml:space="preserve"><value>Настройки колоды</value></data>
+  <data name="DeckColor" xml:space="preserve"><value>Цвет колоды</value></data>
+  <data name="DiscardDeckSettings" xml:space="preserve"><value>Отменить несохранённые настройки колоды?</value></data>
+  <data name="Translations" xml:space="preserve"><value>Переводы</value></data>
+  <data name="AddShort" xml:space="preserve"><value>+ Добавить</value></data>
+  <data name="Pin" xml:space="preserve"><value>Закрепить</value></data>
+  <data name="Pinned" xml:space="preserve"><value>Закреплено</value></data>
+  <data name="AddWord" xml:space="preserve"><value>Добавить слово</value></data>
+  <data name="AddNewDeck" xml:space="preserve"><value>Добавить...</value></data>
+  <data name="InputWordHint" xml:space="preserve"><value>Слово или фраза, которую вы хотите выучить, на языке колоды.</value></data>
+  <data name="TranslationsHint" xml:space="preserve"><value>Тренировка показывает все строки. Первый перевод виден в «Моих словах».</value></data>
+  <data name="AddRowHint" xml:space="preserve"><value>Добавить строку: ещё один перевод, объяснение или мнемонику.</value></data>
+  <data name="PinRowsHint" xml:space="preserve"><value>Сохранять дополнительные строки после добавления слова, чтобы следующее начиналось с тем же набором.</value></data>
+  <data name="AddDataHint" xml:space="preserve"><value>Сохранить слово с переводами в выбранную колоду.</value></data>
+  <data name="DeckListHint" xml:space="preserve"><value>Ваши колоды. Выберите, чтобы изменить или удалить.</value></data>
+  <data name="NewDeckHint" xml:space="preserve"><value>Создать новую колоду.</value></data>
+  <data name="DecksSubtitle" xml:space="preserve"><value>Создавайте карточки и управляйте колодами</value></data>
+  <data name="NewDeckButton" xml:space="preserve"><value>+ Колода</value></data>
+  <data name="WordColumn" xml:space="preserve"><value>Слово</value></data>
+  <data name="AddCard" xml:space="preserve"><value>Добавить</value></data>
+  <data name="AddDetail" xml:space="preserve"><value>+ Уточнение</value></data>
+  <data name="AddDetailShort" xml:space="preserve"><value>+ Ещё</value></data>
+  <data name="ChooseDeckForCard" xml:space="preserve"><value>Выберите колоду для новой карточки</value></data>
+  <data name="CreateDeckFirst" xml:space="preserve"><value>Создайте колоду, чтобы добавлять карточки</value></data>
+  <data name="NoLanguage" xml:space="preserve"><value>Без языка</value></data>
+  <data name="Add" xml:space="preserve"><value>Добавить</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="CancelDeckHint" xml:space="preserve"><value>Закрыть без создания колоды.</value></data>
+  <data name="NewDeckNameHint" xml:space="preserve"><value>Название новой колоды, например «English B2». Не должно повторяться.</value></data>
+  <data name="NewDeckLanguageHint" xml:space="preserve"><value>Язык добавляемых слов. Начните вводить, чтобы найти.</value></data>
+  <data name="ColorHint" xml:space="preserve"><value>Выберите цвет колоды на этом компьютере.</value></data>
+  <data name="NewDeckAlgorithmHint" xml:space="preserve"><value>Как выбираются слова. По весам: забытые слова возвращаются чаще. SM-2: интервальное повторение по датам.</value></data>
+  <data name="CreateDeckHint" xml:space="preserve"><value>Создать колоду.</value></data>
+  <data name="RowTextHint" xml:space="preserve"><value>Перевод, объяснение или мнемоника — в зависимости от типа справа.</value></data>
+  <data name="RowKindHint" xml:space="preserve"><value>Перевод: показывается в тренировке. Объяснение: смысл другими словами. Мнемоника: зацепка для памяти.</value></data>
+  <data name="RemoveRowHint" xml:space="preserve"><value>Убрать эту строку.</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Вход</value></data>
+  <data name="CreateAccount" xml:space="preserve"><value>Регистрация</value></data>
+  <data name="RepeatPassword" xml:space="preserve"><value>Повторите пароль</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Забыли пароль</value></data>
+  <data name="ResetPassword" xml:space="preserve"><value>Сбросить пароль</value></data>
+  <data name="SignInLoginHint" xml:space="preserve"><value>Email, указанный при регистрации (или любой добавленный в аккаунт).</value></data>
+  <data name="SignInPasswordHint" xml:space="preserve"><value>Пароль вашего аккаунта.</value></data>
+  <data name="SignInHint" xml:space="preserve"><value>Войти. Вы останетесь в системе на этом компьютере, пока не выйдете.</value></data>
+  <data name="RegisterNameHint" xml:space="preserve"><value>Как к вам обращаться. Позже можно изменить на вкладке «Аккаунт».</value></data>
+  <data name="RegisterEmailHint" xml:space="preserve"><value>Ваш email. Нужен для входа и восстановления пароля.</value></data>
+  <data name="RepeatPasswordHint" xml:space="preserve"><value>Введите пароль ещё раз, чтобы избежать опечаток.</value></data>
+  <data name="RegisterHint" xml:space="preserve"><value>Создать аккаунт и войти.</value></data>
+  <data name="ResetEmailHint" xml:space="preserve"><value>Email вашего аккаунта.</value></data>
+  <data name="ResetSendCodeHint" xml:space="preserve"><value>Отправить на email 6-значный код для сброса пароля.</value></data>
+  <data name="ResetNewPasswordHint" xml:space="preserve"><value>Не менее 8 символов. На всех устройствах будет выполнен выход.</value></data>
+  <data name="ResetConfirmationHint" xml:space="preserve"><value>Повторите новый пароль, чтобы избежать опечаток.</value></data>
+  <data name="ResetPasswordHint" xml:space="preserve"><value>Задать новый пароль и затем войти с ним.</value></data>
+  <data name="DeleteWordButton" xml:space="preserve"><value>Удалить…</value></data>
+  <data name="ChooseTrainingDeck" xml:space="preserve"><value>Выбрать колоду для тренировки</value></data>
+  <data name="TrainingProgress" xml:space="preserve"><value>Ход тренировки</value></data>
+  <data name="PracticeNow" xml:space="preserve"><value>Повторить сейчас</value></data>
+  <data name="PracticeNowHint" xml:space="preserve"><value>Повторение раньше срока. Верные ответы сохраняют расписание; «Снова» сбрасывает его.</value></data>
+  <data name="ChooseDecksHint" xml:space="preserve"><value>Выберите, какие колоды тренировать.</value></data>
+  <data name="AlgorithmHelpHint" xml:space="preserve"><value>О текущем алгоритме, оценках и управлении.</value></data>
+  <data name="RevealHint" xml:space="preserve"><value>Показать ответ без записи оценки.</value></data>
+  <data name="RememberedHint" xml:space="preserve"><value>Вспомнил правильно. Перетащите в сброс, чтобы записать высшую доступную оценку.</value></data>
+  <data name="DeleteWordHint" xml:space="preserve"><value>Безвозвратно удалить слово и историю изучения.</value></data>
+  <data name="AgainHint" xml:space="preserve"><value>Я не вспомнил это слово.</value></data>
+  <data name="HighestGradeHint" xml:space="preserve"><value>Записать высшую доступную оценку, не открывая ответ.</value></data>
+  <data name="RecordGradeHint" xml:space="preserve"><value>Записать оценку и перейти к следующей карточке.</value></data>
+  <data name="RefreshHint" xml:space="preserve"><value>Вернуть сброс в колоду и проверить доступные слова.</value></data>
+  <data name="CheckWordsHint" xml:space="preserve"><value>Проверить доступные слова.</value></data>
+  <data name="NoCurrentCard" xml:space="preserve"><value>Нет текущей карточки</value></data>
+  <data name="Search" xml:space="preserve"><value>Найти</value></data>
+  <data name="From" xml:space="preserve"><value>С</value></data>
+  <data name="To" xml:space="preserve"><value>По</value></data>
+  <data name="DeleteSelected" xml:space="preserve"><value>Удалить слово</value></data>
+  <data name="Reset" xml:space="preserve"><value>Сбросить</value></data>
+  <data name="FilterDeckHint" xml:space="preserve"><value>Показать слова только этой колоды.</value></data>
+  <data name="FilterLanguageHint" xml:space="preserve"><value>Показать слова только на этом языке.</value></data>
+  <data name="SearchBoxHint" xml:space="preserve"><value>Поиск по словам и переводам. Enter применяет фильтры.</value></data>
+  <data name="DateFromHint" xml:space="preserve"><value>Слова, добавленные в эту дату или позже.</value></data>
+  <data name="DateToHint" xml:space="preserve"><value>Слова, добавленные в эту дату или раньше.</value></data>
+  <data name="QuickDatesHint" xml:space="preserve"><value>Выберите период и нажмите «Найти».</value></data>
+  <data name="ApplyFiltersHint" xml:space="preserve"><value>Применить фильтры выше.</value></data>
+  <data name="ResetHint" xml:space="preserve"><value>Сбросить все фильтры и сортировку.</value></data>
+  <data name="GridHint" xml:space="preserve"><value>Прокрутите, чтобы загрузить ещё. Двойной щелчок — изменить слово; щелчок по заголовку — сортировка.</value></data>
+  <data name="LoadMoreHint" xml:space="preserve"><value>Загрузить ещё слова, сохранив выбор.</value></data>
+  <data name="DeleteSelectedHint" xml:space="preserve"><value>Удалить выбранное слово безвозвратно.</value></data>
+  <data name="WordsPerPage" xml:space="preserve"><value>Слов на странице</value></data>
+  <data name="QuickDateFilter" xml:space="preserve"><value>Быстрый фильтр по дате добавления</value></data>
+  <data name="LoadMore" xml:space="preserve"><value>Загрузить ещё</value></data>
+  <data name="LoadMoreWords" xml:space="preserve"><value>Загрузить ещё слова</value></data>
+  <data name="SelectedWordDetails" xml:space="preserve"><value>Подробности выбранного слова</value></data>
+  <data name="WordsStatus" xml:space="preserve"><value>Состояние списка слов</value></data>
+  <data name="FilterStatus" xml:space="preserve"><value>Состояние фильтров</value></data>
+  <data name="Retry" xml:space="preserve"><value>Повторить</value></data>
+  <data name="RetryLoadingWords" xml:space="preserve"><value>Повторить загрузку слов</value></data>
+  <data name="RetryDetails" xml:space="preserve"><value>Повторить</value></data>
+  <data name="Details" xml:space="preserve"><value>Детали</value></data>
+  <data name="ShowWordDetails" xml:space="preserve"><value>Показать подробности слова</value></data>
+  <data name="DateFilterError" xml:space="preserve"><value>Ошибка фильтра по дате</value></data>
+  <data name="MyWordsSubtitle" xml:space="preserve"><value>Ваш словарный запас</value></data>
+  <data name="FilterByDeck" xml:space="preserve"><value>Фильтр по колоде</value></data>
+  <data name="FilterByLanguage" xml:space="preserve"><value>Фильтр по языку</value></data>
+  <data name="SearchWordsAndTranslations" xml:space="preserve"><value>Поиск по словам и переводам</value></data>
+  <data name="AddedFromDate" xml:space="preserve"><value>Добавлено с даты</value></data>
+  <data name="AddedToDate" xml:space="preserve"><value>Добавлено по дату</value></data>
+  <data name="FiltersCollapsed" xml:space="preserve"><value>Фильтры ▾</value></data>
+  <data name="FiltersExpanded" xml:space="preserve"><value>Фильтры ▴</value></data>
+  <data name="ShowDateFilters" xml:space="preserve"><value>Показать фильтры по дате</value></data>
+  <data name="HideDateFilters" xml:space="preserve"><value>Скрыть фильтры по дате</value></data>
+  <data name="DateFiltersCollapsed" xml:space="preserve"><value>Фильтры по дате свёрнуты.</value></data>
+  <data name="DateFiltersExpanded" xml:space="preserve"><value>Фильтры по дате развёрнуты.</value></data>
+  <data name="AddWords" xml:space="preserve"><value>Добавить слова</value></data>
+  <data name="WordDetails" xml:space="preserve"><value>О слове</value></data>
+  <data name="FiltersChangedDescription" xml:space="preserve"><value>Фильтры изменены; примените их.</value></data>
+  <data name="ApplyFiltersDescription" xml:space="preserve"><value>Применить фильтры.</value></data>
+  <data name="AnyTime" xml:space="preserve"><value>За всё время</value></data>
+  <data name="Today" xml:space="preserve"><value>Сегодня</value></data>
+  <data name="Last7Days" xml:space="preserve"><value>За 7 дней</value></data>
+  <data name="Last30Days" xml:space="preserve"><value>За 30 дней</value></data>
+  <data name="CustomDates" xml:space="preserve"><value>Свои даты</value></data>
+  <data name="AddedColumn" xml:space="preserve"><value>Дата</value></data>
+  <data name="WordsList" xml:space="preserve"><value>Список слов</value></data>
+  <data name="GridKeyboardHint" xml:space="preserve"><value>Ctrl и цифры 1–5 сортируют по слову, переводу, колоде, языку или дате. Повторное нажатие меняет порядок.</value></data>
+  <data name="DisplayNameHint" xml:space="preserve"><value>Как приложение обращается к вам. Видно только вам; от 1 до {0} символов.</value></data>
+  <data name="ColorButton" xml:space="preserve"><value>Цвет: {0}</value></data>
+  <data name="WordRequired" xml:space="preserve"><value>Введите слово для изучения.</value></data>
+  <data name="TableDescription" xml:space="preserve"><value>{0}. Осталось карточек в подборке: {1}. Нажмите Enter, чтобы выбрать колоду.</value></data>
+  <data name="InBatch" xml:space="preserve"><value>в подборке: {0}</value></data>
+  <data name="InPile" xml:space="preserve"><value>в сбросе: {0}</value></data>
+  <data name="BatchAfterCard" xml:space="preserve"><value>В подборке после этой карточки: {0}</value></data>
+  <data name="ReviewedThisSession" xml:space="preserve"><value>Повторено за сеанс: {0}</value></data>
+  <data name="WordAccessibleName" xml:space="preserve"><value>Слово: {0}</value></data>
+  <data name="AnswerAccessibleName" xml:space="preserve"><value>Ответ: {0}</value></data>
+  <data name="StatusAccessibleName" xml:space="preserve"><value>Состояние тренировки: {0}</value></data>
+  <data name="WordDetailsText" xml:space="preserve"><value>{0}
+
+{1}
+
+Колода: {2}
+Язык: {3}
+Добавлено: {4:d}</value></data>
+  <data name="SearchChip" xml:space="preserve"><value>Поиск: {0}</value></data>
+  <data name="LanguageChip" xml:space="preserve"><value>Язык: {0}</value></data>
+  <data name="FromChip" xml:space="preserve"><value>С: {0:d}</value></data>
+  <data name="ToChip" xml:space="preserve"><value>По: {0:d}</value></data>
+  <data name="RemoveFilter" xml:space="preserve"><value>Убрать фильтр: {0}</value></data>
+  <data name="WordsLoaded" xml:space="preserve"><value>Загружено слов: {0} из {1}</value></data>
+  <data name="SortedAscending" xml:space="preserve"><value>Сортировка: {0}, по возрастанию. Ctrl и 1–5 меняют сортировку.</value></data>
+  <data name="SortedDescending" xml:space="preserve"><value>Сортировка: {0}, по убыванию. Ctrl и 1–5 меняют сортировку.</value></data>
+  <data name="Cards_One" xml:space="preserve"><value>{0} карточка</value></data>
+  <data name="Cards_Few" xml:space="preserve"><value>{0} карточки</value></data>
+  <data name="Cards_Many" xml:space="preserve"><value>{0} карточек</value></data>
+  <data name="LanguageHeading" xml:space="preserve"><value>Язык интерфейса</value></data>
+  <data name="LanguageHint" xml:space="preserve"><value>Язык приложения. Применяется после перезапуска.</value></data>
+  <data name="LanguageNotSaved" xml:space="preserve"><value>Не удалось сохранить язык для следующего запуска.</value></data>
+  <data name="StartupErrorCaption" xml:space="preserve"><value>Ошибка запуска</value></data>
+  <data name="StartupError" xml:space="preserve"><value>Не удалось запустить приложение.
+
+Подробности: {0}</value></data>
+  <data name="ApplicationErrorCaption" xml:space="preserve"><value>Ошибка приложения</value></data>
+  <data name="GlobalError" xml:space="preserve"><value>Произошла непредвиденная ошибка. Перезапустите приложение.</value></data>
+  <data name="ErrorDetails" xml:space="preserve"><value>Подробности: {0}</value></data>
+  <data name="PersonNameLabel" xml:space="preserve"><value>Имя</value></data>
+</root>

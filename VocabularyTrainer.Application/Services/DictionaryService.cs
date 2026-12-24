@@ -1,3 +1,4 @@
+using VocabularyTrainer.Application.Resources;
 using VocabularyTrainer.Application.Abstractions;
 using Common;
 using Common.Wrappers;
@@ -33,7 +34,7 @@ namespace VocabularyTrainer.Application.Services
 			}
 			catch (DuplicateKeyException ex)
 			{
-				return Result<DictionaryDto>.Failure(ex.Message, ResultErrorKind.Conflict, ErrorCodes.Dictionary.AlreadyExists);
+				return Result<DictionaryDto>.Failure(Messages.DictionaryExists, ResultErrorKind.Conflict, ErrorCodes.Dictionary.AlreadyExists);
 			}
 			catch (DomainValidationException ex)
 			{
@@ -41,7 +42,7 @@ namespace VocabularyTrainer.Application.Services
 			}
 			catch (EntityNotFoundException ex)
 			{
-				return Result<DictionaryDto>.Failure(ex.Message, ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
+				return Result<DictionaryDto>.Failure(Messages.DictionaryNotFound, ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
 			}
 		}
 
@@ -57,7 +58,7 @@ namespace VocabularyTrainer.Application.Services
 				if (rowsUpdated == 0)
 				{
 					return Result.Failure(
-						$"Dictionary {request.DictionaryId} was not found for user {request.UserId}.",
+						Messages.DictionaryNotFound,
 						ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
 				}
 
@@ -65,7 +66,7 @@ namespace VocabularyTrainer.Application.Services
 			}
 			catch (DuplicateKeyException ex)
 			{
-				return Result.Failure(ex.Message, ResultErrorKind.Conflict, ErrorCodes.Dictionary.AlreadyExists);
+				return Result.Failure(Messages.DictionaryExists, ResultErrorKind.Conflict, ErrorCodes.Dictionary.AlreadyExists);
 			}
 			catch (DomainValidationException ex)
 			{
@@ -73,7 +74,7 @@ namespace VocabularyTrainer.Application.Services
 			}
 			catch (EntityNotFoundException ex)
 			{
-				return Result.Failure(ex.Message, ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
+				return Result.Failure(Messages.DictionaryNotFound, ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
 			}
 		}
 
@@ -85,11 +86,11 @@ namespace VocabularyTrainer.Application.Services
 
 				return deleted
 					? Result.Success()
-					: Result.Failure("Dictionary not found.", ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
+					: Result.Failure(Messages.DictionaryNotFound, ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
 			}
 			catch (DomainValidationException ex)
 			{
-				return Result.Failure(ex.Message, ResultErrorKind.Conflict, ErrorCodes.Dictionary.LastRemaining);
+				return Result.Failure(Messages.LastDictionary, ResultErrorKind.Conflict, ErrorCodes.Dictionary.LastRemaining);
 			}
 		}
 
@@ -98,7 +99,7 @@ namespace VocabularyTrainer.Application.Services
 			if (string.IsNullOrWhiteSpace(name) || name.Length > ValidationLimits.DictionaryNameLength || languageCode?.Length > ValidationLimits.LanguageCodeLength || colorRgb is < 0 or > ValidationLimits.MaxColorRgb)
 			{
 				return Result<int>.Failure(
-					$"Provide a name of 1 to {ValidationLimits.DictionaryNameLength} characters, a language code of at most {ValidationLimits.LanguageCodeLength} characters and an RGB color between 0 and {ValidationLimits.MaxColorRgb}.",
+					string.Format(Messages.InvalidDictionaryDetails, ValidationLimits.DictionaryNameLength, ValidationLimits.LanguageCodeLength, ValidationLimits.MaxColorRgb),
 					ResultErrorKind.Validation,
 					ErrorCodes.Dictionary.InvalidDetails
 				);
@@ -112,7 +113,7 @@ namespace VocabularyTrainer.Application.Services
 			}
 
 			return Result<int>.Failure(
-				$"Unknown training algorithm '{algorithmCode}'.",
+				string.Format(Messages.UnknownAlgorithm, algorithmCode),
 				ResultErrorKind.Validation,
 				ErrorCodes.Dictionary.UnknownAlgorithm
 			);

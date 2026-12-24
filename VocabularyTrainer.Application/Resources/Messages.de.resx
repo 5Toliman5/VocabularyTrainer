@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="InvalidCredentials" xml:space="preserve"><value>Ungültiger Login oder falsches Passwort.</value></data>
+  <data name="SessionExpired" xml:space="preserve"><value>Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.</value></data>
+  <data name="AccountBlocked" xml:space="preserve"><value>Dieses Konto ist gesperrt.</value></data>
+  <data name="UseRegistrationOrReset" xml:space="preserve"><value>Nutzen Sie dafür die Registrierung oder das Zurücksetzen des Passworts.</value></data>
+  <data name="UnsupportedChannel" xml:space="preserve"><value>Codes können nicht über „{0}“ gesendet werden.</value></data>
+  <data name="AccountExists" xml:space="preserve"><value>Ein Konto mit dieser Angabe ({0}) existiert bereits.</value></data>
+  <data name="UnsupportedProvider" xml:space="preserve"><value>Die Anmeldung über „{0}“ wird nicht unterstützt.</value></data>
+  <data name="InvalidCode" xml:space="preserve"><value>Der Code ist ungültig oder abgelaufen.</value></data>
+  <data name="UserNotFound" xml:space="preserve"><value>Benutzer {0} wurde nicht gefunden.</value></data>
+  <data name="WrongCurrentPassword" xml:space="preserve"><value>Das aktuelle Passwort ist falsch.</value></data>
+  <data name="PasswordTooShort" xml:space="preserve"><value>Das Passwort muss mindestens {0} Zeichen lang sein.</value></data>
+  <data name="PasswordTooLong" xml:space="preserve"><value>Das Passwort darf höchstens {0} Zeichen lang sein.</value></data>
+  <data name="NameRequired" xml:space="preserve"><value>Ein Name ist erforderlich.</value></data>
+  <data name="NameTooLong" xml:space="preserve"><value>Der Name darf höchstens {0} Zeichen lang sein.</value></data>
+  <data name="ClientTypeRequired" xml:space="preserve"><value>Der Clienttyp ist erforderlich.</value></data>
+  <data name="ClientTypeTooLong" xml:space="preserve"><value>Der Clienttyp ist zu lang.</value></data>
+  <data name="DeviceNameTooLong" xml:space="preserve"><value>Der Gerätename ist zu lang.</value></data>
+  <data name="InvalidTarget" xml:space="preserve"><value>Bitte eine gültige Angabe eingeben: {0}.</value></data>
+  <data name="TooManyCodes" xml:space="preserve"><value>Zu viele Codes angefordert. Bitte warten Sie vor dem nächsten.</value></data>
+  <data name="CodeRequired" xml:space="preserve"><value>Bitte geben Sie den Code ein.</value></data>
+  <data name="TooManyAttempts" xml:space="preserve"><value>Zu viele Fehlversuche. Bitte fordern Sie einen neuen Code an.</value></data>
+  <data name="AlreadyLinked" xml:space="preserve"><value>Diese Angabe ({0}) ist bereits mit einem Konto verknüpft.</value></data>
+  <data name="IdentityNotFound" xml:space="preserve"><value>Anmeldemethode nicht gefunden.</value></data>
+  <data name="LastIdentity" xml:space="preserve"><value>Die letzte Anmeldemethode kann nicht entfernt werden.</value></data>
+  <data name="DictionaryExists" xml:space="preserve"><value>Ein Stapel mit diesem Namen existiert bereits.</value></data>
+  <data name="DictionaryNotFound" xml:space="preserve"><value>Stapel nicht gefunden.</value></data>
+  <data name="LastDictionary" xml:space="preserve"><value>Der letzte Stapel kann nicht gelöscht werden.</value></data>
+  <data name="InvalidDictionaryDetails" xml:space="preserve"><value>Geben Sie einen Namen mit 1 bis {0} Zeichen, einen Sprachcode mit höchstens {1} Zeichen und eine RGB-Farbe zwischen 0 und {2} an.</value></data>
+  <data name="UnknownAlgorithm" xml:space="preserve"><value>Unbekannter Trainingsalgorithmus „{0}“.</value></data>
+  <data name="InvalidTrainingLimit" xml:space="preserve"><value>Das Trainingslimit muss zwischen 1 und {0} liegen.</value></data>
+  <data name="EmptyReviewId" xml:space="preserve"><value>ReviewId darf nicht leer sein.</value></data>
+  <data name="AlgorithmUnavailable" xml:space="preserve"><value>Für dieses Wort ist kein Trainingsalgorithmus verfügbar.</value></data>
+  <data name="UnsupportedGrade" xml:space="preserve"><value>Der Algorithmus des Stapels unterstützt diese Bewertung nicht.</value></data>
+  <data name="ReviewConflict" xml:space="preserve"><value>Diese Wiederholung wurde bereits mit anderen Daten gespeichert.</value></data>
+  <data name="WordExists" xml:space="preserve"><value>Dieses Wort existiert bereits in diesem Stapel.</value></data>
+  <data name="WordNotFound" xml:space="preserve"><value>Wort nicht gefunden.</value></data>
+  <data name="WordStale" xml:space="preserve"><value>Das Wort wurde geändert. Öffnen Sie es erneut, um die neueste Version zu laden.</value></data>
+  <data name="VersionRequired" xml:space="preserve"><value>ExpectedDateModified ist erforderlich.</value></data>
+  <data name="InvalidWordLength" xml:space="preserve"><value>Das Wort muss 1 bis {0} Zeichen enthalten.</value></data>
+  <data name="InvalidEntry" xml:space="preserve"><value>Jeder Eintrag braucht eine gültige Art und 1 bis {0} Zeichen.</value></data>
+  <data name="TranslationRequired" xml:space="preserve"><value>Mindestens eine Übersetzung ist erforderlich.</value></data>
+  <data name="InvalidWord" xml:space="preserve"><value>Ungültiges Wort.</value></data>
+  <data name="ServerErrorTitle" xml:space="preserve"><value>Ein unerwarteter Fehler ist aufgetreten.</value></data>
+  <data name="ServerErrorDetail" xml:space="preserve"><value>Bitte versuchen Sie es später erneut oder wenden Sie sich an den Support.</value></data>
+  <data name="EmailSubject" xml:space="preserve"><value>{0} ist Ihr Vocabulary-Trainer-Code</value></data>
+  <data name="EmailIntro" xml:space="preserve"><value>Ihr Vocabulary-Trainer-Code:</value></data>
+  <data name="EmailRegister" xml:space="preserve"><value>Geben Sie ihn ein, um Ihr Konto fertig anzulegen.</value></data>
+  <data name="EmailResetPassword" xml:space="preserve"><value>Geben Sie ihn ein, um Ihr Passwort zurückzusetzen.</value></data>
+  <data name="EmailLinkIdentity" xml:space="preserve"><value>Geben Sie ihn ein, um diese E-Mail zu Ihrem Konto hinzuzufügen.</value></data>
+  <data name="EmailConfirm" xml:space="preserve"><value>Geben Sie ihn ein, um Ihre E-Mail zu bestätigen.</value></data>
+  <data name="EmailExpiry" xml:space="preserve"><value>Der Code ist so viele Minuten gültig: {0}.</value></data>
+  <data name="EmailIgnore" xml:space="preserve"><value>Falls Sie diesen Code nicht angefordert haben, ignorieren Sie diese E-Mail.</value></data>
+</root>

@@ -1,3 +1,4 @@
+using VocabularyTrainer.WinApp.Shared;
 using Common;
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.WinApp.Styling;
@@ -87,7 +88,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 
 		private void PinTranslationsButton_CheckedChanged(object? sender, EventArgs e)
 		{
-			PinTranslationsButton.Text = PinTranslationsButton.Checked ? "Pinned" : "Pin";
+			PinTranslationsButton.Text = PinTranslationsButton.Checked ? Constants.Pinned : Constants.Pin;
 		}
 
 		private void RefreshPinButton()
@@ -147,6 +148,8 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 				DropDownStyle = ComboBoxStyle.DropDownList,
 				Font = _comboFont(),
 			};
+			kindCombo.FormattingEnabled = true;
+			kindCombo.Format += TranslationKindNames.FormatItem;
 			kindCombo.SelectedIndexChanged += KindCombo_SelectedIndexChanged;
 
 			var removeButton = new DarkButton
@@ -156,9 +159,9 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			};
 			removeButton.Click += RemoveTranslationRow_Click;
 
-			_toolTip.SetToolTip(textBox, "Translation, explanation or memory hook for the word, depending on the type on the right.");
-			_toolTip.SetToolTip(kindCombo, "Translation: shown in training. Explanation: meaning in other words. Mnemonic: a memory hook.");
-			_toolTip.SetToolTip(removeButton, "Remove this row.");
+			_toolTip.SetToolTip(textBox, Constants.RowTextHint);
+			_toolTip.SetToolTip(kindCombo, Constants.RowKindHint);
+			_toolTip.SetToolTip(removeButton, Constants.RemoveRowHint);
 
 			var frame = new DeckInputFrame(textBox);
 			row.Tag = new TranslationRowTag(textBox, frame, kindCombo, removeButton, kind);
@@ -197,7 +200,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			var width = TranslationsPanel.ClientSize.Width - reserve;
 			row.Width = Math.Max(width, 1);
 			var side = Math.Max(fields.TextBox.PreferredHeight + 10 * TranslationsPanel.DeviceDpi / 96, fields.Combo.PreferredHeight);
-			var kindWidth = TextRenderer.MeasureText("Explanation", TranslationsPanel.Font).Width + side;
+			var kindWidth = AllTranslationKinds.Max(kind => TextRenderer.MeasureText(TranslationKindNames.Of(kind), TranslationsPanel.Font).Width) + side;
 			var showRemove = TranslationsPanel.Controls.Count > 1;
 			var showKind = showRemove || fields.Kind != TranslationKind.Translation;
 			fields.Combo.Visible = showKind;

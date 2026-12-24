@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="InvalidCredentials" xml:space="preserve"><value>Неверный логин или пароль.</value></data>
+  <data name="SessionExpired" xml:space="preserve"><value>Сеанс истёк. Войдите снова.</value></data>
+  <data name="AccountBlocked" xml:space="preserve"><value>Этот аккаунт заблокирован.</value></data>
+  <data name="UseRegistrationOrReset" xml:space="preserve"><value>Для этого действия используйте регистрацию или сброс пароля.</value></data>
+  <data name="UnsupportedChannel" xml:space="preserve"><value>Отправка кодов через «{0}» невозможна.</value></data>
+  <data name="AccountExists" xml:space="preserve"><value>Аккаунт с таким {0} уже существует.</value></data>
+  <data name="UnsupportedProvider" xml:space="preserve"><value>Вход через «{0}» не поддерживается.</value></data>
+  <data name="InvalidCode" xml:space="preserve"><value>Код неверен или устарел.</value></data>
+  <data name="UserNotFound" xml:space="preserve"><value>Пользователь {0} не найден.</value></data>
+  <data name="WrongCurrentPassword" xml:space="preserve"><value>Текущий пароль неверен.</value></data>
+  <data name="PasswordTooShort" xml:space="preserve"><value>Пароль должен быть не короче {0} символов.</value></data>
+  <data name="PasswordTooLong" xml:space="preserve"><value>Пароль должен быть не длиннее {0} символов.</value></data>
+  <data name="NameRequired" xml:space="preserve"><value>Укажите имя.</value></data>
+  <data name="NameTooLong" xml:space="preserve"><value>Имя должно быть не длиннее {0} символов.</value></data>
+  <data name="ClientTypeRequired" xml:space="preserve"><value>Не указан тип клиента.</value></data>
+  <data name="ClientTypeTooLong" xml:space="preserve"><value>Слишком длинный тип клиента.</value></data>
+  <data name="DeviceNameTooLong" xml:space="preserve"><value>Слишком длинное имя устройства.</value></data>
+  <data name="InvalidTarget" xml:space="preserve"><value>Проверьте правильность ввода: {0}.</value></data>
+  <data name="TooManyCodes" xml:space="preserve"><value>Запрошено слишком много кодов. Подождите перед следующим запросом.</value></data>
+  <data name="CodeRequired" xml:space="preserve"><value>Введите код.</value></data>
+  <data name="TooManyAttempts" xml:space="preserve"><value>Слишком много неверных попыток. Запросите новый код.</value></data>
+  <data name="AlreadyLinked" xml:space="preserve"><value>Этот {0} уже привязан к аккаунту.</value></data>
+  <data name="IdentityNotFound" xml:space="preserve"><value>Способ входа не найден.</value></data>
+  <data name="LastIdentity" xml:space="preserve"><value>Последний способ входа удалить нельзя.</value></data>
+  <data name="DictionaryExists" xml:space="preserve"><value>Колода с таким названием уже есть.</value></data>
+  <data name="DictionaryNotFound" xml:space="preserve"><value>Колода не найдена.</value></data>
+  <data name="LastDictionary" xml:space="preserve"><value>Нельзя удалить последнюю колоду.</value></data>
+  <data name="InvalidDictionaryDetails" xml:space="preserve"><value>Укажите название от 1 до {0} символов, код языка не длиннее {1} символов и цвет RGB от 0 до {2}.</value></data>
+  <data name="UnknownAlgorithm" xml:space="preserve"><value>Неизвестный алгоритм тренировки «{0}».</value></data>
+  <data name="InvalidTrainingLimit" xml:space="preserve"><value>Лимит тренировки должен быть от 1 до {0}.</value></data>
+  <data name="EmptyReviewId" xml:space="preserve"><value>ReviewId не может быть пустым.</value></data>
+  <data name="AlgorithmUnavailable" xml:space="preserve"><value>Алгоритм тренировки для этого слова недоступен.</value></data>
+  <data name="UnsupportedGrade" xml:space="preserve"><value>Алгоритм колоды не поддерживает эту оценку.</value></data>
+  <data name="ReviewConflict" xml:space="preserve"><value>Это повторение уже записано с другими данными.</value></data>
+  <data name="WordExists" xml:space="preserve"><value>Такое слово уже есть в этой колоде.</value></data>
+  <data name="WordNotFound" xml:space="preserve"><value>Слово не найдено.</value></data>
+  <data name="WordStale" xml:space="preserve"><value>Слово изменилось. Откройте его заново, чтобы загрузить актуальную версию.</value></data>
+  <data name="VersionRequired" xml:space="preserve"><value>Требуется ExpectedDateModified.</value></data>
+  <data name="InvalidWordLength" xml:space="preserve"><value>Слово должно содержать от 1 до {0} символов.</value></data>
+  <data name="InvalidEntry" xml:space="preserve"><value>У каждой строки должен быть допустимый тип и от 1 до {0} символов.</value></data>
+  <data name="TranslationRequired" xml:space="preserve"><value>Нужен хотя бы один перевод.</value></data>
+  <data name="InvalidWord" xml:space="preserve"><value>Некорректное слово.</value></data>
+  <data name="ServerErrorTitle" xml:space="preserve"><value>Произошла непредвиденная ошибка.</value></data>
+  <data name="ServerErrorDetail" xml:space="preserve"><value>Повторите позже или обратитесь в поддержку.</value></data>
+  <data name="EmailSubject" xml:space="preserve"><value>{0} — ваш код Vocabulary Trainer</value></data>
+  <data name="EmailIntro" xml:space="preserve"><value>Ваш код Vocabulary Trainer:</value></data>
+  <data name="EmailRegister" xml:space="preserve"><value>Введите его, чтобы завершить регистрацию.</value></data>
+  <data name="EmailResetPassword" xml:space="preserve"><value>Введите его, чтобы сбросить пароль.</value></data>
+  <data name="EmailLinkIdentity" xml:space="preserve"><value>Введите его, чтобы добавить этот email в аккаунт.</value></data>
+  <data name="EmailConfirm" xml:space="preserve"><value>Введите его, чтобы подтвердить email.</value></data>
+  <data name="EmailExpiry" xml:space="preserve"><value>Код действует (минут): {0}.</value></data>
+  <data name="EmailIgnore" xml:space="preserve"><value>Если вы не запрашивали код, просто проигнорируйте это письмо.</value></data>
+</root>

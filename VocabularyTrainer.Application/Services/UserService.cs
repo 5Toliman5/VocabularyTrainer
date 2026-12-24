@@ -1,3 +1,4 @@
+using VocabularyTrainer.Application.Resources;
 using VocabularyTrainer.Application.Abstractions;
 using Common.Wrappers;
 using VocabularyTrainer.Application.Services.Auth;
@@ -20,7 +21,7 @@ namespace VocabularyTrainer.Application.Services
 
 			return user is not null
 				? Result<UserModel>.Success(user)
-				: Result<UserModel>.Failure($"User {userId} was not found.", ResultErrorKind.NotFound);
+				: Result<UserModel>.Failure(string.Format(Messages.UserNotFound, userId), ResultErrorKind.NotFound);
 		}
 
 		public async Task<Result<UserModel>> UpdateDisplayNameAsync(int userId, string displayName)
@@ -37,7 +38,7 @@ namespace VocabularyTrainer.Application.Services
 
 			return updated > 0
 				? Result<UserModel>.Success(new UserModel(userId, trimmed))
-				: Result<UserModel>.Failure($"User {userId} was not found.", ResultErrorKind.NotFound);
+				: Result<UserModel>.Failure(string.Format(Messages.UserNotFound, userId), ResultErrorKind.NotFound);
 		}
 
 		public Task<List<UserIdentityDto>> GetIdentitiesAsync(int userId) => identityRepository.GetByUserAsync(userId);
@@ -46,7 +47,7 @@ namespace VocabularyTrainer.Application.Services
 		{
 			if (!verificationCodeService.IsChannelSupported(channel))
 			{
-				return Result.Failure($"Codes cannot be sent via '{channel}'.", ResultErrorKind.Validation);
+				return Result.Failure(string.Format(Messages.UnsupportedChannel, channel), ResultErrorKind.Validation);
 			}
 
 			if (!LoginNormalizer.TryNormalize(channel, target, out var normalized))
@@ -56,7 +57,7 @@ namespace VocabularyTrainer.Application.Services
 
 			if (await identityRepository.ExistsAsync(channel, normalized))
 			{
-				return Result.Failure($"This {channel} is already linked to an account.", ResultErrorKind.Conflict);
+				return Result.Failure(string.Format(Messages.AlreadyLinked, channel), ResultErrorKind.Conflict);
 			}
 
 			return await verificationCodeService.SendAsync(channel, normalized, VerificationPurpose.LinkIdentity, userId);
@@ -90,7 +91,7 @@ namespace VocabularyTrainer.Application.Services
 			}
 			catch (DuplicateKeyException)
 			{
-				return Result<UserIdentityDto>.Failure($"This {request.Channel} is already linked to an account.", ResultErrorKind.Conflict);
+				return Result<UserIdentityDto>.Failure(string.Format(Messages.AlreadyLinked, request.Channel), ResultErrorKind.Conflict);
 			}
 
 			var identity = new UserIdentityDto(identityId, request.Channel, normalized, DateTime.UtcNow, null);
@@ -103,14 +104,14 @@ namespace VocabularyTrainer.Application.Services
 
 			if (identities.All(i => i.Id != identityId))
 			{
-				return Result.Failure("Sign-in method was not found.", ResultErrorKind.NotFound);
+				return Result.Failure(Messages.IdentityNotFound, ResultErrorKind.NotFound);
 			}
 
 			var deleted = await identityRepository.DeleteUnlessLastAsync(identityId, userId);
 
 			return deleted > 0
 				? Result.Success()
-				: Result.Failure("The last sign-in method cannot be removed.", ResultErrorKind.Validation);
+				: Result.Failure(Messages.LastIdentity, ResultErrorKind.Validation);
 		}
 	}
 }

@@ -1,3 +1,4 @@
+using VocabularyTrainer.Application.Resources;
 using VocabularyTrainer.Application.Abstractions;
 using Common;
 using Common.Wrappers;
@@ -32,11 +33,11 @@ namespace VocabularyTrainer.Application.Services
 			}
 			catch (DuplicateKeyException ex)
 			{
-				return Result<int>.Failure(ex.Message, ResultErrorKind.Conflict, ErrorCodes.Word.AlreadyExists);
+				return Result<int>.Failure(Messages.WordExists, ResultErrorKind.Conflict, ErrorCodes.Word.AlreadyExists);
 			}
 			catch (EntityNotFoundException ex)
 			{
-				return Result<int>.Failure(ex.Message, ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
+				return Result<int>.Failure(Messages.DictionaryNotFound, ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
 			}
 			catch (DomainValidationException ex)
 			{
@@ -52,7 +53,7 @@ namespace VocabularyTrainer.Application.Services
 
 			if (request.ExpectedDateModified == default)
 			{
-				return Result.Failure("ExpectedDateModified is required.", ResultErrorKind.Validation, ErrorCodes.Word.VersionRequired);
+				return Result.Failure(Messages.VersionRequired, ResultErrorKind.Validation, ErrorCodes.Word.VersionRequired);
 			}
 
 			try
@@ -61,15 +62,15 @@ namespace VocabularyTrainer.Application.Services
 
 				return updated
 					? Result.Success()
-					: Result.Failure("Word not found.", ResultErrorKind.NotFound, ErrorCodes.Word.NotFound);
+					: Result.Failure(Messages.WordNotFound, ResultErrorKind.NotFound, ErrorCodes.Word.NotFound);
 			}
 			catch (DuplicateKeyException ex)
 			{
-				return Result.Failure(ex.Message, ResultErrorKind.Conflict, ErrorCodes.Word.AlreadyExists);
+				return Result.Failure(Messages.WordExists, ResultErrorKind.Conflict, ErrorCodes.Word.AlreadyExists);
 			}
 			catch (StaleWordException ex)
 			{
-				return Result.Failure(ex.Message, ResultErrorKind.Conflict, ErrorCodes.Word.Stale);
+				return Result.Failure(Messages.WordStale, ResultErrorKind.Conflict, ErrorCodes.Word.Stale);
 			}
 		}
 
@@ -78,7 +79,7 @@ namespace VocabularyTrainer.Application.Services
 			if (string.IsNullOrWhiteSpace(value) || value.Length > ValidationLimits.WordLength)
 			{
 				return Result<string>.Failure(
-					$"Word value must contain 1 to {ValidationLimits.WordLength} characters.",
+					string.Format(Messages.InvalidWordLength, ValidationLimits.WordLength),
 					ResultErrorKind.Validation,
 					ErrorCodes.Word.InvalidValue
 				);
@@ -87,7 +88,7 @@ namespace VocabularyTrainer.Application.Services
 			if (entries is not { Count: > 0 } || entries.Any(IsInvalid))
 			{
 				return Result<string>.Failure(
-					$"Each entry must have a valid kind and 1 to {ValidationLimits.TranslationLength} characters.",
+					string.Format(Messages.InvalidEntry, ValidationLimits.TranslationLength),
 					ResultErrorKind.Validation,
 					ErrorCodes.Word.InvalidTranslation
 				);
@@ -96,7 +97,7 @@ namespace VocabularyTrainer.Application.Services
 			if (!entries.Any(entry => entry.Kind == TranslationKind.Translation))
 			{
 				return Result<string>.Failure(
-					"At least one translation is required.",
+					Messages.TranslationRequired,
 					ResultErrorKind.Validation,
 					ErrorCodes.Word.TranslationRequired
 				);
@@ -105,7 +106,7 @@ namespace VocabularyTrainer.Application.Services
 			var normalized = WordTextNormalizer.Normalize(value);
 
 			return normalized.Length is 0 or > ValidationLimits.WordLength
-				? Result<string>.Failure("Invalid normalized word.", ResultErrorKind.Validation, ErrorCodes.Word.InvalidValue)
+				? Result<string>.Failure(Messages.InvalidWord, ResultErrorKind.Validation, ErrorCodes.Word.InvalidValue)
 				: Result<string>.Success(normalized);
 		}
 
@@ -116,14 +117,14 @@ namespace VocabularyTrainer.Application.Services
 				var rowsDeleted = await wordRepository.DeleteAsync(wordId, userId);
 				if (rowsDeleted == 0)
 				{
-					return Result.Failure($"Word {wordId} was not found.", ResultErrorKind.NotFound, ErrorCodes.Word.NotFound);
+					return Result.Failure(Messages.WordNotFound, ResultErrorKind.NotFound, ErrorCodes.Word.NotFound);
 				}
 
 				return Result.Success();
 			}
 			catch (EntityNotFoundException ex)
 			{
-				return Result.Failure(ex.Message, ResultErrorKind.NotFound, ErrorCodes.Word.NotFound);
+				return Result.Failure(Messages.WordNotFound, ResultErrorKind.NotFound, ErrorCodes.Word.NotFound);
 			}
 		}
 

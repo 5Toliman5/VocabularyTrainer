@@ -37,7 +37,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks.NewDeck
 
 				foreach (var culture in _neutralCultures)
 				{
-					if (culture.EnglishName.Equals(text, StringComparison.OrdinalIgnoreCase))
+					if (culture.DisplayName.Equals(text, StringComparison.OrdinalIgnoreCase))
 					{
 						matchedCulture = culture;
 						break;
@@ -71,7 +71,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks.NewDeck
 			MaximizeBox = false;
 			MinimizeBox = false;
 			StartPosition = FormStartPosition.CenterParent;
-			ClientSize = new Size(480, 330);
+			ClientSize = new Size(520, 330);
 			Padding = new Padding(16);
 
 			var grid = new DialogGrid();
@@ -85,18 +85,18 @@ namespace VocabularyTrainer.WinApp.Features.Decks.NewDeck
 
 			_algorithmComboBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
 
-			grid.AddField(0, "Name", _nameTextBox);
-			grid.AddField(1, "Language", _languageComboBox);
-			grid.AddField(2, "Algorithm", _algorithmComboBox);
-			_colorButton = new DarkButton { Text = "Color: #385391…" };
+			grid.AddField(0, Constants.NameLabel, _nameTextBox);
+			grid.AddField(1, Constants.LanguageLabel, _languageComboBox);
+			grid.AddField(2, Constants.AlgorithmLabel, _algorithmComboBox);
+			_colorButton = new DarkButton { Text = string.Format(Constants.ColorButton, "#385391…") };
 			_colorButton.Click += ChooseColor;
-			grid.AddField(3, "Deck color", _colorButton);
+			grid.AddField(3, Constants.DeckColor, _colorButton);
 
-			var addButton = new DarkButton { Text = "Add", AutoSize = true, Padding = new Padding(14, 4, 14, 4) };
-			var cancelButton = new DarkButton { Text = "Cancel", AutoSize = true, Padding = new Padding(14, 4, 14, 4), DialogResult = DialogResult.Cancel };
+			var addButton = new DarkButton { Text = Constants.Add, AutoSize = true, Padding = new Padding(14, 4, 14, 4) };
+			var cancelButton = new DarkButton { Text = Constants.Cancel, AutoSize = true, Padding = new Padding(14, 4, 14, 4), DialogResult = DialogResult.Cancel };
 
 			addButton.Click += (_, _) => ConfirmRequested?.Invoke(this, EventArgs.Empty);
-			_toolTip.SetToolTip(cancelButton, "Close without adding a deck.");
+			_toolTip.SetToolTip(cancelButton, Constants.CancelDeckHint);
 
 			var actions = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
 
@@ -109,11 +109,11 @@ namespace VocabularyTrainer.WinApp.Features.Decks.NewDeck
 			CancelButton = cancelButton;
 			ResumeLayout(true);
 
-			_toolTip.SetToolTip(_nameTextBox, "Name of the new deck, e.g. \"English B2\". Must be unique among your decks.");
-			_toolTip.SetToolTip(_languageComboBox, "Language of the words you will add. Start typing to find it.");
-			_toolTip.SetToolTip(_colorButton, "Choose the color for this deck on this computer.");
-			_toolTip.SetToolTip(_algorithmComboBox, "How words are picked for training. Weight-based: words you forget come back more often. SM-2: spaced repetition by due dates.");
-			_toolTip.SetToolTip(addButton, "Create the deck.");
+			_toolTip.SetToolTip(_nameTextBox, Constants.NewDeckNameHint);
+			_toolTip.SetToolTip(_languageComboBox, Constants.NewDeckLanguageHint);
+			_toolTip.SetToolTip(_colorButton, Constants.ColorHint);
+			_toolTip.SetToolTip(_algorithmComboBox, Constants.NewDeckAlgorithmHint);
+			_toolTip.SetToolTip(addButton, Constants.CreateDeckHint);
 		}
 
 		private void ChooseColor(object sender, EventArgs args)
@@ -122,7 +122,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks.NewDeck
 			if (dialog.ShowDialog(this) != DialogResult.OK) return;
 
 			_dictionaryColor = dialog.Color;
-			_colorButton.Text = $"Color: #{_dictionaryColor.R:X2}{_dictionaryColor.G:X2}{_dictionaryColor.B:X2}";
+			_colorButton.Text = string.Format(Constants.ColorButton, $"#{_dictionaryColor.R:X2}{_dictionaryColor.G:X2}{_dictionaryColor.B:X2}");
 		}
 
 		protected override void Dispose(bool disposing)
@@ -145,7 +145,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks.NewDeck
 
 			foreach (var culture in _neutralCultures)
 			{
-				_languageComboBox.Items.Add(culture.EnglishName);
+				_languageComboBox.Items.Add(culture.DisplayName);
 			}
 
 			_algorithmComboBox.Items.Clear();
@@ -154,7 +154,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks.NewDeck
 			{
 				foreach (var algorithm in algorithms)
 				{
-					_algorithmComboBox.Items.Add(new AlgorithmComboItem(algorithm.Code, algorithm.DisplayName));
+					_algorithmComboBox.Items.Add(new AlgorithmComboItem(algorithm.Code, AlgorithmPresentation.Find(algorithm.Code)?.Name ?? algorithm.DisplayName));
 				}
 
 				_algorithmComboBox.SelectedIndex = FindDefaultAlgorithmIndex();

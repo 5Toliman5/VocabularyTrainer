@@ -16,22 +16,22 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 		private readonly TranslationRowsEditor _rows;
 		private readonly ErrorProvider _errors;
 		private readonly Label WordToLearnLabel = new() { Name = nameof(WordToLearnLabel), Text = Constants.WordLabel };
-		private readonly TextBox InputWordTextBox = new() { Name = nameof(InputWordTextBox), Tag = "word to learn", MaxLength = ValidationLimits.WordLength };
-		private readonly Label TranslationsLabel = new() { Name = nameof(TranslationsLabel), Text = "Translations" };
+		private readonly TextBox InputWordTextBox = new() { Name = nameof(InputWordTextBox), MaxLength = ValidationLimits.WordLength };
+		private readonly Label TranslationsLabel = new() { Name = nameof(TranslationsLabel), Text = Constants.Translations };
 		private readonly FlowLayoutPanel TranslationsPanel = new() { Name = nameof(TranslationsPanel), AutoScroll = true, FlowDirection = FlowDirection.TopDown, WrapContents = false };
-		private readonly Button AddMoreInfoButton = new DarkButton { Name = nameof(AddMoreInfoButton), Text = "+ Add" };
-		private readonly CheckBox PinTranslationsButton = new DarkCheckBox { Name = nameof(PinTranslationsButton), Text = "Pin", AutoSize = true };
-		private readonly Button AddDataButton = new DarkButton { Name = nameof(AddDataButton), Text = "Add word" };
+		private readonly Button AddMoreInfoButton = new DarkButton { Name = nameof(AddMoreInfoButton), Text = Constants.AddShort };
+		private readonly CheckBox PinTranslationsButton = new DarkCheckBox { Name = nameof(PinTranslationsButton), Text = Constants.Pin, AutoSize = true };
+		private readonly Button AddDataButton = new DarkButton { Name = nameof(AddDataButton), Text = Constants.AddWord };
 		private readonly ListBox DictionariesListBox = new() { Name = nameof(DictionariesListBox), IntegralHeight = false, HorizontalScrollbar = true };
 		private readonly Label WordCountLabel = new() { Name = nameof(WordCountLabel) };
-		private readonly Button AddDictionaryButton = new DarkButton { Name = nameof(AddDictionaryButton), Text = "Add new..." };
+		private readonly Button AddDictionaryButton = new DarkButton { Name = nameof(AddDictionaryButton), Text = Constants.AddNewDeck };
 
 		public DecksPage(DeckColors deckColors)
 		{
 			_deckColors = deckColors;
 			NeutralCultures = CultureInfo.GetCultures(CultureTypes.NeutralCultures)
 				.Where(c => !string.IsNullOrEmpty(c.Name))
-				.OrderBy(c => c.EnglishName)
+				.OrderBy(c => c.DisplayName)
 				.ToArray();
 			_settings = new DeckSettingsEditor((CultureInfo[])NeutralCultures, deckColors, _toolTip);
 			_settings.SaveRequested += (_, _) => UpdateDictionaryRequested?.Invoke(this, EventArgs.Empty);
@@ -44,13 +44,13 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			AddDictionaryButton.Click += (_, _) => AddDictionaryClickRequested?.Invoke(this, EventArgs.Empty);
 			DictionariesListBox.SelectedIndexChanged += DictionariesListBox_SelectedIndexChanged;
 
-			_toolTip.SetToolTip(InputWordTextBox, "The word or phrase you want to learn, in the deck's language.");
-			_toolTip.SetToolTip(TranslationsPanel, "Training shows all entries. The first translation appears in My words.");
-			_toolTip.SetToolTip(AddMoreInfoButton, "Add another row: one more translation, an explanation or a mnemonic.");
-			_toolTip.SetToolTip(PinTranslationsButton, "Keep the extra rows after adding a word, so the next word starts with the same row layout.");
-			_toolTip.SetToolTip(AddDataButton, "Save the word with its translations to the selected deck.");
-			_toolTip.SetToolTip(DictionariesListBox, "Your decks. Select one to edit or delete it.");
-			_toolTip.SetToolTip(AddDictionaryButton, "Create a new deck.");
+			_toolTip.SetToolTip(InputWordTextBox, Constants.InputWordHint);
+			_toolTip.SetToolTip(TranslationsPanel, Constants.TranslationsHint);
+			_toolTip.SetToolTip(AddMoreInfoButton, Constants.AddRowHint);
+			_toolTip.SetToolTip(PinTranslationsButton, Constants.PinRowsHint);
+			_toolTip.SetToolTip(AddDataButton, Constants.AddDataHint);
+			_toolTip.SetToolTip(DictionariesListBox, Constants.DeckListHint);
+			_toolTip.SetToolTip(AddDictionaryButton, Constants.NewDeckHint);
 		}
 
 		public override IReadOnlyList<Button> PrimaryButtons => [AddDataButton, AddDictionaryButton];
@@ -162,7 +162,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			page.RowStyles[0].Height = 75;
 			var heading = Stack(new RowStyle(SizeType.Absolute, 37), new RowStyle(SizeType.Percent, 100));
 			var title = new Label { Text = Constants.MyDecks, Font = UiTheme.Heading, ForeColor = UiTheme.Ink, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false };
-			var subtitle = new Label { Text = "Create cards and manage your decks", Font = UiTheme.Small, ForeColor = UiTheme.Muted, TextAlign = ContentAlignment.MiddleLeft };
+			var subtitle = new Label { Text = Constants.DecksSubtitle, Font = UiTheme.Small, ForeColor = UiTheme.Muted, TextAlign = ContentAlignment.MiddleLeft };
 			Put(heading, title, 0, 0);
 			Put(heading, subtitle, 0, 1);
 			Put(page, heading, 0, 0);
@@ -174,7 +174,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 
 			var list = Stack(new RowStyle(SizeType.Percent, 100), new RowStyle(SizeType.Absolute, 48));
 			list.BackColor = UiTheme.Canvas;
-			AddDictionaryButton.Text = "+ New deck";
+			AddDictionaryButton.Text = Constants.NewDeckButton;
 			Put(list, DictionariesListBox, 0, 0, new Padding(0, 0, 0, 8));
 			Put(list, AddDictionaryButton, 0, 1, new Padding(4, 4, 4, 4));
 			InitializeDeckList();
@@ -188,16 +188,16 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			card.Padding = new Padding(16, 14, 16, 13);
 			TranslationsPanel.BackColor = Color.Transparent;
 			PinTranslationsButton.BackColor = Color.FromArgb(39, 48, 61);
-			WordToLearnLabel.Text = "Word";
+			WordToLearnLabel.Text = Constants.WordColumn;
 			FieldLabel(WordToLearnLabel);
 			Put(card, WordToLearnLabel, 0, 0);
 			Put(card, new DeckInputFrame(InputWordTextBox), 0, 1, new Padding(0, 3, 0, 8));
 			FieldLabel(TranslationsLabel);
-			TranslationsLabel.Text = "Translation";
+			TranslationsLabel.Text = Constants.TranslationHeading;
 			Put(card, TranslationsLabel, 0, 2);
 			Put(card, TranslationsPanel, 0, 3, new Padding(0, 4, 0, 4));
-			AddDataButton.Text = "Add card";
-			AddMoreInfoButton.Text = "+ Add detail";
+			AddDataButton.Text = Constants.AddCard;
+			AddMoreInfoButton.Text = Constants.AddDetail;
 			AddMoreInfoButton.Font = UiTheme.Small;
 			AddDataButton.Font = UiTheme.Small;
 			var cardActions = Grid(4, 1);
@@ -226,7 +226,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			_deckTitle = new Label { Font = UiTheme.Section, ForeColor = UiTheme.Ink, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
 			_deckMetadata = new Label { Font = UiTheme.Small, ForeColor = UiTheme.Muted, AutoEllipsis = true };
 			WordCountLabel.ForeColor = UiTheme.Muted;
-			_deckSettingsButton = new DarkButton { Text = "⚙  Deck settings", Enabled = false };
+			_deckSettingsButton = new DarkButton { Text = $"⚙  {Constants.DeckSettings}", Enabled = false };
 			_deckSettingsButton.Click += OpenDeckSettings;
 			Put(details, _deckPreview, 0, 0);
 			Put(details, _deckTitle, 0, 1);
@@ -309,8 +309,8 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			var height = Math.Min(area.ClientSize.Height, (int)(260 * scale));
 			_cardEditorHost.SetBounds((area.ClientSize.Width - width) / 2, 0, width, height);
 			AddMoreInfoButton.Text = width < 340 * scale
-				? "+ Detail"
-				: "+ Add detail";
+				? Constants.AddDetailShort
+				: Constants.AddDetail;
 			if (_cardEditorHost.Controls[0] is not TableLayoutPanel card) return;
 
 			card.SuspendLayout();
@@ -350,7 +350,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			DictionariesListBox.ItemHeight = 140 * DeviceDpi / 96;
 			DictionariesListBox.SizeChanged += ResizeDeckItems;
 			DictionariesListBox.DrawItem += DrawDeckItem;
-			DictionariesListBox.AccessibleName = "Choose a deck for the new card";
+			DictionariesListBox.AccessibleName = Constants.ChooseDeckForCard;
 		}
 
 		private void ResizeDeckItems(object sender, EventArgs args)
@@ -411,7 +411,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 
 			_deckTitle.Text = deck?.Name ?? Constants.ChooseDeck;
 			_deckMetadata.Text = deck is null
-				? "Create a deck to add cards"
+				? Constants.CreateDeckFirst
 				: $"{GetDeckLanguageName(deck.LanguageCode)}\n{AlgorithmPresentation.Find(deck.AlgorithmCode)?.DeckName ?? deck.AlgorithmCode}";
 			var color = deck is null
 				? UiTheme.Primary
@@ -423,11 +423,11 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 
 		private static string GetDeckLanguageName(string code)
 		{
-			if (string.IsNullOrWhiteSpace(code)) return "No language";
+			if (string.IsNullOrWhiteSpace(code)) return Constants.NoLanguage;
 
 			try
 			{
-				return System.Globalization.CultureInfo.GetCultureInfo(code).EnglishName;
+				return System.Globalization.CultureInfo.GetCultureInfo(code).DisplayName;
 			}
 			catch (System.Globalization.CultureNotFoundException)
 			{
@@ -597,11 +597,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 				return;
 			}
 
-			var pluralSuffix = selected.WordCount == 1
-				? ""
-				: "s";
-
-			WordCountLabel.Text = $"{selected.WordCount} card{pluralSuffix}";
+			WordCountLabel.Text = Constants.CardCountText(selected.WordCount);
 		}
 
 		public string InputWord => InputWordTextBox.Text.Trim();
@@ -612,7 +608,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 
 			if (string.IsNullOrWhiteSpace(InputWordTextBox.Text))
 			{
-				_errors.SetError(InputWordTextBox, string.Format(Constants.EmptyInput, InputWordTextBox.Tag));
+				_errors.SetError(InputWordTextBox, Constants.WordRequired);
 				return false;
 			}
 

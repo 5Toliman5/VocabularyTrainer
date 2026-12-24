@@ -1,3 +1,4 @@
+using VocabularyTrainer.Application.Resources;
 namespace VocabularyTrainer.Api.Middleware
 {
 	public class GlobalExceptionHandlerMiddleware(RequestDelegate next, ILogger<GlobalExceptionHandlerMiddleware> logger)
@@ -22,9 +23,9 @@ namespace VocabularyTrainer.Api.Middleware
 				context.Response.Clear();
 
 				await Results.Problem(
-					title: "An unexpected error occurred.",
+					title: Messages.ServerErrorTitle,
 					statusCode: StatusCodes.Status500InternalServerError,
-					detail: "Please try again later or contact support."
+					detail: Messages.ServerErrorDetail
 				).ExecuteAsync(context);
 			}
 		}

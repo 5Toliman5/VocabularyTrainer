@@ -1,3 +1,4 @@
+using VocabularyTrainer.Application.Resources;
 using Common;
 using Common.Wrappers;
 using VocabularyTrainer.Domain.Models.Auth;
@@ -17,7 +18,7 @@ namespace VocabularyTrainer.Application.Services.Auth
 			if (string.IsNullOrEmpty(password) || password.Length < MinPasswordLength)
 			{
 				return Result.Failure(
-					$"Password must be at least {MinPasswordLength} characters long.",
+					string.Format(Messages.PasswordTooShort, MinPasswordLength),
 					ResultErrorKind.Validation
 				);
 			}
@@ -25,7 +26,7 @@ namespace VocabularyTrainer.Application.Services.Auth
 			if (password.Length > MaxPasswordLength)
 			{
 				return Result.Failure(
-					$"Password must be at most {MaxPasswordLength} characters long.",
+					string.Format(Messages.PasswordTooLong, MaxPasswordLength),
 					ResultErrorKind.Validation
 				);
 			}
@@ -37,13 +38,13 @@ namespace VocabularyTrainer.Application.Services.Auth
 		{
 			if (string.IsNullOrWhiteSpace(displayName))
 			{
-				return Result.Failure("Name is required.", ResultErrorKind.Validation);
+				return Result.Failure(Messages.NameRequired, ResultErrorKind.Validation);
 			}
 
 			if (displayName.Trim().Length > MaxDisplayNameLength)
 			{
 				return Result.Failure(
-					$"Name must be at most {MaxDisplayNameLength} characters long.",
+					string.Format(Messages.NameTooLong, MaxDisplayNameLength),
 					ResultErrorKind.Validation
 				);
 			}
@@ -55,17 +56,17 @@ namespace VocabularyTrainer.Application.Services.Auth
 		{
 			if (client is null || string.IsNullOrWhiteSpace(client.ClientType))
 			{
-				return Result.Failure("Client type is required.", ResultErrorKind.Validation);
+				return Result.Failure(Messages.ClientTypeRequired, ResultErrorKind.Validation);
 			}
 
 			if (client.ClientType.Length > MaxClientTypeLength)
 			{
-				return Result.Failure("Client type is too long.", ResultErrorKind.Validation);
+				return Result.Failure(Messages.ClientTypeTooLong, ResultErrorKind.Validation);
 			}
 
 			if (client.DeviceName is not null && client.DeviceName.Length > MaxDeviceNameLength)
 			{
-				return Result.Failure("Device name is too long.", ResultErrorKind.Validation);
+				return Result.Failure(Messages.DeviceNameTooLong, ResultErrorKind.Validation);
 			}
 
 			return Result.Success();
@@ -73,7 +74,7 @@ namespace VocabularyTrainer.Application.Services.Auth
 
 		public static Result InvalidTarget(string channel)
 		{
-			return Result.Failure($"Please enter a valid {channel}.", ResultErrorKind.Validation);
+			return Result.Failure(string.Format(Messages.InvalidTarget, channel), ResultErrorKind.Validation);
 		}
 	}
 }
