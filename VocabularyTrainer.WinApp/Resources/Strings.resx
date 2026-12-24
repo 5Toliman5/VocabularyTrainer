@@ -69,7 +69,7 @@
 &#13;
 I remember, or dragging to Discard, records the highest available grade without needing to reveal the answer. After revealing it, choose a grade to continue.&#13;
 &#13;
-Delete word or dragging to the scissors permanently deletes the word and its history after confirmation. Refresh checks for available cards and returns the discard pile to the deck.</value></data>
+Delete word or dragging to the scissors permanently deletes the word and its history after confirmation. Refresh checks for available cards and returns the discard pile to the deck. Keys: Space flips the card, 1–4 grade it (Again, Hard, Good, Easy), Backspace or Ctrl+Z goes back.</value></data>
   <data name="TrainingHelpWeightTitle" xml:space="preserve"><value>Weight-based</value></data>
   <data name="TrainingHelpWeight" xml:space="preserve"><value>Words you find difficult are more likely to appear; there is no fixed date for the next appearance.&#13;
 &#13;
@@ -83,7 +83,7 @@ Hard: remembered with difficulty.&#13;
 Good: remembered correctly.&#13;
 Easy: remembered easily. I remember and Discard use Easy.&#13;
 &#13;
-Practice now allows early review. A successful early answer keeps the existing schedule; Again resets it.</value></data>
+Practice now allows early review. A successful early answer keeps the existing schedule; Again resets it. The deck limits how many new words appear per day; a forgotten card comes back in the same batch.</value></data>
   <data name="TrainingHelpMixed" xml:space="preserve"><value>All decks can include different algorithms. The current card uses its own deck's algorithm and supported grades.</value></data>
   <data name="TrainingHelpUnknown" xml:space="preserve"><value>Details for this algorithm are not available here. The buttons shown are the grades supported by the current card.</value></data>
   <data name="TrainingHelpClose" xml:space="preserve"><value>Got it</value></data>
@@ -370,4 +370,34 @@ Details: {0}</value></data>
   <data name="GlobalError" xml:space="preserve"><value>An unexpected error occurred. Please try reloading the application.</value></data>
   <data name="ErrorDetails" xml:space="preserve"><value>Details: {0}</value></data>
   <data name="PersonNameLabel" xml:space="preserve"><value>Name</value></data>
+  <data name="UndoAnswer" xml:space="preserve">
+    <value>← Back</value>
+  </data>
+  <data name="UndoAnswerHint" xml:space="preserve">
+    <value>Undo the last answer and return to that card (Backspace or Ctrl+Z).</value>
+  </data>
+  <data name="DueToday" xml:space="preserve">
+    <value>Due: {0}</value>
+  </data>
+  <data name="NewToday" xml:space="preserve">
+    <value>New: {0}</value>
+  </data>
+  <data name="ReviewedToday" xml:space="preserve">
+    <value>Reviewed today: {0}</value>
+  </data>
+  <data name="SessionSummary" xml:space="preserve">
+    <value>Session: {0} reviewed, {1} forgotten.</value>
+  </data>
+  <data name="NewWordsPerDay" xml:space="preserve">
+    <value>New words per day</value>
+  </data>
+  <data name="NewWordsPerDayHint" xml:space="preserve">
+    <value>How many words you have never reviewed SM-2 introduces each day.</value>
+  </data>
+  <data name="NewEmail" xml:space="preserve">
+    <value>New email</value>
+  </data>
+  <data name="PasswordDescription" xml:space="preserve">
+    <value>The password you use to sign in with your email.</value>
+  </data>
 </root>

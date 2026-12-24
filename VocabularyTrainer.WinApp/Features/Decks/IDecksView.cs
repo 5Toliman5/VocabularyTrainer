@@ -18,6 +18,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 		string InputLanguageCode { get; }
 		string SelectedDictionaryAlgorithmCode { get; }
 		int SelectedDictionaryColorRgb { get; }
+		int? SelectedNewWordsPerDay { get; }
 
 		void EnsureDeckSelected();
 		void LoadAlgorithms(IReadOnlyList<AlgorithmInfo> algorithms);

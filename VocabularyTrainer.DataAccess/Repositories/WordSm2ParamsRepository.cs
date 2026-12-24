@@ -2,6 +2,7 @@ using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using VocabularyTrainer.Domain.Entities;
 using VocabularyTrainer.Domain.Exceptions;
+using VocabularyTrainer.Domain.Models;
 using VocabularyTrainer.Domain.Repositories;
 
 namespace VocabularyTrainer.DataAccess.Repositories
@@ -9,33 +10,98 @@ namespace VocabularyTrainer.DataAccess.Repositories
 	public class WordSm2ParamsRepository(IVocabularyTrainerDbContext dbContext)
 		: IWordSm2ParamsRepository
 	{
-		public async Task<List<int>> GetDueIdsAsync(int userId, int? dictionaryId, int limit)
+		public async Task<List<int>> GetDueIdsAsync(int userId, int dictionaryId, int limit, DateTime dayStartUtc)
 		{
 			try
 			{
-				IQueryable<Word> q = dbContext.Words.AsNoTracking().Where(w => w.UserId == userId);
-				if (dictionaryId.HasValue)
-				{
-					q = q.Where(w => w.DictionaryId == dictionaryId.Value);
-				}
-
-				var nowUtc = DateTime.UtcNow;
-
-				return await q
-					.Where(w => w.Sm2Params == null
-					         || w.Sm2Params.NextDueAt == null
-					         || w.Sm2Params.NextDueAt <= nowUtc)
-					.OrderBy(w => w.Sm2Params != null && w.Sm2Params.NextDueAt != null ? 0 : 1)
-					.ThenBy(w => w.Sm2Params != null ? w.Sm2Params.NextDueAt : null)
+				var ids = await Due(userId, dictionaryId)
+					.OrderBy(w => w.Sm2Params!.NextDueAt)
 					.ThenBy(w => w.Id)
 					.Take(limit)
 					.Select(w => w.Id)
 					.ToListAsync();
+
+				if (ids.Count == limit) return ids;
+
+				var allowed = await GetNewAllowanceAsync(userId, dictionaryId, dayStartUtc);
+				var newIds = await New(userId, dictionaryId)
+					.OrderBy(w => w.Id)
+					.Take(Math.Min(allowed, limit - ids.Count))
+					.Select(w => w.Id)
+					.ToListAsync();
+
+				ids.AddRange(newIds);
+				return ids;
 			}
 			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to load SM-2 candidate ids.", ex);
 			}
+		}
+
+		public async Task<(int Due, int New)> GetQueueCountsAsync(int userId, int dictionaryId, DateTime dayStartUtc)
+		{
+			try
+			{
+				var due = await Due(userId, dictionaryId).CountAsync();
+				var allowed = await GetNewAllowanceAsync(userId, dictionaryId, dayStartUtc);
+				var fresh = await New(userId, dictionaryId).CountAsync();
+
+				return (due, Math.Min(allowed, fresh));
+			}
+			catch (DbException ex)
+			{
+				throw new DatabaseException("Failed to count SM-2 candidates.", ex);
+			}
+		}
+
+		public async Task DeleteAsync(int wordId)
+		{
+			try
+			{
+				await dbContext.WordSm2Params.Where(p => p.WordId == wordId).ExecuteDeleteAsync();
+			}
+			catch (DbException ex)
+			{
+				throw new DatabaseException("Failed to delete SM-2 params.", ex);
+			}
+		}
+
+		private IQueryable<Word> Owned(int userId, int dictionaryId)
+		{
+			return dbContext.Words.AsNoTracking()
+				.Where(w => w.UserId == userId && w.DictionaryId == dictionaryId);
+		}
+
+		private IQueryable<Word> Due(int userId, int dictionaryId)
+		{
+			var nowUtc = DateTime.UtcNow;
+
+			return Owned(userId, dictionaryId)
+				.Where(w => w.Sm2Params != null && w.Sm2Params.NextDueAt != null && w.Sm2Params.NextDueAt <= nowUtc);
+		}
+
+		private IQueryable<Word> New(int userId, int dictionaryId)
+		{
+			return Owned(userId, dictionaryId)
+				.Where(w => w.Sm2Params == null || w.Sm2Params.NextDueAt == null);
+		}
+
+		private async Task<int> GetNewAllowanceAsync(int userId, int dictionaryId, DateTime dayStartUtc)
+		{
+			var perDay = await dbContext.Dictionaries
+				.Where(d => d.Id == dictionaryId && d.UserId == userId)
+				.Select(d => d.NewWordsPerDay)
+				.SingleOrDefaultAsync();
+
+			var introduced = await dbContext.TrainingReviews
+				.Where(r => r.UserId == userId && r.DictionaryId == dictionaryId && r.ReviewedAt >= dayStartUtc)
+				.Where(r => r.AlgorithmCode == AlgorithmCodes.Sm2 && r.PreviousState == AlgorithmStates.None)
+				.Select(r => r.WordId)
+				.Distinct()
+				.CountAsync();
+
+			return Math.Max(0, perDay - introduced);
 		}
 
 		public async Task<List<int>> GetEarlyIdsAsync(int userId, int dictionaryId, int limit, int afterWordId)

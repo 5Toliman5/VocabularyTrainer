@@ -25,7 +25,7 @@ namespace VocabularyTrainer.WinApp.Features.Shell
 			AutoScaleMode = AutoScaleMode.Dpi;
 			UiTheme.StyleForm(this);
 			ClientSize = new Size(1080, 660);
-			UiTheme.SetMinimumSize(this, new Size(850, 500));
+			UiTheme.SetMinimumSize(this, new Size(960, 560));
 			StartPosition = FormStartPosition.CenterScreen;
 			Icon = (Icon)resources.GetObject("$this.Icon");
 			Name = "MainForm";

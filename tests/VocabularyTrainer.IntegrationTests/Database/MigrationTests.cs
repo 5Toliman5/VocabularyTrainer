@@ -27,6 +27,7 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 		[
 			"001_phase1.sql", "002_auth.sql", "003_words_cascade_on_dictionary_delete.sql",
 			"004_training_reviews.sql", "005_dictionary_color.sql",
+			"006_review_undo_daily_limit.sql",
 		];
 
 		[Fact]

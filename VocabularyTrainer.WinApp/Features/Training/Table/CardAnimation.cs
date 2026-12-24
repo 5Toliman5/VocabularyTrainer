@@ -11,6 +11,7 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 		Tear,
 		Discard,
 		Recycle,
+		Return,
 	}
 
 	// Times one card movement at a time and reports each frame and the end of it.
@@ -42,6 +43,7 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 					CardMotion.Tear => 730f,
 					CardMotion.Discard => 560f,
 					CardMotion.Recycle => 850f,
+					CardMotion.Return => 560f,
 					_ => 1f
 				};
 

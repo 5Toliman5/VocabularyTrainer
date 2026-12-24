@@ -22,7 +22,7 @@ namespace VocabularyTrainer.Application.Services
 
 		public async Task<Result<DictionaryDto>> AddAsync(AddDictionaryRequest request)
 		{
-			var algorithm = await ValidateAsync(request.Name, request.LanguageCode, request.AlgorithmCode, request.ColorRgb);
+			var algorithm = await ValidateAsync(request.Name, request.LanguageCode, request.AlgorithmCode, request.ColorRgb, request.NewWordsPerDay);
 
 			if (!algorithm.Successful) return Result<DictionaryDto>.Failure(algorithm);
 
@@ -30,7 +30,8 @@ namespace VocabularyTrainer.Application.Services
 			{
 				var dictionaryId = await dictionaryRepository.AddAsync(request, algorithm.Value);
 				return Result<DictionaryDto>.Success(new DictionaryDto(
-					dictionaryId, request.Name, request.LanguageCode, request.AlgorithmCode, 0, request.ColorRgb));
+					dictionaryId, request.Name, request.LanguageCode, request.AlgorithmCode, 0, request.ColorRgb,
+					request.NewWordsPerDay ?? ValidationLimits.DefaultNewWordsPerDay));
 			}
 			catch (DuplicateKeyException ex)
 			{
@@ -48,7 +49,7 @@ namespace VocabularyTrainer.Application.Services
 
 		public async Task<Result> UpdateAsync(UpdateDictionaryRequest request)
 		{
-			var algorithm = await ValidateAsync(request.Name, request.LanguageCode, request.AlgorithmCode, request.ColorRgb);
+			var algorithm = await ValidateAsync(request.Name, request.LanguageCode, request.AlgorithmCode, request.ColorRgb, request.NewWordsPerDay);
 
 			if (!algorithm.Successful) return Result.Failure(algorithm);
 
@@ -94,9 +95,9 @@ namespace VocabularyTrainer.Application.Services
 			}
 		}
 
-		private async Task<Result<int>> ValidateAsync(string name, string? languageCode, string algorithmCode, int? colorRgb)
+		private async Task<Result<int>> ValidateAsync(string name, string? languageCode, string algorithmCode, int? colorRgb, int? newWordsPerDay)
 		{
-			if (string.IsNullOrWhiteSpace(name) || name.Length > ValidationLimits.DictionaryNameLength || languageCode?.Length > ValidationLimits.LanguageCodeLength || colorRgb is < 0 or > ValidationLimits.MaxColorRgb)
+			if (string.IsNullOrWhiteSpace(name) || name.Length > ValidationLimits.DictionaryNameLength || languageCode?.Length > ValidationLimits.LanguageCodeLength || colorRgb is < 0 or > ValidationLimits.MaxColorRgb || newWordsPerDay is < 0 or > ValidationLimits.MaxNewWordsPerDay)
 			{
 				return Result<int>.Failure(
 					string.Format(Messages.InvalidDictionaryDetails, ValidationLimits.DictionaryNameLength, ValidationLimits.LanguageCodeLength, ValidationLimits.MaxColorRgb),

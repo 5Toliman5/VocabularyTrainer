@@ -56,4 +56,6 @@
   <data name="EmailConfirm" xml:space="preserve"><value>Geben Sie ihn ein, um Ihre E-Mail zu bestätigen.</value></data>
   <data name="EmailExpiry" xml:space="preserve"><value>Der Code ist so viele Minuten gültig: {0}.</value></data>
   <data name="EmailIgnore" xml:space="preserve"><value>Falls Sie diesen Code nicht angefordert haben, ignorieren Sie diese E-Mail.</value></data>
+  <data name="ReviewNotFound" xml:space="preserve"><value>Diese Antwort wurde nicht gefunden.</value></data>
+  <data name="UndoUnavailable" xml:space="preserve"><value>Diese Antwort kann nicht mehr rückgängig gemacht werden.</value></data>
 </root>

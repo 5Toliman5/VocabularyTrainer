@@ -37,7 +37,7 @@ namespace VocabularyTrainer.ApiClient.Clients
 
 		public async Task<Result<DictionaryDto>> AddAsync(AddDictionaryRequest request)
 		{
-			var body = new CAddDictionaryRequest(request.Name, request.LanguageCode, request.AlgorithmCode, request.ColorRgb);
+			var body = new CAddDictionaryRequest(request.Name, request.LanguageCode, request.AlgorithmCode, request.ColorRgb, request.NewWordsPerDay);
 
 			using var response = await httpClient.PostAsJsonAsync("api/v1/dictionaries", body);
 			var failure = await ApiFailures.ToFailureAsync(response);
@@ -51,7 +51,7 @@ namespace VocabularyTrainer.ApiClient.Clients
 
 		public async Task<Result> UpdateAsync(UpdateDictionaryRequest request)
 		{
-			var body = new CUpdateDictionaryRequest(request.Name, request.LanguageCode, request.AlgorithmCode, request.ColorRgb);
+			var body = new CUpdateDictionaryRequest(request.Name, request.LanguageCode, request.AlgorithmCode, request.ColorRgb, request.NewWordsPerDay);
 			using var response = await httpClient.PutAsJsonAsync($"api/v1/dictionaries/{request.DictionaryId}", body);
 
 			return await ApiFailures.ToFailureAsync(response) ?? Result.Success();

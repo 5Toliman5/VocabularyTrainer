@@ -55,7 +55,7 @@ public class TrainingServiceTests
 	{
 		foreach (var id in ids) _wordDecks[id] = deck;
 
-		algorithm.GetCandidateIdsAsync(User, deck, Arg.Any<int>())
+		algorithm.GetCandidateIdsAsync(User, deck, Arg.Any<int>(), Arg.Any<DateTime>())
 			.Returns(call => ids.Take(call.ArgAt<int>(2)).ToList());
 	}
 
@@ -120,9 +120,9 @@ public class TrainingServiceTests
 	public async Task GetCandidates_SkipsEmptyDecksAndUnloadedWords()
 	{
 		Decks(Deck(10, "Plain"), Deck(20, "Scheduled"));
-		_plain.GetCandidateIdsAsync(User, 10, 25).Returns([]);
+		_plain.GetCandidateIdsAsync(User, 10, 25, Arg.Any<DateTime>()).Returns([]);
 		Candidates(_scheduled, 20, 5);
-		_scheduled.GetCandidateIdsAsync(User, 20, 25).Returns([99, 5, 6]);
+		_scheduled.GetCandidateIdsAsync(User, 20, 25, Arg.Any<DateTime>()).Returns([99, 5, 6]);
 		_wordDecks[6] = 777; // moved to a deck outside the selection
 
 		var result = await _service.GetCandidatesAsync(User, DictionaryScope.All, 25);
@@ -159,27 +159,65 @@ public class TrainingServiceTests
 	}
 
 	[Fact]
-	public async Task GetNextDueAt_ReturnsEarliestAcrossScheduledDecks()
+	public async Task GetStatus_CombinesTheScheduledDecks()
 	{
 		var early = new DateTime(2030, 1, 1);
+		var dayStart = new DateTime(2029, 12, 31, 22, 0, 0, DateTimeKind.Utc);
 		Decks(Deck(10, "Plain"), Deck(20, "Scheduled"), Deck(30, "Scheduled"), Deck(40, "Missing"), Deck(50, "Scheduled"));
 		_scheduled.GetNextDueAtAsync(User, 20).Returns(early.AddDays(3));
 		_scheduled.GetNextDueAtAsync(User, 30).Returns(early);
 		_scheduled.GetNextDueAtAsync(User, 50).Returns((DateTime?)null);
+		_scheduled.GetQueueCountsAsync(User, 20, dayStart).Returns((2, 1));
+		_scheduled.GetQueueCountsAsync(User, 30, dayStart).Returns((3, 4));
+		_reviews.CountSinceAsync(User, null, dayStart).Returns(7);
 
-		Assert.Equal(early, (await _service.GetNextDueAtAsync(User, DictionaryScope.All)).Value);
-		Assert.Equal(early.AddDays(3), (await _service.GetNextDueAtAsync(User, DictionaryScope.Single(20))).Value);
-		Assert.Null((await _service.GetNextDueAtAsync(User, DictionaryScope.Single(10))).Value);
+		var all = (await _service.GetStatusAsync(User, DictionaryScope.All, dayStart)).Value;
+		var single = (await _service.GetStatusAsync(User, DictionaryScope.Single(20), dayStart)).Value;
+		var plain = (await _service.GetStatusAsync(User, DictionaryScope.Single(10), dayStart)).Value;
+
+		Assert.Equal(new TrainingStatus(early, 5, 5, 7), all);
+		Assert.Equal((early.AddDays(3), 2, 1), (single.NextDueAt, single.DueCount, single.NewCount));
+		Assert.Null(plain.NextDueAt);
 	}
 
 	[Fact]
-	public async Task GetNextDueAt_ReportsForeignDeck()
+	public async Task GetStatus_ReportsForeignDeck()
 	{
 		Decks();
 
-		var result = await _service.GetNextDueAtAsync(User, DictionaryScope.Single(5));
+		var result = await _service.GetStatusAsync(User, DictionaryScope.Single(5));
 
 		Assert.Equal(ErrorCodes.Dictionary.NotFound, result.ErrorCode);
+	}
+
+	[Theory]
+	[InlineData(UndoOutcome.Undone, null, ResultErrorKind.Unknown)]
+	[InlineData(UndoOutcome.NotFound, ErrorCodes.Training.ReviewNotFound, ResultErrorKind.NotFound)]
+	[InlineData(UndoOutcome.Unavailable, ErrorCodes.Training.UndoUnavailable, ResultErrorKind.Conflict)]
+	public async Task UndoReview_TranslatesTheOutcome(UndoOutcome outcome, string? code, ResultErrorKind kind)
+	{
+		var id = Guid.NewGuid();
+		_reviews.UndoAsync(User, id, Arg.Any<Func<string, int, string, Task>>()).Returns(outcome);
+
+		var result = await _service.UndoReviewAsync(User, id);
+
+		Assert.Equal(code is null, result.Successful);
+		if (code is not null) Assert.Equal((code, kind), (result.ErrorCode, result.ErrorKind));
+	}
+
+	[Fact]
+	public async Task UndoReview_RestoresThroughTheRecordedAlgorithm()
+	{
+		_reviews.UndoAsync(User, Arg.Any<Guid>(), Arg.Any<Func<string, int, string, Task>>())
+			.Returns(async call =>
+			{
+				await call.Arg<Func<string, int, string, Task>>()("Plain", 5, "before");
+				return UndoOutcome.Undone;
+			});
+
+		await _service.UndoReviewAsync(User, Guid.NewGuid());
+
+		await _plain.Received(1).RestoreStateAsync(5, "before");
 	}
 
 	[Fact]
@@ -196,8 +234,8 @@ public class TrainingServiceTests
 
 	private void ReviewRunsWith(string algorithmCode, List<bool>? committed = null)
 	{
-		_reviews.ApplyOnceAsync(Arg.Any<ReviewWordRequest>(), Arg.Any<Func<string, Task<bool>>>())
-			.Returns(async call => committed?.Add(await call.Arg<Func<string, Task<bool>>>()(algorithmCode)));
+		_reviews.ApplyOnceAsync(Arg.Any<ReviewWordRequest>(), Arg.Any<Func<string, Task<string>>>())
+			.Returns(async call => committed?.Add(await call.Arg<Func<string, Task<string>>>()(algorithmCode) is not null));
 	}
 
 	private static ReviewWordRequest Review(ReviewGrade grade = ReviewGrade.Good, Guid? id = null) => new(5, User, 10, grade, id);
@@ -205,6 +243,7 @@ public class TrainingServiceTests
 	[Fact]
 	public async Task ApplyReview_RunsTheAlgorithmForTheWord()
 	{
+		_plain.CaptureStateAsync(5).Returns("before");
 		List<bool> committed = [];
 		ReviewRunsWith("Plain", committed);
 
@@ -252,7 +291,7 @@ public class TrainingServiceTests
 	[MemberData(nameof(ReviewFailures))]
 	public async Task ApplyReview_TranslatesRepositoryFailures(Exception exception, ResultErrorKind kind, string code)
 	{
-		_reviews.ApplyOnceAsync(Arg.Any<ReviewWordRequest>(), Arg.Any<Func<string, Task<bool>>>()).ThrowsAsync(exception);
+		_reviews.ApplyOnceAsync(Arg.Any<ReviewWordRequest>(), Arg.Any<Func<string, Task<string>>>()).ThrowsAsync(exception);
 
 		var result = await _service.ApplyReviewAsync(Review());
 

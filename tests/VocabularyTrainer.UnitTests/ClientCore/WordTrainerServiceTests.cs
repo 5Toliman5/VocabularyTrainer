@@ -164,12 +164,62 @@ public class WordTrainerServiceTests
 	}
 
 	[Fact]
-	public async Task GetNextDueAt_UsesTheCurrentScope()
+	public async Task GetStatus_UsesTheCurrentScope()
 	{
-		var due = DateTime.UtcNow;
+		var status = new TrainingStatus(DateTime.UtcNow, 1, 2, 3);
 		_service.SetScope(DictionaryScope.Single(4));
-		_training.GetNextDueAtAsync(DictionaryScope.Single(4)).Returns(due);
+		_training.GetStatusAsync(DictionaryScope.Single(4)).Returns(status);
 
-		Assert.Equal(due, await _service.GetNextDueAtAsync());
+		Assert.Equal(status, await _service.GetStatusAsync());
 	}
+
+	[Fact]
+	public async Task ForgottenScheduledCard_ComesBackInTheSameBatch()
+	{
+		_training.GetCandidatesAsync(Arg.Any<DictionaryScope>(), Arg.Any<int>())
+			.Returns([Card(1) with { AlgorithmCode = AlgorithmCodes.Sm2 }, Card(2)], new List<WordDto>());
+		await _service.GetNewWordAsync();
+
+		await _service.ReviewCurrentWordAsync(ReviewGrade.Again);
+
+		Assert.Equal(2, (await _service.GetNewWordAsync())!.Id);
+		Assert.Equal(1, (await _service.GetNewWordAsync())!.Id);
+		Assert.Null(await _service.GetNewWordAsync());
+	}
+
+	[Theory]
+	[InlineData(ReviewGrade.Good)]
+	[InlineData(ReviewGrade.Again)]
+	public async Task Undo_ReturnsTheAnsweredCardAsCurrent(ReviewGrade grade)
+	{
+		_training.GetCandidatesAsync(Arg.Any<DictionaryScope>(), Arg.Any<int>())
+			.Returns([Card(1) with { AlgorithmCode = AlgorithmCodes.Sm2 }, Card(2)], new List<WordDto>());
+		_training.UndoReviewAsync(default).ReturnsForAnyArgs(Result.Success());
+		await _service.GetNewWordAsync();
+		await _service.ReviewCurrentWordAsync(grade);
+		await _service.GetNewWordAsync();
+
+		var result = await _service.UndoReviewAsync();
+
+		Assert.True(result.Successful);
+		Assert.False(_service.CanUndo);
+		Assert.Equal(1, _service.GetCurrentWord()!.Id);
+		Assert.Equal(2, _service.GetWordsCount());
+		Assert.Equal(2, (await _service.GetNewWordAsync())!.Id);
+	}
+
+	[Fact]
+	public async Task Undo_RejectedByTheServer_DropsTheHistory()
+	{
+		Batches([1, 2]);
+		_training.UndoReviewAsync(default).ReturnsForAnyArgs(Result.Failure("late", ResultErrorKind.Conflict));
+		await _service.GetNewWordAsync();
+		await _service.ReviewCurrentWordAsync(ReviewGrade.Good);
+
+		var result = await _service.UndoReviewAsync();
+
+		Assert.False(result.Successful);
+		Assert.False(_service.CanUndo);
+	}
+
 }

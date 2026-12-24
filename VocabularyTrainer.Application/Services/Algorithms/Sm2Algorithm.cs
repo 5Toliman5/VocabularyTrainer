@@ -1,3 +1,4 @@
+using System.Text.Json;
 using VocabularyTrainer.Domain.Entities;
 using VocabularyTrainer.Domain.Models;
 using VocabularyTrainer.Domain.Repositories;
@@ -32,8 +33,55 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			AlgorithmCost.Free,
 			[ReviewGrade.Again, ReviewGrade.Hard, ReviewGrade.Good, ReviewGrade.Easy]);
 
-		public Task<List<int>> GetCandidateIdsAsync(int userId, int? dictionaryId, int limit)
-			=> sm2Repository.GetDueIdsAsync(userId, dictionaryId, limit);
+		public Task<List<int>> GetCandidateIdsAsync(int userId, int dictionaryId, int limit, DateTime dayStartUtc)
+			=> sm2Repository.GetDueIdsAsync(userId, dictionaryId, limit, dayStartUtc);
+
+		public Task<(int Due, int New)> GetQueueCountsAsync(int userId, int dictionaryId, DateTime dayStartUtc)
+			=> sm2Repository.GetQueueCountsAsync(userId, dictionaryId, dayStartUtc);
+
+		public async Task<string> CaptureStateAsync(int wordId)
+		{
+			var current = await sm2Repository.GetAsync(wordId);
+
+			if (current is null) return AlgorithmStates.None;
+
+			var snapshot = new Snapshot(
+				current.Repetitions,
+				current.IntervalDays,
+				current.EaseFactor,
+				current.Lapses,
+				current.LastReviewedAt,
+				current.NextDueAt
+			);
+
+			return JsonSerializer.Serialize(snapshot);
+		}
+
+		public Task RestoreStateAsync(int wordId, string state)
+		{
+			if (state == AlgorithmStates.None) return sm2Repository.DeleteAsync(wordId);
+
+			var snapshot = JsonSerializer.Deserialize<Snapshot>(state)!;
+
+			return sm2Repository.UpsertAsync(new WordSm2Params
+			{
+				WordId = wordId,
+				Repetitions = snapshot.Repetitions,
+				IntervalDays = snapshot.IntervalDays,
+				EaseFactor = snapshot.EaseFactor,
+				Lapses = snapshot.Lapses,
+				LastReviewedAt = snapshot.LastReviewedAt,
+				NextDueAt = snapshot.NextDueAt
+			});
+		}
+
+		private sealed record Snapshot(
+			int Repetitions,
+			int IntervalDays,
+			decimal EaseFactor,
+			int Lapses,
+			DateTime? LastReviewedAt,
+			DateTime? NextDueAt);
 
 		public Task<List<int>> GetEarlyCandidateIdsAsync(int userId, int dictionaryId, int limit, int afterWordId)
 			=> sm2Repository.GetEarlyIdsAsync(userId, dictionaryId, limit, afterWordId);

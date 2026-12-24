@@ -17,7 +17,15 @@ Available algorithms:
 - **`WeightBased`** (default, free). `WordWeightBasedParams.Weight` (0–`WeightBasedAlgorithm.MaxWeight = 10`) represents how much attention a word needs: **higher weight ⇒ less known ⇒ shown more often**. Candidates are sampled from the **full pool** (not a top-N batch) using Efraimidis–Spirakis weighted reservoir sampling: each card is keyed by `key = -ln(U)/(weight+1)` and the `limit` smallest keys are picked. New cards (no `WordWeightBasedParams` row yet) are treated as `NewCardWeight = MaxWeight/2 = 5` so they surface promptly without dominating an entire session and never starve. Review grades adjust weight: `Again`/`Hard` → +1 (capped at `MaxWeight`), `Good` → -1, `Easy` → -2 (floored at 0). Supported grades: `Again`, `Good`.
 - **`Sm2`** (free) — classic SuperMemo-2 spaced-repetition algorithm. `WordSm2Params` stores `Repetitions`, `IntervalDays`, `EaseFactor` (default 2.50), `Lapses`, `LastReviewedAt`, `NextDueAt`. Candidates are words whose `NextDueAt <= UTCNOW` (or never reviewed). All EF/interval math is done in `decimal` to avoid float drift. Supported grades: `Again`, `Hard`, `Good`, `Easy`.
 
-SM-2 also supports explicit early practice. Candidate selection may include future cards when requested; a successful review before `NextDueAt` preserves the scheduled parameters, while `Again` resets the schedule normally. Both are still recorded in review history. The training status endpoint reports the earliest SM-2 date for the selected scope.
+SM-2 also supports explicit early practice. Candidate selection may include future cards when requested; a successful review before `NextDueAt` preserves the scheduled parameters, while `Again` resets the schedule normally. Both are still recorded in review history. The training status endpoint reports the earliest SM-2 date, the due and new card counts for the selected scope, and the number of reviews since `dayStart`.
+
+SM-2 introduces at most `Dictionaries.NewWordsPerDay` never-reviewed words per day. A word counts against the limit when its review since `dayStart` has `PreviousState = "none"`. Due cards come before new ones. The client sends its local midnight as `dayStart`; the default is the UTC day.
+
+A forgotten SM-2 card is scheduled for tomorrow, and the client adds it to the end of the current batch.
+
+### Undo
+
+`DELETE /api/v1/training/review/{reviewId}` undoes a review. ApplyOnceAsync stores the algorithm state from before the review in `TrainingReviews.PreviousState`. UndoAsync restores it through `IWordTrainingAlgorithm.RestoreStateAsync` and removes the history row. Only the latest review of a word can be undone; otherwise the API returns 409 `training.undo_unavailable`. Each algorithm implements CaptureStateAsync and RestoreStateAsync.
 
 An algorithm that postpones cards implements `IScheduledTrainingAlgorithm`, which adds early practice and the next due date; TrainingService relies on that interface, not on algorithm codes.
 

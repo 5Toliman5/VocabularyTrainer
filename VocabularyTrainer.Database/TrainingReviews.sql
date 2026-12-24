@@ -8,6 +8,7 @@ CREATE TABLE [dbo].[TrainingReviews]
 	[AlgorithmCode] NVARCHAR(20) NOT NULL,
 	[Grade] INT NOT NULL,
 	[ReviewedAt] DATETIME2 NOT NULL,
+	[PreviousState] NVARCHAR(400) NULL,
 	CONSTRAINT [UQ_TrainingReviews_User_Review] UNIQUE ([UserId], [ReviewId])
 );
 GO

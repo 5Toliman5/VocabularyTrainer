@@ -8,7 +8,7 @@ Schema is **DB-first**: edit the `.sql` files in `VocabularyTrainer.Database/` t
 
 ### Key tables and relationships
 
-- `TrainingReviews` (unique `UserId, ReviewId`, FK `WordId → Words ON DELETE CASCADE`, DictionaryId, AlgorithmCode, Grade, ReviewedAt). Requires migration 004.
+- `TrainingReviews` (unique `UserId, ReviewId`, FK `WordId → Words ON DELETE CASCADE`, DictionaryId, AlgorithmCode, Grade, ReviewedAt). Requires migration 004. `PreviousState` (undo) and `Dictionaries.NewWordsPerDay` (default 20) require migration 006.
 
 - `Users` (PK `ID`, `DisplayName`, `PasswordHash` NULL, `CreatedAt`, `IsBlocked`).
 - `UserIdentities` (PK `ID`, FK `UserId → Users ON DELETE CASCADE`, unique `(Provider, ProviderKey)`).

@@ -15,7 +15,12 @@ namespace VocabularyTrainer.Client.Core.Services
 
 		Task LoadWordsAsync();
 		Task StartEarlyPracticeAsync();
-		Task<DateTime?> GetNextDueAtAsync();
+		Task<TrainingStatus> GetStatusAsync();
+		bool CanUndo { get; }
+
+		// Makes the previously answered card current again and returns it through GetCurrentWord.
+		Task<Result> UndoReviewAsync();
+
 		WordDto? GetCurrentWord();
 		Task<WordDto?> GetNewWordAsync();
 

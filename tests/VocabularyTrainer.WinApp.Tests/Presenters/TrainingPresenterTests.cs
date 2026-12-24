@@ -26,6 +26,7 @@ namespace VocabularyTrainer.WinApp.Tests.PresenterTests
 			_view.SelectedTrainingDictionaryId.Returns((int?)null);
 			_trainer.ReviewCurrentWordAsync(Arg.Any<ReviewGrade>()).Returns(Result.Success());
 			_trainer.DeleteCurrentWordAsync().Returns(Result.Success());
+			_trainer.GetStatusAsync().Returns(new TrainingStatus(null));
 			_ = new TrainingPresenter(_view, _context.Shell, _trainer, _context.Decks, _context.Runner);
 		}
 
@@ -89,7 +90,7 @@ namespace VocabularyTrainer.WinApp.Tests.PresenterTests
 		{
 			var due = DateTime.UtcNow.AddDays(1);
 			_context.HasDecks(new DictionaryDto(1, "English", "en", AlgorithmCodes.Sm2, 4));
-			_trainer.GetNextDueAtAsync().Returns(due);
+			_trainer.GetStatusAsync().Returns(new TrainingStatus(due));
 
 			Enter();
 
@@ -176,6 +177,42 @@ namespace VocabularyTrainer.WinApp.Tests.PresenterTests
 			_view.DiscardRequested += Raise.Event();
 
 			await _trainer.Received().ReviewCurrentWordAsync(ReviewGrade.Easy);
+		}
+
+		[Fact]
+		public async Task Undo_TakesTheCardBack()
+		{
+			_trainer.CanUndo.Returns(true);
+			_trainer.UndoReviewAsync().Returns(Result.Success());
+			_trainer.GetCurrentWord().Returns(Word);
+			Reveal();
+			Grade(ReviewGrade.Good);
+
+			_view.UndoRequested += Raise.Event();
+
+			await _trainer.Received().UndoReviewAsync();
+			_view.Received().TakeBackCard(true);
+			_view.Received().DisplayNewWord("house");
+		}
+
+		[Fact]
+		public async Task Undo_WithoutHistoryDoesNothing()
+		{
+			_view.UndoRequested += Raise.Event();
+
+			await _trainer.DidNotReceive().UndoReviewAsync();
+		}
+
+		[Fact]
+		public void TheEndOfARound_SummarisesTheSession()
+		{
+			_context.HasDecks(new DictionaryDto(1, "English", "en", AlgorithmCodes.WeightBased, 1));
+			_trainer.GetCurrentWord().Returns(Word);
+			Reveal();
+
+			Grade(ReviewGrade.Again);
+
+			_view.Received().DisplayTranslation(Arg.Is<string>(text => text.StartsWith(string.Format(Constants.SessionSummary, 1, 1))));
 		}
 
 		[Fact]

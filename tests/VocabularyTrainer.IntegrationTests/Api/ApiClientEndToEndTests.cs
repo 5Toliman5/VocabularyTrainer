@@ -60,7 +60,10 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 			Assert.NotEmpty(await training.GetSupportedGradesAsync(dictionaryId));
 			var review = new ReviewWordRequest(wordId, dictionaryId, ReviewGrade.Good, Guid.NewGuid());
 			Assert.True((await training.ApplyReviewAsync(review)).Successful);
-			Assert.NotNull(await training.GetNextDueAtAsync(scopeOfWords));
+			var status = await training.GetStatusAsync(scopeOfWords);
+			Assert.Equal(1, status.ReviewedToday);
+			Assert.True((await training.UndoReviewAsync(review.ReviewId)).Successful);
+			Assert.Equal(0, (await training.GetStatusAsync(scopeOfWords)).ReviewedToday);
 			Assert.True((await words.DeleteAsync(wordId)).Successful);
 			Assert.Null(await words.GetByIdAsync(wordId));
 			Assert.True((await dictionaries.DeleteAsync(dictionaryId)).Successful || (await dictionaries.GetAllAsync()).Count == 1);

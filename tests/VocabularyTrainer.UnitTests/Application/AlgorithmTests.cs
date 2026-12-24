@@ -116,11 +116,11 @@ public class Sm2AlgorithmTests
 	public async Task Queries_DelegateToTheRepository()
 	{
 		var due = DateTime.UtcNow;
-		_repository.GetDueIdsAsync(1, 2, 3).Returns([4]);
+		_repository.GetDueIdsAsync(1, 2, 3, due.Date).Returns([4]);
 		_repository.GetEarlyIdsAsync(1, 2, 3, 5).Returns([6]);
 		_repository.GetNextDueAtAsync(1, 2).Returns(due);
 
-		Assert.Equal([4], await _algorithm.GetCandidateIdsAsync(1, 2, 3));
+		Assert.Equal([4], await _algorithm.GetCandidateIdsAsync(1, 2, 3, due.Date));
 		Assert.Equal([6], await _algorithm.GetEarlyCandidateIdsAsync(1, 2, 3, 5));
 		Assert.Equal(due, await _algorithm.GetNextDueAtAsync(1, 2));
 		Assert.Equal(4, _algorithm.Info.SupportedGrades.Count);
@@ -166,10 +166,10 @@ public class WeightBasedAlgorithmTests
 	[InlineData(1, 1)]
 	public async Task Candidates_AreDistinctAndLimited(int limit, int expected)
 	{
-		_repository.GetCandidatePoolAsync(1, null)
+		_repository.GetCandidatePoolAsync(1, 2)
 			.Returns([(1, 0), (2, 10), (3, null), (4, 2), (5, 7)]);
 
-		var ids = await _algorithm.GetCandidateIdsAsync(1, null, limit);
+		var ids = await _algorithm.GetCandidateIdsAsync(1, 2, limit, DateTime.UtcNow.Date);
 
 		Assert.Equal(expected, ids.Count);
 		Assert.Equal(expected, ids.Distinct().Count());
@@ -181,18 +181,18 @@ public class WeightBasedAlgorithmTests
 	{
 		_repository.GetCandidatePoolAsync(1, 2).Returns([]);
 
-		Assert.Empty(await _algorithm.GetCandidateIdsAsync(1, 2, 5));
+		Assert.Empty(await _algorithm.GetCandidateIdsAsync(1, 2, 5, DateTime.UtcNow.Date));
 	}
 
 	[Fact]
 	public async Task HeavierWords_ComeFirstMoreOften()
 	{
-		_repository.GetCandidatePoolAsync(1, null).Returns([(1, 0), (2, 10)]);
+		_repository.GetCandidatePoolAsync(1, 2).Returns([(1, 0), (2, 10)]);
 		var heavyFirst = 0;
 
 		for (var i = 0; i < 2000; i++)
 		{
-			var ids = await _algorithm.GetCandidateIdsAsync(1, null, 2);
+			var ids = await _algorithm.GetCandidateIdsAsync(1, 2, 2, DateTime.UtcNow.Date);
 			if (ids[0] == 2) heavyFirst++;
 		}
 

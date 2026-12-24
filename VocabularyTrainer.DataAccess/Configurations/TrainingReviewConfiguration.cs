@@ -11,6 +11,7 @@ namespace VocabularyTrainer.DataAccess.Configurations
 			builder.ToTable("TrainingReviews");
 			builder.Property(r => r.Id).HasColumnName("ID");
 			builder.Property(r => r.AlgorithmCode).HasMaxLength(20).IsRequired();
+			builder.Property(r => r.PreviousState).HasMaxLength(400).IsRequired(false);
 
 			builder.HasIndex(r => new { r.UserId, r.ReviewId })
 				.IsUnique()

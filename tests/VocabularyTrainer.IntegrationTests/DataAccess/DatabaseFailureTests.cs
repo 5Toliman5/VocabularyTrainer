@@ -69,12 +69,15 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 				() => weights.GetCandidatePoolAsync(1, null),
 				() => weights.GetAsync(1),
 				() => weights.UpsertAsync(1, 1),
-				() => sm2.GetDueIdsAsync(1, null, 1),
+				() => sm2.GetDueIdsAsync(1, 1, 1, DateTime.UtcNow.Date),
+				() => sm2.GetQueueCountsAsync(1, 1, DateTime.UtcNow.Date),
 				() => sm2.GetEarlyIdsAsync(1, 1, 1, 0),
 				() => sm2.GetNextDueAtAsync(1, 1),
 				() => sm2.GetAsync(1),
 				() => sm2.UpsertAsync(new WordSm2Params { WordId = 1 }),
-				() => reviews.ApplyOnceAsync(new ReviewWordRequest(1, 1, 1, ReviewGrade.Good), _ => Task.FromResult(true)),
+				() => reviews.ApplyOnceAsync(new ReviewWordRequest(1, 1, 1, ReviewGrade.Good), _ => Task.FromResult("state")),
+				() => reviews.UndoAsync(1, Guid.NewGuid(), (_, _, _) => Task.CompletedTask),
+				() => reviews.CountSinceAsync(1, null, DateTime.UtcNow.Date),
 			];
 
 			for (var index = 0; index < operations.Length; index++)

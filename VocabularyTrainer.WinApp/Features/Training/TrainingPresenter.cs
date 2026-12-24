@@ -35,9 +35,41 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			_view.ShowNextWordRequested += OnShowNextWordRequested;
 			_view.ShowTranslationRequested += OnShowTranslationRequested;
 			_view.DeleteWordRequested += OnDeleteWordRequested;
+			_view.UndoRequested += OnUndoRequested;
 		}
 
 		private bool _translationWasShown;
+
+		// Whether each answer of this session was "forgotten", newest on top.
+		private readonly Stack<bool> _answers = [];
+
+		private async void OnUndoRequested(object? sender, EventArgs e)
+		{
+			await _runner.RunAsync(UndoAsync);
+		}
+
+		private async Task UndoAsync()
+		{
+			if (!_wordTrainerService.CanUndo) return;
+
+			var result = await _wordTrainerService.UndoReviewAsync();
+
+			if (!result.Successful)
+			{
+				_shell.ShowError(ResultMessages.DisplayError(result));
+				_view.SetUndoAvailable(false);
+				return;
+			}
+
+			var counted = _answers.TryPop(out _);
+			ClearCard();
+			_view.TakeBackCard(counted);
+
+			var card = _wordTrainerService.GetCurrentWord()!;
+			_view.SetTrainingDeckRemaining(Math.Max(0, _wordTrainerService.GetWordsCount() - 1));
+			ShowCard(card);
+			await RefreshStatusAsync();
+		}
 
 		private async void OnTrainingPageEntered(object? sender, EventArgs e)
 		{
@@ -129,6 +161,8 @@ namespace VocabularyTrainer.WinApp.Features.Training
 
 			if (!await HandleReviewAsync(result)) return;
 
+			_answers.Push(grade == ReviewGrade.Again);
+
 			await _view.AnimateDiscardedWordAsync();
 			await ShowNextWordAsync();
 		}
@@ -211,7 +245,7 @@ namespace VocabularyTrainer.WinApp.Features.Training
 				: Constants.StartWords;
 		}
 
-		private async Task ShowNextWordAsync()
+		private void ClearCard()
 		{
 			_translationWasShown = false;
 			_view.ClearShowWordOutput();
@@ -220,8 +254,42 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			_view.SetNextTrainingDue(null);
 			_view.SetEarlyPracticeAvailable(false);
 			_view.SetGrades([]);
+		}
 
+		private void ShowCard(WordDto word)
+		{
+			_view.SetCurrentWordDictionary(word.DictionaryName);
+			var algorithmCode = word.AlgorithmCode ?? _decks.Find(word.DictionaryId)?.AlgorithmCode;
+			_view.SetTrainingAlgorithm(algorithmCode);
+			_view.DisplayNewWord(word.Value);
+
+			_view.SetShowNextButtonText(Constants.DefaultShowNextButtonText);
+			_view.SetGrades(word.SupportedGrades ?? [ReviewGrade.Again, ReviewGrade.Good]);
+			_view.SetUndoAvailable(_wordTrainerService.CanUndo);
+		}
+
+		private AlgorithmPresentation? ScheduledAlgorithmInScope()
+		{
+			var id = _view.SelectedTrainingDictionaryId;
+
+			return _decks.Decks
+				.Where(dictionary => (id is null || dictionary.Id == id) && dictionary.WordCount > 0)
+				.Select(dictionary => AlgorithmPresentation.Find(dictionary.AlgorithmCode))
+				.FirstOrDefault(algorithm => algorithm?.HasSchedule == true);
+		}
+
+		private async Task<TrainingStatus> RefreshStatusAsync()
+		{
+			var status = await _wordTrainerService.GetStatusAsync();
+			_view.SetTodayStatus(status, ScheduledAlgorithmInScope() is not null);
+			return status;
+		}
+
+		private async Task ShowNextWordAsync()
+		{
 			var currentWord = _wordTrainerService.GetCurrentWord();
+			ClearCard();
+
 			var startsNewRound = _wordTrainerService.GetWordsCount() <= (currentWord is null ? 0 : 1);
 			var word = await _wordTrainerService.GetNewWordAsync();
 			if (startsNewRound && word is not null)
@@ -234,40 +302,39 @@ namespace VocabularyTrainer.WinApp.Features.Training
 				: Math.Max(0, _wordTrainerService.GetWordsCount() - 1)
 			);
 
-			if (word is null)
+			if (word is not null)
 			{
-				var id = _view.SelectedTrainingDictionaryId;
-				var scheduled = _decks.Decks
-					.Where(dictionary => (id is null || dictionary.Id == id) && dictionary.WordCount > 0)
-					.Select(dictionary => AlgorithmPresentation.Find(dictionary.AlgorithmCode))
-					.FirstOrDefault(algorithm => algorithm?.HasSchedule == true);
-				var message = EmptyTrainingMessage();
-
-				if (scheduled is not null)
-				{
-					var next = await _wordTrainerService.GetNextDueAtAsync();
-					_view.SetNextTrainingDue(next);
-					message = scheduled.ScheduledMessage;
-					if (next.HasValue)
-					{
-						message += $"{Environment.NewLine}{Environment.NewLine}{string.Format(Constants.NextReview, next.Value.ToLocalTime())}";
-					}
-					message += $"{Environment.NewLine}{Environment.NewLine}{Constants.PracticeNowExplanation}";
-					_view.SetEarlyPracticeAvailable(true);
-				}
-
-				_view.SetTrainingQueueEmpty(true);
-				_view.DisplayTranslation(message);
+				ShowCard(word);
+				await RefreshStatusAsync();
 				return;
 			}
 
-			_view.SetCurrentWordDictionary(word.DictionaryName);
-			var algorithmCode = word.AlgorithmCode ?? _decks.Find(word.DictionaryId)?.AlgorithmCode;
-			_view.SetTrainingAlgorithm(algorithmCode);
-			_view.DisplayNewWord(word.Value);
+			var status = await RefreshStatusAsync();
+			var scheduled = ScheduledAlgorithmInScope();
+			var message = EmptyTrainingMessage();
 
-			_view.SetShowNextButtonText(Constants.DefaultShowNextButtonText);
-			_view.SetGrades(word.SupportedGrades ?? [ReviewGrade.Again, ReviewGrade.Good]);
+			if (scheduled is not null)
+			{
+				var next = status.NextDueAt;
+				_view.SetNextTrainingDue(next);
+				message = scheduled.ScheduledMessage;
+				if (next.HasValue)
+				{
+					message += $"{Environment.NewLine}{Environment.NewLine}{string.Format(Constants.NextReview, next.Value.ToLocalTime())}";
+				}
+				message += $"{Environment.NewLine}{Environment.NewLine}{Constants.PracticeNowExplanation}";
+				_view.SetEarlyPracticeAvailable(true);
+			}
+
+			if (_answers.Count > 0)
+			{
+				var summary = string.Format(Constants.SessionSummary, _answers.Count, _answers.Count(forgotten => forgotten));
+				message = $"{summary}{Environment.NewLine}{Environment.NewLine}{message}";
+			}
+
+			_view.SetTrainingQueueEmpty(true);
+			_view.DisplayTranslation(message);
+			_view.SetUndoAvailable(_wordTrainerService.CanUndo);
 		}
 	}
 }

@@ -56,4 +56,6 @@
   <data name="EmailConfirm" xml:space="preserve"><value>Enter it to confirm your email.</value></data>
   <data name="EmailExpiry" xml:space="preserve"><value>Minutes until the code expires: {0}.</value></data>
   <data name="EmailIgnore" xml:space="preserve"><value>If you did not request this code, just ignore this email.</value></data>
+  <data name="ReviewNotFound" xml:space="preserve"><value>This review was not found.</value></data>
+  <data name="UndoUnavailable" xml:space="preserve"><value>This answer can no longer be undone.</value></data>
 </root>

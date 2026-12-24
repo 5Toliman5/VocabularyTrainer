@@ -184,7 +184,7 @@ namespace VocabularyTrainer.WinApp.Features.Words
 			search.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52));
 			search.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48));
 			search.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 160));
-			search.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));
+			search.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190));
 			search.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 			MyWordsDictionaryCombo.AccessibleName = Constants.FilterByDeck;
 			MyWordsLanguageCombo.AccessibleName = Constants.FilterByLanguage;
@@ -242,7 +242,7 @@ namespace VocabularyTrainer.WinApp.Features.Words
 
 			var footer = Grid(3, 1);
 			footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-			footer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
+			footer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170));
 			footer.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 90));
 			footer.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 			MyWordsPageLabel.TextAlign = ContentAlignment.MiddleLeft;
@@ -250,7 +250,7 @@ namespace VocabularyTrainer.WinApp.Features.Words
 			Put(footer, _loadMoreWordsButton, 1, 0, new Padding(8, 8, 0, 5));
 			Put(footer, _openWordDetails, 2, 0, new Padding(8, 8, 0, 5));
 
-			var details = Stack(new RowStyle(SizeType.Absolute, 38), new RowStyle(SizeType.Percent, 100), new RowStyle(SizeType.Absolute, 50));
+			var details = Stack(new RowStyle(SizeType.Absolute, 38), new RowStyle(SizeType.Percent, 100), new RowStyle(SizeType.Absolute, 92));
 			details.BackColor = UiTheme.Surface;
 			details.Padding = new Padding(14);
 			var detailsTitle = new Label { Text = Constants.WordDetails, Font = UiTheme.Section, ForeColor = UiTheme.Ink, Dock = DockStyle.Fill };
@@ -260,10 +260,9 @@ namespace VocabularyTrainer.WinApp.Features.Words
 			detailsHeader.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 			Put(detailsHeader, detailsTitle, 0, 0);
 			Put(detailsHeader, _retryWordDetails, 1, 0);
-			var detailActions = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-			_editWordButton.Size = new Size(90, 38);
-			MyWordsDeleteButton.Size = new Size(122, 38);
-			detailActions.Controls.AddRange([_editWordButton, MyWordsDeleteButton]);
+			var detailActions = Stack(new RowStyle(SizeType.Percent, 50), new RowStyle(SizeType.Percent, 50));
+			Put(detailActions, _editWordButton, 0, 0, new Padding(0, 4, 0, 2));
+			Put(detailActions, MyWordsDeleteButton, 0, 1, new Padding(0, 2, 0, 0));
 			Put(details, detailsHeader, 0, 0);
 			Put(details, _myWordsDetails, 0, 1);
 			Put(details, detailActions, 0, 2);
@@ -688,17 +687,17 @@ namespace VocabularyTrainer.WinApp.Features.Words
 			MyWordsGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
 
 			MyWordsGrid.Columns.AddRange(
-				new DataGridViewTextBoxColumn { Name = "Value", DataPropertyName = "Value", HeaderText = Constants.WordColumn, FillWeight = 25, SortMode = DataGridViewColumnSortMode.Programmatic },
-				new DataGridViewTextBoxColumn { Name = "Translation", DataPropertyName = "PrimaryTranslation", HeaderText = Constants.TranslationHeading, FillWeight = 28, SortMode = DataGridViewColumnSortMode.Programmatic },
-				new DataGridViewTextBoxColumn { Name = "DictionaryName", DataPropertyName = "DictionaryName", HeaderText = Constants.DeckLabel, FillWeight = 19, SortMode = DataGridViewColumnSortMode.Programmatic },
-				new DataGridViewTextBoxColumn { Name = "LanguageCode", DataPropertyName = "LanguageCode", HeaderText = Constants.LanguageLabel, FillWeight = 14, MinimumWidth = 82, SortMode = DataGridViewColumnSortMode.Programmatic },
+				new DataGridViewTextBoxColumn { Name = "Value", DataPropertyName = "Value", HeaderText = Constants.WordColumn, FillWeight = 29, SortMode = DataGridViewColumnSortMode.Programmatic },
+				new DataGridViewTextBoxColumn { Name = "Translation", DataPropertyName = "PrimaryTranslation", HeaderText = Constants.TranslationHeading, FillWeight = 35, SortMode = DataGridViewColumnSortMode.Programmatic },
+				new DataGridViewTextBoxColumn { Name = "DictionaryName", DataPropertyName = "DictionaryName", HeaderText = Constants.DeckLabel, FillWeight = 16, SortMode = DataGridViewColumnSortMode.Programmatic },
+				new DataGridViewTextBoxColumn { Name = "LanguageCode", DataPropertyName = "LanguageCode", HeaderText = Constants.LanguageLabel, FillWeight = 8, MinimumWidth = 82, SortMode = DataGridViewColumnSortMode.Programmatic },
 				new DataGridViewTextBoxColumn
 				{
 					Name = "DateAdded",
 					DataPropertyName = "DateAdded",
 					HeaderText = Constants.AddedColumn,
 					FillWeight = 14,
-					MinimumWidth = 78,
+					MinimumWidth = 96,
 					SortMode = DataGridViewColumnSortMode.Programmatic,
 					DefaultCellStyle = { Format = "dd/MM/yy" }
 				}
@@ -740,7 +739,7 @@ namespace VocabularyTrainer.WinApp.Features.Words
 		{
 			MyWordsGrid.BackgroundColor = UiTheme.Canvas;
 			MyWordsGrid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-			MyWordsGrid.DefaultCellStyle.Padding = new Padding(12, 4, 12, 4);
+			MyWordsGrid.DefaultCellStyle.Padding = new Padding(6, 4, 6, 4);
 			MyWordsGrid.DefaultCellStyle.Font = UiTheme.Body;
 			MyWordsGrid.DefaultCellStyle.SelectionBackColor = UiTheme.Selected;
 			MyWordsGrid.AlternatingRowsDefaultCellStyle.BackColor = UiTheme.Surface;

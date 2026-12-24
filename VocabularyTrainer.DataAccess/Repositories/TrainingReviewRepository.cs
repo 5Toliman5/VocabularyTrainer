@@ -11,7 +11,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 	{
 		private const string ReviewConflict = "ReviewId has already been used for a different review.";
 
-		public async Task ApplyOnceAsync(ReviewWordRequest request, Func<string, Task<bool>> tryApplyAlgorithm)
+		public async Task ApplyOnceAsync(ReviewWordRequest request, Func<string, Task<string>> tryApplyAlgorithm)
 		{
 			try
 			{
@@ -37,7 +37,9 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					ReviewedAt = DateTime.UtcNow
 				};
 
-				if (!await tryApplyAlgorithm(algorithmCode)) return;
+				review.PreviousState = await tryApplyAlgorithm(algorithmCode);
+
+				if (review.PreviousState is null) return;
 
 				db.TrainingReviews.Add(review);
 				await db.SaveChangesAsync();
@@ -52,6 +54,66 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			{
 				throw new DatabaseException("Failed to record training review.", ex);
 			}
+		}
+
+		public async Task<UndoOutcome> UndoAsync(int userId, Guid reviewId, Func<string, int, string, Task> restore)
+		{
+			try
+			{
+				await using var transaction = await db.Database.BeginTransactionAsync();
+
+				var review = await FindAsync(userId, reviewId);
+
+				if (review is null) return UndoOutcome.NotFound;
+
+				var request = new ReviewWordRequest(review.WordId, userId, review.DictionaryId, review.Grade, reviewId);
+
+				if (await dialect.LockWordForReviewAsync(db, request) is null) return UndoOutcome.NotFound;
+
+				// Read again under the lock: a concurrent undo or review may have changed the history.
+				review = await FindAsync(userId, reviewId);
+
+				if (review is null) return UndoOutcome.NotFound;
+
+				var hasLater = await db.TrainingReviews.AnyAsync(r => r.WordId == review.WordId && r.Id > review.Id);
+
+				if (hasLater || review.PreviousState is null) return UndoOutcome.Unavailable;
+
+				await restore(review.AlgorithmCode, review.WordId, review.PreviousState);
+				await db.TrainingReviews.Where(r => r.Id == review.Id).ExecuteDeleteAsync();
+				await transaction.CommitAsync();
+
+				return UndoOutcome.Undone;
+			}
+			catch (Exception ex) when (ex is DbException or DbUpdateException)
+			{
+				throw new DatabaseException("Failed to undo training review.", ex);
+			}
+		}
+
+		public async Task<int> CountSinceAsync(int userId, int? dictionaryId, DateTime sinceUtc)
+		{
+			try
+			{
+				var reviews = db.TrainingReviews.Where(r => r.UserId == userId && r.ReviewedAt >= sinceUtc);
+
+				if (dictionaryId.HasValue)
+				{
+					reviews = reviews.Where(r => r.DictionaryId == dictionaryId.Value);
+				}
+
+				return await reviews.CountAsync();
+			}
+			catch (DbException ex)
+			{
+				throw new DatabaseException("Failed to count training reviews.", ex);
+			}
+		}
+
+		private Task<TrainingReview> FindAsync(int userId, Guid reviewId)
+		{
+			return db.TrainingReviews.AsNoTracking()
+				.SingleOrDefaultAsync(r => r.UserId == userId && r.ReviewId == reviewId);
 		}
 
 		private async Task<bool> IsReplayAsync(ReviewWordRequest request)

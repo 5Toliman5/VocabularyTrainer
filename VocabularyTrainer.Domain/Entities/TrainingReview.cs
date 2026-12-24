@@ -14,5 +14,8 @@ namespace VocabularyTrainer.Domain.Entities
 		public string AlgorithmCode { get; set; }
 		public ReviewGrade Grade { get; set; }
 		public DateTime ReviewedAt { get; set; }
+
+		// The algorithm's parameters before this review; null when it cannot be undone.
+		public string PreviousState { get; set; }
 	}
 }

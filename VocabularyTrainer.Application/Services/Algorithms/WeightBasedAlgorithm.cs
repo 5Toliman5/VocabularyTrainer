@@ -1,3 +1,4 @@
+using System.Globalization;
 using VocabularyTrainer.Domain.Models;
 using VocabularyTrainer.Domain.Repositories;
 using VocabularyTrainer.Domain.Services;
@@ -21,7 +22,7 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			AlgorithmCost.Free,
 			[ReviewGrade.Again, ReviewGrade.Good]);
 
-		public async Task<List<int>> GetCandidateIdsAsync(int userId, int? dictionaryId, int limit)
+		public async Task<List<int>> GetCandidateIdsAsync(int userId, int dictionaryId, int limit, DateTime dayStartUtc)
 		{
 			var pool = await weightRepository.GetCandidatePoolAsync(userId, dictionaryId);
 
@@ -62,6 +63,20 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			};
 
 			await weightRepository.UpsertAsync(card.Id, updated);
+		}
+
+		public async Task<string> CaptureStateAsync(int wordId)
+		{
+			var current = await weightRepository.GetAsync(wordId);
+
+			return current?.Weight.ToString(CultureInfo.InvariantCulture) ?? AlgorithmStates.None;
+		}
+
+		public Task RestoreStateAsync(int wordId, string state)
+		{
+			if (state == AlgorithmStates.None) return weightRepository.DeleteAsync(wordId);
+
+			return weightRepository.UpsertAsync(wordId, int.Parse(state, CultureInfo.InvariantCulture));
 		}
 
 		// NextDouble() can be 0; -log(0) is undefined.

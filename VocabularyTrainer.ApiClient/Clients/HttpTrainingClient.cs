@@ -1,4 +1,5 @@
 using Common.Wrappers;
+using System.Globalization;
 using System.Net.Http.Json;
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.Client.Core.Services;
@@ -12,17 +13,33 @@ namespace VocabularyTrainer.ApiClient.Clients
 	{
 		public async Task<List<WordDto>> GetCandidatesAsync(DictionaryScope scope, int limit, bool includeEarly = false, int afterWordId = 0)
 		{
-			var url = $"api/v1/training/candidates?scope={scope}&limit={limit}&includeEarly={includeEarly.ToString().ToLowerInvariant()}&afterWordId={afterWordId}";
+			var url = $"api/v1/training/candidates?scope={scope}&limit={limit}&includeEarly={includeEarly.ToString().ToLowerInvariant()}&afterWordId={afterWordId}&dayStart={DayStart()}";
 			var response = await httpClient.GetFromJsonAsync<List<CWordResponse>>(url) ?? [];
 			return response.Select(ClientMapping.ToWord).ToList();
 		}
 
-		public async Task<DateTime?> GetNextDueAtAsync(DictionaryScope scope)
+		public async Task<TrainingStatus> GetStatusAsync(DictionaryScope scope)
 		{
 			var status = await httpClient.GetFromJsonAsync<VocabularyTrainer.Api.Contract.Words.TrainingStatusResponse>(
-				$"api/v1/training/status?scope={scope}"
+				$"api/v1/training/status?scope={scope}&dayStart={DayStart()}"
 			);
-			return status?.NextDueAt;
+
+			return status is null
+				? new TrainingStatus(null)
+				: new TrainingStatus(status.NextDueAt, status.DueCount, status.NewCount, status.ReviewedToday);
+		}
+
+		public async Task<Result> UndoReviewAsync(Guid reviewId)
+		{
+			using var response = await httpClient.DeleteAsync($"api/v1/training/review/{reviewId}");
+
+			return await ApiFailures.ToFailureAsync(response) ?? Result.Success();
+		}
+
+		// Local midnight, in UTC: daily limits and counters follow the user's clock.
+		private static string DayStart()
+		{
+			return DateTime.Today.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
 		}
 
 		public async Task<Result> ApplyReviewAsync(ReviewWordRequest request)

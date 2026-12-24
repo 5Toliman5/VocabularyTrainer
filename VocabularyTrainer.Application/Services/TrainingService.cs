@@ -16,7 +16,7 @@ namespace VocabularyTrainer.Application.Services
 		ITrainingReviewRepository reviews)
 		: IApiTrainingService
 	{
-		public async Task<Result<List<WordDto>>> GetCandidatesAsync(int userId, DictionaryScope scope, int limit, bool includeEarly = false, int afterWordId = 0)
+		public async Task<Result<List<WordDto>>> GetCandidatesAsync(int userId, DictionaryScope scope, int limit, bool includeEarly = false, int afterWordId = 0, DateTime? dayStartUtc = null)
 		{
 			if (limit is < 1 or > ValidationLimits.MaxCandidateLimit)
 			{
@@ -53,7 +53,7 @@ namespace VocabularyTrainer.Application.Services
 				algorithms.Add(id, resolved.Value);
 			}
 
-			var ids = await SelectIdsAsync(userId, algorithms, limit, includeEarly, afterWordId);
+			var ids = await SelectIdsAsync(userId, algorithms, limit, includeEarly, afterWordId, ResolveDayStart(dayStartUtc));
 			var loaded = await words.GetByIdsAsync(userId, ids);
 			var byId = loaded.ToDictionary(word => word.Id);
 
@@ -79,7 +79,8 @@ namespace VocabularyTrainer.Application.Services
 			Dictionary<int, IWordTrainingAlgorithm> algorithms,
 			int limit,
 			bool includeEarly,
-			int afterWordId)
+			int afterWordId,
+			DateTime dayStartUtc)
 		{
 			if (includeEarly)
 			{
@@ -100,7 +101,7 @@ namespace VocabularyTrainer.Application.Services
 			// Algorithms share a scoped DbContext and must run sequentially.
 			foreach (var (dictionaryId, algorithm) in algorithms)
 			{
-				var ids = await algorithm.GetCandidateIdsAsync(userId, dictionaryId, limit);
+				var ids = await algorithm.GetCandidateIdsAsync(userId, dictionaryId, limit, dayStartUtc);
 
 				if (ids.Count == 0) continue;
 
@@ -121,15 +122,18 @@ namespace VocabularyTrainer.Application.Services
 			return selected;
 		}
 
-		public async Task<Result<DateTime?>> GetNextDueAtAsync(int userId, DictionaryScope scope)
+		public async Task<Result<TrainingStatus>> GetStatusAsync(int userId, DictionaryScope scope, DateTime? dayStartUtc = null)
 		{
 			var available = await dictionaries.GetAllAsync(userId);
 			if (!scope.IsAll && !available.Any(dictionary => dictionary.Id == scope.DictionaryId))
 			{
-				return Result<DateTime?>.Failure(Messages.DictionaryNotFound, ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
+				return Result<TrainingStatus>.Failure(Messages.DictionaryNotFound, ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
 			}
 
+			var dayStart = ResolveDayStart(dayStartUtc);
 			DateTime? next = null;
+			var dueCount = 0;
+			var newCount = 0;
 			var scoped = available.Where(dictionary => scope.IsAll || dictionary.Id == scope.DictionaryId);
 
 			foreach (var dictionary in scoped)
@@ -139,9 +143,37 @@ namespace VocabularyTrainer.Application.Services
 
 				var due = await scheduled.GetNextDueAtAsync(userId, dictionary.Id);
 				if (due.HasValue && (!next.HasValue || due < next)) next = due;
+
+				var counts = await scheduled.GetQueueCountsAsync(userId, dictionary.Id, dayStart);
+				dueCount += counts.Due;
+				newCount += counts.New;
 			}
 
-			return Result<DateTime?>.Success(next);
+			var reviewed = await reviews.CountSinceAsync(userId, scope.DictionaryId, dayStart);
+
+			return Result<TrainingStatus>.Success(new TrainingStatus(next, dueCount, newCount, reviewed));
+		}
+
+		public async Task<Result> UndoReviewAsync(int userId, Guid reviewId)
+		{
+			var outcome = await reviews.UndoAsync(userId, reviewId, RestoreAsync);
+
+			return outcome switch
+			{
+				UndoOutcome.Undone => Result.Success(),
+				UndoOutcome.NotFound => Result.Failure(Messages.ReviewNotFound, ResultErrorKind.NotFound, ErrorCodes.Training.ReviewNotFound),
+				_ => Result.Failure(Messages.UndoUnavailable, ResultErrorKind.Conflict, ErrorCodes.Training.UndoUnavailable)
+			};
+
+			Task RestoreAsync(string algorithmCode, int wordId, string state)
+			{
+				return registry.GetByCode(algorithmCode).RestoreStateAsync(wordId, state);
+			}
+		}
+
+		private static DateTime ResolveDayStart(DateTime? dayStartUtc)
+		{
+			return dayStartUtc?.ToUniversalTime() ?? DateTime.UtcNow.Date;
 		}
 
 		public async Task<Result> ApplyReviewAsync(ReviewWordRequest request)
@@ -168,7 +200,7 @@ namespace VocabularyTrainer.Application.Services
 				return Result.Failure(Messages.ReviewConflict, ResultErrorKind.Conflict, ErrorCodes.Training.ReviewConflict);
 			}
 
-			async Task<bool> TryApplyAlgorithmAsync(string algorithmCode)
+			async Task<string> TryApplyAlgorithmAsync(string algorithmCode)
 			{
 				if (!registry.IsKnown(algorithmCode))
 				{
@@ -178,7 +210,7 @@ namespace VocabularyTrainer.Application.Services
 						ErrorCodes.Training.UnknownAlgorithm
 					);
 
-					return false;
+					return null;
 				}
 
 				var algorithm = registry.GetByCode(algorithmCode);
@@ -191,7 +223,7 @@ namespace VocabularyTrainer.Application.Services
 						ErrorCodes.Training.InvalidGrade
 					);
 
-					return false;
+					return null;
 				}
 
 				var card = new WordDto
@@ -201,9 +233,10 @@ namespace VocabularyTrainer.Application.Services
 					DictionaryId = request.DictionaryId
 				};
 
+				var previous = await algorithm.CaptureStateAsync(request.WordId);
 				await algorithm.ApplyReviewAsync(card, request.Grade);
 
-				return true;
+				return previous;
 			}
 		}
 

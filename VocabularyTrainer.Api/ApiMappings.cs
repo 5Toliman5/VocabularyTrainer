@@ -49,7 +49,8 @@ namespace VocabularyTrainer.Api
 				dictionary.LanguageCode,
 				dictionary.AlgorithmCode,
 				dictionary.WordCount,
-				dictionary.ColorRgb
+				dictionary.ColorRgb,
+				dictionary.NewWordsPerDay
 			);
 		}
 

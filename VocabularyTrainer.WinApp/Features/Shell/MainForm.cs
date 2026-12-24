@@ -44,6 +44,13 @@ namespace VocabularyTrainer.WinApp.Features.Shell
 			ResumeLayout(true);
 		}
 
+		protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+		{
+			if (_training.IsActive && _training.HandleShortcut(keyData)) return true;
+
+			return base.ProcessCmdKey(ref msg, keyData);
+		}
+
 		public ITrainingView TrainingView => _training;
 		public IDecksView DecksView => _decks;
 		public IAddCardView AddCardView => _decks;
@@ -111,7 +118,7 @@ namespace VocabularyTrainer.WinApp.Features.Shell
 			_account.BuildLayout();
 
 			var shell = PageControl.Grid(2, 1);
-			shell.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 210));
+			shell.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 260));
 			shell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 			shell.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 			PageControl.Put(shell, BuildNavigation(), 0, 0);

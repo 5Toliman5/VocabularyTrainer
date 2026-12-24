@@ -7,6 +7,7 @@ namespace VocabularyTrainer.Domain.Models
 		string Name,
 		string? LanguageCode,
 		string AlgorithmCode,
-		int? ColorRgb = null
+		int? ColorRgb = null,
+		int? NewWordsPerDay = null
 	);
 }

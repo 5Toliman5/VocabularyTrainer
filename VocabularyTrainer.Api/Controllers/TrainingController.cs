@@ -21,9 +21,10 @@ namespace VocabularyTrainer.Api.Controllers
 			[FromQuery] DictionaryScope scope,
 			[FromQuery, Range(1, ValidationLimits.MaxCandidateLimit)] int limit = WordConstants.DefaultCandidateBatchSize,
 			[FromQuery] bool includeEarly = false,
-			[FromQuery, Range(0, int.MaxValue)] int afterWordId = 0)
+			[FromQuery, Range(0, int.MaxValue)] int afterWordId = 0,
+			[FromQuery] DateTimeOffset? dayStart = null)
 		{
-			var result = await service.GetCandidatesAsync(CurrentUserId, scope, limit, includeEarly, afterWordId);
+			var result = await service.GetCandidatesAsync(CurrentUserId, scope, limit, includeEarly, afterWordId, dayStart?.UtcDateTime);
 
 			if (!result.Successful) return ResolveFailure(result);
 
@@ -32,15 +33,34 @@ namespace VocabularyTrainer.Api.Controllers
 
 		[HttpGet("status")]
 		[ProducesResponseType(200, Type = typeof(VocabularyTrainer.Api.Contract.Words.TrainingStatusResponse))]
-		public async Task<IActionResult> GetStatus([FromQuery] DictionaryScope scope)
+		public async Task<IActionResult> GetStatus([FromQuery] DictionaryScope scope, [FromQuery] DateTimeOffset? dayStart = null)
 		{
-			var result = await service.GetNextDueAtAsync(CurrentUserId, scope);
+			var result = await service.GetStatusAsync(CurrentUserId, scope, dayStart?.UtcDateTime);
 			if (!result.Successful) return ResolveFailure(result);
 
-			var next = result.Value.HasValue
-				? DateTime.SpecifyKind(result.Value.Value, DateTimeKind.Utc)
+			var status = result.Value;
+			var next = status.NextDueAt.HasValue
+				? DateTime.SpecifyKind(status.NextDueAt.Value, DateTimeKind.Utc)
 				: (DateTime?)null;
-			return Ok(new VocabularyTrainer.Api.Contract.Words.TrainingStatusResponse(next));
+			var response = new VocabularyTrainer.Api.Contract.Words.TrainingStatusResponse(
+				next,
+				status.DueCount,
+				status.NewCount,
+				status.ReviewedToday
+			);
+
+			return Ok(response);
+		}
+
+		[HttpDelete("review/{reviewId:guid}")]
+		[ProducesResponseType(204)]
+		public async Task<IActionResult> Undo(Guid reviewId)
+		{
+			var result = await service.UndoReviewAsync(CurrentUserId, reviewId);
+
+			if (!result.Successful) return ResolveFailure(result);
+
+			return NoContent();
 		}
 
 		[HttpPost("review/{wordId:int}")]

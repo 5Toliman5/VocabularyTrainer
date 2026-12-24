@@ -43,6 +43,8 @@ namespace VocabularyTrainer.Application.Resources
 		public static string AlgorithmUnavailable => Get();
 		public static string UnsupportedGrade => Get();
 		public static string ReviewConflict => Get();
+		public static string ReviewNotFound => Get();
+		public static string UndoUnavailable => Get();
 		public static string WordExists => Get();
 		public static string WordNotFound => Get();
 		public static string WordStale => Get();

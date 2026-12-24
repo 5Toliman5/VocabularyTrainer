@@ -22,6 +22,7 @@ namespace VocabularyTrainer.Client.Core.Services
 			session.Scope = scope;
 			session.EarlyBatch = false;
 			session.Words.Clear();
+			session.Answered.Clear();
 			session.CurrentWord = null;
 			return true;
 		}
@@ -29,6 +30,7 @@ namespace VocabularyTrainer.Client.Core.Services
 		public void ResetWords()
 		{
 			_session.Words.Clear();
+			_session.Answered.Clear();
 			_session.CurrentWord = null;
 			_session.EarlyBatch = false;
 		}
@@ -71,7 +73,41 @@ namespace VocabularyTrainer.Client.Core.Services
 			_session.EarlyBatch = true;
 		}
 
-		public Task<DateTime?> GetNextDueAtAsync() => trainingClient.GetNextDueAtAsync(_session.Scope);
+		public Task<TrainingStatus> GetStatusAsync() => trainingClient.GetStatusAsync(_session.Scope);
+
+		public bool CanUndo => _session.Answered.Count > 0;
+
+		public async Task<Result> UndoReviewAsync()
+		{
+			var session = _session;
+
+			if (!session.Answered.TryPeek(out var answered)) return Result.Success();
+
+			var result = await trainingClient.UndoReviewAsync(answered.ReviewId);
+
+			if (!result.Successful)
+			{
+				// Nothing further back can be undone either.
+				session.Answered.Clear();
+				return result;
+			}
+
+			session.Answered.Pop();
+
+			if (answered.Requeued)
+			{
+				var copy = session.Words.LastIndexOf(answered.Card);
+				if (copy >= 0) session.Words.RemoveAt(copy);
+			}
+
+			session.Words.Remove(answered.Card);
+
+			session.Words.Insert(0, answered.Card);
+			session.CurrentWord = answered.Card;
+			session.ReviewId = Guid.NewGuid();
+
+			return result;
+		}
 
 		public async Task<WordDto?> GetNewWordAsync()
 		{
@@ -135,7 +171,18 @@ namespace VocabularyTrainer.Client.Core.Services
 
 			var request = new ReviewWordRequest(card.Id, card.DictionaryId, grade, session.ReviewId);
 
-			return await trainingClient.ApplyReviewAsync(request);
+			var result = await trainingClient.ApplyReviewAsync(request);
+
+			if (!result.Successful) return result;
+
+			// A forgotten SM-2 card is due tomorrow, but should be seen again in this batch.
+			var requeue = card.AlgorithmCode == AlgorithmCodes.Sm2 && grade == ReviewGrade.Again;
+
+			if (requeue) session.Words.Add(card);
+
+			session.Answered.Push(new AnsweredCard(card, session.ReviewId, requeue));
+
+			return result;
 		}
 
 		public async Task<Result> DeleteCurrentWordAsync()
