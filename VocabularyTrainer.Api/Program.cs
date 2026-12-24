@@ -84,6 +84,9 @@ await using (var scope = app.Services.CreateAsyncScope())
 	await scope.ServiceProvider.GetRequiredService<AlgorithmsSeeder>().SeedAsync();
 }
 
+// Outermost, so that error responses of the middleware below are localized too.
+app.UseRequestLocalization(RequestLanguage.Options());
+
 app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
 
 app.UseStatusCodePages();

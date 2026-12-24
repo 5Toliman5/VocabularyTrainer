@@ -22,15 +22,15 @@ namespace VocabularyTrainer.WinApp.Features.Words
 		private readonly ComboBox MyWordsDictionaryCombo = new() { Name = nameof(MyWordsDictionaryCombo), DropDownStyle = ComboBoxStyle.DropDownList };
 		private readonly ComboBox MyWordsLanguageCombo = new() { Name = nameof(MyWordsLanguageCombo), DropDownStyle = ComboBoxStyle.DropDownList };
 		private readonly TextBox MyWordsSearchBox = new() { Name = nameof(MyWordsSearchBox), PlaceholderText = Constants.SearchWords };
-		private readonly Button MyWordsApplyButton = new DarkButton { Name = nameof(MyWordsApplyButton), Text = "Search" };
-		private readonly Label MyWordsFromLabel = new() { Name = nameof(MyWordsFromLabel), Text = "From" };
+		private readonly Button MyWordsApplyButton = new DarkButton { Name = nameof(MyWordsApplyButton), Text = Constants.Search };
+		private readonly Label MyWordsFromLabel = new() { Name = nameof(MyWordsFromLabel), Text = Constants.From };
 		private readonly DateTimePicker MyWordsDateFromPicker = new DarkDateTimePicker { Name = nameof(MyWordsDateFromPicker), ShowCheckBox = true, Checked = false };
-		private readonly Label MyWordsToLabel = new() { Name = nameof(MyWordsToLabel), Text = "To" };
+		private readonly Label MyWordsToLabel = new() { Name = nameof(MyWordsToLabel), Text = Constants.To };
 		private readonly DateTimePicker MyWordsDateToPicker = new DarkDateTimePicker { Name = nameof(MyWordsDateToPicker), ShowCheckBox = true, Checked = false };
 		private readonly DataGridView MyWordsGrid = new() { Name = nameof(MyWordsGrid), AllowUserToOrderColumns = true, AllowUserToResizeRows = false };
-		private readonly Label MyWordsPageLabel = new() { Name = nameof(MyWordsPageLabel), Text = "Page 1 of 1", AutoEllipsis = true, TextAlign = ContentAlignment.MiddleCenter };
-		private readonly Button MyWordsDeleteButton = new DarkButton { Name = nameof(MyWordsDeleteButton), Text = "Delete selected", Enabled = false };
-		private readonly Button MyWordsResetButton = new DarkButton { Name = nameof(MyWordsResetButton), Text = "Reset" };
+		private readonly Label MyWordsPageLabel = new() { Name = nameof(MyWordsPageLabel), AutoEllipsis = true, TextAlign = ContentAlignment.MiddleCenter };
+		private readonly Button MyWordsDeleteButton = new DarkButton { Name = nameof(MyWordsDeleteButton), Text = Constants.DeleteSelected, Enabled = false };
+		private readonly Button MyWordsResetButton = new DarkButton { Name = nameof(MyWordsResetButton), Text = Constants.Reset };
 
 		public MyWordsPage(WordDeletionPreference wordDeletionPreference)
 		{
@@ -40,20 +40,20 @@ namespace VocabularyTrainer.WinApp.Features.Words
 			MyWordsDeleteButton.Click += MyWordsDeleteButton_Click;
 			InitializeMyWordsGrid();
 
-			_toolTip.SetToolTip(MyWordsDictionaryCombo, "Show words from this deck only.");
-			_toolTip.SetToolTip(MyWordsLanguageCombo, "Show words in this language only.");
-			_toolTip.SetToolTip(MyWordsSearchBox, "Search in words and translations. Press Enter to apply filters.");
-			_toolTip.SetToolTip(MyWordsDateFromPicker, "Show words added on or after this date.");
-			_toolTip.SetToolTip(MyWordsDateToPicker, "Show words added on or before this date.");
-			_toolTip.SetToolTip(_myWordsQuickDates, "Choose a date range, then select Search to apply it.");
-			_toolTip.SetToolTip(MyWordsApplyButton, "Apply the filters above.");
-			_toolTip.SetToolTip(MyWordsResetButton, "Clear all filters and sorting.");
-			_toolTip.SetToolTip(MyWordsGrid, "Scroll to load more. Double-click a word to edit it; click a column header to sort.");
-			_toolTip.SetToolTip(_loadMoreWordsButton, "Load more words without changing the current selection.");
-			_toolTip.SetToolTip(MyWordsDeleteButton, "Delete the selected word for good.");
+			_toolTip.SetToolTip(MyWordsDictionaryCombo, Constants.FilterDeckHint);
+			_toolTip.SetToolTip(MyWordsLanguageCombo, Constants.FilterLanguageHint);
+			_toolTip.SetToolTip(MyWordsSearchBox, Constants.SearchBoxHint);
+			_toolTip.SetToolTip(MyWordsDateFromPicker, Constants.DateFromHint);
+			_toolTip.SetToolTip(MyWordsDateToPicker, Constants.DateToHint);
+			_toolTip.SetToolTip(_myWordsQuickDates, Constants.QuickDatesHint);
+			_toolTip.SetToolTip(MyWordsApplyButton, Constants.ApplyFiltersHint);
+			_toolTip.SetToolTip(MyWordsResetButton, Constants.ResetHint);
+			_toolTip.SetToolTip(MyWordsGrid, Constants.GridHint);
+			_toolTip.SetToolTip(_loadMoreWordsButton, Constants.LoadMoreHint);
+			_toolTip.SetToolTip(MyWordsDeleteButton, Constants.DeleteSelectedHint);
 		}
 
-		// The "Add words" shortcut.
+		// The Constants.AddWords shortcut.
 		public event EventHandler? AddWordsRequested;
 
 		public override IReadOnlyList<Button> PrimaryButtons => [MyWordsApplyButton];
@@ -111,27 +111,27 @@ namespace VocabularyTrainer.WinApp.Features.Words
 
 		private Button _editWordButton;
 
-		private readonly ComboBox _myWordsPageSize = new() { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Words per page" };
+		private readonly ComboBox _myWordsPageSize = new() { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = Constants.WordsPerPage };
 
-		private readonly ComboBox _myWordsQuickDates = new() { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Quick added date filter" };
+		private readonly ComboBox _myWordsQuickDates = new() { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = Constants.QuickDateFilter };
 
-		private readonly Button _loadMoreWordsButton = new DarkButton { Text = "Load more", AccessibleName = "Load more words", Visible = false };
+		private readonly Button _loadMoreWordsButton = new DarkButton { Text = Constants.LoadMore, AccessibleName = Constants.LoadMoreWords, Visible = false };
 
 		private bool _settingQuickDates;
 
-		private readonly RichTextBox _myWordsDetails = new() { ReadOnly = true, BorderStyle = BorderStyle.None, DetectUrls = false, AccessibleName = "Selected word details" };
+		private readonly RichTextBox _myWordsDetails = new() { ReadOnly = true, BorderStyle = BorderStyle.None, DetectUrls = false, AccessibleName = Constants.SelectedWordDetails };
 
 		private readonly FlowLayoutPanel _myWordsActiveFilters = new() { Dock = DockStyle.Fill, AutoScroll = true, WrapContents = false };
 
-		private readonly Label _myWordsStatus = new() { Dock = DockStyle.Fill, AutoEllipsis = true, ForeColor = UiTheme.Muted, TextAlign = ContentAlignment.MiddleLeft, AccessibleName = "Words status" };
+		private readonly Label _myWordsStatus = new() { Dock = DockStyle.Fill, AutoEllipsis = true, ForeColor = UiTheme.Muted, TextAlign = ContentAlignment.MiddleLeft, AccessibleName = Constants.WordsStatus };
 
-		private readonly Label _myWordsFilterHint = new() { Dock = DockStyle.Fill, AutoEllipsis = true, ForeColor = UiTheme.Muted, TextAlign = ContentAlignment.MiddleLeft, AccessibleName = "Filter status" };
+		private readonly Label _myWordsFilterHint = new() { Dock = DockStyle.Fill, AutoEllipsis = true, ForeColor = UiTheme.Muted, TextAlign = ContentAlignment.MiddleLeft, AccessibleName = Constants.FilterStatus };
 
-		private readonly Button _retryMyWords = new DarkButton { Text = "Retry", Visible = false, AccessibleName = "Retry loading words" };
+		private readonly Button _retryMyWords = new DarkButton { Text = Constants.Retry, Visible = false, AccessibleName = Constants.RetryLoadingWords };
 
-		private readonly Button _retryWordDetails = new DarkButton { Text = "Retry details", Visible = false };
+		private readonly Button _retryWordDetails = new DarkButton { Text = Constants.RetryDetails, Visible = false };
 
-		private readonly Button _openWordDetails = new DarkButton { Text = "Details", Visible = false, Enabled = false, AccessibleName = "Show selected word details" };
+		private readonly Button _openWordDetails = new DarkButton { Text = Constants.Details, Visible = false, Enabled = false, AccessibleName = Constants.ShowWordDetails };
 
 		private Control _myWordsDetailsPanel;
 
@@ -143,7 +143,7 @@ namespace VocabularyTrainer.WinApp.Features.Words
 
 		private bool _myWordsResultsStale;
 
-		private readonly Label _myWordsDateError = new() { Dock = DockStyle.Fill, ForeColor = UiTheme.Danger, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, AccessibleName = "Date filter error" };
+		private readonly Label _myWordsDateError = new() { Dock = DockStyle.Fill, ForeColor = UiTheme.Danger, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, AccessibleName = Constants.DateFilterError };
 
 		private Action<bool> _setMyWordsDatesExpanded;
 
@@ -163,8 +163,8 @@ namespace VocabularyTrainer.WinApp.Features.Words
 			originalTitle.Dispose();
 			page.RowStyles[0].Height = 75;
 			var heading = Stack(new RowStyle(SizeType.Absolute, 37), new RowStyle(SizeType.Percent, 100));
-			var title = new Label { Text = "My words", Font = UiTheme.Heading, ForeColor = UiTheme.Ink, TextAlign = ContentAlignment.MiddleLeft };
-			var subtitle = new Label { Text = "Your vocabulary, ready to explore", Font = UiTheme.Small, ForeColor = UiTheme.Muted, TextAlign = ContentAlignment.MiddleLeft };
+			var title = new Label { Text = Constants.MyWordsTitle, Font = UiTheme.Heading, ForeColor = UiTheme.Ink, TextAlign = ContentAlignment.MiddleLeft };
+			var subtitle = new Label { Text = Constants.MyWordsSubtitle, Font = UiTheme.Small, ForeColor = UiTheme.Muted, TextAlign = ContentAlignment.MiddleLeft };
 			Put(heading, title, 0, 0);
 			Put(heading, subtitle, 0, 1);
 			Put(page, heading, 0, 0);
@@ -183,14 +183,14 @@ namespace VocabularyTrainer.WinApp.Features.Words
 			var search = Grid(4, 1);
 			search.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52));
 			search.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48));
-			search.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 138));
+			search.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 160));
 			search.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));
 			search.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-			MyWordsDictionaryCombo.AccessibleName = "Filter by deck";
-			MyWordsLanguageCombo.AccessibleName = "Filter by language";
-			MyWordsSearchBox.AccessibleName = "Search words and translations";
-			MyWordsDateFromPicker.AccessibleName = "Added from date";
-			MyWordsDateToPicker.AccessibleName = "Added to date";
+			MyWordsDictionaryCombo.AccessibleName = Constants.FilterByDeck;
+			MyWordsLanguageCombo.AccessibleName = Constants.FilterByLanguage;
+			MyWordsSearchBox.AccessibleName = Constants.SearchWordsAndTranslations;
+			MyWordsDateFromPicker.AccessibleName = Constants.AddedFromDate;
+			MyWordsDateToPicker.AccessibleName = Constants.AddedToDate;
 			Put(search, MyWordsSearchBox, 0, 0, new Padding(0, 9, 10, 0));
 			Put(search, MyWordsDictionaryCombo, 1, 0, new Padding(0, 9, 10, 0));
 			Put(search, MyWordsLanguageCombo, 2, 0, new Padding(0, 9, 10, 0));
@@ -214,20 +214,20 @@ namespace VocabularyTrainer.WinApp.Features.Words
 			filterActions.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
 			filterActions.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
 			filterActions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-			filterActions.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110));
-			filterActions.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 94));
+			filterActions.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170));
+			filterActions.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 130));
 			filterActions.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-			var toggleDates = new DarkButton { Text = "Filters ▾", AccessibleName = "Show date filters", AccessibleDescription = "Date filters are collapsed." };
-			var addWords = new DarkButton { Text = "Add words" };
+			var toggleDates = new DarkButton { Text = Constants.FiltersCollapsed, AccessibleName = Constants.ShowDateFilters, AccessibleDescription = Constants.DateFiltersCollapsed };
+			var addWords = new DarkButton { Text = Constants.AddWords };
 			addWords.Click += (_, _) => AddWordsRequested?.Invoke(this, EventArgs.Empty);
 			_setMyWordsDatesExpanded = expanded =>
 			{
 				var scale = DeviceDpi / 96f;
 				filters.RowStyles[2].Height = expanded ? 48 * scale : 0;
 				body.RowStyles[0].Height = (expanded ? 156 : 108) * scale;
-				toggleDates.Text = expanded ? "Filters ▴" : "Filters ▾";
-				toggleDates.AccessibleName = expanded ? "Hide date filters" : "Show date filters";
-				toggleDates.AccessibleDescription = expanded ? "Date filters are expanded." : "Date filters are collapsed.";
+				toggleDates.Text = expanded ? Constants.FiltersExpanded : Constants.FiltersCollapsed;
+				toggleDates.AccessibleName = expanded ? Constants.HideDateFilters : Constants.ShowDateFilters;
+				toggleDates.AccessibleDescription = expanded ? Constants.DateFiltersExpanded : Constants.DateFiltersCollapsed;
 				dates.Visible = expanded;
 			};
 			toggleDates.Click += (_, _) => _setMyWordsDatesExpanded(filters.RowStyles[2].Height == 0);
@@ -253,7 +253,7 @@ namespace VocabularyTrainer.WinApp.Features.Words
 			var details = Stack(new RowStyle(SizeType.Absolute, 38), new RowStyle(SizeType.Percent, 100), new RowStyle(SizeType.Absolute, 50));
 			details.BackColor = UiTheme.Surface;
 			details.Padding = new Padding(14);
-			var detailsTitle = new Label { Text = "Word details", Font = UiTheme.Section, ForeColor = UiTheme.Ink, Dock = DockStyle.Fill };
+			var detailsTitle = new Label { Text = Constants.WordDetails, Font = UiTheme.Section, ForeColor = UiTheme.Ink, Dock = DockStyle.Fill };
 			var detailsHeader = Grid(2, 1);
 			detailsHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 			detailsHeader.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
@@ -319,8 +319,8 @@ namespace VocabularyTrainer.WinApp.Features.Words
 				return;
 			}
 
-			var entries = string.Join(Environment.NewLine, word.Translations.Select(entry => $"{entry.Kind}: {entry.Text}"));
-			_myWordsDetails.Text = $"{word.Value}\n\n{entries}\n\nDeck: {word.DictionaryName}\nLanguage: {FormatLanguageName(word.LanguageCode)}\nAdded: {word.DateAdded:d}";
+			var entries = string.Join(Environment.NewLine, word.Translations.Select(entry => $"{TranslationKindNames.Of(entry.Kind)}: {entry.Text}"));
+			_myWordsDetails.Text = string.Format(Constants.WordDetailsText, word.Value, entries, word.DictionaryName, FormatLanguageName(word.LanguageCode), word.DateAdded);
 			HighlightMyWordsMatches(_displayedMyWordsFilters.Search);
 		}
 
@@ -346,7 +346,7 @@ namespace VocabularyTrainer.WinApp.Features.Words
 		{
 			try
 			{
-				return $"{System.Globalization.CultureInfo.GetCultureInfo(code).EnglishName} ({code})";
+				return $"{System.Globalization.CultureInfo.GetCultureInfo(code).DisplayName} ({code})";
 			}
 			catch (System.Globalization.CultureNotFoundException)
 			{
@@ -362,12 +362,12 @@ namespace VocabularyTrainer.WinApp.Features.Words
 				_myWordsActiveFilters.Controls[0].Dispose();
 			}
 
-			AddFilter(WordFilter.Search, filters.Search is null ? null : $"Search: {filters.Search}");
+			AddFilter(WordFilter.Search, filters.Search is null ? null : string.Format(Constants.SearchChip, filters.Search));
 			var deck = MyWordsDictionaryCombo.Items.Cast<DictionaryComboItem>().FirstOrDefault(item => item.Id == filters.DictionaryId);
-			AddFilter(WordFilter.Deck, filters.DictionaryId is null ? null : $"Deck: {deck}");
-			AddFilter(WordFilter.Language, filters.Language is null ? null : $"Language: {filters.Language}");
-			AddFilter(WordFilter.From, filters.DateFrom is null ? null : $"From: {filters.DateFrom:d}");
-			AddFilter(WordFilter.To, filters.DateTo is null ? null : $"To: {filters.DateTo:d}");
+			AddFilter(WordFilter.Deck, filters.DictionaryId is null ? null : string.Format(Constants.TrainingHelpCurrentDeck, deck));
+			AddFilter(WordFilter.Language, filters.Language is null ? null : string.Format(Constants.LanguageChip, filters.Language));
+			AddFilter(WordFilter.From, filters.DateFrom is null ? null : string.Format(Constants.FromChip, filters.DateFrom));
+			AddFilter(WordFilter.To, filters.DateTo is null ? null : string.Format(Constants.ToChip, filters.DateTo));
 			UpdateMyWordsDraftIndicator();
 			_updateMyWordsAuxiliaryRows?.Invoke();
 		}
@@ -376,7 +376,7 @@ namespace VocabularyTrainer.WinApp.Features.Words
 		{
 			if (caption is null) return;
 
-			var button = new WordFilterChip { Text = $"{caption}  ×", AutoSize = true, Height = 30, AccessibleName = $"Remove {caption} filter" };
+			var button = new WordFilterChip { Text = $"{caption}  ×", AutoSize = true, Height = 30, AccessibleName = string.Format(Constants.RemoveFilter, caption) };
 			button.Click += (_, _) => RemoveMyWordsFilterRequested?.Invoke(this, key);
 			_myWordsActiveFilters.Controls.Add(button);
 		}
@@ -470,7 +470,7 @@ namespace VocabularyTrainer.WinApp.Features.Words
 
 			using var dialog = new Form
 			{
-				Text = "Word details",
+				Text = Constants.WordDetails,
 				StartPosition = FormStartPosition.CenterParent,
 				Size = new Size(480, 440),
 				MinimumSize = new Size(340, 300),
@@ -506,7 +506,7 @@ namespace VocabularyTrainer.WinApp.Features.Words
 					: string.Empty;
 			_toolTip.SetToolTip(_myWordsFilterHint, _myWordsFilterHint.Text);
 			_updateMyWordsAuxiliaryRows?.Invoke();
-			MyWordsApplyButton.AccessibleDescription = changed ? "Filters changed; apply to update results." : "Apply filters.";
+			MyWordsApplyButton.AccessibleDescription = changed ? Constants.FiltersChangedDescription : Constants.ApplyFiltersDescription;
 		}
 
 		public int? MyWordsDictionaryId
@@ -610,7 +610,7 @@ namespace VocabularyTrainer.WinApp.Features.Words
 			_myWordsTotalCount = result.TotalCount;
 			MyWordsPageLabel.Text = result.TotalCount == 0
 				? Constants.MyWordsNoResults
-				: $"{_currentMyWordsWords.Count} of {_myWordsTotalCount} words loaded";
+				: string.Format(Constants.WordsLoaded, _currentMyWordsWords.Count, _myWordsTotalCount);
 			_myWordsHasNext = result.HasNextPage;
 			_loadMoreWordsButton.Visible = _myWordsHasNext;
 			_loadMoreWordsButton.Enabled = !_loadingMyWords && _myWordsHasNext;
@@ -647,7 +647,7 @@ namespace VocabularyTrainer.WinApp.Features.Words
 			_myWordsPageSize.Items.AddRange([10, 25, 50]);
 			_myWordsPageSize.SelectedIndex = 0;
 			_myWordsPageSize.SelectedIndexChanged += (_, _) => MyWordsPageSizeChanged?.Invoke(this, EventArgs.Empty);
-			_myWordsQuickDates.Items.AddRange(["Any time", "Today", "Last 7 days", "Last 30 days", "Custom dates"]);
+			_myWordsQuickDates.Items.AddRange([Constants.AnyTime, Constants.Today, Constants.Last7Days, Constants.Last30Days, Constants.CustomDates]);
 			_myWordsQuickDates.SelectedIndex = 0;
 			_myWordsQuickDates.SelectedIndexChanged += OnMyWordsQuickDatesChanged;
 			_loadMoreWordsButton.Click += (_, _) => NextWordPageRequested?.Invoke(this, EventArgs.Empty);
@@ -688,15 +688,15 @@ namespace VocabularyTrainer.WinApp.Features.Words
 			MyWordsGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
 
 			MyWordsGrid.Columns.AddRange(
-				new DataGridViewTextBoxColumn { Name = "Value", DataPropertyName = "Value", HeaderText = "Word", FillWeight = 25, SortMode = DataGridViewColumnSortMode.Programmatic },
-				new DataGridViewTextBoxColumn { Name = "Translation", DataPropertyName = "PrimaryTranslation", HeaderText = "Translation", FillWeight = 28, SortMode = DataGridViewColumnSortMode.Programmatic },
+				new DataGridViewTextBoxColumn { Name = "Value", DataPropertyName = "Value", HeaderText = Constants.WordColumn, FillWeight = 25, SortMode = DataGridViewColumnSortMode.Programmatic },
+				new DataGridViewTextBoxColumn { Name = "Translation", DataPropertyName = "PrimaryTranslation", HeaderText = Constants.TranslationHeading, FillWeight = 28, SortMode = DataGridViewColumnSortMode.Programmatic },
 				new DataGridViewTextBoxColumn { Name = "DictionaryName", DataPropertyName = "DictionaryName", HeaderText = Constants.DeckLabel, FillWeight = 19, SortMode = DataGridViewColumnSortMode.Programmatic },
-				new DataGridViewTextBoxColumn { Name = "LanguageCode", DataPropertyName = "LanguageCode", HeaderText = "Language", FillWeight = 14, MinimumWidth = 82, SortMode = DataGridViewColumnSortMode.Programmatic },
+				new DataGridViewTextBoxColumn { Name = "LanguageCode", DataPropertyName = "LanguageCode", HeaderText = Constants.LanguageLabel, FillWeight = 14, MinimumWidth = 82, SortMode = DataGridViewColumnSortMode.Programmatic },
 				new DataGridViewTextBoxColumn
 				{
 					Name = "DateAdded",
 					DataPropertyName = "DateAdded",
-					HeaderText = "Added",
+					HeaderText = Constants.AddedColumn,
 					FillWeight = 14,
 					MinimumWidth = 78,
 					SortMode = DataGridViewColumnSortMode.Programmatic,
@@ -708,8 +708,8 @@ namespace VocabularyTrainer.WinApp.Features.Words
 			MyWordsGrid.CellToolTipTextNeeded += OnMyWordsCellToolTipTextNeeded;
 			MyWordsGrid.Scroll += (_, _) => QueueMoreMyWordsIfNeeded();
 			MyWordsGrid.CellDoubleClick += OnWordDoubleClick;
-			MyWordsGrid.AccessibleName = "Words list";
-			MyWordsGrid.AccessibleDescription = "Press Control and 1 through 5 to sort by word, translation, deck, language or date. Press again to reverse the order.";
+			MyWordsGrid.AccessibleName = Constants.WordsList;
+			MyWordsGrid.AccessibleDescription = Constants.GridKeyboardHint;
 			MyWordsGrid.KeyDown += OnMyWordsGridKeyDown;
 
 			_editWordButton = new DarkButton
@@ -991,7 +991,9 @@ namespace VocabularyTrainer.WinApp.Features.Words
 					_myWordsSortDesc
 						? SortOrder.Descending
 						: SortOrder.Ascending;
-				MyWordsGrid.AccessibleDescription = $"Sorted by {_myWordsSortColumn}, {(_myWordsSortDesc ? "descending" : "ascending")}. Press Control and 1 through 5 to sort.";
+				MyWordsGrid.AccessibleDescription = string.Format(
+					_myWordsSortDesc ? Constants.SortedDescending : Constants.SortedAscending,
+					MyWordsGrid.Columns[_myWordsSortColumn].HeaderText);
 			}
 		}
 
@@ -999,7 +1001,7 @@ namespace VocabularyTrainer.WinApp.Features.Words
 		{
 			if (_wordDeletionPreference.SkipConfirmation) return true;
 
-			using var dialog = new ConfirmationDialog(Constants.DeleteCardTitle, Constants.DeleteWordWarning, "Delete", word);
+			using var dialog = new ConfirmationDialog(Constants.DeleteCardTitle, Constants.DeleteWordWarning, Constants.Delete, word);
 			if (dialog.ShowDialog(owner) != DialogResult.OK) return false;
 
 			if (dialog.SkipFutureConfirmations && !_wordDeletionPreference.SetSkip(true)) Messages.ShowError(Constants.PreferenceSaveFailed);

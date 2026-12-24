@@ -51,7 +51,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 				var result = await _wordTrainerService.AddWordAsync(request);
 				if (!result.Successful)
 				{
-					_shell.ShowError(ResultMessages.DisplayError(result) ?? "Failed to add the word.");
+					_shell.ShowError(ResultMessages.DisplayError(result) ?? Constants.AddWordFailed);
 					return;
 				}
 

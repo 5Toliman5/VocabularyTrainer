@@ -1,3 +1,4 @@
+using VocabularyTrainer.WinApp.Shared;
 using Common;
 using System.Globalization;
 using VocabularyTrainer.Client.Core.Models;
@@ -7,18 +8,18 @@ using VocabularyTrainer.WinApp.Styling;
 
 namespace VocabularyTrainer.WinApp.Features.Decks
 {
-	// The "Deck settings" dialog. Its inputs live as long as the page, so the dialog only hosts them while open.
+	// The Constants.DeckSettings dialog. Its inputs live as long as the page, so the dialog only hosts them while open.
 	internal sealed class DeckSettingsEditor
 	{
 		private readonly DeckColors _deckColors;
-		private readonly Label DictNameLabel = new() { Name = nameof(DictNameLabel), Text = "Name" };
+		private readonly Label DictNameLabel = new() { Name = nameof(DictNameLabel), Text = Constants.NameLabel };
 		private readonly TextBox DictionaryNameInputTextBox = new() { Name = nameof(DictionaryNameInputTextBox), MaxLength = ValidationLimits.DictionaryNameLength };
-		private readonly Label DictLanguageLabel = new() { Name = nameof(DictLanguageLabel), Text = "Language" };
+		private readonly Label DictLanguageLabel = new() { Name = nameof(DictLanguageLabel), Text = Constants.LanguageLabel };
 		private readonly ComboBox LanguageComboBox = new() { Name = nameof(LanguageComboBox) };
-		private readonly Label DictAlgorithmLabel = new() { Name = nameof(DictAlgorithmLabel), Text = "Algorithm" };
+		private readonly Label DictAlgorithmLabel = new() { Name = nameof(DictAlgorithmLabel), Text = Constants.AlgorithmLabel };
 		private readonly ComboBox MyDictionariesAlgorithmComboBox = new() { Name = nameof(MyDictionariesAlgorithmComboBox), DropDownStyle = ComboBoxStyle.DropDownList };
-		private readonly Button UpdateDictionaryButton = new DarkButton { Name = nameof(UpdateDictionaryButton), Text = "Save", Enabled = false };
-		private readonly Button DeleteDictionaryButton = new DarkButton { Name = nameof(DeleteDictionaryButton), Text = "Delete", Enabled = false };
+		private readonly Button UpdateDictionaryButton = new DarkButton { Name = nameof(UpdateDictionaryButton), Text = Constants.Save, Enabled = false };
+		private readonly Button DeleteDictionaryButton = new DarkButton { Name = nameof(DeleteDictionaryButton), Text = Constants.Delete, Enabled = false };
 		private DictionaryDto? _editedDeck;
 		private bool _busy;
 
@@ -29,11 +30,11 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			InitializeLanguageComboBox();
 			UpdateDictionaryButton.Click += (_, _) => SaveRequested?.Invoke(this, EventArgs.Empty);
 			DeleteDictionaryButton.Click += (_, _) => DeleteRequested?.Invoke(this, EventArgs.Empty);
-			toolTip.SetToolTip(DictionaryNameInputTextBox, "Name of the selected deck; must be unique among your decks.");
-			toolTip.SetToolTip(LanguageComboBox, "Language of the words in this deck.");
-			toolTip.SetToolTip(MyDictionariesAlgorithmComboBox, "How words are picked for training. Switching keeps the progress of the other algorithm.");
-			toolTip.SetToolTip(UpdateDictionaryButton, "Save name, language and algorithm of the selected deck.");
-			toolTip.SetToolTip(DeleteDictionaryButton, "Delete the selected deck together with all its words and their training progress. Your last deck cannot be deleted.");
+			toolTip.SetToolTip(DictionaryNameInputTextBox, Constants.DeckNameHint);
+			toolTip.SetToolTip(LanguageComboBox, Constants.DeckLanguageHint);
+			toolTip.SetToolTip(MyDictionariesAlgorithmComboBox, Constants.DeckAlgorithmHint);
+			toolTip.SetToolTip(UpdateDictionaryButton, Constants.UpdateDeckHint);
+			toolTip.SetToolTip(DeleteDictionaryButton, Constants.DeleteDeckHint);
 		}
 
 		public event EventHandler? SaveRequested;
@@ -46,7 +47,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			if (selected is null) return;
 
 			DictionaryNameInputTextBox.Text = selected.Name;
-			LanguageComboBox.Text = Array.Find(_neutralCultures, c => c.Name == selected.LanguageCode)?.EnglishName ?? string.Empty;
+			LanguageComboBox.Text = Array.Find(_neutralCultures, c => c.Name == selected.LanguageCode)?.DisplayName ?? string.Empty;
 			SelectAlgorithmByCode(selected.AlgorithmCode);
 		}
 
@@ -95,7 +96,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 
 				foreach (var culture in _neutralCultures)
 				{
-					if (culture.EnglishName.Equals(text, StringComparison.OrdinalIgnoreCase))
+					if (culture.DisplayName.Equals(text, StringComparison.OrdinalIgnoreCase))
 					{
 						matchedCulture = culture;
 						break;
@@ -115,7 +116,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 
 			foreach (var algorithm in algorithms)
 			{
-				MyDictionariesAlgorithmComboBox.Items.Add(new AlgorithmComboItem(algorithm.Code, algorithm.DisplayName));
+				MyDictionariesAlgorithmComboBox.Items.Add(new AlgorithmComboItem(algorithm.Code, AlgorithmPresentation.Find(algorithm.Code)?.Name ?? algorithm.DisplayName));
 			}
 
 			if (previousCode is not null)
@@ -143,7 +144,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 		{
 			foreach (var culture in _neutralCultures)
 			{
-				LanguageComboBox.Items.Add(culture.EnglishName);
+				LanguageComboBox.Items.Add(culture.DisplayName);
 			}
 
 			LanguageComboBox.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
@@ -157,7 +158,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			_settingsColor = _deckColors.Get(deck.Id);
 			using var dialog = new Form
 			{
-				Text = "Deck settings",
+				Text = Constants.DeckSettings,
 				StartPosition = FormStartPosition.CenterParent,
 				ClientSize = new Size(440, 425),
 				MinimumSize = new Size(380, 420),
@@ -176,7 +177,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			PageControl.PutField(content, DictNameLabel, DictionaryNameInputTextBox, 0);
 			PageControl.PutField(content, DictLanguageLabel, LanguageComboBox, 2);
 			PageControl.PutField(content, DictAlgorithmLabel, MyDictionariesAlgorithmComboBox, 4);
-			var colorLabel = new Label { Text = "Deck color" };
+			var colorLabel = new Label { Text = Constants.DeckColor };
 			var colorButton = new DarkButton { Text = ColorLabel(_settingsColor) };
 			colorButton.Click += ChooseDeckSettingsColor;
 			UiTheme.StyleButton(colorButton);
@@ -204,7 +205,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			actions.Controls.Remove(DeleteDictionaryButton);
 		}
 
-		private static string ColorLabel(Color color) => $"Color: #{color.R:X2}{color.G:X2}{color.B:X2}…";
+		private static string ColorLabel(Color color) => string.Format(Constants.ColorButton, $"#{color.R:X2}{color.G:X2}{color.B:X2}…");
 
 		private void ChooseDeckSettingsColor(object sender, EventArgs args)
 		{
@@ -230,7 +231,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 				|| SelectedDictionaryColorRgb != (_deckColors.Get(deck.Id).ToArgb() & 0xFFFFFF);
 			if (!changed) return;
 
-			args.Cancel = MessageBox.Show(_deckSettings, "Discard unsaved deck settings?", "Deck settings",
+			args.Cancel = MessageBox.Show(_deckSettings, Constants.DiscardDeckSettings, Constants.DeckSettings,
 				MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes;
 		}
 

@@ -1,3 +1,4 @@
+using VocabularyTrainer.Application.Resources;
 using VocabularyTrainer.Application.Abstractions;
 using Common;
 using Common.Wrappers;
@@ -20,7 +21,7 @@ namespace VocabularyTrainer.Application.Services
 			if (limit is < 1 or > ValidationLimits.MaxCandidateLimit)
 			{
 				return Result<List<WordDto>>.Failure(
-					$"Training limit must be between 1 and {ValidationLimits.MaxCandidateLimit}.",
+					string.Format(Messages.InvalidTrainingLimit, ValidationLimits.MaxCandidateLimit),
 					ResultErrorKind.Validation,
 					ErrorCodes.Training.InvalidLimit
 				);
@@ -125,7 +126,7 @@ namespace VocabularyTrainer.Application.Services
 			var available = await dictionaries.GetAllAsync(userId);
 			if (!scope.IsAll && !available.Any(dictionary => dictionary.Id == scope.DictionaryId))
 			{
-				return Result<DateTime?>.Failure("Deck not found.", ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
+				return Result<DateTime?>.Failure(Messages.DictionaryNotFound, ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
 			}
 
 			DateTime? next = null;
@@ -147,7 +148,7 @@ namespace VocabularyTrainer.Application.Services
 		{
 			if (request.ReviewId == Guid.Empty)
 			{
-				return Result.Failure("ReviewId cannot be empty.", ResultErrorKind.Validation, ErrorCodes.Training.InvalidReviewId);
+				return Result.Failure(Messages.EmptyReviewId, ResultErrorKind.Validation, ErrorCodes.Training.InvalidReviewId);
 			}
 
 			var outcome = Result.Success();
@@ -160,11 +161,11 @@ namespace VocabularyTrainer.Application.Services
 			}
 			catch (EntityNotFoundException ex)
 			{
-				return Result.Failure(ex.Message, ResultErrorKind.NotFound, ErrorCodes.Word.NotFound);
+				return Result.Failure(Messages.WordNotFound, ResultErrorKind.NotFound, ErrorCodes.Word.NotFound);
 			}
 			catch (DuplicateKeyException ex)
 			{
-				return Result.Failure(ex.Message, ResultErrorKind.Conflict, ErrorCodes.Training.ReviewConflict);
+				return Result.Failure(Messages.ReviewConflict, ResultErrorKind.Conflict, ErrorCodes.Training.ReviewConflict);
 			}
 
 			async Task<bool> TryApplyAlgorithmAsync(string algorithmCode)
@@ -172,7 +173,7 @@ namespace VocabularyTrainer.Application.Services
 				if (!registry.IsKnown(algorithmCode))
 				{
 					outcome = Result.Failure(
-						"Training algorithm is unavailable for this word.",
+						Messages.AlgorithmUnavailable,
 						ResultErrorKind.Validation,
 						ErrorCodes.Training.UnknownAlgorithm
 					);
@@ -185,7 +186,7 @@ namespace VocabularyTrainer.Application.Services
 				if (!algorithm.Info.SupportedGrades.Contains(request.Grade))
 				{
 					outcome = Result.Failure(
-						"This grade is not supported by the dictionary's algorithm.",
+						Messages.UnsupportedGrade,
 						ResultErrorKind.Validation,
 						ErrorCodes.Training.InvalidGrade
 					);
@@ -225,13 +226,13 @@ namespace VocabularyTrainer.Application.Services
 			if (dictionary is null)
 			{
 				return Result<IWordTrainingAlgorithm>.Failure(
-					$"Dictionary {dictionaryId} was not found for user {userId}.", ResultErrorKind.NotFound);
+					Messages.DictionaryNotFound, ResultErrorKind.NotFound);
 			}
 
 			if (!registry.IsKnown(dictionary.AlgorithmCode))
 			{
 				return Result<IWordTrainingAlgorithm>.Failure(
-					$"Unknown training algorithm '{dictionary.AlgorithmCode}'.", ResultErrorKind.Validation);
+					string.Format(Messages.UnknownAlgorithm, dictionary.AlgorithmCode), ResultErrorKind.Validation);
 			}
 
 			return Result<IWordTrainingAlgorithm>.Success(registry.GetByCode(dictionary.AlgorithmCode));

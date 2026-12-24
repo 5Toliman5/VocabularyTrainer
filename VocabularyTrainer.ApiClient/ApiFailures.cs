@@ -1,3 +1,4 @@
+using VocabularyTrainer.ApiClient.Resources;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -58,9 +59,9 @@ namespace VocabularyTrainer.ApiClient
 		{
 			return kind switch
 			{
-				ResultErrorKind.TooManyRequests => "Too many attempts. Please wait a minute and try again.",
-				ResultErrorKind.Unauthorized => "Invalid login or password.",
-				_ => "Please check the entered data.",
+				ResultErrorKind.TooManyRequests => Messages.TooManyRequests,
+				ResultErrorKind.Unauthorized => Messages.Unauthorized,
+				_ => Messages.InvalidData,
 			};
 		}
 	}

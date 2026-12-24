@@ -1,3 +1,4 @@
+using VocabularyTrainer.Application.Resources;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -12,7 +13,6 @@ namespace VocabularyTrainer.Application.Services.Auth
 {
 	public class VerificationCodeService : IVerificationCodeService
 	{
-		private const string InvalidCode = "The code is invalid or has expired.";
 
 		private readonly IVerificationCodeRepository _repository;
 		private readonly IReadOnlyDictionary<string, IVerificationCodeSender> _senders;
@@ -34,7 +34,7 @@ namespace VocabularyTrainer.Application.Services.Auth
 		{
 			if (channel is null || !_senders.TryGetValue(channel, out var sender))
 			{
-				return Result.Failure($"Codes cannot be sent via '{channel}'.", ResultErrorKind.Validation);
+				return Result.Failure(string.Format(Messages.UnsupportedChannel, channel), ResultErrorKind.Validation);
 			}
 
 			var now = DateTime.UtcNow;
@@ -58,7 +58,7 @@ namespace VocabularyTrainer.Application.Services.Auth
 			if (codeId is null)
 			{
 				return Result.Failure(
-					"Too many codes requested. Please wait before requesting another.",
+					Messages.TooManyCodes,
 					ResultErrorKind.TooManyRequests,
 					ErrorCodes.Auth.CodeRateLimited
 				);
@@ -82,19 +82,19 @@ namespace VocabularyTrainer.Application.Services.Auth
 		{
 			if (string.IsNullOrWhiteSpace(code))
 			{
-				return Result.Failure("Please enter the code.", ResultErrorKind.Validation);
+				return Result.Failure(Messages.CodeRequired, ResultErrorKind.Validation);
 			}
 
 			var latest = await _repository.GetLatestAsync(channel, target, purpose);
 
 			if (latest is null || latest.ConsumedAt is not null || latest.ExpiresAt <= DateTime.UtcNow)
 			{
-				return Result.Failure(InvalidCode, ResultErrorKind.Validation);
+				return Result.Failure(Messages.InvalidCode, ResultErrorKind.Validation);
 			}
 
 			if (latest.AttemptCount >= _options.VerificationCodeMaxAttempts)
 			{
-				return Result.Failure("Too many wrong attempts. Please request a new code.", ResultErrorKind.TooManyRequests);
+				return Result.Failure(Messages.TooManyAttempts, ResultErrorKind.TooManyRequests);
 			}
 
 			var actualHash = HashCode(channel, target, purpose, code.Trim(), userId);
@@ -102,12 +102,12 @@ namespace VocabularyTrainer.Application.Services.Auth
 			if (!CryptographicOperations.FixedTimeEquals(actualHash, latest.CodeHash))
 			{
 				await _repository.IncrementAttemptsAsync(latest.Id, _options.VerificationCodeMaxAttempts);
-				return Result.Failure(InvalidCode, ResultErrorKind.Validation);
+				return Result.Failure(Messages.InvalidCode, ResultErrorKind.Validation);
 			}
 
 			if (!await _repository.ConsumeAsync(latest.Id, _options.VerificationCodeMaxAttempts))
 			{
-				return Result.Failure(InvalidCode, ResultErrorKind.Validation);
+				return Result.Failure(Messages.InvalidCode, ResultErrorKind.Validation);
 			}
 
 			return Result.Success();

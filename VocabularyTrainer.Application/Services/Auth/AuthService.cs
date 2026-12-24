@@ -1,3 +1,4 @@
+using VocabularyTrainer.Application.Resources;
 using VocabularyTrainer.Application.Abstractions;
 using System.Buffers.Text;
 using System.Security.Cryptography;
@@ -23,9 +24,6 @@ namespace VocabularyTrainer.Application.Services.Auth
 		ITokenService tokenService,
 		IOptions<AuthOptions> options) : IApiAuthService
 	{
-		private const string InvalidCredentials = "Invalid login or password.";
-		private const string SessionExpired = "Your session has expired. Please sign in again.";
-		private const string AccountBlocked = "This account is blocked.";
 		private const string DefaultDisplayName = "User";
 
 		private readonly AuthOptions _options = options.Value;
@@ -34,12 +32,12 @@ namespace VocabularyTrainer.Application.Services.Auth
 		{
 			if (request.Purpose is not (VerificationPurpose.Register or VerificationPurpose.ResetPassword))
 			{
-				return Result.Failure("Use registration or password reset for this endpoint.", ResultErrorKind.Validation);
+				return Result.Failure(Messages.UseRegistrationOrReset, ResultErrorKind.Validation);
 			}
 
 			if (!verificationCodeService.IsChannelSupported(request.Channel))
 			{
-				return Result.Failure($"Codes cannot be sent via '{request.Channel}'.", ResultErrorKind.Validation);
+				return Result.Failure(string.Format(Messages.UnsupportedChannel, request.Channel), ResultErrorKind.Validation);
 			}
 
 			if (!LoginNormalizer.TryNormalize(request.Channel, request.Target, out var target))
@@ -51,7 +49,7 @@ namespace VocabularyTrainer.Application.Services.Auth
 
 			if (request.Purpose == VerificationPurpose.Register && exists)
 			{
-				return Result.Failure($"An account with this {request.Channel} already exists.", ResultErrorKind.Conflict);
+				return Result.Failure(string.Format(Messages.AccountExists, request.Channel), ResultErrorKind.Conflict);
 			}
 
 			// Answer "sent" for unknown accounts so the reset form cannot be used to probe who is registered.
@@ -98,7 +96,7 @@ namespace VocabularyTrainer.Application.Services.Auth
 			}
 			catch (DuplicateKeyException)
 			{
-				return Result<AuthTokens>.Failure($"An account with this {request.Channel} already exists.", ResultErrorKind.Conflict);
+				return Result<AuthTokens>.Failure(string.Format(Messages.AccountExists, request.Channel), ResultErrorKind.Conflict);
 			}
 
 			var tokens = await IssueTokensAsync(new UserModel(userId, displayName), request.Client);
@@ -116,26 +114,26 @@ namespace VocabularyTrainer.Application.Services.Auth
 
 			if (!LoginNormalizer.TryResolveLogin(request.Login, out var provider, out var providerKey))
 			{
-				return Result<AuthTokens>.Failure(InvalidCredentials, ResultErrorKind.Unauthorized);
+				return Result<AuthTokens>.Failure(Messages.InvalidCredentials, ResultErrorKind.Unauthorized);
 			}
 
 			var credentials = await userRepository.GetCredentialsByIdentityAsync(provider, providerKey);
 
 			if (credentials?.PasswordHash is null)
 			{
-				return Result<AuthTokens>.Failure(InvalidCredentials, ResultErrorKind.Unauthorized);
+				return Result<AuthTokens>.Failure(Messages.InvalidCredentials, ResultErrorKind.Unauthorized);
 			}
 
 			var check = passwordHasher.Verify(credentials.PasswordHash, request.Password ?? string.Empty);
 
 			if (check == PasswordCheck.Failed)
 			{
-				return Result<AuthTokens>.Failure(InvalidCredentials, ResultErrorKind.Unauthorized);
+				return Result<AuthTokens>.Failure(Messages.InvalidCredentials, ResultErrorKind.Unauthorized);
 			}
 
 			if (credentials.IsBlocked)
 			{
-				return Result<AuthTokens>.Failure(AccountBlocked, ResultErrorKind.Unauthorized);
+				return Result<AuthTokens>.Failure(Messages.AccountBlocked, ResultErrorKind.Unauthorized);
 			}
 
 			if (check == PasswordCheck.SuccessRehashNeeded)
@@ -162,7 +160,7 @@ namespace VocabularyTrainer.Application.Services.Auth
 
 			if (provider is null)
 			{
-				return Result<AuthTokens>.Failure($"Sign-in via '{request.Provider}' is not supported.", ResultErrorKind.Validation);
+				return Result<AuthTokens>.Failure(string.Format(Messages.UnsupportedProvider, request.Provider), ResultErrorKind.Validation);
 			}
 
 			var validation = await provider.ValidateAsync(request.Credential);
@@ -177,7 +175,7 @@ namespace VocabularyTrainer.Application.Services.Auth
 
 			if (credentials.IsBlocked)
 			{
-				return Result<AuthTokens>.Failure(AccountBlocked, ResultErrorKind.Unauthorized);
+				return Result<AuthTokens>.Failure(Messages.AccountBlocked, ResultErrorKind.Unauthorized);
 			}
 
 			var tokens = await IssueTokensAsync(new UserModel(credentials.UserId, credentials.DisplayName), request.Client);
@@ -188,14 +186,14 @@ namespace VocabularyTrainer.Application.Services.Auth
 		{
 			if (string.IsNullOrWhiteSpace(refreshToken))
 			{
-				return Result<AuthTokens>.Failure(SessionExpired, ResultErrorKind.Unauthorized);
+				return Result<AuthTokens>.Failure(Messages.SessionExpired, ResultErrorKind.Unauthorized);
 			}
 
 			var stored = await refreshTokenRepository.GetByHashAsync(HashRefreshToken(refreshToken));
 
 			if (stored is null)
 			{
-				return Result<AuthTokens>.Failure(SessionExpired, ResultErrorKind.Unauthorized);
+				return Result<AuthTokens>.Failure(Messages.SessionExpired, ResultErrorKind.Unauthorized);
 			}
 
 			if (stored.RevokedAt is not null)
@@ -206,14 +204,14 @@ namespace VocabularyTrainer.Application.Services.Auth
 					await refreshTokenRepository.RevokeAllForUserAsync(stored.UserId);
 				}
 
-				return Result<AuthTokens>.Failure(SessionExpired, ResultErrorKind.Unauthorized);
+				return Result<AuthTokens>.Failure(Messages.SessionExpired, ResultErrorKind.Unauthorized);
 			}
 
 			var now = DateTime.UtcNow;
 
 			if (stored.ExpiresAt <= now)
 			{
-				return Result<AuthTokens>.Failure(SessionExpired, ResultErrorKind.Unauthorized);
+				return Result<AuthTokens>.Failure(Messages.SessionExpired, ResultErrorKind.Unauthorized);
 			}
 
 			var credentials = await userRepository.GetCredentialsByIdAsync(stored.UserId);
@@ -221,7 +219,7 @@ namespace VocabularyTrainer.Application.Services.Auth
 			if (credentials is null || credentials.IsBlocked)
 			{
 				await refreshTokenRepository.RevokeAsync(stored.Id);
-				return Result<AuthTokens>.Failure(SessionExpired, ResultErrorKind.Unauthorized);
+				return Result<AuthTokens>.Failure(Messages.SessionExpired, ResultErrorKind.Unauthorized);
 			}
 
 			var (newToken, newHash) = GenerateRefreshToken();
@@ -240,7 +238,7 @@ namespace VocabularyTrainer.Application.Services.Auth
 
 			if (!sessionId.HasValue)
 			{
-				return Result<AuthTokens>.Failure(SessionExpired, ResultErrorKind.Unauthorized);
+				return Result<AuthTokens>.Failure(Messages.SessionExpired, ResultErrorKind.Unauthorized);
 			}
 
 			var user = new UserModel(credentials.UserId, credentials.DisplayName);
@@ -287,7 +285,7 @@ namespace VocabularyTrainer.Application.Services.Auth
 
 			if (credentials is null)
 			{
-				return Result.Failure("The code is invalid or has expired.", ResultErrorKind.Validation);
+				return Result.Failure(Messages.InvalidCode, ResultErrorKind.Validation);
 			}
 
 			await userRepository.ReplacePasswordAsync(credentials.UserId, passwordHasher.Hash(request.NewPassword), null);
@@ -308,7 +306,7 @@ namespace VocabularyTrainer.Application.Services.Auth
 
 			if (credentials is null)
 			{
-				return Result.Failure($"User {request.UserId} was not found.", ResultErrorKind.NotFound);
+				return Result.Failure(string.Format(Messages.UserNotFound, request.UserId), ResultErrorKind.NotFound);
 			}
 
 			// Accounts created through an external provider may have no password yet: they set one without a current password.
@@ -316,7 +314,7 @@ namespace VocabularyTrainer.Application.Services.Auth
 			if (credentials.PasswordHash is not null
 				&& passwordHasher.Verify(credentials.PasswordHash, request.CurrentPassword ?? string.Empty) == PasswordCheck.Failed)
 			{
-				return Result.Failure("Current password is incorrect.", ResultErrorKind.Validation);
+				return Result.Failure(Messages.WrongCurrentPassword, ResultErrorKind.Validation);
 			}
 
 			await userRepository.ReplacePasswordAsync(

@@ -140,17 +140,17 @@ namespace VocabularyTrainer.WinApp.Features.Account
 			var grid = CreateGrid();
 
 			_signedInAsValue = new Label { AutoEllipsis = true, Height = 28, Font = UiTheme.Section };
-			AddRow(grid, "Signed in as", _signedInAsValue);
+			AddRow(grid, Constants.SignedInAs, _signedInAsValue);
 
 			_displayNameTextBox = new TextBox { MaxLength = ValidationLimits.DisplayNameLength };
-			AddRow(grid, "Name", _displayNameTextBox);
-			_toolTip.SetToolTip(_displayNameTextBox, "How the app greets you. Visible only to you; 1–" + ValidationLimits.DisplayNameLength + " characters.");
+			AddRow(grid, Constants.PersonNameLabel, _displayNameTextBox);
+			_toolTip.SetToolTip(_displayNameTextBox, string.Format(Constants.DisplayNameHint, ValidationLimits.DisplayNameLength));
 
-			var saveButton = CreateButton("Save name", () => SaveDisplayNameRequested?.Invoke(this, EventArgs.Empty));
-			_toolTip.SetToolTip(saveButton, "Save the new name for this account on all devices.");
+			var saveButton = CreateButton(Constants.SaveName, () => SaveDisplayNameRequested?.Invoke(this, EventArgs.Empty));
+			_toolTip.SetToolTip(saveButton, Constants.SaveNameHint);
 			AddButtons(grid, saveButton);
 
-			return CreateGroup("Profile", grid);
+			return CreateGroup(Constants.ProfileGroup, grid);
 		}
 
 		private Control CreatePreferencesGroup()
@@ -173,22 +173,22 @@ namespace VocabularyTrainer.WinApp.Features.Account
 			var grid = CreateGrid();
 
 			_currentPasswordTextBox = new TextBox { UseSystemPasswordChar = true };
-			AddRow(grid, "Current password", _currentPasswordTextBox);
-			_toolTip.SetToolTip(_currentPasswordTextBox, "Your current password. Leave empty only if the account never had one (e.g. created via Telegram).");
+			AddRow(grid, Constants.CurrentPassword, _currentPasswordTextBox);
+			_toolTip.SetToolTip(_currentPasswordTextBox, Constants.CurrentPasswordHint);
 
 			_newPasswordTextBox = new TextBox { UseSystemPasswordChar = true };
-			AddRow(grid, "New password", _newPasswordTextBox);
-			_toolTip.SetToolTip(_newPasswordTextBox, "At least 8 characters.");
+			AddRow(grid, Constants.NewPassword, _newPasswordTextBox);
+			_toolTip.SetToolTip(_newPasswordTextBox, Constants.PasswordRuleHint);
 
 			_newPasswordConfirmationTextBox = new TextBox { UseSystemPasswordChar = true };
-			AddRow(grid, "Repeat new password", _newPasswordConfirmationTextBox);
-			_toolTip.SetToolTip(_newPasswordConfirmationTextBox, "Type the new password again to avoid typos.");
+			AddRow(grid, Constants.RepeatNewPassword, _newPasswordConfirmationTextBox);
+			_toolTip.SetToolTip(_newPasswordConfirmationTextBox, Constants.RepeatNewPasswordHint);
 
-			var changeButton = CreateButton("Change password", () => ChangePasswordRequested?.Invoke(this, EventArgs.Empty));
-			_toolTip.SetToolTip(changeButton, "Set the new password. This device stays signed in; all other devices are signed out.");
+			var changeButton = CreateButton(Constants.ChangePassword, () => ChangePasswordRequested?.Invoke(this, EventArgs.Empty));
+			_toolTip.SetToolTip(changeButton, Constants.ChangePasswordHint);
 			AddButtons(grid, changeButton);
 
-			return CreateGroup("Password", grid);
+			return CreateGroup(Constants.PasswordGroup, grid);
 		}
 
 		private Control CreateSignInMethodsGroup()
@@ -198,44 +198,44 @@ namespace VocabularyTrainer.WinApp.Features.Account
 			_identitiesListBox = new ListBox { Height = 52, IntegralHeight = false, HorizontalScrollbar = true };
 			grid.Controls.Add(_identitiesListBox);
 			_identitiesListBox.Dock = DockStyle.Fill;
-			_toolTip.SetToolTip(_identitiesListBox, "Ways you can sign in to this account. Any of them opens the same words and decks on every device.");
+			_toolTip.SetToolTip(_identitiesListBox, Constants.IdentitiesHint);
 
-			var removeButton = CreateButton("Remove selected", () => UnlinkIdentityRequested?.Invoke(this, EventArgs.Empty));
-			_toolTip.SetToolTip(removeButton, "Stop using the selected method to sign in. The last remaining method cannot be removed.");
+			var removeButton = CreateButton(Constants.RemoveSelected, () => UnlinkIdentityRequested?.Invoke(this, EventArgs.Empty));
+			_toolTip.SetToolTip(removeButton, Constants.RemoveSelectedHint);
 			AddButtons(grid, removeButton);
 
 			_linkEmailTextBox = new TextBox { MaxLength = 254 };
-			AddRow(grid, "Add email", _linkEmailTextBox);
-			_toolTip.SetToolTip(_linkEmailTextBox, "Another email address you want to sign in with. It must not belong to a different account.");
+			AddRow(grid, Constants.AddEmail, _linkEmailTextBox);
+			_toolTip.SetToolTip(_linkEmailTextBox, Constants.AddEmailHint);
 
-			var sendCodeButton = CreateButton("Send code", () => SendLinkEmailCodeRequested?.Invoke(this, EventArgs.Empty));
-			_toolTip.SetToolTip(sendCodeButton, "Email a 6-digit confirmation code to the address above.");
+			var sendCodeButton = CreateButton(Constants.SendCode, () => SendLinkEmailCodeRequested?.Invoke(this, EventArgs.Empty));
+			_toolTip.SetToolTip(sendCodeButton, Constants.SendCodeHint);
 			AddButtons(grid, sendCodeButton);
 
 			_linkCodeTextBox = new TextBox { MaxLength = 6 };
-			AddRow(grid, "Code from email", _linkCodeTextBox);
-			_toolTip.SetToolTip(_linkCodeTextBox, "The 6-digit code from the email. It expires after a short time; the email says when.");
+			AddRow(grid, Constants.CodeFromEmail, _linkCodeTextBox);
+			_toolTip.SetToolTip(_linkCodeTextBox, Constants.CodeFromEmailHint);
 
-			var linkButton = CreateButton("Add email", () => LinkEmailRequested?.Invoke(this, EventArgs.Empty));
-			_toolTip.SetToolTip(linkButton, "Confirm the code and add the email as a sign-in method.");
+			var linkButton = CreateButton(Constants.AddEmail, () => LinkEmailRequested?.Invoke(this, EventArgs.Empty));
+			_toolTip.SetToolTip(linkButton, Constants.LinkEmailHint);
 			AddButtons(grid, linkButton);
 
-			return CreateGroup("Sign-in methods", grid);
+			return CreateGroup(Constants.SignInMethodsGroup, grid);
 		}
 
 		private Control CreateSessionsGroup()
 		{
 			var grid = CreateGrid();
 
-			var signOutButton = CreateButton("Sign out", () => LogoutRequested?.Invoke(this, EventArgs.Empty));
-			_toolTip.SetToolTip(signOutButton, "Sign out on this computer. Your data stays in your account.");
+			var signOutButton = CreateButton(Constants.SignOut, () => LogoutRequested?.Invoke(this, EventArgs.Empty));
+			_toolTip.SetToolTip(signOutButton, Constants.SignOutHint);
 
-			var signOutEverywhereButton = CreateButton("Sign out everywhere", () => SignOutEverywhereRequested?.Invoke(this, EventArgs.Empty));
-			_toolTip.SetToolTip(signOutEverywhereButton, "Sign out on all devices, including this one. Use it if you think someone else has access.");
+			var signOutEverywhereButton = CreateButton(Constants.SignOutEverywhere, () => SignOutEverywhereRequested?.Invoke(this, EventArgs.Empty));
+			_toolTip.SetToolTip(signOutEverywhereButton, Constants.SignOutEverywhereHint);
 
 			AddButtons(grid, signOutButton, signOutEverywhereButton);
 
-			return CreateGroup("Sessions", grid);
+			return CreateGroup(Constants.SessionsGroup, grid);
 		}
 
 		// onClick reads the event field at click time; passing the event itself here would capture null.
@@ -339,8 +339,8 @@ namespace VocabularyTrainer.WinApp.Features.Account
 		{
 			var provider = identity.Provider switch
 			{
-				IdentityProviders.Email => "Email",
-				IdentityProviders.Phone => "Phone",
+				IdentityProviders.Email => Constants.EmailLabel,
+				IdentityProviders.Phone => Constants.PhoneLabel,
 				IdentityProviders.Telegram => "Telegram",
 				IdentityProviders.Google => "Google",
 				IdentityProviders.Apple => "Apple",

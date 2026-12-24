@@ -80,7 +80,9 @@ namespace VocabularyTrainer.WinApp.Features.Words
 			var kind = new DataGridViewComboBoxColumn
 			{
 				HeaderText = Constants.EntryKind,
-				DataSource = Enum.GetValues<TranslationKind>(),
+				DataSource = Enum.GetValues<TranslationKind>().Select(value => new KindItem(value, TranslationKindNames.Of(value))).ToList(),
+				ValueMember = nameof(KindItem.Value),
+				DisplayMember = nameof(KindItem.Name),
 				FlatStyle = FlatStyle.Flat,
 				AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells,
 				MinimumWidth = 150,
@@ -103,6 +105,8 @@ namespace VocabularyTrainer.WinApp.Features.Words
 				_entries.Rows.Add(entry.Kind, entry.Text);
 			}
 		}
+
+		private sealed record KindItem(TranslationKind Value, string Name);
 
 		private FlowLayoutPanel CreateEntryActions(out Button remove)
 		{

@@ -13,7 +13,7 @@ namespace VocabularyTrainer.WinApp.Features.Training
 		private readonly TrainingTextBox DisplayTranslationTextBox = new() { Name = nameof(DisplayTranslationTextBox) };
 		private readonly Button ShowTranslationButton = new DarkButton { Name = nameof(ShowTranslationButton), Text = Constants.ShowFlashcardTranslation };
 		private readonly Button ShowNextButton = new DarkButton { Name = nameof(ShowNextButton), Text = Constants.DefaultShowNextButtonText };
-		private readonly Button DeleteWordButton = new DarkButton { Name = nameof(DeleteWordButton), Text = "Delete word…", Enabled = false };
+		private readonly Button DeleteWordButton = new DarkButton { Name = nameof(DeleteWordButton), Text = Constants.DeleteWordButton, Enabled = false };
 
 		public TrainingPage(DeckColors deckColors)
 		{
@@ -26,7 +26,7 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			InitializeGradeButtons();
 		}
 
-		// The "Add word" shortcut of an empty table.
+		// The Constants.AddWord shortcut of an empty table.
 		public event EventHandler? AddWordsRequested;
 
 		public override IReadOnlyList<Button> PrimaryButtons => [ShowNextButton];
@@ -82,7 +82,7 @@ namespace VocabularyTrainer.WinApp.Features.Training
 
 		private IReadOnlyList<DictionaryDto> _trainingDictionaries = [];
 
-		private IReadOnlyList<DeckChoice> _deckChoices = [new(null, Constants.AllDecks, "0 cards", UiTheme.Primary, 0)];
+		private IReadOnlyList<DeckChoice> _deckChoices = [new(null, Constants.AllDecks, Constants.CardCountText(0), UiTheme.Primary, 0)];
 
 		private int? _selectedTrainingDeckId;
 
@@ -124,9 +124,9 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			var header = Grid(3, 1);
 			header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 200));
 			header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-			header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 120));
+			header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
 			header.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-			_chooseTrainingDeckButton = new DarkButton { Text = Constants.AllDecks, AccessibleName = "Choose training deck" };
+			_chooseTrainingDeckButton = new DarkButton { Text = Constants.AllDecks, AccessibleName = Constants.ChooseTrainingDeck };
 			_chooseTrainingDeckButton.Click += ChooseTrainingDeck;
 			_trainingAlgorithmButton = new DarkButton
 			{
@@ -137,17 +137,17 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			Put(header, _chooseTrainingDeckButton, 0, 0, new Padding(0, 0, 8, 6));
 			Put(header, _trainingAlgorithmButton, 1, 0, new Padding(0, 0, 8, 6));
 			Put(header, DeleteWordButton, 2, 0, new Padding(0, 0, 8, 6));
-			_trainingStatus = new Label { ForeColor = UiTheme.Muted, TextAlign = ContentAlignment.MiddleCenter, AccessibleName = "Training progress" };
-			_addTrainingWordButton = new DarkButton { Text = "Add word" };
+			_trainingStatus = new Label { ForeColor = UiTheme.Muted, TextAlign = ContentAlignment.MiddleCenter, AccessibleName = Constants.TrainingProgress };
+			_addTrainingWordButton = new DarkButton { Text = Constants.AddWord };
 			_addTrainingWordButton.Click += (_, _) => AddWordsRequested?.Invoke(this, EventArgs.Empty);
-			_earlyPracticeButton = new DarkButton { Text = "Practice now", Visible = false };
+			_earlyPracticeButton = new DarkButton { Text = Constants.PracticeNow, Visible = false };
 			_earlyPracticeButton.Click += (_, _) => EarlyPracticeRequested?.Invoke(this, EventArgs.Empty);
-			_toolTip.SetToolTip(_earlyPracticeButton, "Practice before the scheduled date. Correct answers keep the current schedule; Again resets it.");
-			_toolTip.SetToolTip(_chooseTrainingDeckButton, "Choose which decks to train.");
-			_toolTip.SetToolTip(_trainingAlgorithmButton, "Learn about the current algorithm, ratings and controls.");
-			_toolTip.SetToolTip(ShowTranslationButton, "Reveal the answer without recording a grade.");
-			_toolTip.SetToolTip(ShowNextButton, "Remembered correctly. Drag to Discard to record the highest available grade.");
-			_toolTip.SetToolTip(DeleteWordButton, "Permanently delete this word and its training history.");
+			_toolTip.SetToolTip(_earlyPracticeButton, Constants.PracticeNowHint);
+			_toolTip.SetToolTip(_chooseTrainingDeckButton, Constants.ChooseDecksHint);
+			_toolTip.SetToolTip(_trainingAlgorithmButton, Constants.AlgorithmHelpHint);
+			_toolTip.SetToolTip(ShowTranslationButton, Constants.RevealHint);
+			_toolTip.SetToolTip(ShowNextButton, Constants.RememberedHint);
+			_toolTip.SetToolTip(DeleteWordButton, Constants.DeleteWordHint);
 
 			_reviewActions = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, FlowDirection = FlowDirection.LeftToRight };
 			foreach (var button in new[] { ShowTranslationButton, _againButton, _hardButton, ShowNextButton, _easyButton, _earlyPracticeButton, _addTrainingWordButton })
@@ -167,7 +167,7 @@ namespace VocabularyTrainer.WinApp.Features.Training
 
 		private void InitializeGradeButtons()
 		{
-			_againButton = CreateGradeButton(Constants.AgainGrade, "I did not remember this word.", ReviewGrade.Again);
+			_againButton = CreateGradeButton(Constants.AgainGrade, Constants.AgainHint, ReviewGrade.Again);
 			_hardButton = CreateGradeButton(Constants.HardGrade, Constants.HardHint, ReviewGrade.Hard);
 			_easyButton = CreateGradeButton(Constants.EasyGrade, Constants.EasyHint, ReviewGrade.Easy);
 
@@ -271,15 +271,15 @@ namespace VocabularyTrainer.WinApp.Features.Training
 					? Constants.IRemember
 					: algorithm?.GoodLabel ?? Constants.GoodGrade;
 				var hint = !_translationRevealed
-					? "Record the highest available grade without revealing the answer."
-					: "Record this grade and continue to the next card.";
+					? Constants.HighestGradeHint
+					: Constants.RecordGradeHint;
 				_toolTip.SetToolTip(ShowNextButton, hint);
 				ShowNextButton.AccessibleDescription = hint;
 			}
 			else
 			{
-				_toolTip.SetToolTip(ShowNextButton, "Return discarded cards to the deck and check for available words.");
-				ShowNextButton.AccessibleDescription = "Check for available words.";
+				_toolTip.SetToolTip(ShowNextButton, Constants.RefreshHint);
+				ShowNextButton.AccessibleDescription = Constants.CheckWordsHint;
 			}
 
 			ShowTranslationButton.Text = _translationRevealed && _trainingDeck?.ShowingTranslation == true
@@ -392,9 +392,9 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			if (_trainingStatus is null) return;
 
 			var batch = _hasTrainingWord
-				? $"In this batch: {_batchRemaining} after this card"
-				: "No current card";
-			_trainingStatus.Text = $"{batch}    |    Reviewed this session: {_sessionReviewed}";
+				? string.Format(Constants.BatchAfterCard, _batchRemaining)
+				: Constants.NoCurrentCard;
+			_trainingStatus.Text = $"{batch}    |    {string.Format(Constants.ReviewedThisSession, _sessionReviewed)}";
 		}
 
 		public void ResetTrainingTable() => _trainingDeck.ResetTable();
@@ -426,7 +426,7 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			_hasTrainingWord = true;
 			_translationRevealed = false;
 			DisplayWordTextBox.Text = word;
-			DisplayWordTextBox.AccessibleName = $"Word: {word}";
+			DisplayWordTextBox.AccessibleName = string.Format(Constants.WordAccessibleName, word);
 			DisplayWordTextBox.Select(0, 0);
 			DisplayWordTextBox.ScrollToCaret();
 			_trainingDeck.DrawWord(IsActive);
@@ -439,8 +439,8 @@ namespace VocabularyTrainer.WinApp.Features.Training
 				: UiTheme.CardMessage;
 			DisplayTranslationTextBox.Text = translation;
 			DisplayTranslationTextBox.AccessibleName = _hasTrainingWord
-				? $"Answer: {translation}"
-				: $"Training status: {translation}";
+				? string.Format(Constants.AnswerAccessibleName, translation)
+				: string.Format(Constants.StatusAccessibleName, translation);
 			DisplayTranslationTextBox.Select(0, 0);
 			DisplayTranslationTextBox.ScrollToCaret();
 			if (_hasTrainingWord)
@@ -478,24 +478,17 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			var total = dictionaries.Sum(dictionary => (long)dictionary.WordCount);
 			var choices = new List<DeckChoice>(dictionaries.Count + 1)
 			{
-				new(null, Constants.AllDecks, FormatCardCount(total), UiTheme.Primary, total)
+				new(null, Constants.AllDecks, Constants.CardCountText(total), UiTheme.Primary, total)
 			};
 
 			foreach (var dictionary in dictionaries)
 			{
-				choices.Add(new DeckChoice(dictionary.Id, dictionary.Name, FormatCardCount(dictionary.WordCount), _deckColors.Get(dictionary.Id), dictionary.WordCount));
+				choices.Add(new DeckChoice(dictionary.Id, dictionary.Name, Constants.CardCountText(dictionary.WordCount), _deckColors.Get(dictionary.Id), dictionary.WordCount));
 			}
 
 			_deckChoices = choices;
 			if (!choices.Any(choice => choice.Id == _selectedTrainingDeckId)) _selectedTrainingDeckId = null;
 			UpdateSelectedDeck();
-		}
-
-		private static string FormatCardCount(long count)
-		{
-			return count == 1
-				? Constants.SingleCard
-				: string.Format(Constants.CardCount, count);
 		}
 
 		private void UpdateSelectedDeck()
@@ -643,7 +636,7 @@ namespace VocabularyTrainer.WinApp.Features.Training
 
 		public bool ConfirmTrainingWordDeletion(string word)
 		{
-			using var dialog = new ConfirmationDialog(Constants.DeleteCardTitle, Constants.DeleteWordWarning, "Delete", word, allowSkip: false);
+			using var dialog = new ConfirmationDialog(Constants.DeleteCardTitle, Constants.DeleteWordWarning, Constants.Delete, word, allowSkip: false);
 			return dialog.ShowDialog(FindForm()) == DialogResult.OK;
 		}
 	}
