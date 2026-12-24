@@ -56,6 +56,7 @@ namespace VocabularyTrainer.WinApp.Features.Login
 			UiTheme.StyleToolTip(_toolTip);
 
 			Text = Constants.LoginDialogTitle;
+			Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
 			FormBorderStyle = FormBorderStyle.Sizable;
 			MaximizeBox = false;
 			MinimizeBox = false;

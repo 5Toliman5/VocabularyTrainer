@@ -186,24 +186,39 @@ public class HttpTrainingAndCatalogClientTests
 		var none = await Client.GetCandidatesAsync(DictionaryScope.Single(3), 200, includeEarly: true, afterWordId: 9);
 
 		Assert.Empty(none);
-		Assert.Equal("/api/v1/training/candidates?scope=all&limit=25&includeEarly=false&afterWordId=0", _http.Requests[0].PathAndQuery);
-		Assert.Equal("/api/v1/training/candidates?scope=3&limit=200&includeEarly=true&afterWordId=9", _http.Requests[1].PathAndQuery);
+		Assert.StartsWith("/api/v1/training/candidates?scope=all&limit=25&includeEarly=false&afterWordId=0&dayStart=", _http.Requests[0].PathAndQuery);
+		Assert.StartsWith("/api/v1/training/candidates?scope=3&limit=200&includeEarly=true&afterWordId=9&dayStart=", _http.Requests[1].PathAndQuery);
 	}
 
 	[Fact]
 	public async Task StatusAndGrades()
 	{
 		var due = new DateTime(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-		_http.Reply(json: new Wire.TrainingStatusResponse(due))
-			.ReplyRaw(HttpStatusCode.OK, "null")
+		_http.Reply(json: new Wire.TrainingStatusResponse(due, 2, 3, 4))
 			.Reply(json: new[] { Wire.ReviewGrade.Good })
 			.ReplyRaw(HttpStatusCode.OK, "null");
 
-		Assert.Equal(due, await Client.GetNextDueAtAsync(DictionaryScope.All));
-		Assert.Null(await Client.GetNextDueAtAsync(DictionaryScope.All));
+		var status = await Client.GetStatusAsync(DictionaryScope.All);
+
+		Assert.Equal((due, 2, 3, 4), (status.NextDueAt, status.DueCount, status.NewCount, status.ReviewedToday));
 		Assert.Equal([ReviewGrade.Good], await Client.GetSupportedGradesAsync(2));
 		Assert.Empty(await Client.GetSupportedGradesAsync(2));
-		Assert.Equal("/api/v1/training/supported-grades?dictionaryId=2", _http.Requests[2].PathAndQuery);
+		Assert.StartsWith("/api/v1/training/status?scope=all&dayStart=", _http.Requests[0].PathAndQuery);
+		Assert.Equal("/api/v1/training/supported-grades?dictionaryId=2", _http.Requests[1].PathAndQuery);
+	}
+
+	[Fact]
+	public async Task UndoReview()
+	{
+		_http.Reply(HttpStatusCode.NoContent).Reply(HttpStatusCode.Conflict, new { detail = "late", code = "training.undo_unavailable" });
+		var id = Guid.NewGuid();
+
+		var ok = await Client.UndoReviewAsync(id);
+		var rejected = await Client.UndoReviewAsync(id);
+
+		Assert.True(ok.Successful);
+		Assert.Equal(ResultErrorKind.Conflict, rejected.ErrorKind);
+		Assert.Equal($"/api/v1/training/review/{id}", _http.Requests[0].PathAndQuery);
 	}
 
 	[Fact]

@@ -7,7 +7,8 @@ namespace VocabularyTrainer.Domain.Models
 		string? LanguageCode,
 		string AlgorithmCode,
 		int WordCount = 0,
-		int? ColorRgb = null
+		int? ColorRgb = null,
+		int NewWordsPerDay = Common.ValidationLimits.DefaultNewWordsPerDay
 	)
 	{
 		public override string ToString() =>

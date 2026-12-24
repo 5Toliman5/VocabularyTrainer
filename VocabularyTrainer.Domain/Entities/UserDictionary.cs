@@ -17,6 +17,8 @@ namespace VocabularyTrainer.Domain.Entities
 
 		public int? ColorRgb { get; set; }
 
+		public int NewWordsPerDay { get; set; } = ValidationLimits.DefaultNewWordsPerDay;
+
 		[Required]
 		public int AlgorithmId { get; set; }
 

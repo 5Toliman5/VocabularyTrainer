@@ -49,6 +49,10 @@ namespace VocabularyTrainer.WinApp.Features.Account
 
 		private CheckBox _confirmWordDeletionOption;
 
+		private Action _collapsePasswordForm = () => { };
+
+		private Action _collapseEmailForm = () => { };
+
 		public event EventHandler? AccountPageEntered;
 
 		public event EventHandler? SaveDisplayNameRequested;
@@ -103,44 +107,52 @@ namespace VocabularyTrainer.WinApp.Features.Account
 			_currentPasswordTextBox.Clear();
 			_newPasswordTextBox.Clear();
 			_newPasswordConfirmationTextBox.Clear();
+			_collapsePasswordForm();
 		}
 
 		public void ClearLinkEmailInputs()
 		{
 			_linkEmailTextBox.Clear();
 			_linkCodeTextBox.Clear();
+			_collapseEmailForm();
 		}
 
 		public void BuildLayout()
 		{
-			var columns = new TableLayoutPanel
-			{
-				Dock = DockStyle.Top,
-				AutoSize = true,
-				AutoSizeMode = AutoSizeMode.GrowAndShrink,
-				ColumnCount = 2,
-				RowCount = 1,
-				Font = UiTheme.Body,
-			};
-
-			columns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-			columns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-
-			columns.Controls.Add(CreateStack(CreateProfileGroup(), CreatePreferencesGroup(), CreatePasswordGroup()), 0, 0);
-			columns.Controls.Add(CreateStack(CreateSignInMethodsGroup(), CreateSessionsGroup()), 1, 0);
+			var cards = CreateStack(
+				CreateProfileGroup(),
+				CreateSignInMethodsGroup(),
+				CreatePasswordGroup(),
+				CreatePreferencesGroup(),
+				CreateSessionsGroup()
+			);
+			cards.Dock = DockStyle.None;
+			cards.Font = UiTheme.Body;
 
 			var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
-			scroll.Controls.Add(columns);
+			scroll.Controls.Add(cards);
+			scroll.ClientSizeChanged += (_, _) => FitColumn(scroll, cards);
+			FitColumn(scroll, cards);
+
 			var page = PageLayout(Constants.AccountTitle);
 			Put(page, scroll, 0, 1);
+		}
+
+		// One readable column: forms stretched over the whole window are hard to scan.
+		private static void FitColumn(Panel scroll, Control column)
+		{
+			var width = Math.Max(1, Math.Min(620 * scroll.DeviceDpi / 96, scroll.ClientSize.Width));
+			column.MinimumSize = new Size(width, 0);
+			column.MaximumSize = new Size(width, 0);
+			column.Left = (scroll.ClientSize.Width - width) / 2;
 		}
 
 		private Control CreateProfileGroup()
 		{
 			var grid = CreateGrid();
 
-			_signedInAsValue = new Label { AutoEllipsis = true, Height = 28, Font = UiTheme.Section };
-			AddRow(grid, Constants.SignedInAs, _signedInAsValue);
+			_signedInAsValue = new Label { AutoEllipsis = true, Height = 30, Font = UiTheme.Section, Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 10) };
+			grid.Controls.Add(_signedInAsValue);
 
 			_displayNameTextBox = new TextBox { MaxLength = ValidationLimits.DisplayNameLength };
 			AddRow(grid, Constants.PersonNameLabel, _displayNameTextBox);
@@ -171,22 +183,27 @@ namespace VocabularyTrainer.WinApp.Features.Account
 		private Control CreatePasswordGroup()
 		{
 			var grid = CreateGrid();
+			AddHint(grid, Constants.PasswordDescription);
+
+			var form = CreateGrid();
 
 			_currentPasswordTextBox = new TextBox { UseSystemPasswordChar = true };
-			AddRow(grid, Constants.CurrentPassword, _currentPasswordTextBox);
+			AddRow(form, Constants.CurrentPassword, _currentPasswordTextBox);
 			_toolTip.SetToolTip(_currentPasswordTextBox, Constants.CurrentPasswordHint);
 
 			_newPasswordTextBox = new TextBox { UseSystemPasswordChar = true };
-			AddRow(grid, Constants.NewPassword, _newPasswordTextBox);
+			AddRow(form, Constants.NewPassword, _newPasswordTextBox);
+			AddHint(form, Constants.PasswordRuleHint);
 			_toolTip.SetToolTip(_newPasswordTextBox, Constants.PasswordRuleHint);
 
 			_newPasswordConfirmationTextBox = new TextBox { UseSystemPasswordChar = true };
-			AddRow(grid, Constants.RepeatNewPassword, _newPasswordConfirmationTextBox);
+			AddRow(form, Constants.RepeatNewPassword, _newPasswordConfirmationTextBox);
 			_toolTip.SetToolTip(_newPasswordConfirmationTextBox, Constants.RepeatNewPasswordHint);
 
 			var changeButton = CreateButton(Constants.ChangePassword, () => ChangePasswordRequested?.Invoke(this, EventArgs.Empty));
 			_toolTip.SetToolTip(changeButton, Constants.ChangePasswordHint);
-			AddButtons(grid, changeButton);
+
+			_collapsePasswordForm = AddExpander(grid, form, Constants.ChangePassword, changeButton);
 
 			return CreateGroup(Constants.PasswordGroup, grid);
 		}
@@ -194,31 +211,34 @@ namespace VocabularyTrainer.WinApp.Features.Account
 		private Control CreateSignInMethodsGroup()
 		{
 			var grid = CreateGrid();
+			AddHint(grid, Constants.IdentitiesHint);
 
-			_identitiesListBox = new ListBox { Height = 52, IntegralHeight = false, HorizontalScrollbar = true };
+			_identitiesListBox = new ListBox { Height = 62, IntegralHeight = false, HorizontalScrollbar = true, Margin = new Padding(0, 0, 0, 8) };
 			grid.Controls.Add(_identitiesListBox);
 			_identitiesListBox.Dock = DockStyle.Fill;
 			_toolTip.SetToolTip(_identitiesListBox, Constants.IdentitiesHint);
 
 			var removeButton = CreateButton(Constants.RemoveSelected, () => UnlinkIdentityRequested?.Invoke(this, EventArgs.Empty));
 			_toolTip.SetToolTip(removeButton, Constants.RemoveSelectedHint);
-			AddButtons(grid, removeButton);
+
+			var form = CreateGrid();
 
 			_linkEmailTextBox = new TextBox { MaxLength = 254 };
-			AddRow(grid, Constants.AddEmail, _linkEmailTextBox);
+			AddRow(form, Constants.NewEmail, _linkEmailTextBox);
 			_toolTip.SetToolTip(_linkEmailTextBox, Constants.AddEmailHint);
 
 			var sendCodeButton = CreateButton(Constants.SendCode, () => SendLinkEmailCodeRequested?.Invoke(this, EventArgs.Empty));
 			_toolTip.SetToolTip(sendCodeButton, Constants.SendCodeHint);
-			AddButtons(grid, sendCodeButton);
+			AddButtons(form, sendCodeButton);
 
 			_linkCodeTextBox = new TextBox { MaxLength = 6 };
-			AddRow(grid, Constants.CodeFromEmail, _linkCodeTextBox);
+			AddRow(form, Constants.CodeFromEmail, _linkCodeTextBox);
 			_toolTip.SetToolTip(_linkCodeTextBox, Constants.CodeFromEmailHint);
 
 			var linkButton = CreateButton(Constants.AddEmail, () => LinkEmailRequested?.Invoke(this, EventArgs.Empty));
 			_toolTip.SetToolTip(linkButton, Constants.LinkEmailHint);
-			AddButtons(grid, linkButton);
+
+			_collapseEmailForm = AddExpander(grid, form, Constants.AddEmail, linkButton, removeButton);
 
 			return CreateGroup(Constants.SignInMethodsGroup, grid);
 		}
@@ -226,6 +246,7 @@ namespace VocabularyTrainer.WinApp.Features.Account
 		private Control CreateSessionsGroup()
 		{
 			var grid = CreateGrid();
+			AddHint(grid, Constants.SignOutHint);
 
 			var signOutButton = CreateButton(Constants.SignOut, () => LogoutRequested?.Invoke(this, EventArgs.Empty));
 			_toolTip.SetToolTip(signOutButton, Constants.SignOutHint);
@@ -236,6 +257,46 @@ namespace VocabularyTrainer.WinApp.Features.Account
 			AddButtons(grid, signOutButton, signOutEverywhereButton);
 
 			return CreateGroup(Constants.SessionsGroup, grid);
+		}
+
+		private static void AddHint(TableLayoutPanel grid, string text)
+		{
+			var hint = new Label
+			{
+				Text = text,
+				AutoSize = true,
+				Dock = DockStyle.Fill,
+				ForeColor = UiTheme.Muted,
+				Font = UiTheme.Small,
+				Margin = new Padding(0, 0, 0, 10),
+			};
+			grid.Controls.Add(hint);
+		}
+
+		// Rarely used forms stay folded behind one button. Returns the action that folds it back.
+		private static Action AddExpander(TableLayoutPanel grid, TableLayoutPanel form, string caption, Button submit, params Button[] beside)
+		{
+			var open = CreateButton(caption, () => { });
+			Button cancel = null!;
+			var closedRow = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill };
+			closedRow.Controls.Add(open);
+			closedRow.Controls.AddRange(beside);
+
+			void Show(bool expanded)
+			{
+				form.Visible = expanded;
+				closedRow.Visible = !expanded;
+			}
+
+			cancel = CreateButton(Constants.Cancel, () => Show(false));
+			AddButtons(form, submit, cancel);
+			open.Click += (_, _) => Show(true);
+			form.Margin = Padding.Empty;
+			grid.Controls.Add(closedRow);
+			grid.Controls.Add(form);
+			Show(false);
+
+			return () => Show(false);
 		}
 
 		// onClick reads the event field at click time; passing the event itself here would capture null.

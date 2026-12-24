@@ -12,6 +12,7 @@ namespace VocabularyTrainer.WinApp.Features.Training
 		event EventHandler? DeleteWordRequested;
 		event EventHandler? ShowNextWordRequested;
 		event EventHandler? ShowTranslationRequested;
+		event EventHandler? UndoRequested;
 
 		int? SelectedTrainingDictionaryId { get; }
 
@@ -31,5 +32,10 @@ namespace VocabularyTrainer.WinApp.Features.Training
 		void DisplayTranslation(string translation);
 		void SetCurrentWordDictionary(string dictionaryName);
 		void SetShowNextButtonText(string text);
+		void SetUndoAvailable(bool available);
+		void SetTodayStatus(TrainingStatus status, bool hasSchedule);
+
+		// Puts the last answered card back, taking it off the discard pile.
+		void TakeBackCard(bool wasDiscarded);
 	}
 }

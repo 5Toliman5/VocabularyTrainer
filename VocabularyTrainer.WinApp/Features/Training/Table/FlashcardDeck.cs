@@ -19,6 +19,7 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 
 		private Side _side;
 		private Side _previousSide;
+		private bool _returnPending;
 		private Color _deckColor = UiTheme.Primary;
 		private Color _cardColor = UiTheme.Primary;
 		private bool _mixedDeck = true;
@@ -108,7 +109,17 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 		{
 			FinishAnimation();
 			_discardPile.Clear();
+			_returnPending = false;
 			SetRemaining(0);
+		}
+
+		public void TakeBack()
+		{
+			FinishAnimation();
+			// The next drawn word is this card, so it has to come back from the pile and not from the deck.
+			_returnPending = _discardPile.Count > 0;
+			_discardPile.RemoveLast();
+			Invalidate();
 		}
 
 		public void SetDeckSelectionEnabled(bool enabled)
@@ -133,10 +144,11 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 
 		public void DrawWord(bool animate)
 		{
-			Present(Side.Word, animate
-				? CardMotion.Draw
-				: CardMotion.None
-			);
+			var motion = _returnPending
+				? CardMotion.Return
+				: CardMotion.Draw;
+			_returnPending = false;
+			Present(Side.Word, motion, animate);
 		}
 
 		public void Reveal(bool animate)
@@ -552,6 +564,11 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 				DrawDiscard(graphics, painter, card, table.Discard);
 				return;
 			}
+			if (motion == CardMotion.Return)
+			{
+				DrawReturn(graphics, painter, card, table.Discard);
+				return;
+			}
 
 			if (_side == Side.Empty) return;
 			if (motion == CardMotion.Draw)
@@ -583,6 +600,24 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 				? _previousSide
 				: Side.Empty;
 			painter.DrawProjected(graphics, area, TablePainter.FaceAngle(turn), DiscardPile.Angle(_discardPile.Count) * travel + 10 * MathF.Sin(MathF.PI * progress), Texture(face, card));
+		}
+
+		// The way to the discard pile, played backwards.
+		private void DrawReturn(Graphics graphics, TablePainter painter, RectangleF card, RectangleF discard)
+		{
+			var progress = _animation.Progress;
+			var travel = Easing.Smooth(progress);
+			var source = DiscardPile.CardArea(discard, _discardPile.Count, DeviceDpi / 96f);
+			var area = new RectangleF(
+				source.X + (card.X - source.X) * travel,
+				source.Y + (card.Y - source.Y) * travel - Pixels(28) * MathF.Sin(MathF.PI * progress),
+				source.Width + (card.Width - source.Width) * travel,
+				source.Height + (card.Height - source.Height) * travel);
+			var turn = MathF.PI * Easing.Smooth((progress - 0.18f) / 0.70f);
+			var face = turn < MathF.PI / 2
+				? Side.Empty
+				: _side;
+			painter.DrawProjected(graphics, area, TablePainter.FaceAngle(turn), DiscardPile.Angle(_discardPile.Count) * (1 - travel) - 10 * MathF.Sin(MathF.PI * progress), Texture(face, card));
 		}
 
 		private void DrawIncoming(Graphics graphics, TablePainter painter, RectangleF deck, RectangleF card)

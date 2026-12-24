@@ -6,6 +6,8 @@ CREATE TABLE [dbo].[Dictionaries]
 	[LanguageCode] [nvarchar](10) NULL,
 	[AlgorithmId]  [int] NOT NULL FOREIGN KEY REFERENCES Algorithms(ID),
 	[ColorRgb]     [int] NULL,
+	[NewWordsPerDay] [int] NOT NULL CONSTRAINT [DF_Dictionaries_NewWordsPerDay] DEFAULT 20,
+	CONSTRAINT [CK_Dictionaries_NewWordsPerDay] CHECK ([NewWordsPerDay] BETWEEN 0 AND 1000),
 	CONSTRAINT [CK_Dictionaries_ColorRgb] CHECK ([ColorRgb] IS NULL OR [ColorRgb] BETWEEN 0 AND 16777215),
 	CONSTRAINT [UQ_Dictionaries_UserId_Name] UNIQUE ([UserId], [Name])
 )

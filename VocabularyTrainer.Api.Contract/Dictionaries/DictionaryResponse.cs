@@ -7,6 +7,7 @@ namespace VocabularyTrainer.Api.Contract.Dictionaries
         string? LanguageCode,
         string AlgorithmCode,
         int WordCount,
-        int? ColorRgb = null
+        int? ColorRgb = null,
+        int NewWordsPerDay = 20
     );
 }

@@ -7,5 +7,8 @@ namespace VocabularyTrainer.Domain.Services
 		Task<List<int>> GetEarlyCandidateIdsAsync(int userId, int dictionaryId, int limit, int afterWordId);
 
 		Task<DateTime?> GetNextDueAtAsync(int userId, int dictionaryId);
+
+		// Cards already due, and new cards still allowed today.
+		Task<(int Due, int New)> GetQueueCountsAsync(int userId, int dictionaryId, DateTime dayStartUtc);
 	}
 }

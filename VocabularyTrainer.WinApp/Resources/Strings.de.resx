@@ -33,7 +33,7 @@
   <data name="DiscardPile" xml:space="preserve"><value>Ablage</value></data>
   <data name="EmptyDeck" xml:space="preserve"><value>Leerer Stapel</value></data>
   <data name="ShowFlashcardTranslation" xml:space="preserve"><value>Umdrehen</value></data>
-  <data name="ShowFlashcardWord" xml:space="preserve"><value>Zurückdrehen</value></data>
+  <data name="ShowFlashcardWord" xml:space="preserve"><value>Zum Wort</value></data>
   <data name="TranslationRequired" xml:space="preserve"><value>Mindestens eine Übersetzung ist erforderlich.</value></data>
   <data name="DefaultShowNextButtonText" xml:space="preserve"><value>Gut</value></data>
   <data name="GoodGrade" xml:space="preserve"><value>Gut</value></data>
@@ -65,11 +65,11 @@
   <data name="TrainingAlgorithmLabel" xml:space="preserve"><value>Algorithmus: {0}  ⓘ</value></data>
   <data name="SelectedDeck" xml:space="preserve"><value>Ausgewählt</value></data>
   <data name="TrainingHelpControlsTitle" xml:space="preserve"><value>Karten und Bedienung</value></data>
-  <data name="TrainingHelpControls" xml:space="preserve"><value>Drehen Sie die Karte um oder doppelklicken Sie auf die linke Hälfte, um die Antwort zu sehen; dabei wird keine Bewertung gespeichert. „Zurückdrehen“ zeigt wieder das Wort. Ein einfacher Klick auf die rechte Hälfte legt die Karte auf die Ablage.&#13;
+  <data name="TrainingHelpControls" xml:space="preserve"><value>Drehen Sie die Karte um oder doppelklicken Sie auf die linke Hälfte, um die Antwort zu sehen; dabei wird keine Bewertung gespeichert. „Zum Wort“ zeigt wieder das Wort. Ein einfacher Klick auf die rechte Hälfte legt die Karte auf die Ablage.&#13;
 &#13;
 „Weiß ich!“ oder das Ziehen auf die Ablage speichert die höchste verfügbare Bewertung, auch ohne die Antwort aufzudecken. Nach dem Aufdecken wählen Sie eine Bewertung, um fortzufahren.&#13;
 &#13;
-„Wort löschen“ oder das Ziehen auf die Schere löscht das Wort und seinen Verlauf nach Bestätigung endgültig. „Aktualisieren“ prüft auf verfügbare Karten und legt die Ablage zurück in den Stapel.</value></data>
+„Wort löschen“ oder das Ziehen auf die Schere löscht das Wort und seinen Verlauf nach Bestätigung endgültig. „Aktualisieren“ prüft auf verfügbare Karten und legt die Ablage zurück in den Stapel. Tasten: Leertaste dreht die Karte, 1–4 bewerten (Nochmal, Schwer, Gut, Leicht), Rücktaste oder Strg+Z geht zurück.</value></data>
   <data name="TrainingHelpWeightTitle" xml:space="preserve"><value>Gewichtet</value></data>
   <data name="TrainingHelpWeight" xml:space="preserve"><value>Wörter, die Ihnen schwerfallen, erscheinen häufiger; einen festen Termin für die nächste Anzeige gibt es nicht.&#13;
 &#13;
@@ -83,7 +83,7 @@ Schwer: nur mit Mühe erinnert.&#13;
 Gut: richtig erinnert.&#13;
 Leicht: mühelos erinnert. „Weiß ich!“ und die Ablage zählen als „Leicht“.&#13;
 &#13;
-„Jetzt üben“ erlaubt vorzeitiges Wiederholen. Eine richtige vorzeitige Antwort behält den Plan bei; „Nochmal“ setzt ihn zurück.</value></data>
+„Jetzt üben“ erlaubt vorzeitiges Wiederholen. Eine richtige vorzeitige Antwort behält den Plan bei; „Nochmal“ setzt ihn zurück. Der Stapel begrenzt neue Wörter pro Tag; eine vergessene Karte kommt in derselben Runde wieder.</value></data>
   <data name="TrainingHelpMixed" xml:space="preserve"><value>Über alle Stapel können verschiedene Algorithmen vorkommen. Für die aktuelle Karte gelten Algorithmus und Bewertungen ihres Stapels.</value></data>
   <data name="TrainingHelpUnknown" xml:space="preserve"><value>Details zu diesem Algorithmus sind hier nicht verfügbar. Die Schaltflächen zeigen die Bewertungen, die die aktuelle Karte unterstützt.</value></data>
   <data name="TrainingHelpClose" xml:space="preserve"><value>Verstanden</value></data>
@@ -247,7 +247,7 @@ Leicht: mühelos erinnert. „Weiß ich!“ und die Ablage zählen als „Leicht
   <data name="SignIn" xml:space="preserve"><value>Anmelden</value></data>
   <data name="CreateAccount" xml:space="preserve"><value>Registrieren</value></data>
   <data name="RepeatPassword" xml:space="preserve"><value>Passwort wiederholen</value></data>
-  <data name="ForgotPassword" xml:space="preserve"><value>Passwort weg?</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>Passwort vergessen</value></data>
   <data name="ResetPassword" xml:space="preserve"><value>Passwort zurücksetzen</value></data>
   <data name="SignInLoginHint" xml:space="preserve"><value>Die E-Mail Ihrer Registrierung (oder eine dem Konto hinzugefügte).</value></data>
   <data name="SignInPasswordHint" xml:space="preserve"><value>Das Passwort Ihres Kontos.</value></data>
@@ -370,4 +370,34 @@ Details: {0}</value></data>
   <data name="GlobalError" xml:space="preserve"><value>Ein unerwarteter Fehler ist aufgetreten. Bitte starten Sie die Anwendung neu.</value></data>
   <data name="ErrorDetails" xml:space="preserve"><value>Details: {0}</value></data>
   <data name="PersonNameLabel" xml:space="preserve"><value>Name</value></data>
+  <data name="UndoAnswer" xml:space="preserve">
+    <value>← Zurück</value>
+  </data>
+  <data name="UndoAnswerHint" xml:space="preserve">
+    <value>Letzte Antwort zurücknehmen und zur Karte zurückkehren (Rücktaste oder Strg+Z).</value>
+  </data>
+  <data name="DueToday" xml:space="preserve">
+    <value>Fällig: {0}</value>
+  </data>
+  <data name="NewToday" xml:space="preserve">
+    <value>Neu: {0}</value>
+  </data>
+  <data name="ReviewedToday" xml:space="preserve">
+    <value>Heute wiederholt: {0}</value>
+  </data>
+  <data name="SessionSummary" xml:space="preserve">
+    <value>Sitzung: {0} wiederholt, {1} vergessen.</value>
+  </data>
+  <data name="NewWordsPerDay" xml:space="preserve">
+    <value>Neue Wörter pro Tag</value>
+  </data>
+  <data name="NewWordsPerDayHint" xml:space="preserve">
+    <value>Wie viele noch nie wiederholte Wörter SM-2 pro Tag einführt.</value>
+  </data>
+  <data name="NewEmail" xml:space="preserve">
+    <value>Neue E-Mail</value>
+  </data>
+  <data name="PasswordDescription" xml:space="preserve">
+    <value>Das Passwort für die Anmeldung per E-Mail.</value>
+  </data>
 </root>

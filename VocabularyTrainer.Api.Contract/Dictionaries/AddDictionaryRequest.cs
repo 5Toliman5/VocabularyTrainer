@@ -7,6 +7,7 @@ namespace VocabularyTrainer.Api.Contract.Dictionaries
         string Name,
         string? LanguageCode,
         string AlgorithmCode = "WeightBased",
-        int? ColorRgb = null
+        int? ColorRgb = null,
+        int? NewWordsPerDay = null
     );
 }

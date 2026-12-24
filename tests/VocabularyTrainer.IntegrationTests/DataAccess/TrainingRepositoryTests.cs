@@ -66,8 +66,8 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			await UpsertSm2Async(mostOverdue, DateTime.UtcNow.AddDays(-5));
 			await UpsertSm2Async(future, DateTime.UtcNow.AddDays(5));
 
-			var due = await db.Run<IWordSm2ParamsRepository, List<int>>(sm2 => sm2.GetDueIdsAsync(userId, dictionaryId, 10));
-			var limited = await db.Run<IWordSm2ParamsRepository, List<int>>(sm2 => sm2.GetDueIdsAsync(userId, null, 1));
+			var due = await db.Run<IWordSm2ParamsRepository, List<int>>(sm2 => sm2.GetDueIdsAsync(userId, dictionaryId, 10, DateTime.UtcNow.Date));
+			var limited = await db.Run<IWordSm2ParamsRepository, List<int>>(sm2 => sm2.GetDueIdsAsync(userId, dictionaryId, 1, DateTime.UtcNow.Date));
 
 			Assert.Equal([mostOverdue, overdue, fresh], due);
 			Assert.Equal([mostOverdue], limited);
@@ -151,7 +151,7 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			await reviews.ApplyOnceAsync(request, async _ =>
 			{
 				await weights.UpsertAsync(wordId, 9);
-				return false;
+				return null;
 			});
 
 			Assert.Null(await WeightAsync(wordId));
@@ -170,6 +170,50 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			await Assert.ThrowsAsync<EntityNotFoundException>(() =>
 				ApplyAsync(new ReviewWordRequest(wordId, stranger, dictionaryId, ReviewGrade.Good), []));
 		}
+
+		[Fact]
+		public async Task Undo_RemovesOnlyTheLatestReviewOfTheUsersWord()
+		{
+			var (userId, dictionaryId, wordId) = await SeedWordAsync();
+			var stranger = await db.CreateUserAsync();
+			var first = new ReviewWordRequest(wordId, userId, dictionaryId, ReviewGrade.Good, Guid.NewGuid());
+			var second = first with { ReviewId = Guid.NewGuid() };
+			await ApplyAsync(first, []);
+			await ApplyAsync(second, []);
+
+			Assert.Equal(UndoOutcome.Unavailable, await UndoAsync(userId, first.ReviewId!.Value));
+			Assert.Equal(UndoOutcome.NotFound, await UndoAsync(stranger, second.ReviewId!.Value));
+			Assert.Equal(UndoOutcome.NotFound, await UndoAsync(userId, Guid.NewGuid()));
+			Assert.Equal(UndoOutcome.Undone, await UndoAsync(userId, second.ReviewId!.Value));
+			Assert.Equal(1, await ReviewCountAsync(wordId));
+		}
+
+		[Fact]
+		public async Task DueIds_LimitNewWordsPerDayAndReturnTheSlotAfterUndo()
+		{
+			var (userId, dictionaryId, first) = await SeedWordAsync(AlgorithmCodes.Sm2);
+			await db.CreateWordAsync(userId, dictionaryId, "second");
+			await SqlServerFixture.ScalarAsync<int>(db.ConnectionString,
+				$"UPDATE dbo.Dictionaries SET NewWordsPerDay = 1 WHERE Id = {dictionaryId}; SELECT 1");
+			var request = new ReviewWordRequest(first, userId, dictionaryId, ReviewGrade.Good, Guid.NewGuid());
+
+			Assert.Single(await DueAsync(userId, dictionaryId));
+
+			await db.Run<ITrainingReviewRepository>(reviews => reviews.ApplyOnceAsync(request, async _ => AlgorithmStates.None));
+			await UpsertSm2Async(first, DateTime.UtcNow.AddDays(1));
+
+			Assert.Empty(await DueAsync(userId, dictionaryId));
+
+			await UndoAsync(userId, request.ReviewId!.Value);
+
+			Assert.Single(await DueAsync(userId, dictionaryId));
+		}
+
+		private Task<List<int>> DueAsync(int userId, int dictionaryId) =>
+			db.Run<IWordSm2ParamsRepository, List<int>>(sm2 => sm2.GetDueIdsAsync(userId, dictionaryId, 10, DateTime.UtcNow.Date));
+
+		private Task<UndoOutcome> UndoAsync(int userId, Guid reviewId) =>
+			db.Run<ITrainingReviewRepository, UndoOutcome>(reviews => reviews.UndoAsync(userId, reviewId, (_, _, _) => Task.CompletedTask));
 
 		private async Task<(int UserId, int DictionaryId, int WordId)> SeedWordAsync(string algorithm = AlgorithmCodes.WeightBased)
 		{
@@ -197,7 +241,7 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			db.Run<ITrainingReviewRepository>(reviews => reviews.ApplyOnceAsync(request, code =>
 			{
 				applied.Add(code);
-				return Task.FromResult(true);
+				return Task.FromResult(AlgorithmStates.None);
 			}));
 
 		private Task<int> ReviewCountAsync(int wordId) =>

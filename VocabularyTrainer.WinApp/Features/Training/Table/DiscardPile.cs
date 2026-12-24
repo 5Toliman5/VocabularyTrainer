@@ -17,6 +17,14 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 			if (_colors.Count > VisibleCards) _colors.RemoveAt(0);
 		}
 
+		public void RemoveLast()
+		{
+			if (Count == 0) return;
+
+			Count--;
+			if (_colors.Count > 0) _colors.RemoveAt(_colors.Count - 1);
+		}
+
 		public void Clear()
 		{
 			Count = 0;

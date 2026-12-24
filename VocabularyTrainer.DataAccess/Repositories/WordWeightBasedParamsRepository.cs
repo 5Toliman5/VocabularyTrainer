@@ -49,6 +49,18 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 		}
 
+		public async Task DeleteAsync(int wordId)
+		{
+			try
+			{
+				await dbContext.WordWeightBasedParams.Where(p => p.WordId == wordId).ExecuteDeleteAsync();
+			}
+			catch (DbException ex)
+			{
+				throw new DatabaseException("Failed to delete weight-based params.", ex);
+			}
+		}
+
 		public async Task UpsertAsync(int wordId, int weight)
 		{
 			try

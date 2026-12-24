@@ -20,6 +20,8 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 		private readonly ComboBox MyDictionariesAlgorithmComboBox = new() { Name = nameof(MyDictionariesAlgorithmComboBox), DropDownStyle = ComboBoxStyle.DropDownList };
 		private readonly Button UpdateDictionaryButton = new DarkButton { Name = nameof(UpdateDictionaryButton), Text = Constants.Save, Enabled = false };
 		private readonly Button DeleteDictionaryButton = new DarkButton { Name = nameof(DeleteDictionaryButton), Text = Constants.Delete, Enabled = false };
+		private readonly Label NewWordsLabel = new() { Name = nameof(NewWordsLabel), Text = Constants.NewWordsPerDay };
+		private readonly NumericUpDown NewWordsInput = new() { Name = nameof(NewWordsInput), Maximum = ValidationLimits.MaxNewWordsPerDay };
 		private DictionaryDto? _editedDeck;
 		private bool _busy;
 
@@ -35,6 +37,8 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			toolTip.SetToolTip(MyDictionariesAlgorithmComboBox, Constants.DeckAlgorithmHint);
 			toolTip.SetToolTip(UpdateDictionaryButton, Constants.UpdateDeckHint);
 			toolTip.SetToolTip(DeleteDictionaryButton, Constants.DeleteDeckHint);
+			toolTip.SetToolTip(NewWordsInput, Constants.NewWordsPerDayHint);
+			MyDictionariesAlgorithmComboBox.SelectedIndexChanged += (_, _) => ShowNewWordsInput();
 		}
 
 		public event EventHandler? SaveRequested;
@@ -49,6 +53,13 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			DictionaryNameInputTextBox.Text = selected.Name;
 			LanguageComboBox.Text = Array.Find(_neutralCultures, c => c.Name == selected.LanguageCode)?.DisplayName ?? string.Empty;
 			SelectAlgorithmByCode(selected.AlgorithmCode);
+			NewWordsInput.Value = selected.NewWordsPerDay;
+		}
+
+		private void ShowNewWordsInput()
+		{
+			var scheduled = AlgorithmPresentation.Find(SelectedDictionaryAlgorithmCode)?.HasSchedule == true;
+			NewWordsLabel.Visible = NewWordsInput.Visible = scheduled;
 		}
 
 		public void SetBusy(bool busy)
@@ -68,6 +79,8 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 		private Color _settingsColor;
 
 		public int SelectedDictionaryColorRgb => _settingsColor.ToArgb() & 0xFFFFFF;
+
+		public int SelectedNewWordsPerDay => (int)NewWordsInput.Value;
 
 		public string InputDictionaryName => DictionaryNameInputTextBox.Text;
 
@@ -160,13 +173,14 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			{
 				Text = Constants.DeckSettings,
 				StartPosition = FormStartPosition.CenterParent,
-				ClientSize = new Size(440, 425),
-				MinimumSize = new Size(380, 420),
+				ClientSize = new Size(440, 495),
+				MinimumSize = new Size(380, 490),
 				ShowInTaskbar = false
 			};
 			UiTheme.StyleForm(dialog);
 			_deckSettings = dialog;
 			var content = PageControl.Stack(
+				new RowStyle(SizeType.Absolute, 25), new RowStyle(SizeType.Absolute, 42),
 				new RowStyle(SizeType.Absolute, 25), new RowStyle(SizeType.Absolute, 42),
 				new RowStyle(SizeType.Absolute, 25), new RowStyle(SizeType.Absolute, 42),
 				new RowStyle(SizeType.Absolute, 25), new RowStyle(SizeType.Absolute, 42),
@@ -182,10 +196,14 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			colorButton.Click += ChooseDeckSettingsColor;
 			UiTheme.StyleButton(colorButton);
 			PageControl.PutField(content, colorLabel, colorButton, 6);
+			PageControl.PutField(content, NewWordsLabel, NewWordsInput, 8);
+			NewWordsInput.BackColor = UiTheme.Input;
+			NewWordsInput.ForeColor = UiTheme.Ink;
+			ShowNewWordsInput();
 			var actions = new FlowLayoutPanel { Dock = DockStyle.Fill };
 			UpdateDictionaryButton.Size = DeleteDictionaryButton.Size = new Size(110, 38);
 			actions.Controls.AddRange([UpdateDictionaryButton, DeleteDictionaryButton]);
-			PageControl.Put(content, actions, 0, 8);
+			PageControl.Put(content, actions, 0, 10);
 			dialog.Controls.Add(content);
 			dialog.FormClosing += ConfirmSettingsClose;
 			if (!_settingsStyled)
@@ -201,6 +219,8 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 			content.Controls.Remove(LanguageComboBox);
 			content.Controls.Remove(DictAlgorithmLabel);
 			content.Controls.Remove(MyDictionariesAlgorithmComboBox);
+			content.Controls.Remove(NewWordsLabel);
+			content.Controls.Remove(NewWordsInput);
 			actions.Controls.Remove(UpdateDictionaryButton);
 			actions.Controls.Remove(DeleteDictionaryButton);
 		}
@@ -228,6 +248,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 
 			var changed = InputDictionaryName != deck.Name || InputLanguageCode != deck.LanguageCode
 				|| SelectedDictionaryAlgorithmCode != deck.AlgorithmCode
+				|| SelectedNewWordsPerDay != deck.NewWordsPerDay
 				|| SelectedDictionaryColorRgb != (_deckColors.Get(deck.Id).ToArgb() & 0xFFFFFF);
 			if (!changed) return;
 

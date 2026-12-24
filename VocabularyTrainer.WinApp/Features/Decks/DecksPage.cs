@@ -62,6 +62,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 		public string InputLanguageCode => _settings.InputLanguageCode;
 		public string SelectedDictionaryAlgorithmCode => _settings.SelectedDictionaryAlgorithmCode;
 		public int SelectedDictionaryColorRgb => _settings.SelectedDictionaryColorRgb;
+		public int? SelectedNewWordsPerDay => _settings.SelectedNewWordsPerDay;
 
 		private DictionaryDto? SelectedDeck => DictionariesListBox.SelectedItem as DictionaryDto;
 

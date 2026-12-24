@@ -30,7 +30,6 @@ namespace VocabularyTrainer.WinApp.Features.Training
 		public event EventHandler? AddWordsRequested;
 
 		public override IReadOnlyList<Button> PrimaryButtons => [ShowNextButton];
-		public override IReadOnlyList<Button> DangerButtons => [DeleteWordButton];
 
 		public override void ApplyStyles() => ApplyTrainingButtonColors();
 
@@ -45,6 +44,8 @@ namespace VocabularyTrainer.WinApp.Features.Training
 		public event EventHandler? DiscardRequested;
 
 		public event EventHandler? EarlyPracticeRequested;
+
+		public event EventHandler? UndoRequested;
 
 		public event EventHandler? TrainingPageEntered;
 
@@ -66,7 +67,13 @@ namespace VocabularyTrainer.WinApp.Features.Training
 
 		private FlowLayoutPanel _reviewActions;
 
-		private Button _chooseTrainingDeckButton;
+		private Button _undoButton;
+
+		private bool _undoAvailable;
+
+		private TrainingStatus? _todayStatus;
+
+		private bool _todayHasSchedule;
 
 		private Button _trainingAlgorithmButton;
 
@@ -122,35 +129,35 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			_trainingDeck.DeleteDropped += OnDeleteDropped;
 
 			var header = Grid(3, 1);
-			header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 200));
+			header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 250));
 			header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-			header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
+			header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190));
 			header.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-			_chooseTrainingDeckButton = new DarkButton { Text = Constants.AllDecks, AccessibleName = Constants.ChooseTrainingDeck };
-			_chooseTrainingDeckButton.Click += ChooseTrainingDeck;
 			_trainingAlgorithmButton = new DarkButton
 			{
 				Text = string.Format(Constants.TrainingAlgorithmLabel, Constants.TrainingAlgorithmMixed),
 				AccessibleDescription = Constants.TrainingHelpTitle
 			};
 			_trainingAlgorithmButton.Click += ShowTrainingHelp;
-			Put(header, _chooseTrainingDeckButton, 0, 0, new Padding(0, 0, 8, 6));
-			Put(header, _trainingAlgorithmButton, 1, 0, new Padding(0, 0, 8, 6));
-			Put(header, DeleteWordButton, 2, 0, new Padding(0, 0, 8, 6));
+			Put(header, _trainingAlgorithmButton, 0, 0, new Padding(0, 0, 0, 10));
+			Put(header, DeleteWordButton, 2, 0, new Padding(0, 0, 0, 10));
+			_undoButton = new DarkButton { Text = Constants.UndoAnswer, Visible = false };
+			_undoButton.Click += (_, _) => UndoRequested?.Invoke(this, EventArgs.Empty);
+			_toolTip.SetToolTip(_undoButton, Constants.UndoAnswerHint);
 			_trainingStatus = new Label { ForeColor = UiTheme.Muted, TextAlign = ContentAlignment.MiddleCenter, AccessibleName = Constants.TrainingProgress };
 			_addTrainingWordButton = new DarkButton { Text = Constants.AddWord };
 			_addTrainingWordButton.Click += (_, _) => AddWordsRequested?.Invoke(this, EventArgs.Empty);
 			_earlyPracticeButton = new DarkButton { Text = Constants.PracticeNow, Visible = false };
 			_earlyPracticeButton.Click += (_, _) => EarlyPracticeRequested?.Invoke(this, EventArgs.Empty);
 			_toolTip.SetToolTip(_earlyPracticeButton, Constants.PracticeNowHint);
-			_toolTip.SetToolTip(_chooseTrainingDeckButton, Constants.ChooseDecksHint);
 			_toolTip.SetToolTip(_trainingAlgorithmButton, Constants.AlgorithmHelpHint);
 			_toolTip.SetToolTip(ShowTranslationButton, Constants.RevealHint);
+			_toolTip.SetToolTip(_addTrainingWordButton, Constants.AddWord);
 			_toolTip.SetToolTip(ShowNextButton, Constants.RememberedHint);
 			_toolTip.SetToolTip(DeleteWordButton, Constants.DeleteWordHint);
 
 			_reviewActions = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, FlowDirection = FlowDirection.LeftToRight };
-			foreach (var button in new[] { ShowTranslationButton, _againButton, _hardButton, ShowNextButton, _easyButton, _earlyPracticeButton, _addTrainingWordButton })
+			foreach (var button in new[] { _undoButton, ShowTranslationButton, _againButton, _hardButton, ShowNextButton, _easyButton, _earlyPracticeButton, _addTrainingWordButton })
 			{
 				button.Size = new Size(128, 42);
 				button.Margin = new Padding(4, 10, 4, 0);
@@ -257,7 +264,11 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			_easyButton.Visible = _translationRevealed && _availableGrades.Contains(ReviewGrade.Easy);
 			_againButton.Enabled = _hardButton.Enabled = _easyButton.Enabled = ready && _hasTrainingWord && _translationRevealed;
 			_trainingDeck?.SetDeckSelectionEnabled(ready);
-			if (_chooseTrainingDeckButton is not null) _chooseTrainingDeckButton.Enabled = ready;
+			if (_undoButton is not null)
+			{
+				_undoButton.Visible = _undoAvailable;
+				_undoButton.Enabled = ready;
+			}
 			DeleteWordButton.Enabled = ready && _hasTrainingWord;
 			ShowTranslationButton.Enabled = ready && _hasTrainingWord;
 			ShowTranslationButton.Visible = _hasTrainingWord;
@@ -311,6 +322,7 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			if (_translationRevealed && _availableGrades.Contains(ReviewGrade.Easy)) count++;
 			if (!_hasTrainingWord) count++;
 			if (!_hasTrainingWord && _earlyPracticeAvailable) count++;
+			if (_undoAvailable) count++;
 
 			var margin = ShowNextButton.Margin.Horizontal;
 			var width = Math.Max(1, Math.Min(128 * DeviceDpi / 96, _reviewActions.ClientSize.Width / count - margin));
@@ -326,6 +338,7 @@ namespace VocabularyTrainer.WinApp.Features.Training
 		{
 			if (_reviewActions is null) return;
 
+			SetTrainingButtonColor(_undoButton, Color.FromArgb(66, 74, 92));
 			SetTrainingButtonColor(ShowTranslationButton, Color.FromArgb(78, 70, 127));
 			SetTrainingButtonColor(_againButton, Color.FromArgb(133, 52, 65));
 			SetTrainingButtonColor(_hardButton, Color.FromArgb(121, 78, 34));
@@ -391,11 +404,74 @@ namespace VocabularyTrainer.WinApp.Features.Training
 		{
 			if (_trainingStatus is null) return;
 
-			var batch = _hasTrainingWord
-				? string.Format(Constants.BatchAfterCard, _batchRemaining)
-				: Constants.NoCurrentCard;
-			_trainingStatus.Text = $"{batch}    |    {string.Format(Constants.ReviewedThisSession, _sessionReviewed)}";
+			if (_todayStatus is not { } today)
+			{
+				_trainingStatus.Text = string.Format(Constants.ReviewedThisSession, _sessionReviewed);
+				return;
+			}
+
+			var reviewed = string.Format(Constants.ReviewedToday, today.ReviewedToday);
+			_trainingStatus.Text = _todayHasSchedule
+				? string.Join("    ·    ", string.Format(Constants.DueToday, today.DueCount), string.Format(Constants.NewToday, today.NewCount), reviewed)
+				: reviewed;
 		}
+
+		public void SetTodayStatus(TrainingStatus status, bool hasSchedule)
+		{
+			_todayStatus = status;
+			_todayHasSchedule = hasSchedule;
+			UpdateTrainingStatus();
+		}
+
+		public void SetUndoAvailable(bool available)
+		{
+			_undoAvailable = available;
+			UpdateTrainingActions();
+		}
+
+		public void TakeBackCard(bool wasDiscarded)
+		{
+			if (!wasDiscarded) return;
+
+			_sessionReviewed = Math.Max(0, _sessionReviewed - 1);
+			_trainingDeck.TakeBack();
+		}
+
+		// True when the key was used, so it must not also press the focused button.
+		public bool HandleShortcut(Keys keys)
+		{
+			if (keys is Keys.Back or (Keys.Control | Keys.Z))
+			{
+				if (CanUseShortcuts && _undoAvailable) UndoRequested?.Invoke(this, EventArgs.Empty);
+				return true;
+			}
+
+			if (keys == Keys.Space)
+			{
+				if (CanUseShortcuts && _hasTrainingWord) ShowTranslation(this, EventArgs.Empty);
+				return true;
+			}
+
+			ReviewGrade? grade = keys switch
+			{
+				Keys.D1 or Keys.NumPad1 => ReviewGrade.Again,
+				Keys.D2 or Keys.NumPad2 => ReviewGrade.Hard,
+				Keys.D3 or Keys.NumPad3 => ReviewGrade.Good,
+				Keys.D4 or Keys.NumPad4 => ReviewGrade.Easy,
+				_ => null
+			};
+
+			if (grade is not { } chosen) return false;
+
+			if (CanUseShortcuts && _hasTrainingWord && _translationRevealed && _availableGrades.Contains(chosen))
+			{
+				GradeRequested?.Invoke(this, chosen);
+			}
+
+			return true;
+		}
+
+		private bool CanUseShortcuts => !_trainingBusy && _trainingDeck?.IsAnimating != true;
 
 		public void ResetTrainingTable() => _trainingDeck.ResetTable();
 
@@ -495,7 +571,6 @@ namespace VocabularyTrainer.WinApp.Features.Training
 		{
 			var deck = _deckChoices.Single(choice => choice.Id == _selectedTrainingDeckId);
 			_trainingDeck.SetDeckAppearance(deck.Name, deck.Color, deck.Id is null);
-			if (_chooseTrainingDeckButton is not null) _chooseTrainingDeckButton.Text = $"{deck.Name}  ▾";
 			UpdateTrainingAlgorithmIndicator();
 		}
 

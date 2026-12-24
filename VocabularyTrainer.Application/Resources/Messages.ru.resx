@@ -56,4 +56,6 @@
   <data name="EmailConfirm" xml:space="preserve"><value>Введите его, чтобы подтвердить email.</value></data>
   <data name="EmailExpiry" xml:space="preserve"><value>Код действует (минут): {0}.</value></data>
   <data name="EmailIgnore" xml:space="preserve"><value>Если вы не запрашивали код, просто проигнорируйте это письмо.</value></data>
+  <data name="ReviewNotFound" xml:space="preserve"><value>Этот ответ не найден.</value></data>
+  <data name="UndoUnavailable" xml:space="preserve"><value>Этот ответ уже нельзя отменить.</value></data>
 </root>

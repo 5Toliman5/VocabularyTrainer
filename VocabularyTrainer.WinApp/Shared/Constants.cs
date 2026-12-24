@@ -336,6 +336,16 @@ namespace VocabularyTrainer.WinApp.Shared
 		public static string InPile => Get();
 		public static string BatchAfterCard => Get();
 		public static string ReviewedThisSession => Get();
+		public static string UndoAnswer => Get();
+		public static string UndoAnswerHint => Get();
+		public static string DueToday => Get();
+		public static string NewToday => Get();
+		public static string ReviewedToday => Get();
+		public static string SessionSummary => Get();
+		public static string NewWordsPerDay => Get();
+		public static string NewWordsPerDayHint => Get();
+		public static string NewEmail => Get();
+		public static string PasswordDescription => Get();
 		public static string WordAccessibleName => Get();
 		public static string AnswerAccessibleName => Get();
 		public static string StatusAccessibleName => Get();

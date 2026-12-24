@@ -103,7 +103,7 @@ namespace VocabularyTrainer.WinApp.Features.Decks
 
 				var algorithmCode = ResolveAlgorithmCodeForUpdate(dictionaryId.Value);
 
-				var request = new UpdateDictionaryRequest(dictionaryId.Value, name, _view.InputLanguageCode, algorithmCode, _view.SelectedDictionaryColorRgb);
+				var request = new UpdateDictionaryRequest(dictionaryId.Value, name, _view.InputLanguageCode, algorithmCode, _view.SelectedDictionaryColorRgb, _view.SelectedNewWordsPerDay);
 				var result = await _dictionariesClient.UpdateAsync(request);
 
 				if (!result.Successful)
