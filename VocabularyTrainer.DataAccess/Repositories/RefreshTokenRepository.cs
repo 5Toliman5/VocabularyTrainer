@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using VocabularyTrainer.Domain.Entities;
 using VocabularyTrainer.Domain.Exceptions;
@@ -19,7 +19,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Select(t => new RefreshTokenInfo(t.Id, t.UserId, t.ClientType, t.DeviceName, t.ExpiresAt, t.RevokedAt, t.ReplacedById))
 					.SingleOrDefaultAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to retrieve refresh token from the database.", ex);
 			}
@@ -43,7 +43,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 				await dbContext.SaveChangesAsync();
 				return entity.Id;
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to add refresh token to the database.", ex);
 			}
@@ -59,7 +59,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Where(token => token.Id == sessionId && token.UserId == userId)
 					.AnyAsync(token => token.RevokedAt == null && token.ExpiresAt > now && !token.User.IsBlocked);
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to check session.", ex);
 			}
@@ -89,7 +89,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				return newTokenId;
 			}
-			catch (Exception ex) when (ex is SqlException or DbUpdateException)
+			catch (Exception ex) when (ex is DbException or DbUpdateException)
 			{
 				throw new DatabaseException("Failed to rotate refresh token in the database.", ex);
 			}
@@ -103,7 +103,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Where(t => t.Id == tokenId && t.RevokedAt == null)
 					.ExecuteUpdateAsync(setters => setters.SetProperty(t => t.RevokedAt, DateTime.UtcNow));
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to revoke refresh token in the database.", ex);
 			}
@@ -117,7 +117,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Where(t => t.ExpiresAt < threshold)
 					.ExecuteDeleteAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to delete expired refresh tokens from the database.", ex);
 			}
@@ -131,7 +131,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Where(t => t.UserId == userId && t.RevokedAt == null)
 					.ExecuteUpdateAsync(setters => setters.SetProperty(t => t.RevokedAt, DateTime.UtcNow));
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to revoke refresh tokens in the database.", ex);
 			}

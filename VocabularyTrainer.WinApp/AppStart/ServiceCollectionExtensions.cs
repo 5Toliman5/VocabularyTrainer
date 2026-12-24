@@ -14,10 +14,16 @@ namespace VocabularyTrainer.WinApp.AppStart
 		{
 			ConfigureLogging(services, config.LogsDirectory);
 
-			services.AddScoped<ITokenStore, DpapiTokenStore>();
-			services.AddApiClient(config.ApiBaseUrl, Constants.ClientType);
+			services.AddServerBackend(config);
 
 			return services;
+		}
+
+		private static void AddServerBackend(this IServiceCollection services, AppConfig config)
+		{
+			services.AddScoped<ITokenStore, DpapiTokenStore>();
+			services.AddApiClient(config.ApiBaseUrl, Constants.ClientType);
+			services.AddScoped<IStartupSignIn, ServerSignIn>();
 		}
 
 		private static void ConfigureLogging(IServiceCollection services, string logsDirectory)

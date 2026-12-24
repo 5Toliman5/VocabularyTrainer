@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using VocabularyTrainer.Domain.Entities;
 using VocabularyTrainer.Domain.Exceptions;
@@ -32,7 +32,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Select(w => w.Id)
 					.ToListAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to load SM-2 candidate ids.", ex);
 			}
@@ -49,7 +49,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Select(word => word.Id)
 					.ToListAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to load SM-2 candidate ids.", ex);
 			}
@@ -63,7 +63,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Where(word => word.UserId == userId && word.DictionaryId == dictionaryId && word.Sm2Params != null)
 					.MinAsync(word => word.Sm2Params!.NextDueAt);
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to load the next SM-2 review date.", ex);
 			}
@@ -77,7 +77,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.AsNoTracking()
 					.SingleOrDefaultAsync(p => p.WordId == wordId);
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to load SM-2 params.", ex);
 			}
@@ -106,7 +106,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				await dbContext.SaveChangesAsync();
 			}
-			catch (Exception ex) when (ex is SqlException or DbUpdateException)
+			catch (Exception ex) when (ex is DbException or DbUpdateException)
 			{
 				throw new DatabaseException("Failed to upsert SM-2 params.", ex);
 			}

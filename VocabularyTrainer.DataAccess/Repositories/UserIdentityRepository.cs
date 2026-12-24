@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using VocabularyTrainer.Domain.Entities;
 using VocabularyTrainer.Domain.Exceptions;
@@ -7,7 +7,7 @@ using VocabularyTrainer.Domain.Repositories;
 
 namespace VocabularyTrainer.DataAccess.Repositories
 {
-	public class UserIdentityRepository(IVocabularyTrainerDbContext dbContext) : IUserIdentityRepository
+	internal sealed class UserIdentityRepository(IVocabularyTrainerDbContext dbContext, ISqlDialect dialect) : IUserIdentityRepository
 	{
 		public async Task<List<UserIdentityDto>> GetByUserAsync(int userId)
 		{
@@ -20,7 +20,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Select(i => new UserIdentityDto(i.Id, i.Provider, i.ProviderKey, i.CreatedAt, i.LastLoginAt))
 					.ToListAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to retrieve user identities from the database.", ex);
 			}
@@ -33,7 +33,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 				return await dbContext.UserIdentities
 					.AnyAsync(i => i.Provider == provider && i.ProviderKey == providerKey);
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to check user identity in the database.", ex);
 			}
@@ -55,11 +55,11 @@ namespace VocabularyTrainer.DataAccess.Repositories
 				await dbContext.SaveChangesAsync();
 				return entity.Id;
 			}
-			catch (DbUpdateException ex) when (SqlServerDbErrors.IsUniqueViolation(ex))
+			catch (DbUpdateException ex) when (dialect.IsUniqueViolation(ex))
 			{
 				throw new DuplicateKeyException("This sign-in identity is already registered.", ex);
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to add user identity to the database.", ex);
 			}
@@ -80,7 +80,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					  AND (SELECT COUNT(*) FROM dbo.UserIdentities WITH (UPDLOCK, HOLDLOCK) WHERE UserId = {userId}) > 1
 					""");
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to delete user identity from the database.", ex);
 			}
@@ -94,7 +94,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Where(i => i.Provider == provider && i.ProviderKey == providerKey)
 					.ExecuteUpdateAsync(setters => setters.SetProperty(i => i.LastLoginAt, DateTime.UtcNow));
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to update user identity in the database.", ex);
 			}

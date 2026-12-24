@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using VocabularyTrainer.DataAccess;
 using VocabularyTrainer.Domain.Entities;
@@ -7,7 +7,7 @@ using VocabularyTrainer.Domain.Repositories;
 
 namespace VocabularyTrainer.DataAccess.Repositories
 {
-	public class AlgorithmRepository(IVocabularyTrainerDbContext dbContext) : IAlgorithmRepository
+	internal sealed class AlgorithmRepository(IVocabularyTrainerDbContext dbContext, ISqlDialect dialect) : IAlgorithmRepository
 	{
 		public async Task<int?> GetIdByCodeAsync(string code)
 		{
@@ -19,7 +19,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Select(a => (int?)a.Id)
 					.SingleOrDefaultAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to look up algorithm by code.", ex);
 			}
@@ -37,10 +37,10 @@ namespace VocabularyTrainer.DataAccess.Repositories
 				dbContext.Algorithms.Add(new Algorithm { Code = code });
 				await dbContext.SaveChangesAsync();
 			}
-			catch (DbUpdateException ex) when (SqlServerDbErrors.IsUniqueViolation(ex))
+			catch (DbUpdateException ex) when (dialect.IsUniqueViolation(ex))
 			{
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException($"Failed to insert algorithm '{code}'.", ex);
 			}

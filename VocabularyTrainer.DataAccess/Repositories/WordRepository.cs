@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using VocabularyTrainer.DataAccess;
 using VocabularyTrainer.Domain.Entities;
@@ -8,7 +8,7 @@ using VocabularyTrainer.Domain.Repositories;
 
 namespace VocabularyTrainer.DataAccess.Repositories
 {
-	public class WordRepository(IVocabularyTrainerDbContext dbContext) : IWordRepository
+	internal sealed class WordRepository(IVocabularyTrainerDbContext dbContext, ISqlDialect dialect) : IWordRepository
 	{
 		public async Task<WordDto?> GetByIdAsync(int wordId, int userId)
 		{
@@ -19,7 +19,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Select(WordProjections.ToDto)
 					.SingleOrDefaultAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to retrieve word.", ex);
 			}
@@ -33,7 +33,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Select(WordProjections.ToDto)
 					.ToListAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to retrieve words from the database.", ex);
 			}
@@ -80,7 +80,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				return new PagedResult<WordDto>(items, totalCount, request.Page, request.PageSize);
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to retrieve paged words from the database.", ex);
 			}
@@ -101,7 +101,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Select(WordProjections.ToDto)
 					.ToListAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to retrieve words by ids.", ex);
 			}
@@ -136,12 +136,12 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				return entity.Id;
 			}
-			catch (DbUpdateException ex) when (SqlServerDbErrors.IsUniqueViolation(ex))
+			catch (DbUpdateException ex) when (dialect.IsUniqueViolation(ex))
 			{
 				throw new DuplicateKeyException(
 					"A word with this text already exists in this dictionary.", ex);
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to add word to the database.", ex);
 			}
@@ -181,11 +181,11 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			{
 				throw new StaleWordException();
 			}
-			catch (DbUpdateException ex) when (SqlServerDbErrors.IsUniqueViolation(ex))
+			catch (DbUpdateException ex) when (dialect.IsUniqueViolation(ex))
 			{
 				throw new DuplicateKeyException("A word with this text already exists in this dictionary.", ex);
 			}
-			catch (Exception ex) when (ex is SqlException or DbUpdateException)
+			catch (Exception ex) when (ex is DbException or DbUpdateException)
 			{
 				throw new DatabaseException("Failed to update word.", ex);
 			}
@@ -199,7 +199,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Where(w => w.Id == wordId && w.UserId == userId)
 					.ExecuteDeleteAsync();
 			}
-			catch (SqlException ex)
+			catch (DbException ex)
 			{
 				throw new DatabaseException("Failed to delete word from the database.", ex);
 			}
