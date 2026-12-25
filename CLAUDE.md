@@ -1,5 +1,5 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Shared instructions for all assistants are in [AGENTS.md](./AGENTS.md), imported here:
 
-Project description, architecture, conventions, and the error-handling pattern are documented in [`AGENTS.md`](./AGENTS.md). Read that file first.
+@AGENTS.md

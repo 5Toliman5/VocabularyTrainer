@@ -1,0 +1,23 @@
+name: Documentation
+on:
+  pull_request:
+    # "edited" reruns the check after the description changes.
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+
+jobs:
+  updated:
+    name: Documentation updated
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require documentation with code changes
+        env:
+          # Passed through the environment: the description is untrusted text.
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: bash tools/check-docs.sh "$BASE" "$HEAD"

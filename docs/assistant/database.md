@@ -2,7 +2,7 @@
 
 ## Database
 
-SQL Server only. The connection string is the `ConnectionStrings:Default` secret (see **Secrets** above) — read it with `dotnet user-secrets list --project VocabularyTrainer.Api` if needed; never put credentials into tracked files or documentation.
+SQL Server only. The connection string is the `ConnectionStrings:Default` secret (see [authentication and secrets](authentication.md)); never put credentials into tracked files, documentation or output.
 
 Schema is **DB-first**: edit the `.sql` files in `VocabularyTrainer.Database/` to keep the SSDT project in sync with the live schema, and write a corresponding migration script in `VocabularyTrainer.Database/Migrations/<NNN_description>.sql` that can be run against the existing database.
 
