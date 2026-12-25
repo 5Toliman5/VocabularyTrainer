@@ -26,6 +26,7 @@ namespace VocabularyTrainer.WinApp.Features.Training
 		Task AnimateDiscardedWordAsync();
 		Task AnimateDiscardToDeckAsync();
 		Task AnimateDeletedWordAsync();
+		Task ReturnCardToDeckAsync();
 		bool ConfirmTrainingWordDeletion(string word);
 		void ClearShowWordOutput();
 		void DisplayNewWord(string word);

@@ -69,7 +69,7 @@
 &#13;
 „Weiß ich!“ oder das Ziehen auf die Ablage speichert die höchste verfügbare Bewertung, auch ohne die Antwort aufzudecken. Nach dem Aufdecken wählen Sie eine Bewertung, um fortzufahren.&#13;
 &#13;
-„Wort löschen“ oder das Ziehen auf die Schere löscht das Wort und seinen Verlauf nach Bestätigung endgültig. „Aktualisieren“ prüft auf verfügbare Karten und legt die Ablage zurück in den Stapel. Tasten: Leertaste dreht die Karte, 1–4 bewerten (Nochmal, Schwer, Gut, Leicht), Rücktaste oder Strg+Z geht zurück.</value></data>
+„Wort löschen“ oder das Ziehen auf die Schere löscht das Wort und seinen Verlauf nach Bestätigung endgültig. „Aktualisieren“ prüft auf verfügbare Karten und legt die Ablage zurück in den Stapel. Tasten: ↑ dreht die Karte, → heißt gewusst (Gut), ↓ nicht gewusst (Nochmal), ← geht zurück, Entf oder Rücktaste löscht. Leertaste und 1–4 funktionieren auch.</value></data>
   <data name="TrainingHelpWeightTitle" xml:space="preserve"><value>Gewichtet</value></data>
   <data name="TrainingHelpWeight" xml:space="preserve"><value>Wörter, die Ihnen schwerfallen, erscheinen häufiger; einen festen Termin für die nächste Anzeige gibt es nicht.&#13;
 &#13;
@@ -371,10 +371,10 @@ Details: {0}</value></data>
   <data name="ErrorDetails" xml:space="preserve"><value>Details: {0}</value></data>
   <data name="PersonNameLabel" xml:space="preserve"><value>Name</value></data>
   <data name="UndoAnswer" xml:space="preserve">
-    <value>← Zurück</value>
+    <value>Zurück</value>
   </data>
   <data name="UndoAnswerHint" xml:space="preserve">
-    <value>Letzte Antwort zurücknehmen und zur Karte zurückkehren (Rücktaste oder Strg+Z).</value>
+    <value>Letzte Antwort zurücknehmen und zur Karte zurückkehren (← oder Strg+Z).</value>
   </data>
   <data name="DueToday" xml:space="preserve">
     <value>Fällig: {0}</value>
@@ -399,5 +399,11 @@ Details: {0}</value></data>
   </data>
   <data name="PasswordDescription" xml:space="preserve">
     <value>Das Passwort für die Anmeldung per E-Mail.</value>
+  </data>
+  <data name="DeleteKey" xml:space="preserve">
+    <value>Entf</value>
+  </data>
+  <data name="AppVersion" xml:space="preserve">
+    <value>Version {0}</value>
   </data>
 </root>

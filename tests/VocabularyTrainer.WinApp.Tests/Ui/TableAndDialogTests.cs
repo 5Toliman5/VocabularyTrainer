@@ -53,13 +53,19 @@ namespace VocabularyTrainer.WinApp.Tests.UiTests
 				await discarded;
 				Assert.True(deck.HasDiscard);
 
+				deck.DrawWord(animate: false);
+				var withdrawn = deck.WithdrawAsync(animate: true);
+				table.Paint();
+				deck.FinishAnimation();
+				await withdrawn;
+
 				deck.TakeBack();
 				deck.DrawWord(animate: true);
 				table.Paint();
 				deck.FinishAnimation();
 				Assert.False(deck.HasDiscard);
 
-				deck.DiscardAsync(animate: false);
+				await deck.DiscardAsync(animate: false);
 				deck.DrawWord(animate: false);
 				var torn = deck.TearAsync(animate: true);
 				table.Paint();

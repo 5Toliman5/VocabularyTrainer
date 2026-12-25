@@ -62,6 +62,7 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			}
 
 			var counted = _answers.TryPop(out _);
+			await _view.ReturnCardToDeckAsync();
 			ClearCard();
 			_view.TakeBackCard(counted);
 

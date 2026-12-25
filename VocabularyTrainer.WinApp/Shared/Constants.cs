@@ -336,6 +336,8 @@ namespace VocabularyTrainer.WinApp.Shared
 		public static string InPile => Get();
 		public static string BatchAfterCard => Get();
 		public static string ReviewedThisSession => Get();
+		public static string DeleteKey => Get();
+		public static string AppVersion => Get();
 		public static string UndoAnswer => Get();
 		public static string UndoAnswerHint => Get();
 		public static string DueToday => Get();

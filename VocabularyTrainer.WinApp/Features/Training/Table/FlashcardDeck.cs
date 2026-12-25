@@ -306,6 +306,7 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 
 		public Task TearAsync(bool animate) => AnimateDeparture(CardMotion.Tear, animate);
 		public Task DiscardAsync(bool animate) => AnimateDeparture(CardMotion.Discard, animate);
+		public Task WithdrawAsync(bool animate) => AnimateDeparture(CardMotion.Withdraw, animate);
 
 		private Task AnimateDeparture(CardMotion motion, bool animate)
 		{
@@ -570,10 +571,17 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 				return;
 			}
 
+			if (motion == CardMotion.Withdraw)
+			{
+				// The draw played backwards.
+				DrawIncoming(graphics, painter, table.StackTop(table.Deck, _remaining + 1), card, _previousSide, 1 - _animation.Progress);
+				return;
+			}
+
 			if (_side == Side.Empty) return;
 			if (motion == CardMotion.Draw)
 			{
-				DrawIncoming(graphics, painter, table.StackTop(table.Deck, _remaining + 1), card);
+				DrawIncoming(graphics, painter, table.StackTop(table.Deck, _remaining + 1), card, _side, _animation.Progress);
 			}
 			else if (motion == CardMotion.Flip)
 			{
@@ -620,9 +628,8 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 			painter.DrawProjected(graphics, area, TablePainter.FaceAngle(turn), DiscardPile.Angle(_discardPile.Count) * (1 - travel) - 10 * MathF.Sin(MathF.PI * progress), Texture(face, card));
 		}
 
-		private void DrawIncoming(Graphics graphics, TablePainter painter, RectangleF deck, RectangleF card)
+		private void DrawIncoming(Graphics graphics, TablePainter painter, RectangleF deck, RectangleF card, Side side, float progress)
 		{
-			var progress = _animation.Progress;
 			var travel = Easing.Smooth(progress);
 			var lifted = new RectangleF(
 				deck.X + (card.X - deck.X) * travel,
@@ -634,7 +641,7 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 			var turn = MathF.PI * Easing.Smooth((progress - 0.12f) / 0.68f);
 			var face = turn < MathF.PI / 2
 				? Side.Empty
-				: _side;
+				: side;
 			var angle = TablePainter.FaceAngle(turn);
 			painter.DrawProjected(graphics, lifted, angle, -10 * MathF.Sin(MathF.PI * progress), Texture(face, card));
 		}

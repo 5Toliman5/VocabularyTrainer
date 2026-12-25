@@ -277,6 +277,23 @@ namespace VocabularyTrainer.WinApp.Styling
 		[System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
 		internal bool RoundedStyle { get; set; }
 
+		private static readonly Font ShortcutFont = new("Segoe UI", 7.5F);
+		private string _shortcut = string.Empty;
+
+		// The hotkey that presses this button, printed under its caption.
+		[System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+		internal string Shortcut
+		{
+			get => _shortcut;
+			set
+			{
+				if (_shortcut == value) return;
+
+				_shortcut = value;
+				Invalidate();
+			}
+		}
+
 		protected override void OnPaint(PaintEventArgs e)
 		{
 			var area = ClientRectangle;
@@ -319,6 +336,16 @@ namespace VocabularyTrainer.WinApp.Styling
 				? ForeColor
 				: UiTheme.Muted;
 			var textArea = Rectangle.FromLTRB(Padding.Left + 2, Padding.Top, Width - Padding.Right - 2, Height - Padding.Bottom);
+			if (_shortcut.Length > 0)
+			{
+				var keyHeight = TextRenderer.MeasureText(e.Graphics, _shortcut, ShortcutFont).Height;
+				var keyArea = new Rectangle(textArea.Left, textArea.Bottom - keyHeight - 1, textArea.Width, keyHeight);
+				var keyColor = Color.FromArgb((color.R * 2 + background.R) / 3, (color.G * 2 + background.G) / 3, (color.B * 2 + background.B) / 3);
+				TextRenderer.DrawText(e.Graphics, _shortcut, ShortcutFont, keyArea, keyColor,
+					TextFormatFlags.HorizontalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+				textArea.Height -= keyHeight - 3;
+			}
+
 			TextRenderer.DrawText(e.Graphics, Text, Font, textArea, color,
 				TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
 		}
