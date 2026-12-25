@@ -69,7 +69,7 @@
 &#13;
 I remember, or dragging to Discard, records the highest available grade without needing to reveal the answer. After revealing it, choose a grade to continue.&#13;
 &#13;
-Delete word or dragging to the scissors permanently deletes the word and its history after confirmation. Refresh checks for available cards and returns the discard pile to the deck. Keys: Space flips the card, 1–4 grade it (Again, Hard, Good, Easy), Backspace or Ctrl+Z goes back.</value></data>
+Delete word or dragging to the scissors permanently deletes the word and its history after confirmation. Refresh checks for available cards and returns the discard pile to the deck. Keys: ↑ flips the card, → means remembered (Good), ↓ means forgotten (Again), ← goes back, Del or Backspace deletes. Space and 1–4 also work.</value></data>
   <data name="TrainingHelpWeightTitle" xml:space="preserve"><value>Weight-based</value></data>
   <data name="TrainingHelpWeight" xml:space="preserve"><value>Words you find difficult are more likely to appear; there is no fixed date for the next appearance.&#13;
 &#13;
@@ -371,10 +371,10 @@ Details: {0}</value></data>
   <data name="ErrorDetails" xml:space="preserve"><value>Details: {0}</value></data>
   <data name="PersonNameLabel" xml:space="preserve"><value>Name</value></data>
   <data name="UndoAnswer" xml:space="preserve">
-    <value>← Back</value>
+    <value>Back</value>
   </data>
   <data name="UndoAnswerHint" xml:space="preserve">
-    <value>Undo the last answer and return to that card (Backspace or Ctrl+Z).</value>
+    <value>Undo the last answer and return to that card (← or Ctrl+Z).</value>
   </data>
   <data name="DueToday" xml:space="preserve">
     <value>Due: {0}</value>
@@ -399,5 +399,11 @@ Details: {0}</value></data>
   </data>
   <data name="PasswordDescription" xml:space="preserve">
     <value>The password you use to sign in with your email.</value>
+  </data>
+  <data name="DeleteKey" xml:space="preserve">
+    <value>Del</value>
+  </data>
+  <data name="AppVersion" xml:space="preserve">
+    <value>Version {0}</value>
   </data>
 </root>

@@ -46,7 +46,14 @@ namespace VocabularyTrainer.WinApp.Features.Shell
 
 		protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
 		{
-			if (_training.IsActive && _training.HandleShortcut(keyData)) return true;
+			if (_training.IsActive)
+			{
+				// A held key must not answer card after card.
+				const long wasAlreadyDown = 1L << 30;
+				if ((msg.LParam.ToInt64() & wasAlreadyDown) != 0 && TrainingPage.IsShortcut(keyData)) return true;
+
+				if (_training.HandleShortcut(keyData)) return true;
+			}
 
 			return base.ProcessCmdKey(ref msg, keyData);
 		}
@@ -148,7 +155,30 @@ namespace VocabularyTrainer.WinApp.Features.Shell
 			Shown += OnWorkspaceShown;
 		}
 
-		private void Navigate(PageControl page) => MainTabControl.SelectedTab = (TabPage)page.Parent;
+		private void Navigate(PageControl page)
+		{
+			// The new page paints control by control over the old one unless drawing waits until it is laid out.
+			SetRedraw(false);
+			try
+			{
+				MainTabControl.SelectedTab = (TabPage)page.Parent;
+			}
+			finally
+			{
+				SetRedraw(true);
+				MainTabControl.Invalidate(true);
+				MainTabControl.Update();
+			}
+		}
+
+		private void SetRedraw(bool enabled)
+		{
+			const int setRedraw = 0x000B;
+			if (!MainTabControl.IsHandleCreated) return;
+
+			var message = Message.Create(MainTabControl.Handle, setRedraw, enabled ? 1 : 0, IntPtr.Zero);
+			NativeWindow.FromHandle(MainTabControl.Handle)?.DefWndProc(ref message);
+		}
 
 		private Control BuildNavigation()
 		{

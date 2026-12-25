@@ -191,6 +191,7 @@ namespace VocabularyTrainer.WinApp.Tests.PresenterTests
 			_view.UndoRequested += Raise.Event();
 
 			await _trainer.Received().UndoReviewAsync();
+			await _view.Received().ReturnCardToDeckAsync();
 			_view.Received().TakeBackCard(true);
 			_view.Received().DisplayNewWord("house");
 		}

@@ -11,9 +11,9 @@ namespace VocabularyTrainer.WinApp.Features.Training
 		private readonly DeckColors _deckColors;
 		private readonly TrainingTextBox DisplayWordTextBox = new() { Name = nameof(DisplayWordTextBox) };
 		private readonly TrainingTextBox DisplayTranslationTextBox = new() { Name = nameof(DisplayTranslationTextBox) };
-		private readonly Button ShowTranslationButton = new DarkButton { Name = nameof(ShowTranslationButton), Text = Constants.ShowFlashcardTranslation };
-		private readonly Button ShowNextButton = new DarkButton { Name = nameof(ShowNextButton), Text = Constants.DefaultShowNextButtonText };
-		private readonly Button DeleteWordButton = new DarkButton { Name = nameof(DeleteWordButton), Text = Constants.DeleteWordButton, Enabled = false };
+		private readonly DarkButton ShowTranslationButton = new() { Name = nameof(ShowTranslationButton), Text = Constants.ShowFlashcardTranslation };
+		private readonly DarkButton ShowNextButton = new() { Name = nameof(ShowNextButton), Text = Constants.DefaultShowNextButtonText };
+		private readonly DarkButton DeleteWordButton = new() { Name = nameof(DeleteWordButton), Text = Constants.DeleteWordButton, Enabled = false };
 
 		public TrainingPage(DeckColors deckColors)
 		{
@@ -57,17 +57,17 @@ namespace VocabularyTrainer.WinApp.Features.Training
 
 		public event EventHandler? DeleteWordRequested;
 
-		private Button _againButton;
+		private DarkButton _againButton;
 
-		private Button _hardButton;
+		private DarkButton _hardButton;
 
-		private Button _easyButton;
+		private DarkButton _easyButton;
 
 		private FlashcardDeck _trainingDeck;
 
 		private FlowLayoutPanel _reviewActions;
 
-		private Button _undoButton;
+		private DarkButton _undoButton;
 
 		private bool _undoAvailable;
 
@@ -141,7 +141,9 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			_trainingAlgorithmButton.Click += ShowTrainingHelp;
 			Put(header, _trainingAlgorithmButton, 0, 0, new Padding(0, 0, 0, 10));
 			Put(header, DeleteWordButton, 2, 0, new Padding(0, 0, 0, 10));
-			_undoButton = new DarkButton { Text = Constants.UndoAnswer, Visible = false };
+			_undoButton = new DarkButton { Text = Constants.UndoAnswer, Visible = false, Shortcut = "←" };
+			ShowTranslationButton.Shortcut = "↑";
+			DeleteWordButton.Shortcut = Constants.DeleteKey;
 			_undoButton.Click += (_, _) => UndoRequested?.Invoke(this, EventArgs.Empty);
 			_toolTip.SetToolTip(_undoButton, Constants.UndoAnswerHint);
 			_trainingStatus = new Label { ForeColor = UiTheme.Muted, TextAlign = ContentAlignment.MiddleCenter, AccessibleName = Constants.TrainingProgress };
@@ -181,15 +183,24 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			SetGrades([]);
 		}
 
-		private Button CreateGradeButton(string text, string hint, ReviewGrade grade)
+		private DarkButton CreateGradeButton(string text, string hint, ReviewGrade grade)
 		{
-			var button = new DarkButton { Text = text, AccessibleDescription = hint };
+			var button = new DarkButton { Text = text, AccessibleDescription = hint, Shortcut = ShortcutOf(grade) };
 			_toolTip.SetToolTip(button, hint);
 
 			button.Click += (_, _) => GradeRequested?.Invoke(this, grade);
 
 			return button;
 		}
+
+		// The arrows cover the usual answers; the rarer grades keep their numbers.
+		private static string ShortcutOf(ReviewGrade grade) => grade switch
+		{
+			ReviewGrade.Again => "↓",
+			ReviewGrade.Hard => "2",
+			ReviewGrade.Good => "→",
+			_ => "4"
+		};
 
 		public void SetGrades(IReadOnlyList<ReviewGrade> grades)
 		{
@@ -293,6 +304,8 @@ namespace VocabularyTrainer.WinApp.Features.Training
 				ShowNextButton.AccessibleDescription = Constants.CheckWordsHint;
 			}
 
+			ShowNextButton.Shortcut = ShortcutOf(ReviewGrade.Good);
+
 			ShowTranslationButton.Text = _translationRevealed && _trainingDeck?.ShowingTranslation == true
 				? Constants.ShowFlashcardWord
 				: Constants.ShowFlashcardTranslation;
@@ -369,6 +382,13 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			UpdateTrainingActions();
 		}
 
+		public async Task ReturnCardToDeckAsync()
+		{
+			if (!_hasTrainingWord) return;
+
+			await _trainingDeck.WithdrawAsync(IsActive);
+		}
+
 		public async Task AnimateDeletedWordAsync()
 		{
 			await _trainingDeck.TearAsync(IsActive);
@@ -437,16 +457,32 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			_trainingDeck.TakeBack();
 		}
 
+		public static bool IsShortcut(Keys keys) => keys is Keys.Left or (Keys.Control | Keys.Z) or Keys.Up or Keys.Space
+			or Keys.Right or Keys.Down or Keys.Delete or Keys.Back
+			or (>= Keys.D1 and <= Keys.D4) or (>= Keys.NumPad1 and <= Keys.NumPad4);
+
 		// True when the key was used, so it must not also press the focused button.
 		public bool HandleShortcut(Keys keys)
 		{
-			if (keys is Keys.Back or (Keys.Control | Keys.Z))
+			if (keys == Keys.Right)
+			{
+				if (CanUseShortcuts && ShowNextButton.Enabled && ShouldShowNextAction()) ShowNextWord(ShowNextButton, EventArgs.Empty);
+				return true;
+			}
+
+			if (keys is Keys.Delete or Keys.Back)
+			{
+				if (CanUseShortcuts && _hasTrainingWord && DeleteWordButton.Enabled) DeleteWord(DeleteWordButton, EventArgs.Empty);
+				return true;
+			}
+
+			if (keys is Keys.Left or (Keys.Control | Keys.Z))
 			{
 				if (CanUseShortcuts && _undoAvailable) UndoRequested?.Invoke(this, EventArgs.Empty);
 				return true;
 			}
 
-			if (keys == Keys.Space)
+			if (keys is Keys.Up or Keys.Space)
 			{
 				if (CanUseShortcuts && _hasTrainingWord) ShowTranslation(this, EventArgs.Empty);
 				return true;
@@ -454,7 +490,7 @@ namespace VocabularyTrainer.WinApp.Features.Training
 
 			ReviewGrade? grade = keys switch
 			{
-				Keys.D1 or Keys.NumPad1 => ReviewGrade.Again,
+				Keys.Down or Keys.D1 or Keys.NumPad1 => ReviewGrade.Again,
 				Keys.D2 or Keys.NumPad2 => ReviewGrade.Hard,
 				Keys.D3 or Keys.NumPad3 => ReviewGrade.Good,
 				Keys.D4 or Keys.NumPad4 => ReviewGrade.Easy,

@@ -69,7 +69,7 @@
 &#13;
 «Помню!» или перетаскивание в сброс записывает высшую доступную оценку, даже если ответ не открыт. Открыв ответ, выберите оценку, чтобы продолжить.&#13;
 &#13;
-«Удалить слово» или перетаскивание на ножницы после подтверждения безвозвратно удаляет слово и его историю. «Обновить» проверяет, есть ли доступные карточки, и возвращает сброс в колоду. Клавиши: пробел переворачивает карточку, 1–4 ставят оценку (Снова, Трудно, Хорошо, Легко), Backspace или Ctrl+Z возвращают назад.</value></data>
+«Удалить слово» или перетаскивание на ножницы после подтверждения безвозвратно удаляет слово и его историю. «Обновить» проверяет, есть ли доступные карточки, и возвращает сброс в колоду. Клавиши: ↑ переворачивает карточку, → — помню (хорошо), ↓ — не помню (снова), ← — назад, Del или Backspace — удалить. Пробел и 1–4 тоже работают.</value></data>
   <data name="TrainingHelpWeightTitle" xml:space="preserve"><value>Взвешенный алгоритм</value></data>
   <data name="TrainingHelpWeight" xml:space="preserve"><value>Трудные для вас слова выпадают чаще; точной даты следующего показа нет.&#13;
 &#13;
@@ -371,10 +371,10 @@
   <data name="ErrorDetails" xml:space="preserve"><value>Подробности: {0}</value></data>
   <data name="PersonNameLabel" xml:space="preserve"><value>Имя</value></data>
   <data name="UndoAnswer" xml:space="preserve">
-    <value>← Назад</value>
+    <value>Назад</value>
   </data>
   <data name="UndoAnswerHint" xml:space="preserve">
-    <value>Отменить последний ответ и вернуться к той карточке (Backspace или Ctrl+Z).</value>
+    <value>Отменить последний ответ и вернуться к той карточке (← или Ctrl+Z).</value>
   </data>
   <data name="DueToday" xml:space="preserve">
     <value>К повторению: {0}</value>
@@ -399,5 +399,11 @@
   </data>
   <data name="PasswordDescription" xml:space="preserve">
     <value>Пароль для входа по email.</value>
+  </data>
+  <data name="DeleteKey" xml:space="preserve">
+    <value>Del</value>
+  </data>
+  <data name="AppVersion" xml:space="preserve">
+    <value>Версия {0}</value>
   </data>
 </root>

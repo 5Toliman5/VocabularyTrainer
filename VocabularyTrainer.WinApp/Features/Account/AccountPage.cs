@@ -124,7 +124,8 @@ namespace VocabularyTrainer.WinApp.Features.Account
 				CreateSignInMethodsGroup(),
 				CreatePasswordGroup(),
 				CreatePreferencesGroup(),
-				CreateSessionsGroup()
+				CreateSessionsGroup(),
+				CreateVersionLabel()
 			);
 			cards.Dock = DockStyle.None;
 			cards.Font = UiTheme.Body;
@@ -136,6 +137,12 @@ namespace VocabularyTrainer.WinApp.Features.Account
 
 			var page = PageLayout(Constants.AccountTitle);
 			Put(page, scroll, 0, 1);
+		}
+
+		private static Control CreateVersionLabel()
+		{
+			var version = typeof(AccountPage).Assembly.GetName().Version!.ToString(3);
+			return new Label { Text = string.Format(Constants.AppVersion, version), ForeColor = UiTheme.Muted, Font = UiTheme.Small, Height = 28, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter };
 		}
 
 		// One readable column: forms stretched over the whole window are hard to scan.
