@@ -1,13 +1,39 @@
 # AGENTS.md
 
-Shared instructions for AI coding assistants. Read the relevant reference before changing its area:
+Shared instructions for AI coding assistants. VocabularyTrainer is a vocabulary flashcard app: REST API, SQL Server, WinForms client.
 
-- [Authentication and secrets](docs/assistant/authentication.md): sign-in, sessions, credentials, codes and secret configuration.
-- [Words, dictionaries and training](docs/assistant/training.md): editing invariants, review transactions, algorithms and training scope.
-- [Database](docs/assistant/database.md): schema and migrations.
-- [C# conventions and error handling](docs/assistant/csharp-conventions.md): read before editing C#; applies solution-wide.
+## Where to look
 
-Read only relevant files and targeted search results; avoid loading generated artifacts or the whole repository unless the task requires it.
+Open only what the task needs:
+
+| Question | Read |
+| --- | --- |
+| Where are we, what is next, what is unverified | [docs/status.md](docs/status.md) |
+| Why something is the way it is | [docs/decisions.md](docs/decisions.md) |
+| Desktop client: screens, training table, hotkeys, checking UI | [docs/assistant/winapp.md](docs/assistant/winapp.md) |
+| Words, decks, review transactions, algorithms, undo | [docs/assistant/training.md](docs/assistant/training.md) |
+| Sign-in, sessions, codes, secrets | [docs/assistant/authentication.md](docs/assistant/authentication.md) |
+| Schema and migrations | [docs/assistant/database.md](docs/assistant/database.md) |
+| Editing C# (read first), error handling | [docs/assistant/csharp-conventions.md](docs/assistant/csharp-conventions.md) |
+| A feature's scope, criteria and check results | index in [specs/README.md](specs/README.md) |
+| API contract, SDK, compatibility | [tools/README.md](tools/README.md) |
+
+Search before reading, in tracked files only: `bin`, `obj` and `openapi-v1.json` are large and generated.
+
+## Documentation is part of the work
+
+A later session knows only what is written down. Before finishing a change, update what it made outdated:
+
+- how something works → the reference for that area in `docs/assistant/`;
+- a choice between alternatives → one row in `docs/decisions.md`;
+- progress, next steps, unchecked items → `docs/status.md` (replace lines, do not append a log);
+- non-trivial behaviour → its specification, and its row in the index.
+
+Keep it cheap to read: one fact in one place and links elsewhere; record why and the non-obvious, not what the code already says. Unit tests check links, the spec index and the size of this file and of the status. CI fails a pull request that changes code and no documentation; when none is needed, its description needs a line `Docs: not needed - <reason>`.
+
+## Git
+
+Branch `feature/*` from `develop` and open pull requests into `develop`, never `master`. Commit and push only when asked. Releases are tags (`v0.9.0`).
 
 ## Specification-driven development
 
@@ -68,15 +94,11 @@ Api → Api.Contract
 - **Api.Contract** holds wire DTOs and stable numeric enum values. Preserve backward compatibility with older installations.
 - **Client.Core** owns client models, IWordsClient, IDictionariesClient, ITrainingClient, IAlgorithmCatalog and the stateful WordTrainerService. Do not reference server projects.
 - **ApiClient** implements HTTP clients, IAccountClient, IAccountSettingsClient and AuthHeaderHandler. Register a separate session scope and isolated ITokenStore per user. Only the transport is shared. Never share a refresh token across users.
-- **WinApp** uses MVP. Program.SignIn restores a session via DpapiTokenStore or shows LoginForm. Folders are by feature and namespaces follow them: Features/<name> keeps a tab with its view interface, presenter and dialogs; Features/Shell holds MainForm and what all tabs share; AppStart, Styling, Shared and Preferences are cross-cutting. Each tab is a passive UserControl; MainForm is only the shell (navigation, shared deck colors, dialogs, busy state). Page presenters run user actions through ViewActionRunner and share decks through DeckCatalog; they do not reference each other. Per-algorithm texts and labels live in Shared/AlgorithmPresentation. Never hardcode UI text: add a property to Shared/Constants.cs and its value to every Resources/Strings*.resx (en-US neutral, ru, de); Application and ApiClient texts live in their own Resources/Messages*.resx. Use Shared/Constants.cs for new strings and set hover hints where the control is created, in sync with behaviour.
+- **WinApp** uses MVP, folders by feature. Never hardcode UI text. Details: [winapp.md](docs/assistant/winapp.md).
 - **Common** holds Result, Result<T>, ResultErrorKind, generic extensions, ErrorCodes (part of the wire contract) and ValidationLimits shared by server and client. Keep it independent of web and desktop concerns.
 - **Database** mirrors SQL Server via SSDT. Write corresponding numbered scripts in VocabularyTrainer.Database/Migrations and apply them manually before deploying the matching API.
 
-### Dependency injection
-
-- `DataAccess.AddDataAccess(connectionString)` — registers scoped `VocabularyTrainerDbContext`, scoped `IVocabularyTrainerDbContext` (same instance per request), and **scoped** repositories.
-- Application.AddApplication() registers scoped application services, algorithms and authentication. The API host calls AddDataAccess, AddApplication, AddInfrastructure and AddApiAuthentication independently.
-- ApiClient.AddApiClient(baseUrl, clientType) registers scoped clients and WordTrainerService. WinApp creates one scope for the signed-in session. A multi-user host creates separate scopes and supplies token storage isolated per account.
+Each layer registers itself (`AddDataAccess`, `AddApplication`, `AddInfrastructure`, `AddApiClient`); the API context and repositories are scoped per request. A multi-user client host needs one scope and token store per account.
 
 ## Cross-cutting rules
 

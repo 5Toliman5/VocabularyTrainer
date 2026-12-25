@@ -20,8 +20,6 @@ dotnet user-secrets list --project VocabularyTrainer.Api
 
 The API fails fast at startup with an explicit message when a required secret is missing. Changing `Jwt:SigningKey` invalidates issued access tokens only; clients renew them transparently with their refresh tokens.
 
-Nullable analysis is enabled in Api.Contract and Client.Core. Directory.Build.props keeps legacy projects disabled while they migrate.
-
 ## Authentication
 
 One **account** (`Users`) per person, many **identities** (`UserIdentities`: unique `(Provider, ProviderKey)`) — the ways to sign in. Provider codes live in `IdentityProviders` (`email`, `phone`, `telegram`, `google`, `apple`, `facebook`). `ProviderKey` is canonical: lower-cased email, E.164 phone, or the provider's stable user id (never an email for external providers). The password belongs to the account (`Users.PasswordHash`, nullable) and works with any email/phone identity of that account.
