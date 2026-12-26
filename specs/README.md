@@ -33,8 +33,10 @@
 | [flashcards-product.md](flashcards-product.md) | Карточный модуль: текст и произношение, затем аудиокарточки | Последовательность этапов принята |
 | [flashcards-stage-one.md](flashcards-stage-one.md) | Оставшиеся работы: реальный API, текстовый путь, оценки/цели, произношение, FSRS и приёмка | План; реализация и приёмка не выполнены |
 | [desktop-client.md](desktop-client.md) | Новый клиент для Windows на Avalonia: дизайн, технологии, этапы | В работе |
+| [desktop-api-session.md](desktop-api-session.md) | Новый клиент: настоящий API, сессия, повтор при отказах | В работе: проверка на настоящем сервере не выполнена |
 | [desktop-parity.md](desktop-parity.md) | Новый клиент: все функции WinForms без сервера, этапы | В работе |
 | [desktop-decks.md](desktop-decks.md) | Новый клиент: вкладка колод и добавления слов как в WinForms | В работе |
+| [desktop-typewriter-theme.md](desktop-typewriter-theme.md) | Новый клиент: стол «Печатная машинка» | Реализовано; в живом окне не проверено |
 | [public-launch.md](public-launch.md) | Запуск 1.0 с сервером в интернете | Черновик |
 | [offline-mode.md](offline-mode.md) | WinApp без сервера | Отложено |
 | [v1-readiness.md](v1-readiness.md) | «Назад», счётчики на сегодня, лимит новых слов, дизайн | Реализовано, часть проверок не выполнена |

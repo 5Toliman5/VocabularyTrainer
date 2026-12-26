@@ -1157,7 +1157,10 @@ EXTRA = {
 def back_of_card(z=0.0, turn=0.0, shift=(0, 0), detailed=True, colour='800612', style='filigree'):
     """A card lying face down; returns its parts grouped under one empty."""
     before = set(bpy.context.scene.collection.objects)
-    if style == 'paper':
+    if style == 'index':
+        index_card(detailed=detailed)
+        detailed = False
+    elif style == 'paper':
         slab(scrap(), 0, THICK, office_paper())
         detailed = False
     else:
@@ -1432,23 +1435,34 @@ def chip(colour, symbol):
     glyph(symbol, 0.78, foil, (0, 0, height + 0.016), 0.012)
 
 
-def leather_pad(colour, other, symbol):
-    """A stitched leather pad held in a brass frame."""
-    brass = material('brass', 'b8924c', 0.3, 1.0, bump=(30, 0.3, 0.008), mottling=(3, '8e6c34'))
-    slab(rounded(1.3, 0.96, 0.24), 0, 0.09, brass, 0.035)
-    pad = leather(colour, other, 0.46, 34)
-    slab(rounded(1.13, 0.79, 0.18), 0.06, 0.09, pad, 0.045)
-    seam = rounded(0.99, 0.65, 0.13)
-    thread = material('thread', 'c9ab7c', 0.7)
-    for (x1, y1), (x2, y2) in zip(seam, seam[1:] + seam[:1]):
-        if math.hypot(x2 - x1, y2 - y1) > 0.15:
-            stitches(x1, y1, x2, y2, thread, 0.152, 0.11)
-        else:
-            wire([(x1, y1), (x1 + (x2 - x1) * 0.6, y1 + (y2 - y1) * 0.6)], 0.008, thread, 0.152)
-    for x in (-0.595, 0.595):
-        for y in (-0.33, 0.33):
-            disc(0.028, 0.08, 0.03, brass, (x * 0.99, y * 1.22), 0.012)
-    glyph(symbol, 0.56, gold(0.3), (0, 0, 0.158), 0.01)
+def tapered(bottom, top, height, mat, bevel):
+    """A solid between an outline on the table and another above it, with the same number of points."""
+    bm = bmesh.new()
+    low = [bm.verts.new((x, y, 0)) for x, y in bottom]
+    high = [bm.verts.new((x, y, height)) for x, y in top]
+    bm.faces.new(low[::-1])
+    bm.faces.new(high)
+    for i in range(len(low)):
+        j = (i + 1) % len(low)
+        bm.faces.new((low[i], low[j], high[j], high[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new('tapered')
+    bm.to_mesh(mesh)
+    bm.free()
+    mod = link('tapered', mesh, mat).modifiers.new('bevel', 'BEVEL')
+    mod.width = bevel
+    mod.segments = 4
+    mod.limit_method = 'ANGLE'
+
+
+def keycap(colour, symbol):
+    """A key of a computer keyboard: sloped sides and a flat top set a little to the back."""
+    plastic = material('plastic', colour, 0.42, bump=(90, 0.25, 0.004), coat=0.1)
+    face = material('face', colour, 0.55, bump=(90, 0.3, 0.004))
+    back = 0.06
+    tapered(rounded(1.3, 1.12, 0.14), [(x, y + back) for x, y in rounded(1.02, 0.84, 0.13)], 0.36, plastic, 0.035)
+    slab([(x, y + back) for x, y in rounded(0.9, 0.72, 0.11)], 0.35, 0.018, face, 0.008)
+    glyph(symbol, 0.56, material('legend', 'f2ead6', 0.5), (0, back, 0.372), 0.004)
 
 
 def paper_tag(colour, other, ink, symbol):
@@ -1488,13 +1502,13 @@ def boards():
 
 
 KINDS = {
-    # kind: symbol, chip colour, leather pair, tag paper pair and ink
-    'back': ('↶', '0a1650', ('1c2440', '283258'), ('dde5ee', 'ccd6e3', '1f3a68')),
-    'flip': ('⇅', '380878', ('35204a', '452c5e'), ('e8e0ee', 'dbd0e4', '4a2a72')),
-    'good': ('✓', '005428', ('1c3a24', '264a2f'), ('e2ead6', 'd3dec5', '23603a')),
-    'again': ('✕', '7c0a12', ('521512', '641d18'), ('f1ddd6', 'e8cbc1', '95251c')),
-    'hard': ('≈', 'a85206', ('5c3410', '6e4218'), ('f3e4c8', 'e9d5ae', '8d4d0a')),
-    'easy': ('★', '03647e', ('12414a', '1a515b'), ('d9ebea', 'c6dfde', '0e5c6a')),
+    # kind: symbol, chip colour, key colour, tag paper pair and ink
+    'back': ('↶', '0a1650', '2c3a5e', ('dde5ee', 'ccd6e3', '1f3a68')),
+    'flip': ('⇅', '380878', '4a3362', ('e8e0ee', 'dbd0e4', '4a2a72')),
+    'good': ('✓', '005428', '2c533a', ('e2ead6', 'd3dec5', '23603a')),
+    'again': ('✕', '7c0a12', '742a22', ('f1ddd6', 'e8cbc1', '95251c')),
+    'hard': ('≈', 'a85206', '7e4e16', ('f3e4c8', 'e9d5ae', '8d4d0a')),
+    'easy': ('★', '03647e', '1d5864', ('d9ebea', 'c6dfde', '0e5c6a')),
 }
 
 
@@ -1503,9 +1517,16 @@ def chips():
         button('chip-' + kind, lambda: chip(colour, symbol))
 
 
-def leathers():
-    for kind, (symbol, _, pair, _) in KINDS.items():
-        button('leather-' + kind, lambda: leather_pad(*pair, symbol))
+def keys():
+    """The buttons of the two dark tables, muted for the evening and grey for the night."""
+    for kind, (symbol, _, colour, _) in KINDS.items():
+        button('key-' + kind, lambda: keycap(colour, symbol))
+        dimmed('key-%s.png' % kind, 'evening-%s.png' % kind, 0.9)
+        greyed('key-%s.png' % kind, 'night-%s.png' % kind, 0.75)
+        for light in ('evening', 'night'):
+            shutil.copyfile(os.path.join(OUT, 'key-%s-shadow.png' % kind), os.path.join(OUT, '%s-%s-shadow.png' % (light, kind)))
+        os.remove(os.path.join(OUT, 'key-%s.png' % kind))
+        os.remove(os.path.join(OUT, 'key-%s-shadow.png' % kind))
 
 
 def tags():
@@ -1513,20 +1534,295 @@ def tags():
         button('tag-' + kind, lambda: paper_tag(*tag, symbol))
 
 
-def rail():
-    """The leather shelf along the left side that carries the navigation."""
+# ---- The typewriter table ----------------------------------------------------
+
+# The machine is modelled larger than it lies and then shrunk about this table point, to leave room for the sheet.
+MACHINE_PIVOT, MACHINE_SCALE = (720, 474), 0.77
+
+
+def wire_at(points, radius, mat):
+    """A rod through points given as (design x, design y, height in units)."""
+    curve = bpy.data.curves.new('rod', 'CURVE')
+    curve.dimensions = '3D'
+    curve.bevel_depth = radius
+    curve.bevel_resolution = 4
+    curve.use_fill_caps = True
+    spline = curve.splines.new('POLY')
+    spline.points.add(len(points) - 1)
+    for point, (x, y, z) in zip(spline.points, points):
+        px, py, _ = at(x, y)
+        point.co = (px, py, z, 1)
+    link('rod', curve, mat)
+
+
+def box(x1, x2, y1, y2, z, height, mat, radius=20, bevel=0.05):
+    return sheet(x1, x2, y1, y2, z, height, mat, bevel, radius / 100)
+
+
+def rod(x1, x2, y, z, radius, mat):
+    return wire([at(x1, y)[:2], at(x2, y)[:2]], radius, mat, z)
+
+
+def crumpled(x, y, z, radius, mat):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=radius, location=(x, y, z))
+    ball = bpy.context.object
+    for v in ball.data.vertices:
+        v.co *= random.uniform(0.72, 1.12)
+    ball.data.materials.append(mat)
+
+
+def typewriter_light():
+    world(0.3, 'f2e2c8', '140e0a')
+    sun(0.7, 42, -40, 20, 'ffe9c8')
+    area(260, 1.6, (-5.0, 2.6, 4.0), 'ffd9a0')
+    area(70, 3.0, (4.5, -2.5, 4.0), 'e8ecf6')
+    for ob in bpy.context.scene.collection.objects:
+        if ob.type == 'LIGHT':
+            ob.visible_camera = False
+
+
+def wastebasket():
+    """The basket of the typewriter table as a picture of its own, so that the app can rock it."""
+    reset(256)
+    random.seed(3)
+    bpy.context.scene.view_settings.exposure = 0.2
+    # The crop is centred where the basket stands: the app turns the picture about that point.
+    seated((1185, 195), 260, 260)
+    typewriter_light()
+    steel = material('steel', 'b8bcc0', 0.28, 1.0, bump=(60, 0.2, 0.004))
+    cream = material('cream', 'efe5cb', 0.6, bump=(70, 0.3, 0.004))
+    bx, by, _ = at(1185, 195)
+    for radius, z in ((0.55, 0.02), (0.66, 0.45), (0.78, 0.92)):
+        wire(circle(radius, (bx, by)), 0.028, steel, z, True)
+    for i in range(24):
+        a = 2 * PI * i / 24
+        curve = bpy.data.curves.new('rib', 'CURVE')
+        curve.dimensions = '3D'
+        curve.bevel_depth = 0.012
+        spline = curve.splines.new('POLY')
+        spline.points.add(1)
+        spline.points[0].co = (bx + 0.55 * math.cos(a), by + 0.55 * math.sin(a), 0.02, 1)
+        spline.points[1].co = (bx + 0.78 * math.cos(a), by + 0.78 * math.sin(a), 0.92, 1)
+        link('rib', curve, steel)
+    for x, y, z, r in ((-0.08, 0.0, 0.3, 0.33), (0.22, 0.1, 0.55, 0.24)):
+        crumpled(bx + x, by + y, z, r, cream)
+    bpy.context.scene.render.film_transparent = True
+    shadow_catcher(z=-0.045)
+    render('wastebasket')
+    clear_haze('wastebasket')
+
+
+def table_typewriter():
+    """A walnut desk with an office typewriter of the 1920s, a wire tray and a wastebasket; the sheet is the app's."""
+    reset(256)
+    random.seed(3)
+    bpy.context.scene.view_settings.exposure = 0.2
+    seated(frame=CLOTH)
+    typewriter_light()
+
+    black = material('black', '121212', 0.35, coat=0.4)
+    rubber = material('rubber', '0c0c0c', 0.65)
+    steel = material('steel', 'b8bcc0', 0.28, 1.0, bump=(60, 0.2, 0.004))
+    cream = material('cream', 'efe5cb', 0.6, bump=(70, 0.3, 0.004))
+    felt = material('felt', '1f1a17', 0.95, bump=(40, 0.4, 0.01))
+
+    sheet(-500, 1940, -520, 1350, -0.25, 0.2, grain('walnut', '26150a', '4d2e18', 0.85, 14, 3.2, 0.25))
+    before = set(bpy.context.scene.collection.objects)
+    # The machine, after an office typewriter of the 1920s: black lacquer, open type basket, keys on levers.
+    lacquer = material('japan', '070707', 0.12, coat=1.0)
+    nickel = material('nickel', 'b9b4a6', 0.24, 1.0, bump=(60, 0.2, 0.004))
+    face = material('keyface', '10100f', 0.3, coat=0.5)
+    green = material('green', '1f5b45', 0.35, coat=0.4)
+
+    def key(x, y, z, radius, legend, size, top=face, font='arialbd.ttf'):
+        px, py, _ = at(x, y)
+        wire_at([(x, y, z - 0.05), (x, y - 6, 0.1), (x, 575, 0.08)], 0.018, steel)
+        disc(radius, z - 0.05, 0.07, nickel, (px, py), 0.025)
+        disc(radius - 0.035, z + 0.012, 0.018, top, (px, py), 0.005)
+        for i, part in enumerate(legend.split()):
+            offset = (len(legend.split()) - 1) / 2 - i
+            glyph(part, size, cream, (px, py + offset * size * 0.8, z + 0.034), 0.002, font)
+
+    def drum(x, y, z, radius, height, mat, bevel=0.03):
+        disc(radius, z, height, mat, at(x, y)[:2], bevel)
+
+    # Base plate, side cheeks and the front wall of the works.
+    box(505, 935, 395, 590, 0.0, 0.3, lacquer, 24, 0.08)
+    box(505, 590, 450, 590, 0.0, 0.86, lacquer, 14, 0.07)
+    box(850, 935, 450, 590, 0.0, 0.86, lacquer, 14, 0.07)
+    box(580, 860, 558, 590, 0.0, 0.72, lacquer, 8, 0.05)
+    box(530, 910, 395, 440, 0.0, 0.95, lacquer, 12, 0.06)
+
+    # The basket: type bars lie in a half bowl and all swing to one point.
+    box(590, 850, 440, 555, 0.3, 0.05, felt, 60, 0.0)
+    for i in range(47):
+        a = math.radians(-84 + i * 168 / 46)
+        tip = (720 + 128 * math.sin(a), 448 + 104 * math.cos(a), 0.74)
+        foot = (720 + 30 * math.sin(a), 448 + 14 * math.cos(a), 0.52)
+        wire_at([tip, foot], 0.0085, steel)
+        wire_at([tip, (tip[0] + 5 * math.sin(a), tip[1] + 5 * math.cos(a), 0.80)], 0.016, nickel)
+    bowl = [math.radians(-90 + i * 3) for i in range(61)]
+    wire_at([(720 + 142 * math.sin(a), 448 + 120 * math.cos(a), 0.82) for a in bowl], 0.11, lacquer)
+    wire_at([(720 + 44 * math.sin(a), 448 + 24 * math.cos(a), 0.62) for a in bowl], 0.035, nickel)
+    glyph('VOCABULARY', 0.2, cream, (*at(720, 569)[:2], 0.945), 0.002, 'georgiab.ttf')
+
+    # Two ribbon spools on their shoulders, with spoked lids, and the ribbon to the middle.
+    for x, side in ((550, 1), (890, -1)):
+        box(x - 48, x + 48, 462, 556, 0.82, 0.16, lacquer, 14, 0.07)
+        drum(x, 505, 0.98, 0.45, 0.30, lacquer, 0.05)
+        drum(x, 505, 1.27, 0.38, 0.02, black, 0.008)
+        px, py, _ = at(x, 505)
+        wire(circle(0.36, (px, py)), 0.022, nickel, 1.30, True)
+        wire(circle(0.22, (px, py)), 0.012, lacquer, 1.30, True)
+        for k in range(3):
+            a = 2 * PI * k / 3 + 0.5
+            wire([(px, py), (px + 0.34 * math.cos(a), py + 0.34 * math.sin(a))], 0.038, lacquer, 1.30)
+        drum(x, 505, 1.30, 0.075, 0.05, nickel, 0.015)
+        wire_at([(x + side * 40, 492, 1.14), (x + side * 120, 462, 1.02), (720 - side * 14, 452, 0.98)], 0.022, rubber)
+    box(704, 736, 438, 456, 0.6, 0.45, nickel, 5, 0.02)
+
+    # The carriage: platen, knobs, side plates, paper bail and return lever.
+    PY, PZ = 410, 1.22
+    rod(505, 935, PY, PZ, 0.25, rubber)
+    for x in (495, 945):
+        box(x - 9, x + 9, 388, 448, 0.55, 0.92, lacquer, 6, 0.04)
+        rod(x - 7, x + 7, PY, PZ, 0.29, nickel)
+    for x in (462, 978):
+        rod(x - 24, x + 24, PY, PZ, 0.075, nickel)
+    for x in (432, 1008):
+        rod(x - 11, x + 11, PY, PZ, 0.25, black)
+        for k in range(20):
+            a = 2 * PI * k / 20
+            px, py, _ = at(x, PY)
+            wire([(px - 0.11, py + 0.25 * math.cos(a)), (px + 0.11, py + 0.25 * math.cos(a))], 0.016, black, PZ + 0.25 * math.sin(a))
+    rod(515, 925, 372, 0.95, 0.05, nickel)
+    wire_at([(505, 426, 1.50), (935, 426, 1.50)], 0.028, nickel)
+    for x in (505, 935):
+        wire_at([(x, 400, 1.3), (x, 426, 1.50)], 0.028, nickel)
+    for x in (610, 830):
+        rod(x - 17, x + 17, 426, 1.50, 0.075, rubber)
+    for i in range(44):
+        x = 520 + i * 9.3
+        wire_at([(x, 424, 1.529), (x, 428, 1.529)], 0.004, black)
+    wire_at([(492, 404, 1.42), (428, 420, 1.55), (362, 468, 1.55)], 0.033, nickel)
+    wire_at([(362, 468, 1.55), (340, 494, 1.55)], 0.062, nickel)
+
+    # The paper wraps the front of the platen before it stands up behind.
+    bm = bmesh.new()
+    half = 2.2
+    rows = []
+    for i in range(17):
+        a = math.radians(15 + i * 140 / 16)
+        py, pz = at(720, PY)[1] + 0.262 * math.cos(a), PZ + 0.262 * math.sin(a)
+        rows.append([bm.verts.new((x, py, pz)) for x in (-half, half)])
+    for low, high in zip(rows, rows[1:]):
+        bm.faces.new((low[0], low[1], high[1], high[0]))
+    mesh = bpy.data.meshes.new('curl')
+    bm.to_mesh(mesh)
+    bm.free()
+    link('curl', mesh, cream)
+
+    # The keyboard: four rows stepping down to the player, a tubular frame and the space bar.
+    rows = (('" 2|# 3|$ 4|% 5|_ 6|& 7|\' 8|( 9|) 0|* -', 616, 0.70, 0), ('Q|W|E|R|T|Y|U|I|O|P', 652, 0.56, 9),
+            ('A|S|D|F|G|H|J|K|L|;', 688, 0.42, 18), ('Z|X|C|V|B|N|M|,|.|/', 724, 0.28, 27))
+    for legends, y, z, shift in rows:
+        for i, legend in enumerate(legends.split('|')):
+            key(720 + (i - 4.5) * 37 - 14 + shift, y, z, 0.158, legend, 0.11 if ' ' in legend else 0.17)
+    key(500, 612, 0.74, 0.17, 'BACK SPACE', 0.066, green)
+    key(506, 652, 0.56, 0.17, 'SHIFT LOCK', 0.066, green)
+    key(515, 692, 0.42, 0.19, 'SHIFT KEY', 0.078, green)
+    key(940, 620, 0.72, 0.19, 'TAB KEY', 0.078, green)
+    key(940, 724, 0.28, 0.21, 'SHIFT KEY', 0.085, green)
+    wire_at([(515, 570, 0.34), (492, 730, 0.2), (484, 772, 0.16), (498, 786, 0.16), (942, 786, 0.16), (956, 772, 0.16),
+          (948, 730, 0.2), (925, 570, 0.34)], 0.1, lacquer)
+    box(560, 880, 750, 768, 0.11, 0.08, black, 8, 0.03)
+    for x in (575, 865):
+        wire_at([(x, 755, 0.11), (x, 580, 0.06)], 0.022, steel)
+
+    holder = bpy.data.objects.new('machine', None)
+    bpy.context.scene.collection.objects.link(holder)
+    for part in [o for o in bpy.context.scene.collection.objects if o not in before and o != holder]:
+        part.parent = holder
+    pivot = Vector(at(*MACHINE_PIVOT))
+    holder.scale = (MACHINE_SCALE,) * 3
+    holder.location = pivot * (1 - MACHINE_SCALE)
+
+    # The tray lies where the app throws the sheets that are remembered.
+    box(1025, 1315, 320, 520, -0.04, 0.03, black, 14, 0.01)
+    rim = [at(1025, 320)[:2], at(1315, 320)[:2], at(1315, 520)[:2], at(1025, 520)[:2]]
+    for z in (0.0, 0.2):
+        wire(rim, 0.022, steel, z, True)
+    for i in range(13):
+        for y in (320, 520):
+            wire_at([(1025 + i * 24.16, y, 0.0), (1025 + i * 24.16, y, 0.2)], 0.012, steel)
+
+    render('table-typewriter', jpeg=True)
+
+
+def typekeys():
+    """The buttons of the typewriter table: round keys in nickel rings."""
+    for kind, (symbol, colour, _, _) in KINDS.items():
+        def build():
+            nickel = material('nickel', 'b9b4a6', 0.24, 1.0, bump=(60, 0.2, 0.004))
+            face = material('face', colour, 0.35, coat=0.4)
+            disc(0.56, 0, 0.14, nickel, bevel=0.04)
+            disc(0.47, 0.13, 0.04, face, bevel=0.012)
+            wire(circle(0.42), 0.008, nickel, 0.172, True)
+            glyph(symbol, 0.62, material('legend', 'f2ead6', 0.5), (0, 0, 0.176), 0.006)
+        button('typekey-' + kind, build)
+
+
+def typed_sheet():
+    """The sheet in the machine, as large as a card: the app types the word on it."""
+    for side in ('', '-reverse'):
+        reset()
+        camera(520, 350)
+        world(1.0)
+        sun(1.9, 34, 40, 30)
+        slab(rounded(CARD_W, CARD_H, 0.04), 0, 0.02, material('cream', 'efe5cb', 0.62, bump=(70, 0.3, 0.004), mottling=(1.2, 'e6dabd')), 0.004)
+        wire([(-2.05, 0.78), (2.05, 0.78)], 0.004, material('rule', 'a8957a', 0.8), 0.024)
+        render('card-face-typewriter' + side)
+
+
+def index_card(z=0.0, detailed=True):
+    """A ruled card of a card index, face down on the stack."""
+    slab(rounded(CARD_W, CARD_H, 0.08), z, THICK, material('card', 'ece0c0', 0.6, bump=(70, 0.3, 0.004)), 0.01)
+    if detailed:
+        wire([(-2.3, 0.95), (2.3, 0.95)], 0.012, material('redline', '96241c', 0.7), z + THICK)
+        blue = material('blueline', '7f9ab8', 0.7)
+        for y in (0.45, -0.05, -0.55, -1.05):
+            wire([(-2.3, y), (2.3, y)], 0.008, blue, z + THICK)
+
+
+def index_cards():
     reset()
-    camera(96, 1200)
-    world(0.6)
-    sun(1.8, 40, 55, 20)
-    slab([(-0.7, -6.2), (0.7, -6.2), (0.7, 6.2), (-0.7, 6.2)], -0.1, 0.1, leather('2b1a10', '3a2416', 0.44, 22))
-    thread = material('thread', 'a68a62', 0.7)
-    crease = material('crease', '140b06', 0.6)
-    for x in (-0.39, 0.39):
-        wire([(x, -6.2), (x, 6.2)], 0.014, crease, 0.0)
-        stitches(x, -6.2, x, 6.2, thread, 0.014, 0.12)
-    wire([(0.458, -6.2), (0.458, 6.2)], 0.012, gold(0.3), 0.006)
-    render('rail')
+    camera(520, 350)
+    world(0.8)
+    sun(1.9, 34, 40, 30)
+    index_card()
+    render('card-back-index')
+    for size, layers in (('full', 10), ('half', 4), ('last', 1)):
+        deck('deck-%s-index' % size, layers, None, 'index')
+
+
+def sheets_toned():
+    """The typed sheets and their index cards as they look in the evening and at night."""
+    names = ['card-face-typewriter', 'card-face-typewriter-reverse', 'card-back-index', 'deck-full-index', 'deck-half-index', 'deck-last-index']
+    for name in names:
+        stem, side = (name[:-8], '-reverse') if name.endswith('-reverse') else (name, '')
+        dimmed(name + '.png', stem + '-evening' + side + '.png', 0.72)
+        greyed(name + '.png', stem + '-night' + side + '.png', 0.45)
+
+
+def paper_ball():
+    """A crumpled sheet: what a deleted word turns into on its way to the basket."""
+    reset()
+    random.seed(7)
+    camera(160, 160)
+    studio()
+    crumpled(0, 0, 0, 0.66, material('cream', 'efe5cb', 0.7, bump=(70, 0.3, 0.004)))
+    render('paper-ball')
+
 
 # ---- Scissors ----------------------------------------------------------------
 
@@ -1701,13 +1997,9 @@ def night():
         greyed('card-back%s.png' % suffix, 'card-back%s-night.png' % suffix, 0.45)
         for size in ('full', 'half', 'last'):
             greyed('deck-%s%s.png' % (size, suffix), 'deck-%s%s-night.png' % (size, suffix), 0.45)
-    for kind in KINDS:
-        greyed('leather-%s.png' % kind, 'night-%s.png' % kind, 0.7)
-        shutil.copyfile(os.path.join(OUT, 'leather-%s-shadow.png' % kind), os.path.join(OUT, 'night-%s-shadow.png' % kind))
     for part in ('lower', 'upper'):
         greyed('scissors-%s.png' % part, 'scissors-%s-night.png' % part, 0.45)
         shutil.copyfile(os.path.join(OUT, 'scissors-%s-shadow.png' % part), os.path.join(OUT, 'scissors-%s-night-shadow.png' % part))
-    greyed('rail.png', 'rail-night.png', 0.5)
 
 
 def evening():
@@ -1720,13 +2012,9 @@ def evening():
         dimmed('card-back%s.png' % suffix, 'card-back%s-evening.png' % suffix, 0.72)
         for size in ('full', 'half', 'last'):
             dimmed('deck-%s%s.png' % (size, suffix), 'deck-%s%s-evening.png' % (size, suffix), 0.72)
-    for kind in KINDS:
-        dimmed('leather-%s.png' % kind, 'evening-%s.png' % kind, 0.8)
-        shutil.copyfile(os.path.join(OUT, 'leather-%s-shadow.png' % kind), os.path.join(OUT, 'evening-%s-shadow.png' % kind))
     for part in ('lower', 'upper'):
         dimmed('scissors-%s.png' % part, 'scissors-%s-evening.png' % part, 0.72)
         shutil.copyfile(os.path.join(OUT, 'scissors-%s-shadow.png' % part), os.path.join(OUT, 'scissors-%s-evening-shadow.png' % part))
-    dimmed('rail.png', 'rail-evening.png', 0.75)
 
 
 # ---- Decks page --------------------------------------------------------------
@@ -1879,9 +2167,15 @@ ASSETS = {
     'table': table,
     'table-evening': table_evening,
     'table-night': table_night,
+    'table-typewriter': table_typewriter,
+    'typekeys': typekeys,
+    'wastebasket': wastebasket,
+    'typed-sheet': typed_sheet,
+    'index-cards': index_cards,
+    'paper-ball': paper_ball,
+    'sheets-toned': sheets_toned,
     'table-day': table_day,
     'table-chess': table_chess,
-    'rail': rail,
     'card-face': card_face,
     'card-back': card_back,
     'paper-sheet': paper_sheet,
@@ -1889,7 +2183,7 @@ ASSETS = {
     'band': bands,
     'pen': pen,
     'chips': chips,
-    'leathers': leathers,
+    'keys': keys,
     'tags': tags,
     'boards': boards,
     'face-night': face_night,

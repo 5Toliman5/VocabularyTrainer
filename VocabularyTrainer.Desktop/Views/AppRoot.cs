@@ -30,49 +30,79 @@ public sealed class AppRoot : Panel
 	/// <summary>The services of the current session.</summary>
 	public IServiceProvider Session => _scope!.ServiceProvider;
 
+	/// <summary>The sign-in screen, when it is the one shown.</summary>
+	public SignInViewModel? SignIn => Children.OfType<SignInView>().FirstOrDefault()?.Model;
+
 	public CasinoTable? Table => Children.OfType<ShellView>().FirstOrDefault()?.Table;
 
+	// The account lives in the scope, so one scope serves it from restoring or signing in until signing out.
 	public async Task StartAsync()
 	{
-		var account = _root.GetRequiredService<IAccountClient>();
-		if (await account.TryRestoreSessionAsync())
+		var services = NewScope();
+		Children.Clear();
+		Children.Add(Cloth());
+		var account = services.GetRequiredService<IAccountClient>();
+		try
 		{
-			ShowSession();
-			return;
-		}
+			if (await account.TryRestoreSessionAsync())
+			{
+				ShowSession(services);
+				return;
+			}
 
-		ShowSignIn();
-		if (account.RestoreUnavailable)
-			Session.GetRequiredService<IDialogs>().ShowError(Strings.ServerUnavailable);
+			var model = ShowSignIn(services);
+			if (account.RestoreUnavailable)
+				model.OfferRestore(Strings.ServerUnavailable);
+		}
+		catch (Exception ex)
+		{
+			// Something else answers at the address, or the saved session cannot be used now.
+			ErrorLog.Write(ex);
+			ShowSignIn(services).OfferRestore(string.Format(Strings.UnexpectedError, ex.Message));
+		}
 	}
 
-	private void ShowSession()
+	private void ShowSession(IServiceProvider services)
 	{
-		var services = NewScope();
 		var shell = services.GetRequiredService<ShellViewModel>();
-		shell.SignOutRequested += () => Avalonia.Threading.Dispatcher.UIThread.Post(ShowSignIn);
+		var scope = _scope;
+		// Several requests may learn at once that the session is over; only the current one counts.
+		shell.SignOutRequested += reason => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+		{
+			if (_scope == scope)
+				SignOut(reason);
+		});
 		var view = new ShellView(services, _animator);
 		var dialogs = services.GetRequiredService<DialogHost>();
 		Children.Clear();
 		Children.AddRange([view, dialogs]);
 	}
 
-	private void ShowSignIn()
+	private void SignOut(string? reason)
 	{
-		var messages = _scope?.ServiceProvider.GetRequiredService<DialogHost>();
-		messages?.Dismiss();
-		var services = NewScope();
-		var model = ActivatorUtilities.CreateInstance<SignInViewModel>(services, (Action)ShowSession);
-		var cloth = Art.Picture(Look.Current.Table, double.NaN, double.NaN);
-		cloth.Stretch = Stretch.UniformToFill;
+		_scope!.ServiceProvider.GetRequiredService<DialogHost>().Dismiss();
+		var model = ShowSignIn(NewScope());
+		model.Error = reason ?? "";
+	}
+
+	private SignInViewModel ShowSignIn(IServiceProvider services)
+	{
+		var model = ActivatorUtilities.CreateInstance<SignInViewModel>(services, (Action)(() => ShowSession(services)));
 		var dialogs = services.GetRequiredService<DialogHost>();
 		Children.Clear();
-		Children.AddRange([cloth, new SignInView(model), dialogs]);
+		Children.AddRange([Cloth(), new SignInView(model), dialogs]);
+		return model;
+	}
+
+	private static Image Cloth()
+	{
+		var cloth = Art.Picture(Look.Current.Table, double.NaN, double.NaN);
+		cloth.Stretch = Stretch.UniformToFill;
+		return cloth;
 	}
 
 	private IServiceProvider NewScope()
 	{
-		// The old dialogs stay alive until replaced, so the reason for signing out is not lost.
 		var old = _scope;
 		_scope = _root.CreateScope();
 		if (old is not null)

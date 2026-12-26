@@ -337,5 +337,12 @@ Remember: decrease its weight, so it is less likely to appear. I remember and Di
   <data name="AnswerAccessibleName" xml:space="preserve"><value>Answer: {0}</value></data>
   <data name="FacePaperHint" xml:space="preserve"><value>Set by the back of the deck.</value></data>
   <data name="FacePaper" xml:space="preserve"><value>White paper</value></data>
-  <data name="FacePaperNote" xml:space="preserve"><value>These cards are slips of paper, so there is no face to print. To choose a face, pick another card back in the settings of: {0}.</value></data>
+  <data name="FacePaperNote" xml:space="preserve"><value>These cards are slips of paper, so there is no face to print. To choose a face, pick another card back below for the deck: {0}.</value></data>
+  <data name="ServerAddressMissing" xml:space="preserve"><value>The server address is not set. Set ApiBaseUrl in {0} or start the program with --api.</value></data>
+  <data name="ServerUnavailableTitle" xml:space="preserve"><value>No connection</value></data>
+  <data name="TableTypewriter" xml:space="preserve"><value>Typewriter</value></data>
+  <data name="TableTypewriterHint" xml:space="preserve"><value>An old office machine that types the word.</value></data>
+  <data name="BackSheets" xml:space="preserve"><value>Typed sheets</value></data>
+  <data name="FaceSheet" xml:space="preserve"><value>Typed sheet</value></data>
+  <data name="FaceSheetNote" xml:space="preserve"><value>These are typed sheets, which come with their own face. To choose a face, pick another card back below for the deck: {0}.</value></data>
 </root>

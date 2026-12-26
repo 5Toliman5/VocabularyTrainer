@@ -4,6 +4,8 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-26 | The Avalonia client runs on the server by default; sample data only with `--sample-data`, never as a fallback ([spec](../specs/desktop-api-session.md)) | Invented cards shown during an outage would pass for the user's own |
+| 2026-12-26 | Avalonia keeps its own refresh token, one DPAPI file per server address | A token shared with WinForms would be rotated by one client under the other; one server's token must not reach another |
 | 2026-12-26 | Stage 1 is text flashcards plus on-demand pronunciation; stage 2 is audio flashcards ([stage-one plan](../specs/flashcards-stage-one.md)) | Owner accepted this order: complete usable increments within the card module before other major learning modules |
 | 2026-12-26 | FSRS and a learning-target model are planned as gradual card-module iterations | Owner explicitly wants these research directions implemented progressively; exact schemas, version and migration remain to be specified |
 | 2026-12-26 | Finish the flashcard module before other major learning modules; retain WeightBased as the basic/default mode and offer spaced repetition by choice ([product direction](product.md)) | Owner wants a useful simple flow even for occasional practice, with additional capabilities for different goals; research recommendations do not impose a new default |
@@ -29,7 +31,10 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 | 2026-12-26 | The table is seen at 32° by a seated person; Blender and the app share one camera, flat things get a perspective matrix | Owner asked for perspective; moving cards stay correct anywhere without pre-rendered frames |
 | 2026-12-26 | Textures are Blender renders; the card back is an original design in the manner of a classic poker deck | Owner asked for realism and a Bicycle-like back; the brand artwork is not ours to copy |
 | 2026-12-26 | The card flips about its diagonal; both sides are one ivory, the translation a shade deeper; dragging onto the deck is Back; restarting the deck gathers the pile and shuffles | Owner's requests after trying the prototype |
-| 2026-12-26 | The new client is navigated by a leather rail on the left, always visible | Owner chose it over tabs and objects on the table |
+| 2026-12-26 | The new client is navigated by a macOS-like bar at the top, always visible and the same on every table | Owner found the leather rail on the left out of place |
+| 2026-12-26 | A typewriter table: the word is typed on a sheet above a machine modelled on a photograph of an office one, without its maker's name | Owner's idea; the first, toy-like model was rejected |
+| 2026-12-26 | The typewriter table keeps the chosen card face and backs; its typed sheets are a separate card back that fixes the face, as cut paper does | Owner: consistency between tables |
+| 2026-12-26 | The buttons of the evening and night tables are keys of a computer keyboard | Owner disliked leather pads in brass there |
 | 2026-12-26 | SM-2 grades are four chips in place of "Flip" and "Remember", with captions and keys under them | Owner chose it |
 | 2026-12-26 | The other screens were built without a sketch approval first | Owner chose to judge screenshots and ask for corrections |
 | 2026-12-26 | Sounds will be CC0 recordings with a setting to switch them off | Owner chose recordings over silence |

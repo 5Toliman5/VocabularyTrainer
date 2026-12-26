@@ -1,6 +1,6 @@
 # Avalonia client
 
-`VocabularyTrainer.Desktop`, the second Windows client; design in [desktop-client.md](../../specs/desktop-client.md), current scope in [desktop-parity.md](../../specs/desktop-parity.md). It has the WinForms functions on data in memory, without a server.
+`VocabularyTrainer.Desktop`, the second Windows client; design in [desktop-client.md](../../specs/desktop-client.md), current scope in [desktop-parity.md](../../specs/desktop-parity.md). It has the WinForms functions and works against the API ([desktop-api-session.md](../../specs/desktop-api-session.md)); data in memory only with `--sample-data`.
 
 ## Run, test, measure
 
@@ -8,23 +8,31 @@
 dotnet run --project VocabularyTrainer.Desktop -c Release
 ```
 
+- The server is `ApiBaseUrl` in `appsettings.json` next to the program (default `http://localhost:8080`); `--api <url>` overrides it. There is no fallback to sample data.
+- `--sample-data` runs without a server; `--signed-out`, `--slow` and `--offline` work only with it, and the code "from the letter" is `123456`.
+
 ```powershell
 dotnet test --project tests/VocabularyTrainer.Desktop.Tests
 ```
 
 - `VocabularyTrainer.Desktop.exe --demo <file>` plays flips, answers, Back and a restart of the deck, writes frame intervals to the file and closes. It asks for an off-screen window, but the owner saw it over their work: ask before running it on their machine.
+- `ServerSessionTests` run the real HTTP clients against `StubApi` on a local port: they prove the client, not the server or what SQL Server keeps.
+- `LiveApiTests` run against a real API when `VT_LIVE_API`, `VT_LIVE_LOGIN` and `VT_LIVE_PASSWORD` are set; they create a deck and delete it.
 - With `VT_SNAPSHOTS=<folder>` the tests save a picture of each scene there: look at it after visual changes.
 
 ## How it is built
 
-- `AppServices.cs` is the only place that knows there is no server: it registers `Fakes/` behind the `Client.Core` and `ApiClient` interfaces. With the server, replace `AddFakeClient`; screens and models stay (a test forbids them to mention the fakes).
-- One signed-in session is one DI scope (`Views/AppRoot.cs`); signing out replaces it.
+- `AppServices.cs` is the only place that knows where the data lives: `BuildForServer` registers `ApiClient` and a token store, `Build` registers `Fakes/`; screens and models are the same (a test forbids them to mention the fakes).
+- One account is one DI scope (`Views/AppRoot.cs`), from restoring or signing in until signing out, because `AccountClient` holds the tokens per scope. Signing out replaces the scope; nothing else may.
+- `Session/DpapiTokenStore` keeps the refresh token in a file per server address, apart from the WinForms one ([authentication.md](authentication.md)).
+- A saved session the server cannot check stays saved and the sign-in screen offers Retry. Without a connection the table and "My words" say so and can be retried.
+- The server compares the date filter as moments: `DateTo` is the last tick of the chosen day.
 - `Presentation/`: view models without Avalonia. `TrainingViewModel` drives the real `WordTrainerService` and asks the table for movements through `ITrainingStage`. `ActionRunner` lets one action run at a time and turns a lost server or session into messages.
-- `Views/`: screens built in code; `Ui.cs` holds the club's controls. `ShellView` keeps the rail on the left and one cached page per section.
+- `Views/`: screens built in code; `Ui.cs` holds the club's controls. `ShellView` keeps one cached page per section under a bar of glass at the top, in the manner of macOS: no theme colours it, only light on the Day table and dim at night. Pages leave `ShellView.BarSpace` free for it; the table takes it off its surface, so that the cloth still runs under the bar.
 - Theme, card back and language apply at once by building the views again. `Styling/Look.cs` holds each theme's colours and also dresses the standard controls.
+- A table picture is 31 MB decoded, more than Avalonia's whole video memory cache by default (28 MB), so it was sent to the video card on every frame and the pages stuttered; `Program.GpuCacheBytes` raises the limit. A table shown small is decoded small (`Art.Thumbnail`). The headless tests draw in software and cannot see this.
 - Texts come from `Resources/Strings*.resx` (en, ru, de) through `Strings.cs`.
-- Only the interface settings survive a restart (`%LOCALAPPDATA%\VocabularyTrainer.Desktop\settings.json`); demo data returns to the start.
-- Demo switches: `--signed-out`, `--slow`, `--offline`. The code "from the letter" is `123456`.
+- Interface settings are in `%LOCALAPPDATA%\VocabularyTrainer.Desktop\settings.json` (`settings.sample.json` with sample data, whose deck numbers mean other decks).
 - `Training/CasinoTable.cs`: the scene on a 1440×900 canvas inside a `Viewbox`; `CasinoTable.Stage.cs`: its movements.
 - `Training/Projection.cs`: the camera of a person seated at the table. Cards and scissors live in table coordinates and are mapped to the screen by a perspective matrix; the pointer is mapped back. The card being read is raised towards the viewer (`CardControl.ReadingTilt`); the cloth runs past every edge, without rails (the owner disliked them). The translation side is the same ivory a shade deeper (the owner rejected a different hue). A flip turns the card about its diagonal and swaps sides at `CardControl.EdgeAngle`, where it is edge-on to the viewer (not at 90°).
 - `Training/CardControl.cs`: a card placed by a `Pose` (position, turn, flip, tilt, height), with its shadow on the cloth and a moving sheen. `ScissorsControl.cs`: two halves turning about the screw.
@@ -38,6 +46,8 @@ dotnet test --project tests/VocabularyTrainer.Desktop.Tests
 - Writing on the table lies on plates (`Look.Plate`): on bare cloth or wood it was hard to read.
 - The button row does not move while a card is in the air, and "Back" keeps its place, disabled, when there is nothing to take back.
 - A change of theme or language builds the screens anew, so nothing visual may be a field that outlives `ShellView.Build`. A change of card face or back rebuilds only the table: rebuilding the open page made it flicker.
+- The typewriter table ([spec](../../specs/desktop-typewriter-theme.md)): the machine, tray and basket are in the table picture; the card is the sheet, placed above the platen; `Art.Typewriter` switches the card font, the basket (a picture of its own, `wastebasket`, lit and rocked under the pointer) in place of the scissors, and typing letter by letter (nothing waits for it). Its picture and `casino.py` share the places of the basket, tray and platen.
+- Card backs that bring their own face (`CardBack.Paper`, `CardBack.Sheets`) are told apart in `CardControl` by the picture name, whatever face is chosen; the Appearance page locks the faces while such a deck is in scope, and changes a deck's back too (`DecksView.Backs`, shared with the deck settings). Toned copies of the sheets: `casino.py -- sheets-toned`.
 - Decks page (`Views/DecksView.cs`, [spec](../../specs/desktop-decks.md)): `DeckArt` draws a stack with a band tinted in the deck colour, `PaperCard` cuts the chosen face in nine to fill any size (the editor is one standard size and grows downwards, never sideways, only when the lines do not fit (owner)), the band is a flat ribbon so that it is as thin on a full deck as on a single card (owner), `CardFlight` plays the saved card on `Animator` frames. The line limits of a new card are in `WordDraft`; the dialog that edits a saved word has none. The fields on the card take its ink through local resources.
 - A back belongs to a card (`Art.BackOfDeck`), so mixed decks show mixed backs; the stack shows the next card's (`IWordTrainerService.PeekNextWord`).
 - Cut paper (`CardBack.Paper`) is drawn, not rendered: `PaperScrap` builds the outline from the word id over `paper-sheet.png`, so each card has its own size; it covers both sides, and the face chosen for the app does not apply.
@@ -55,12 +65,12 @@ dotnet test --project tests/VocabularyTrainer.Desktop.Tests
 Rendered with Cycles by `design/blender/casino.py` into `Assets/`:
 
 ```powershell
-& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup --python design/blender/casino.py -- table chips leathers tags
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup --python design/blender/casino.py -- table chips keys tags   # typewriter: table-typewriter typekeys typed-sheet index-cards paper-ball wastebasket
 ```
 
 - Without names after `--` everything is rendered (it takes the GPU). While the owner is using the GPU set `VT_CPU=1`: the processor renders it, the three tables taking the longest.
 - The tables, decks and buttons are rendered through the seated camera and placed by the same numbers as `Projection.cs`: change both together. Card faces, back and scissors are flat and get their perspective in the app.
-- Each theme has its table and its buttons (chips, leather in brass, paper tags); tables are rendered larger than the design surface (`CLOTH`), so no window shape shows an edge.
+- Each theme has its table and its buttons (chips, computer keys for evening and night, paper tags, board squares); tables are rendered larger than the design surface (`CLOTH`), so no window shape shows an edge.
 - The card backs are our own designs in the manner of a classic poker deck; do not copy a real brand's artwork. `VT_BACKS=wheels,gold` renders only those of `card-back`, `deck`, `night` and `evening`; a new back also goes to `BACKS` in casino.py, the end of `CardBack` (stored as a number), `Art.BackPicture` and the deck settings.
 - Frame measurements mean nothing while something else loads the GPU: check `nvidia-smi` first.
 

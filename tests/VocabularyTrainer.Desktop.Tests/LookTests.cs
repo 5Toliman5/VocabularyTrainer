@@ -1,3 +1,4 @@
+using VocabularyTrainer.Desktop.Resources;
 using System.Runtime.InteropServices;
 using Avalonia.Headless;
 using Avalonia;
@@ -5,6 +6,8 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
+using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using VocabularyTrainer.Desktop.Presentation;
@@ -42,6 +45,20 @@ public sealed class LookTests
 		await Headless.SnapshotAsync(window, "appearance-face-chosen");
 		window.Close();
 		Art.CardFace = "card-face-medallions";
+	});
+
+	// A picture that does not fit the cache is sent to the video card again on every frame, and the app stutters.
+	[Fact]
+	public Task TheVideoMemoryCache_HoldsSeveralTables() => Headless.Run(() =>
+	{
+		foreach (var theme in Enum.GetValues<TableTheme>())
+		{
+			var size = Art.Load(Look.Of(theme).Table).PixelSize;
+			// Four bytes a pixel and a third more for the mipmaps; a change of theme holds the old table and the new one.
+			Assert.True(size.Width * size.Height * 4L * 4 / 3 * 3 < Program.GpuCacheBytes);
+		}
+
+		return Task.CompletedTask;
 	});
 
 	// Lifting a choice must move its picture whole: not one pixel of it may change.
@@ -256,6 +273,22 @@ public sealed class LookTests
 		shell.SetTheme(TableTheme.Casino);
 		await Headless.SettleAsync();
 		Assert.Equal("card-face-medallions", Art.CardFace);
+
+		var settings = root.Session.GetRequiredService<UiSettings>();
+		foreach (var deck in root.Session.GetRequiredService<TrainingViewModel>().Decks)
+			settings.SetDeckBack(deck.Id, CardBack.Sheets);
+		foreach (var theme in new[] { TableTheme.Typewriter, TableTheme.Day, TableTheme.Night })
+		{
+			shell.SetTheme(theme);
+			shell.GoTo(AppPage.Training);
+			await Headless.SettleAsync();
+			Assert.Equal(Art.BackPicture(CardBack.Sheets), root.Table!.StackBack);
+			await Headless.SnapshotAsync(window, $"sheets-{theme}");
+		}
+
+		shell.GoTo(AppPage.Appearance);
+		await Headless.SettleAsync();
+		await Headless.SnapshotAsync(window, "sheets-appearance");
 		window.Close();
 	});
 
@@ -295,6 +328,160 @@ public sealed class LookTests
 		shell.SetLanguage(AppLanguage.English);
 		shell.SetTheme(TableTheme.Casino);
 		await Headless.SettleAsync();
+		window.Close();
+	});
+
+	[Fact]
+	public Task TheTypewriterTable_TypesOnASheetAndThrowsIntoTheBasket() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		await Headless.SettleAsync();
+		var shell = root.Session.GetRequiredService<ShellViewModel>();
+		var training = root.Session.GetRequiredService<TrainingViewModel>();
+
+		shell.SetTheme(TableTheme.Typewriter);
+		await Headless.SettleAsync();
+		// The chosen face and backs are kept on this table.
+		Assert.Equal("card-face-medallions", Art.CardFace);
+		Assert.Equal(Art.BackPicture(CardBack.Classic), root.Table!.StackBack);
+		await Headless.SnapshotAsync(window, "table-typewriter");
+		var basket = root.Table.GetVisualDescendants().OfType<Button>()
+			.Single(button => AutomationProperties.GetName(button) == Strings.DeleteWordButton);
+		var zone = root.Table.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Ellipse>().Single();
+		window.MouseMove(basket.TranslatePoint(new Point(basket.Bounds.Width / 2, basket.Bounds.Height / 2), window)!.Value);
+		await Headless.SettleAsync();
+		Assert.True(zone.IsVisible);
+		await Headless.SnapshotAsync(window, "table-typewriter-basket");
+		window.MouseMove(new Point(5, 400));
+		await Headless.SettleAsync();
+		Assert.False(zone.IsVisible);
+		await training.FlipAsync();
+		await Headless.SettleAsync();
+		await Headless.SnapshotAsync(window, "table-typewriter-answer");
+		await training.DiscardAsync();
+		await training.DiscardAsync();
+		await Headless.SettleAsync();
+		await Headless.SnapshotAsync(window, "table-typewriter-tray");
+		shell.GoTo(AppPage.Appearance);
+		await Headless.SettleAsync();
+		await Headless.SnapshotAsync(window, "typewriter-appearance");
+
+		shell.SetTheme(TableTheme.Casino);
+		await Headless.SettleAsync();
+		Assert.Equal("card-face-medallions", Art.CardFace);
+		window.Close();
+	});
+
+	// Letters arrive one by one without anything moving, and the whole word is there at the end.
+	[Fact]
+	public Task TypingACard_EndsWithTheWholeWord() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		await Headless.SettleAsync();
+		var word = root.Session.GetRequiredService<TrainingViewModel>().Current!;
+		var card = new CardControl();
+		card.Show(word, false);
+
+		card.Type(1);
+		var block = card.GetVisualDescendants().OfType<TextBlock>().Concat(card.GetLogicalDescendants().OfType<TextBlock>())
+			.First(text => text.Inlines is { Count: 2 });
+		Assert.Equal(word.Value[..1], ((Avalonia.Controls.Documents.Run)block.Inlines![0]).Text);
+		card.Type(card.Letters);
+
+		Assert.Equal(word.Value, block.Text);
+		Assert.Empty(block.Inlines!);
+		window.Close();
+	});
+
+	// Typing and crumpling only happen with motion on, so frames are fed by hand.
+	[Fact]
+	public Task WithMotion_TheSheetIsTypedAndCrumpled() => Headless.Run(async () =>
+	{
+		var animator = new Animator { Instant = true };
+		var root = new AppRoot(Headless.Services(), animator);
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		await Headless.SettleAsync();
+		var training = root.Session.GetRequiredService<TrainingViewModel>();
+		root.Session.GetRequiredService<ShellViewModel>().SetTheme(TableTheme.Typewriter);
+		await Headless.SettleAsync();
+
+		var pending = new List<Action<TimeSpan>>();
+		var time = 0;
+		animator.FrameSource = pending.Add;
+		animator.Instant = false;
+		async Task Frames(int count, string? snapshot = null)
+		{
+			for (var frame = 0; frame < count; frame++)
+			{
+				var due = pending.ToList();
+				pending.Clear();
+				due.ForEach(step => step(TimeSpan.FromMilliseconds(time += 16)));
+				Dispatcher.UIThread.RunJobs();
+				await Task.Yield();
+			}
+
+			if (snapshot is not null)
+				await Headless.SnapshotAsync(window, snapshot);
+		}
+
+		var basket = root.Table!.GetVisualDescendants().OfType<Button>()
+			.Single(button => AutomationProperties.GetName(button) == Strings.DeleteWordButton);
+		var picture = root.Table.GetVisualDescendants().OfType<Image>().Single(image => image.Bounds.Width == 260 && image.Bounds.Height == 260);
+		window.MouseMove(basket.TranslatePoint(new Point(basket.Bounds.Width / 2, basket.Bounds.Height / 2), window)!.Value);
+		await Frames(6, "typewriter-rocking");
+		Assert.NotEqual(0, ((RotateTransform)picture.RenderTransform!).Angle);
+		await Frames(60);
+		Assert.Equal(0, ((RotateTransform)picture.RenderTransform!).Angle, 3);
+		window.MouseMove(new Point(5, 400));
+
+		var flip = training.FlipAsync();
+		await Frames(48, "typewriter-typing");
+		await Frames(90);
+		Assert.True(flip.IsCompletedSuccessfully);
+
+		var crumple = root.Table!.DestroyAsync(training.Current!);
+		await Frames(36, "typewriter-crumpled");
+		await Frames(60);
+		Assert.True(crumple.IsCompletedSuccessfully);
+
+		animator.Instant = true;
+		root.Session.GetRequiredService<ShellViewModel>().SetTheme(TableTheme.Casino);
+		await Headless.SettleAsync();
+		window.Close();
+	});
+
+	[Fact]
+	public Task TheBackOfADeck_IsChosenBesideTheFaces() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 1250);
+		await root.StartAsync();
+		await Headless.SettleAsync();
+		var shell = root.Session.GetRequiredService<ShellViewModel>();
+		var training = root.Session.GetRequiredService<TrainingViewModel>();
+		shell.GoTo(AppPage.Appearance);
+		await Headless.SettleAsync();
+		var page = root.GetVisualDescendants().Single(visual => visual.GetType().Name == "AppearanceView");
+		var deck = training.Decks[1];
+		page.GetVisualDescendants().OfType<ComboBox>().Single().SelectedIndex = 1;
+		await Headless.SettleAsync();
+
+		page.GetVisualDescendants().OfType<Button>()
+			.Single(button => AutomationProperties.GetName(button) == Strings.BackSheets)
+			.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+		await Headless.SettleAsync();
+
+		Assert.Equal(CardBack.Sheets, shell.Settings.DeckBack(deck.Id));
+		Assert.Contains(deck.Name, training.SheetDecks);
+		// The screen stays; only the faces answer to the choice.
+		Assert.Same(page, root.GetVisualDescendants().Single(visual => visual.GetType().Name == "AppearanceView"));
+		Assert.Contains(page.GetVisualDescendants().OfType<Button>(), button => AutomationProperties.GetName(button) == Strings.FaceSheet);
+		await Headless.SnapshotAsync(window, "appearance-backs");
 		window.Close();
 	});
 

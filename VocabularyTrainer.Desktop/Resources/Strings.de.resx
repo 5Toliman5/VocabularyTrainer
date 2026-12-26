@@ -337,5 +337,12 @@ Gewusst: Das Gewicht sinkt, es erscheint seltener. „Weiß ich!“ und die Abla
   <data name="AnswerAccessibleName" xml:space="preserve"><value>Antwort: {0}</value></data>
   <data name="FacePaperHint" xml:space="preserve"><value>Durch die Rückseite des Stapels festgelegt.</value></data>
   <data name="FacePaper" xml:space="preserve"><value>Weißes Papier</value></data>
-  <data name="FacePaperNote" xml:space="preserve"><value>Das sind Zettel, keine Karten: Es gibt keine Vorderseite zu bedrucken. Um eine Vorderseite zu wählen, nimm eine andere Rückseite in den Einstellungen von: {0}.</value></data>
+  <data name="FacePaperNote" xml:space="preserve"><value>Das sind Zettel, keine Karten: Es gibt keine Vorderseite zu bedrucken. Um eine Vorderseite zu wählen, nimm eine andere Rückseite weiter unten für den Stapel: {0}.</value></data>
+  <data name="ServerAddressMissing" xml:space="preserve"><value>Die Serveradresse fehlt. Tragen Sie ApiBaseUrl in {0} ein oder starten Sie das Programm mit --api.</value></data>
+  <data name="ServerUnavailableTitle" xml:space="preserve"><value>Keine Verbindung</value></data>
+  <data name="TableTypewriter" xml:space="preserve"><value>Schreibmaschine</value></data>
+  <data name="TableTypewriterHint" xml:space="preserve"><value>Eine alte Büromaschine tippt das Wort.</value></data>
+  <data name="BackSheets" xml:space="preserve"><value>Karteikarten</value></data>
+  <data name="FaceSheet" xml:space="preserve"><value>Getipptes Blatt</value></data>
+  <data name="FaceSheetNote" xml:space="preserve"><value>Das sind getippte Blätter mit eigener Vorderseite. Um eine Vorderseite zu wählen, nehmen Sie eine andere Rückseite weiter unten für den Stapel: {0}.</value></data>
 </root>

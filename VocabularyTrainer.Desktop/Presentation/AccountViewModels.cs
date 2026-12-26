@@ -143,6 +143,35 @@ public sealed partial class SignInViewModel(IAccountClient account, Action signe
 	[ObservableProperty]
 	private string _passwordAgain = "";
 
+	/// <summary>The saved session could not be checked: it is still there and can be tried again.</summary>
+	[ObservableProperty]
+	private bool _canRestore;
+
+	public void OfferRestore(string error)
+	{
+		CanRestore = true;
+		Error = error;
+	}
+
+	public Task RestoreAsync() => RunAsync(async () =>
+	{
+		CanRestore = false;
+		try
+		{
+			if (await account.TryRestoreSessionAsync())
+				signedIn();
+			else if (account.RestoreUnavailable)
+				OfferRestore(Strings.ServerUnavailable);
+			else
+				Error = Strings.SessionExpired;
+		}
+		catch
+		{
+			CanRestore = true;
+			throw;
+		}
+	});
+
 	public void Open(SignInStep step)
 	{
 		Step = step;
@@ -229,7 +258,7 @@ public sealed partial class SignInViewModel(IAccountClient account, Action signe
 		{
 			await action();
 		}
-		catch (Exception ex) when (ApiClient.ApiFailures.IsUnreachable(ex))
+		catch (Exception ex) when (ServerFailures.IsTemporary(ex))
 		{
 			Error = Strings.ServerUnavailable;
 		}

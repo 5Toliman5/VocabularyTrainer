@@ -48,6 +48,11 @@ public sealed record Look(
 		Hex("#f21e140e"), Hex("#3a2718"), Hex("#120a06"), Hex("#8a6b3c"), Hex("#ff9d85"),
 		Hex("#f6ecd6"), Hex("#c9b596"), Hex("#e6180f08"));
 
+	private static readonly Look Typewriter = new(TableTheme.Typewriter, "table-typewriter", "typekey",
+		Hex("#f0e6d0"), Hex("#b5a68a"), Hex("#c9a86a"), Hex("#1d140a"),
+		Hex("#f2201610"), Hex("#3a2a1c"), Hex("#150e09"), Hex("#7a6540"), Hex("#ff9d85"),
+		Hex("#f0e6d0"), Hex("#bcae92"), Hex("#e61a120c"));
+
 	public static FontFamily Serif { get; } = new("Georgia");
 
 	public static Look Current { get; private set; } = Casino;
@@ -58,6 +63,7 @@ public sealed record Look(
 		TableTheme.Night => Night,
 		TableTheme.Day => Day,
 		TableTheme.Chess => Chess,
+		TableTheme.Typewriter => Typewriter,
 		_ => Casino,
 	};
 
