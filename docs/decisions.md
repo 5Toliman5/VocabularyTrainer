@@ -4,12 +4,15 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-26 | Stage 1 is text flashcards plus on-demand pronunciation; stage 2 is audio flashcards ([stage-one plan](../specs/flashcards-stage-one.md)) | Owner accepted this order: complete usable increments within the card module before other major learning modules |
+| 2026-12-26 | FSRS and a learning-target model are planned as gradual card-module iterations | Owner explicitly wants these research directions implemented progressively; exact schemas, version and migration remain to be specified |
+| 2026-12-26 | Finish the flashcard module before other major learning modules; retain WeightBased as the basic/default mode and offer spaced repetition by choice ([product direction](product.md)) | Owner wants a useful simple flow even for occasional practice, with additional capabilities for different goals; research recommendations do not impose a new default |
 | 2026-11 | One account with many sign-in identities; own JWT and rotating refresh tokens ([authentication](assistant/authentication.md)) | The same account must work from WinForms, a Telegram bot and future mobile and web clients |
 | 2026-11 | Audience is Ukraine and the EU, possibly Russia; email codes first, phone codes later through Telegram or Viber | Vendors differ by region, so none is hard-wired. A stub SMS sender was rejected |
 | 2026-12 | API owns validation, scheduling and persistence; clients only present | A new client must not need server assemblies |
 | 2026-12-25 | 1.0 is for other people and uses a hosted server, not the offline mode | Accounts and API already exist; other clients and devices need a server |
 | 2026-12-25 | Import and export are postponed | Owner's priority |
-| 2026-12-25 | A single click on the right half of the card still records the highest grade; the safety net is Back | Deliberate: mirrors a swipe on touch screens in future native clients |
+| 2026-12-25; direction revised 2026-12-26 | Current single-click/discard still records the highest grade with Back as the safety net; owner now plans a gradual grading-gesture redesign, exact replacement pending a focused spec | Original intent mirrored touch swipes. Owner adopted the research direction; the old behavior stays documented until the replacement is defined and implemented |
 | 2026-12-25 | Undo is done on the server, only for the latest answer of a word | The answer and the previous algorithm state are stored in one transaction, so history stays consistent |
 | 2026-12-25 | Arrow keys drive training (↑ flip, → remembered, ↓ forgotten, ← back) | The earlier Space, arrow and Backspace mix was too spread out on the keyboard |
 | 2026-12-25 | The "Algorithm" button and the section names stay as they are | Owner's choice after a proposal to change them |

@@ -12,11 +12,13 @@ Read this first when the task is "continue", "what's next" or anything that depe
 
 ## Next
 
-1. Avalonia client ([how it works](assistant/desktop.md)): all WinForms functions work on in-memory data ([desktop-parity.md](../specs/desktop-parity.md)). Next: the owner tries it and asks for corrections; then sounds.
+1. [Text cards and pronunciation](../specs/flashcards-stage-one.md), then audio cards. Avalonia screens work on fakes ([parity](../specs/desktop-parity.md)); real API/session/persistence and pronunciation are missing. Next implementation: real API, existing-flow checks, then gradual grading/target-model work, pronunciation and FSRS. Deck editor/flight and twelve backs are merged into develop and await the owner's eye ([decks](../specs/desktop-decks.md)); UI sounds are separate.
 2. Server readiness for the public launch, independent of the client: stages 1–2 of [public-launch.md](../specs/public-launch.md) (production settings, account deletion). Not started.
 3. Installer, updates and version display belong to whichever client ships, so wait for item 1.
 
 The owner chooses the order; do not start a new item unasked.
+
+[Product direction](product.md): WeightBased remains basic; scheduled practice is optional. Card stages are accepted; the [plan](../specs/flashcards-stage-one.md) distinguishes existing code, missing work and unchecked scenarios. [Research](research/README.md) informs the work; no learner study yet.
 
 ## Waiting for the owner
 

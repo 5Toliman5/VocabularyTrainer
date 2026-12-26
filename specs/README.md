@@ -30,6 +30,8 @@
 
 | Спецификация | О чём | Состояние |
 | --- | --- | --- |
+| [flashcards-product.md](flashcards-product.md) | Карточный модуль: текст и произношение, затем аудиокарточки | Последовательность этапов принята |
+| [flashcards-stage-one.md](flashcards-stage-one.md) | Оставшиеся работы: реальный API, текстовый путь, оценки/цели, произношение, FSRS и приёмка | План; реализация и приёмка не выполнены |
 | [desktop-client.md](desktop-client.md) | Новый клиент для Windows на Avalonia: дизайн, технологии, этапы | В работе |
 | [desktop-parity.md](desktop-parity.md) | Новый клиент: все функции WinForms без сервера, этапы | В работе |
 | [desktop-decks.md](desktop-decks.md) | Новый клиент: вкладка колод и добавления слов как в WinForms | В работе |
