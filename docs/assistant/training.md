@@ -1,5 +1,9 @@
 # Words, dictionaries and training
 
+## Research and proposed direction
+
+[Product direction](../product.md) retains WeightBased as the basic/default mode and scheduled practice as a choice. Accepted order: text cards plus pronunciation, then audio cards ([scope](../../specs/flashcards-product.md)). [Stage-one plan](../../specs/flashcards-stage-one.md) includes gradual grading, target-model and FSRS work. These are planned changes; [research](../research/README.md) is evidence, not current runtime behavior.
+
 ## Word and dictionary changes
 
 Use GET /api/v1/words/{wordId} before editing. A paged list contains only the primary translation. PUT /api/v1/words/{wordId} replaces the value and complete entry list in place. Pass the original dateModified unchanged as expectedDateModified. A stale write returns 409 with word.stale. Re-read before resolving a conflict. Never delete and recreate the word during editing because doing so removes progress and history.
