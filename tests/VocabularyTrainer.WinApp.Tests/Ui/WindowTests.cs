@@ -7,6 +7,7 @@ using VocabularyTrainer.Client.Core.Models.Auth;
 using VocabularyTrainer.WinApp.Features.Decks.NewDeck;
 using VocabularyTrainer.WinApp.Features.Login;
 using VocabularyTrainer.WinApp.Features.Shell;
+using VocabularyTrainer.WinApp.Features.Training.Table;
 using VocabularyTrainer.WinApp.Features.Words;
 
 namespace VocabularyTrainer.WinApp.Tests.UiTests
@@ -85,6 +86,34 @@ namespace VocabularyTrainer.WinApp.Tests.UiTests
 			Assert.Empty(account.InputNewPassword);
 
 			Paint(form);
+		}
+
+		[WinFormsFact]
+		public async Task TrainingActions_KeepTheirAppearanceDuringDiscard()
+		{
+			if (!CardAnimation.EnabledInSystem()) return;
+
+			using var form = new MainForm();
+			ShowOffScreen(form);
+			var training = form.TrainingView;
+			var deck = Descendants(form).OfType<FlashcardDeck>().Single();
+			var reveal = Descendants(form).OfType<Button>().Single(button => button.Name == "ShowTranslationButton");
+			training.DisplayNewWord("house");
+			deck.FinishAnimation();
+			training.DisplayTranslation("дом");
+			deck.FinishAnimation();
+			var caption = reveal.Text;
+			var color = reveal.BackColor;
+
+			form.SetBusy(true);
+			var discard = training.AnimateDiscardedWordAsync();
+			Assert.True(deck.IsAnimating);
+			Assert.False(reveal.Enabled);
+			Assert.Equal(caption, reveal.Text);
+			Assert.Equal(color, reveal.BackColor);
+
+			deck.FinishAnimation();
+			await discard;
 		}
 
 		[WinFormsFact]

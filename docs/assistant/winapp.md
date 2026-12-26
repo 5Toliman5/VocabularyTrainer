@@ -1,6 +1,6 @@
 # WinForms client
 
-`VocabularyTrainer.WinApp`, frozen at 0.9.0 (see [status](../status.md)). Fix defects; ask before adding features.
+`VocabularyTrainer.WinApp`, frozen at 0.9.0 (see [status](../status.md)). Do not resume development unless the owner asks.
 
 ## Layout
 
@@ -19,7 +19,11 @@ Never hardcode UI text: add a property to `Shared/Constants.cs` and a value to a
 
 - `Features/Training/TrainingPage.cs`: buttons, hotkeys, today counters. `TrainingPresenter.cs`: flow. `Client.Core/Services/WordTrainerService.cs`: the batch queue, answer history for undo, requeue of a forgotten SM-2 card.
 - `Table/FlashcardDeck.cs` draws the table itself. Movements are `CardMotion` values (`CardAnimation.cs`): Draw, Flip, Tear (delete), Discard, Recycle (pile back to deck), Return (pile to table), Withdraw (table to deck). Text boxes are real controls hidden while the card moves. Animations are skipped when the page is not active or Windows animation effects are off; input is ignored while one runs.
-- Undo order matters: withdraw the current card, clear, take the card off the pile, then show it, so that the draw comes from the pile.
+- Training actions retain their colors while a card is being processed, and the face-dependent caption remains stable until its departure finishes.
+- Empty-queue and session messages appear in a separate scrollable panel on the table; showing a card or clearing the table hides it.
+- Moving card faces use a reduced-resolution perspective raster, scaled smoothly during painting to keep frame costs down; stationary controls remain full resolution.
+- The stationary discard pile is cached between changes; recycling draws its cards separately while they move. It retains all reviewed card colors for undo but draws only the top nine.
+- Undo order matters: withdraw the current card, clear, take the card off the pile, then show it, so that the draw comes from the pile. Its return follows the discard trajectory in reverse.
 
 Gestures: double click on the left half flips; a single click on the right half or a drag to the pile records the highest grade without reveal (intentional, see [decisions](../decisions.md)); a drag to the scissors deletes after confirmation.
 

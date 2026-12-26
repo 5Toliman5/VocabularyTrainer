@@ -12,6 +12,89 @@ namespace VocabularyTrainer.WinApp.Tests.UiTests
 {
 	public class TableAndDialogTests
 	{
+		[WinFormsFact]
+		public void TrainingMessage_UsesSeparateScrollableControlAndHidesForNextCard()
+		{
+			using var table = new Table();
+			var message = string.Join(Environment.NewLine, Enumerable.Repeat("Training status", 40));
+			table.Deck.ShowMessage(message);
+			var status = table.Deck.Controls.Find("TrainingMessage", true).OfType<TextBox>().Single();
+
+			Assert.True(status.Visible);
+			Assert.True(status.ReadOnly);
+			Assert.Equal(ScrollBars.Vertical, status.ScrollBars);
+			Assert.Equal(message, status.Text);
+			Assert.False(table.Translation.Visible);
+
+			table.Deck.Size = new Size(420, 250);
+			Assert.True(status.Parent.Right <= table.Deck.ClientSize.Width);
+			Assert.True(status.Parent.Bottom <= table.Deck.ClientSize.Height);
+
+			table.Word.Text = "word";
+			table.Deck.DrawWord(animate: false);
+			Assert.False(status.Visible);
+			Assert.True(table.Word.Visible);
+
+			table.Deck.ShowMessage(message);
+			table.Deck.Clear();
+			Assert.False(status.Visible);
+		}
+
+		[WinFormsFact]
+		public void DiscardPile_RestoresOlderCardsAfterUndoBeyondVisibleLimit()
+		{
+			using var pile = new DiscardPile();
+			for (var index = 0; index < 8; index++)
+			{
+				pile.Add(Color.FromArgb(30 + index * 20, 70, 120));
+			}
+
+			using var expected = DrawPile(pile);
+			for (var index = 0; index < 4; index++)
+			{
+				pile.Add(Color.IndianRed);
+			}
+
+			for (var index = 0; index < 4; index++)
+			{
+				pile.RemoveLast();
+			}
+
+			Assert.Equal(8, pile.Count);
+			using var restored = DrawPile(pile);
+			using var expectedBytes = new MemoryStream();
+			using var restoredBytes = new MemoryStream();
+			expected.Save(expectedBytes, System.Drawing.Imaging.ImageFormat.Png);
+			restored.Save(restoredBytes, System.Drawing.Imaging.ImageFormat.Png);
+			Assert.Equal(expectedBytes.ToArray(), restoredBytes.ToArray());
+		}
+
+		[WinFormsFact]
+		public void DiscardPile_RefreshesCachedImageWhenCardsChange()
+		{
+			using var pile = new DiscardPile();
+			pile.Add(Color.SteelBlue);
+			using var first = DrawPile(pile);
+			pile.Add(Color.IndianRed);
+			using var second = DrawPile(pile);
+			pile.RemoveLast();
+			using var restored = DrawPile(pile);
+			pile.Clear();
+			using var empty = DrawPile(pile);
+
+			Assert.NotEqual(first.GetPixel(200, 150), second.GetPixel(200, 150));
+			Assert.Equal(first.GetPixel(200, 150), restored.GetPixel(200, 150));
+			Assert.Equal(0, empty.GetPixel(200, 150).A);
+		}
+
+		private static Bitmap DrawPile(DiscardPile pile)
+		{
+			var bitmap = new Bitmap(400, 300);
+			using var graphics = Graphics.FromImage(bitmap);
+			pile.Draw(graphics, new RectangleF(120, 100, 160, 100), new RectangleF(10, 100, 160, 100), 1, null);
+			return bitmap;
+		}
+
 		[WinFormsTheory]
 		[InlineData((int)CardTheme.Old)]
 		[InlineData((int)CardTheme.Classic)]
@@ -78,7 +161,7 @@ namespace VocabularyTrainer.WinApp.Tests.UiTests
 				await recycled;
 				Assert.False(deck.HasDiscard);
 
-				deck.ShowMessage();
+				deck.ShowMessage("Training status");
 				table.Paint();
 				deck.Clear();
 				deck.ResetTable();

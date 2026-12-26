@@ -82,7 +82,7 @@ namespace VocabularyTrainer.WinApp.Tests.PresenterTests
 
 			var message = (string)typeof(Constants).GetProperty(expected).GetValue(null);
 			_view.Received().SetTrainingQueueEmpty(true);
-			_view.Received().DisplayTranslation(message);
+			_view.Received().DisplayTrainingMessage(message);
 		}
 
 		[Fact]
@@ -96,7 +96,7 @@ namespace VocabularyTrainer.WinApp.Tests.PresenterTests
 
 			_view.Received().SetNextTrainingDue(due);
 			_view.Received().SetEarlyPracticeAvailable(true);
-			_view.Received().DisplayTranslation(Arg.Is<string>(text => text.StartsWith(Constants.Sm2ScheduledMessage)));
+			_view.Received().DisplayTrainingMessage(Arg.Is<string>(text => text.StartsWith(Constants.Sm2ScheduledMessage)));
 		}
 
 		[Fact]
@@ -213,7 +213,7 @@ namespace VocabularyTrainer.WinApp.Tests.PresenterTests
 
 			Grade(ReviewGrade.Again);
 
-			_view.Received().DisplayTranslation(Arg.Is<string>(text => text.StartsWith(string.Format(Constants.SessionSummary, 1, 1))));
+			_view.Received().DisplayTrainingMessage(Arg.Is<string>(text => text.StartsWith(string.Format(Constants.SessionSummary, 1, 1))));
 		}
 
 		[Fact]

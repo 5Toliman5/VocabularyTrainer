@@ -334,7 +334,7 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			}
 
 			_view.SetTrainingQueueEmpty(true);
-			_view.DisplayTranslation(message);
+			_view.DisplayTrainingMessage(message);
 			_view.SetUndoAvailable(_wordTrainerService.CanUndo);
 		}
 	}

@@ -8,11 +8,13 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 {
 	internal sealed class FlashcardDeck : Panel
 	{
-		private enum Side { Empty, Word, Translation, Message }
+		private enum Side { Empty, Word, Translation }
 
 		private readonly TrainingTextBox _word;
 		private readonly TrainingTextBox _translation;
 		private readonly Panel _face;
+		private readonly Panel _messagePanel;
+		private readonly TrainingTextBox _message;
 		private readonly CardAnimation _animation = new();
 		private readonly DiscardPile _discardPile = new();
 		private readonly Dictionary<Side, CardTexture> _textures = [];
@@ -44,7 +46,8 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 		public event MouseEventHandler CardMouseClick;
 		public event MouseEventHandler CardMouseDoubleClick;
 		public bool IsAnimating => _animation.IsRunning;
-		public bool ShowingTranslation => _side == Side.Translation;
+		public bool ShowingTranslation => _side == Side.Translation
+			|| (_side == Side.Empty && IsAnimating && _previousSide == Side.Translation);
 		public bool HasDiscard => _discardPile.Count > 0;
 
 		public FlashcardDeck(TrainingTextBox word, TrainingTextBox translation)
@@ -64,6 +67,16 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 			_word.TextChanged += OnCardTextChanged;
 			_translation.TextChanged += OnCardTextChanged;
 			_face = new Panel { Visible = false, Cursor = Cursors.Hand };
+			_messagePanel = new Panel { Visible = false, BorderStyle = BorderStyle.FixedSingle };
+			_message = new TrainingTextBox
+			{
+				Name = "TrainingMessage",
+				Dock = DockStyle.Fill,
+				Font = UiTheme.Body,
+				TextAlign = HorizontalAlignment.Left,
+				BorderStyle = BorderStyle.None
+			};
+			_messagePanel.Controls.Add(_message);
 			ApplyTheme();
 			_face.Controls.AddRange([_word, _translation]);
 			foreach (Control control in new Control[] { _face, _word, _translation })
@@ -74,6 +87,7 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 				control.MouseClick += ForwardCardClick;
 			}
 			Controls.Add(_face);
+			Controls.Add(_messagePanel);
 			_animation.Frame += (_, _) => Invalidate();
 			_animation.Elapsed += (_, _) => CompleteAnimation();
 		}
@@ -86,6 +100,9 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 			_translation.BackColor = palette.TranslationPaper;
 			_translation.ForeColor = palette.TranslationInk;
 			_face.BackColor = PaperFor(_side);
+			_messagePanel.BackColor = UiTheme.Surface;
+			_message.BackColor = UiTheme.Surface;
+			_message.ForeColor = UiTheme.Ink;
 			ClearTextures();
 			Invalidate();
 		}
@@ -136,10 +153,13 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 		}
 
 		public void Clear() => Present(Side.Empty, CardMotion.None);
-		public void ShowMessage()
+		public void ShowMessage(string message)
 		{
-			SetCardColor(_deckColor);
-			Present(Side.Message, CardMotion.None);
+			Present(Side.Empty, CardMotion.None);
+			_message.Text = message;
+			_message.AccessibleName = string.Format(Constants.StatusAccessibleName, message);
+			PositionMessage();
+			_messagePanel.Visible = true;
 		}
 
 		public void DrawWord(bool animate)
@@ -311,7 +331,7 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 		private Task AnimateDeparture(CardMotion motion, bool animate)
 		{
 			FinishAnimation();
-			if (_side is Side.Empty or Side.Message) return Task.CompletedTask;
+			if (_side == Side.Empty) return Task.CompletedTask;
 
 			var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 			_transitionCompletion = completion;
@@ -328,6 +348,7 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 		{
 			if (IsAnimating) CompleteAnimation();
 
+			_messagePanel.Visible = false;
 			ClearTextures();
 			_previousSide = _side;
 			_side = side;
@@ -350,7 +371,7 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 			if (finished == CardMotion.Recycle) _discardPile.Clear();
 			_face.BackColor = PaperFor(_side);
 			_word.Visible = _side == Side.Word;
-			_translation.Visible = _side is Side.Translation or Side.Message;
+			_translation.Visible = _side == Side.Translation;
 			PositionFace();
 			_face.Visible = _side != Side.Empty;
 			if (_face.Visible)
@@ -370,7 +391,7 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 			Invalidate();
 		}
 
-		private static bool IsTranslationSide(Side side) => side is Side.Translation or Side.Message;
+		private static bool IsTranslationSide(Side side) => side == Side.Translation;
 
 		private static Color PaperFor(Side side) => IsTranslationSide(side)
 			? CardStyle.Palette.TranslationPaper
@@ -385,6 +406,7 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 			_tableTexture?.Dispose();
 			_tableTexture = null;
 			PositionFace();
+			PositionMessage();
 		}
 
 		protected override void OnDpiChangedAfterParent(EventArgs e)
@@ -394,6 +416,7 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 			_tableTexture?.Dispose();
 			_tableTexture = null;
 			PositionFace();
+			PositionMessage();
 			Invalidate();
 		}
 
@@ -456,6 +479,19 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 			area.Inflate(-Pixels(17), -Pixels(12));
 			_face.Bounds = Rectangle.Round(area);
 			PositionTextBoxes();
+		}
+
+		private void PositionMessage()
+		{
+			if (_messagePanel is null) return;
+
+			var margin = (int)Math.Ceiling(Pixels(16));
+			var table = Table();
+			var availableWidth = (int)(table.Discard.Left - table.Deck.Right) - margin * 2;
+			var width = Math.Max(1, Math.Min((int)Pixels(500), availableWidth));
+			var height = Math.Max(1, Math.Min((int)Pixels(260), ClientSize.Height - margin * 2));
+			_messagePanel.Padding = new Padding((int)Pixels(16));
+			_messagePanel.Bounds = new Rectangle((ClientSize.Width - width) / 2, (ClientSize.Height - height) / 2, width, height);
 		}
 
 		private void PositionTextBoxes()
@@ -625,7 +661,7 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 			var face = turn < MathF.PI / 2
 				? Side.Empty
 				: _side;
-			painter.DrawProjected(graphics, area, TablePainter.FaceAngle(turn), DiscardPile.Angle(_discardPile.Count) * (1 - travel) - 10 * MathF.Sin(MathF.PI * progress), Texture(face, card));
+			painter.DrawProjected(graphics, area, TablePainter.FaceAngle(turn), DiscardPile.Angle(_discardPile.Count) * (1 - travel) + 10 * MathF.Sin(MathF.PI * progress), Texture(face, card));
 		}
 
 		private void DrawIncoming(Graphics graphics, TablePainter painter, RectangleF deck, RectangleF card, Side side, float progress)
@@ -724,6 +760,7 @@ namespace VocabularyTrainer.WinApp.Features.Training.Table
 			if (disposing)
 			{
 				_animation.Dispose();
+				_discardPile.Dispose();
 				_tableTexture?.Dispose();
 				ClearTextures();
 				_transitionCompletion?.TrySetResult();
