@@ -1,244 +1,271 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Microsoft.Extensions.DependencyInjection;
+using VocabularyTrainer.Client.Core.Models;
+using VocabularyTrainer.Desktop.Presentation;
+using VocabularyTrainer.Desktop.Resources;
 using VocabularyTrainer.Desktop.Training;
+using VocabularyTrainer.Desktop.Views;
 
 namespace VocabularyTrainer.Desktop.Tests;
 
 public sealed class CasinoTableTests
 {
-	// Avalonia can be set up only once per process, so every test shares the session.
-	private static readonly HeadlessUnitTestSession Headless = HeadlessUnitTestSession.StartNew(typeof(CasinoTableTests));
-
-	public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()
-		.UseSkia()
-		.UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
-
-	// Runs on the UI thread with motion off. Set VT_SNAPSHOTS to a folder to keep a picture of each scene.
-	private Task OnTable(Action<Window, CasinoTable, TrainingSession> test, string? snapshot = null) => Headless.Dispatch(() =>
+	// The table alone in a window of its own size, on the first deck, with motion off.
+	private static Task OnTable(Func<Window, CasinoTable, TrainingViewModel, DialogHost, Task> test, int deck = 1) => Headless.Run(async () =>
 	{
-		var session = new TrainingSession(DemoWords.Create());
-		var table = new CasinoTable(session, new Animator { Instant = true });
-		var window = new Window { Width = 1440, Height = 900, Content = table };
-		window.Show();
+		var services = Headless.Services().CreateScope().ServiceProvider;
+		var model = services.GetRequiredService<TrainingViewModel>();
+		var dialogs = services.GetRequiredService<DialogHost>();
+		var table = new CasinoTable(model, new Animator { Instant = true });
+		var window = Headless.Show(new Panel { Children = { table, dialogs } });
+		await model.EnterAsync();
+		await model.SelectDeckAsync(deck);
+		table.FocusTable();
+		Dispatcher.UIThread.RunJobs();
 
-		test(window, table, session);
-
-		if (snapshot is not null && Environment.GetEnvironmentVariable("VT_SNAPSHOTS") is { Length: > 0 } folder)
-		{
-			Dispatcher.UIThread.RunJobs();
-			window.CaptureRenderedFrame()!.Save(Path.Combine(folder, $"{snapshot}.png"));
-		}
-
+		await test(window, table, model, dialogs);
 		window.Close();
-	}, CancellationToken.None);
-
-	private static void Press(Window window, Key key) => window.KeyPress(key, RawInputModifiers.None, PhysicalKey.None, null);
+	});
 
 	[Fact]
-	public Task Start_ShowsWordAndNoPile() => OnTable((_, table, _) =>
+	public Task Start_ShowsWordAndNoPile() => OnTable(async (window, table, model, _) =>
 	{
-		Assert.Equal("serendipity", table.CardText);
+		Assert.Equal(model.Current!.Value, table.CardText);
 		Assert.False(table.PileVisible);
-	}, "start");
+		await Headless.SnapshotAsync(window, "table-start");
+	});
 
 	[Fact]
-	public Task Up_ShowsTranslation() => OnTable((window, table, _) =>
+	public Task Up_ShowsTheAnswerAndTheGrades() => OnTable(async (window, table, model, _) =>
 	{
-		Press(window, Key.Up);
+		Headless.Tap(window, Key.Up);
 
-		Assert.Equal("счастливая случайность", table.CardText);
-	}, "translation");
+		Assert.NotEqual(model.Current!.Value, table.CardText);
+		await Headless.SnapshotAsync(window, "table-answer");
+	}, deck: 2);
 
 	[Fact]
-	public Task Right_ThenLeft_MovesCardToPileAndBack() => OnTable((window, table, session) =>
+	public Task Right_ThenLeft_MovesCardToPileAndBack() => OnTable((window, table, model, _) =>
 	{
-		Press(window, Key.Right);
+		var first = model.Current!.Id;
+		Headless.Tap(window, Key.Right);
 		Assert.True(table.PileVisible);
 
-		Press(window, Key.Left);
+		Headless.Tap(window, Key.Left);
 		Assert.False(table.PileVisible);
-		Assert.Equal("serendipity", session.Current!.Value);
+		Assert.Equal(first, model.Current!.Id);
+		return Task.CompletedTask;
 	});
 
 	[Fact]
-	public Task Delete_AsksFirst() => OnTable((window, table, session) =>
+	public Task HeldKey_ActsOnce() => OnTable((window, _, model, _) =>
 	{
-		Press(window, Key.Delete);
-		Press(window, Key.Right);
-		Assert.True(table.AskingToDelete);
-		Assert.Equal("serendipity", session.Current!.Value);
+		Headless.Press(window, Key.Right);
+		Headless.Press(window, Key.Right);
 
-		Press(window, Key.Escape);
-		Assert.Equal("serendipity", session.Current!.Value);
-
-		Press(window, Key.Delete);
-		Press(window, Key.Enter);
-		Assert.Equal("resilient", session.Current!.Value);
+		Assert.Equal(1, model.PileCount);
+		return Task.CompletedTask;
 	});
 
 	[Fact]
-	public Task Drag_ToPile_RemembersTheCard() => OnTable((window, table, session) =>
+	public Task Delete_AsksAndTheTableHearsNothingMeanwhile() => OnTable(async (window, _, model, dialogs) =>
 	{
+		var word = model.Current!.Id;
+		Headless.Tap(window, Key.Delete);
+		await Headless.SettleAsync();
+		Headless.Tap(window, Key.Right);
+
+		Assert.True(dialogs.Asking);
+		Assert.Equal(word, model.Current!.Id);
+		await Headless.SnapshotAsync(window, "table-delete");
+
+		Headless.Tap(window, Key.Escape);
+		Assert.False(dialogs.Asking);
+		Assert.Equal(word, model.Current!.Id);
+	});
+
+	[Fact]
+	public Task Drag_ToPile_RemembersTheCard() => OnTable((window, _, model, _) =>
+	{
+		Drag(window, new Point(1190, 420));
+
+		Assert.Equal(1, model.PileCount);
+		return Task.CompletedTask;
+	});
+
+	[Fact]
+	public Task Drag_ToDeck_BringsThePreviousCardBack() => OnTable((window, table, model, _) =>
+	{
+		var first = model.Current!.Id;
+		Headless.Tap(window, Key.Right);
 		Dispatcher.UIThread.RunJobs();
-		window.MouseDown(new Point(720, 430), MouseButton.Left);
-		window.MouseMove(new Point(900, 430));
-		window.MouseMove(new Point(1190, 420));
-		window.MouseUp(new Point(1190, 420), MouseButton.Left);
 
-		Assert.Equal(1, session.PileCount);
-	});
-
-	[Fact]
-	public Task Drag_ToDeck_BringsThePreviousCardBack() => OnTable((window, table, session) =>
-	{
-		Press(window, Key.Right);
-		Dispatcher.UIThread.RunJobs();
 		Drag(window, new Point(270, 425));
 
-		Assert.Equal("serendipity", session.Current!.Value);
-		Assert.Equal((7, 0), (session.DeckCount, session.PileCount));
+		Assert.Equal(first, model.Current!.Id);
+		Assert.Equal(0, model.PileCount);
 		Assert.False(table.PileVisible);
+		return Task.CompletedTask;
 	});
 
 	[Fact]
-	public Task Drag_ToDeck_WithEmptyPile_ReturnsTheCard() => OnTable((window, _, session) =>
+	public Task Pile_GrowsWithEachCard() => OnTable(async (window, _, model, _) =>
 	{
-		Dispatcher.UIThread.RunJobs();
-		Drag(window, new Point(270, 425));
+		for (var i = 0; i < 7; i++)
+			Headless.Tap(window, Key.Right);
 
-		Assert.Equal("serendipity", session.Current!.Value);
-		Assert.Equal((7, 0), (session.DeckCount, session.PileCount));
+		Assert.Equal(7, model.PileCount);
+		await Headless.SnapshotAsync(window, "table-pile");
 	});
 
-	// Held over the deck, not yet let go: nothing has moved in the sitting.
 	[Fact]
-	public Task Drag_OverDeck_ChangesNothingUntilReleased() => OnTable((window, _, session) =>
+	public Task FinishedDeck_SaysSo() => OnTable(async (window, table, model, _) =>
 	{
-		Press(window, Key.Right);
-		Dispatcher.UIThread.RunJobs();
-		window.MouseDown(new Point(720, 430), MouseButton.Left);
-		window.MouseMove(new Point(270, 425));
-
-		Assert.Equal("resilient", session.Current!.Value);
-	}, "to-deck");
-
-	// Picks the card up by its middle and lets go at the point.
-	private static void Drag(Window window, Point to)
-	{
-		window.MouseDown(new Point(720, 430), MouseButton.Left);
-		window.MouseMove(new Point(560, 430));
-		window.MouseMove(to);
-		window.MouseUp(to, MouseButton.Left);
-	}
+		Assert.Equal("", table.CardText);
+		Assert.True(model.Empty!.CanPracticeNow);
+		await Headless.SnapshotAsync(window, "table-finished");
+	}, deck: 3);
 
 	[Fact]
-	public Task Pile_GrowsWithEachCard() => OnTable((window, table, session) =>
+	public Task DeckPickerAndHelp_Open() => OnTable(async (window, table, _, _) =>
 	{
-		for (var i = 0; i < 5; i++)
-			Press(window, Key.Right);
-
-		Assert.Equal(5, session.PileCount);
-	}, "pile");
+		table.ShowDeckPicker();
+		await Headless.SnapshotAsync(window, "table-deck-picker");
+		Headless.Tap(window, Key.Escape);
+		table.ShowHelp();
+		await Headless.SnapshotAsync(window, "table-help");
+	});
 
 	[Fact]
-	public Task EmptyDeck_OffersRestart() => OnTable((window, _, session) =>
+	public Task Recycle_WithMotion_RunsToTheEnd() => Headless.Run(async () =>
 	{
-		for (var i = 0; i < 8; i++)
-			Press(window, Key.Right);
-
-		Assert.Null(session.Current);
-	}, "finished");
-
-	[Fact]
-	public Task Restart_SweepsThePileBackAndDeals() => OnTable((window, table, session) =>
-	{
-		for (var i = 0; i < 8; i++)
-			Press(window, Key.Right);
-
-		Assert.True(table.RestartAsync().IsCompletedSuccessfully);
-
-		Assert.False(table.PileVisible);
-		Assert.Equal("serendipity", session.Current!.Value);
-		Assert.Equal((7, 0), (session.DeckCount, session.PileCount));
-	}, "restarted");
-
-	[Fact]
-	public Task Bridge_ArchesTheCards() => OnTable((_, table, _) =>
-	{
-		var canvas = (Canvas)((Viewbox)table.Content!).Child!;
-		for (var i = 0; i < 18; i++)
-		{
-			var card = new BentCard();
-			card.Arch(720, 450, 4 + i * 2, 0.62, i < 6 ? i * 16 : 105);
-			canvas.Children.Add(card);
-		}
-	}, "bridge");
-
-	[Fact]
-	public Task Restart_WithMotion_RunsToTheEnd() => Headless.Dispatch(() =>
-	{
-		var session = new TrainingSession(DemoWords.Create());
+		var services = Headless.Services().CreateScope().ServiceProvider;
+		var model = services.GetRequiredService<TrainingViewModel>();
 		var animator = new Animator { Instant = true };
-		var table = new CasinoTable(session, animator);
-		var window = new Window { Width = 1440, Height = 900, Content = table };
-		window.Show();
+		var table = new CasinoTable(model, animator);
+		var window = Headless.Show(table);
+		await model.EnterAsync();
+		table.FocusTable();
 		for (var i = 0; i < 8; i++)
-			Press(window, Key.Right);
+			Headless.Tap(window, Key.Right);
 
 		// Frames are fed by hand: the headless window does not tick while nothing changes.
 		var pending = new List<Action<TimeSpan>>();
 		animator.FrameSource = pending.Add;
 		animator.Instant = false;
-		var restart = table.RestartAsync();
-		for (var frame = 0; !restart.IsCompleted && frame < 900; frame++)
+		var refresh = model.RefreshAsync();
+		for (var frame = 0; !refresh.IsCompleted && frame < 900; frame++)
 		{
 			var due = pending.ToList();
 			pending.Clear();
 			due.ForEach(step => step(TimeSpan.FromMilliseconds(frame * 16)));
 			Dispatcher.UIThread.RunJobs();
+			await Task.Yield();
 		}
 
-		Assert.True(restart.IsCompletedSuccessfully);
-		Assert.Equal((7, 0), (session.DeckCount, session.PileCount));
+		Assert.True(refresh.IsCompletedSuccessfully);
+		Assert.Equal(0, model.PileCount);
 		window.Close();
-	}, CancellationToken.None);
-
-	[Fact]
-	public Task AllWordsDeleted_OffersNoRestart() => OnTable((window, table, session) =>
-	{
-		while (session.Current is not null)
-		{
-			Press(window, Key.Delete);
-			Press(window, Key.Enter);
-		}
-
-		Dispatcher.UIThread.RunJobs();
-		var restart = table.RestartAsync();
-
-		Assert.True(restart.IsCompletedSuccessfully);
-		Assert.Null(session.Current);
-		Assert.DoesNotContain(window.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "Начать заново" && text.IsEffectivelyVisible);
-	}, "no-words");
+	});
 
 	// Poses met only mid-movement: the pictures show whether perspective and shadow hold up.
 	[Fact]
-	public Task TurningCard_ShowsFaceUntilItsEdgeThenBack() => OnTable((window, table, _) =>
+	public Task TurningCard_ShowsFaceUntilItsEdge() => Headless.Run(async () =>
 	{
+		var word = new WordDto { Value = "serendipity", Translations = [new("счастливая случайность")] };
 		var card = new CardControl { Pose = new Pose(1000, 620, 8, 0.8, Spin: 52, TiltX: 12, Lift: 70) };
-		card.Show(new("serendipity", ""), false);
+		card.Show(word, false);
 		var turned = new CardControl { Pose = new Pose(420, 620, -10, 0.7, Spin: 130, Lift: 50) };
-		var canvas = new Canvas();
-		canvas.Children.AddRange([card, turned]);
 		var diagonal = new CardControl { Pose = new Pose(720, 260, 0, 0.8, Lift: 110) };
 		diagonal.Pose = diagonal.Pose with { Diagonal = CardControl.EdgeAngle(diagonal.Pose) - 25 };
-		diagonal.Show(new("", "счастливая случайность"), true);
-		canvas.Children.Add(diagonal);
-		window.Content = new Panel { Width = 1440, Height = 900, Children = { canvas } };
+		diagonal.Show(word, true);
+		var canvas = new Canvas { Width = 1440, Height = 900 };
+		canvas.Children.AddRange([card, turned, diagonal]);
+		for (var i = 0; i < 18; i++)
+		{
+			var bent = new BentCard("card-back");
+			bent.Arch(720, 800, 4 + i * 2, 0.62, i < 6 ? i * 16 : 105);
+			canvas.Children.Add(bent);
+		}
 
+		var window = Headless.Show(canvas);
 		Assert.Equal("serendipity", card.ShownText);
-	}, "turning");
+		await Headless.SnapshotAsync(window, "cards");
+		window.Close();
+	});
+
+	[Fact]
+	public Task ClickOnTheDeck_OpensTheChoiceOfDecks() => OnTable((window, table, _, _) =>
+	{
+		window.MouseDown(new Point(270, 425), MouseButton.Left);
+		window.MouseUp(new Point(270, 425), MouseButton.Left);
+		Dispatcher.UIThread.RunJobs();
+
+		Assert.Contains(table.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == Strings.ChooseDeck && text.IsEffectivelyVisible);
+		return Task.CompletedTask;
+	});
+
+	// While the thrown card flies the buttons must lie still.
+	[Fact]
+	public Task Buttons_StayPutWhileTheCardFlies() => Headless.Run(async () =>
+	{
+		var services = Headless.Services().CreateScope().ServiceProvider;
+		var model = services.GetRequiredService<TrainingViewModel>();
+		var animator = new Animator { Instant = true };
+		var table = new CasinoTable(model, animator);
+		var window = Headless.Show(table);
+		await model.EnterAsync();
+		await Headless.SettleAsync();
+		List<(double, double, bool)> Buttons() => [.. table.GetVisualDescendants().OfType<ChipButton>()
+			.Where(button => button.Tag is TextBlock)
+			.Select(button => (Canvas.GetLeft(button), Canvas.GetTop(button), button.IsVisible))];
+		var before = Buttons();
+
+		// Frames that never come keep the card in the air.
+		animator.FrameSource = _ => { };
+		animator.Instant = false;
+		var answer = model.RememberAsync();
+		Dispatcher.UIThread.RunJobs();
+
+		Assert.False(answer.IsCompleted);
+		Assert.Equal(before, Buttons());
+		window.Close();
+	});
+
+	// The heading of a side stays clear of the writing below it, however long that is.
+	[Fact]
+	public Task ALongAnswer_StaysBelowTheHeading() => Headless.Run(async () =>
+	{
+		var explanation = string.Join(' ', Enumerable.Repeat("a very long explanation of the word", 14));
+		var card = new CardControl { Pose = new Pose(300, 220, 0, 1) };
+		var window = Headless.Show(new Canvas { Children = { card } }, 600, 440);
+		card.Show(new WordDto
+		{
+			Value = "narrow lake",
+			Translations = [new("узкое озеро", TranslationKind.Translation), new(explanation, TranslationKind.Explanation)],
+		}, true);
+		await Headless.SettleAsync();
+
+		var heading = card.GetVisualDescendants().OfType<TextBlock>().First(text => text.Text == Strings.Translation.ToUpper(CultureInfo.CurrentCulture));
+		var answer = card.GetVisualDescendants().OfType<ScrollViewer>().Single();
+		Assert.True(answer.TranslatePoint(default, card)!.Value.Y >= heading.TranslatePoint(new Point(0, heading.Bounds.Height), card)!.Value.Y);
+		await Headless.SnapshotAsync(window, "card-long-answer");
+		window.Close();
+	});
+
+	// Picks the card up by its middle and lets go at the point.
+	private static void Drag(Window window, Point to)
+	{
+		window.MouseDown(new Point(720, 430), MouseButton.Left);
+		window.MouseMove(new Point(720, 450));
+		window.MouseMove(to);
+		window.MouseUp(to, MouseButton.Left);
+		Dispatcher.UIThread.RunJobs();
+	}
 }

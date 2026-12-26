@@ -26,4 +26,11 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 | 2026-12-26 | The table is seen at 32° by a seated person; Blender and the app share one camera, flat things get a perspective matrix | Owner asked for perspective; moving cards stay correct anywhere without pre-rendered frames |
 | 2026-12-26 | Textures are Blender renders; the card back is an original design in the manner of a classic poker deck | Owner asked for realism and a Bicycle-like back; the brand artwork is not ours to copy |
 | 2026-12-26 | The card flips about its diagonal; both sides are one ivory, the translation a shade deeper; dragging onto the deck is Back; restarting the deck gathers the pile and shuffles | Owner's requests after trying the prototype |
+| 2026-12-26 | The new client is navigated by a leather rail on the left, always visible | Owner chose it over tabs and objects on the table |
+| 2026-12-26 | SM-2 grades are four chips in place of "Flip" and "Remember", with captions and keys under them | Owner chose it |
+| 2026-12-26 | The other screens were built without a sketch approval first | Owner chose to judge screenshots and ask for corrections |
+| 2026-12-26 | Sounds will be CC0 recordings with a setting to switch them off | Owner chose recordings over silence |
+| 2026-12-26 | A change of theme or language builds the views again; a card face or back rebuilds only the table | No live rebinding of every colour and text, and no flicker while comparing them |
+| 2026-12-26 | Evening is a black table with everything grey, cards included, whatever face is chosen | Owner: for use in low light without straining the eyes; it was too like the chess table |
+| 2026-12-26 | Card faces are the four WinForms themes and the medallions (the default), one for the app; a back (four patterns, red by default) is set only in a deck's settings and every card wears its deck's | Owner: faces differ by colour as before, backs tell decks apart |
 | 2026-12-25 | CI requires a documentation change with every code change, or a stated reason ([script](../tools/check-docs.sh)) | A written rule alone can be forgotten silently; the check cannot judge the text, only its presence |

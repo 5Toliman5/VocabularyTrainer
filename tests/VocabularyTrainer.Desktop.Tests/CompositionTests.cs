@@ -1,0 +1,41 @@
+using System.Runtime.CompilerServices;
+using VocabularyTrainer.Desktop.Settings;
+
+namespace VocabularyTrainer.Desktop.Tests;
+
+public sealed class CompositionTests
+{
+	// The server arrives by replacing one registration, so no screen may know the fakes.
+	[Theory]
+	[InlineData("Presentation")]
+	[InlineData("Views")]
+	[InlineData("Training")]
+	public void Screens_DoNotReferenceTheFakes(string folder)
+	{
+		var sources = Directory.GetFiles(Path.Combine(Root(), "VocabularyTrainer.Desktop", folder), "*.cs");
+
+		Assert.NotEmpty(sources);
+		Assert.All(sources, source => Assert.DoesNotContain("Fake", File.ReadAllText(source)));
+	}
+
+	[Fact]
+	public void Settings_SurviveARestartAndADamagedFile()
+	{
+		var path = Path.Combine(Path.GetTempPath(), $"vt-settings-{Guid.NewGuid():N}.json");
+		try
+		{
+			_ = new UiSettings(path) { Theme = TableTheme.Day, Face = CardFace.Royal, Sounds = false };
+			var restored = new UiSettings(path);
+			Assert.Equal((TableTheme.Day, CardFace.Royal, false), (restored.Theme, restored.Face, restored.Sounds));
+
+			File.WriteAllText(path, "{ not json");
+			Assert.Equal(TableTheme.Casino, new UiSettings(path).Theme);
+		}
+		finally
+		{
+			File.Delete(path);
+		}
+	}
+
+	private static string Root([CallerFilePath] string source = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(source)!, "..", ".."));
+}

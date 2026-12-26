@@ -1,9 +1,15 @@
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
+using Microsoft.Extensions.DependencyInjection;
+using VocabularyTrainer.Desktop.Fakes;
+using VocabularyTrainer.Desktop.Settings;
 using VocabularyTrainer.Desktop.Training;
+using VocabularyTrainer.Desktop.Views;
 
 namespace VocabularyTrainer.Desktop;
 
@@ -31,18 +37,34 @@ public sealed class App : Application
 		base.OnFrameworkInitializationCompleted();
 	}
 
+	// Demo switches: --signed-out starts on the sign-in screen, --slow and --offline show loading and failures.
 	private static Window CreateWindow(string[] args)
 	{
-		var table = new CasinoTable(new TrainingSession(DemoWords.Create()), new Animator());
+		var measuring = args is ["--demo", _];
+		var backend = new FakeBackend { Latency = TimeSpan.FromMilliseconds(args.Contains("--slow") ? 1500 : measuring ? 0 : 60) };
+		var settings = new UiSettings(measuring ? null : UiSettings.DefaultPath);
+		var services = AppServices.Build(backend, settings);
+		if (args.Contains("--signed-out"))
+			services.GetRequiredService<FakeAccount>().Remembered = false;
+
+		var animator = new Animator { Instant = !measuring && !WindowsAnimations() };
+		var root = new AppRoot(services, animator);
 		var window = new Window
 		{
-			Title = Strings.WindowTitle,
-			Width = 1280,
-			Height = 830,
-			MinWidth = 960,
-			MinHeight = 640,
-			Background = Avalonia.Media.Brush.Parse("#063021"),
-			Content = table,
+			Title = "Vocabulary Club",
+			Width = 1360,
+			Height = 850,
+			MinWidth = 1024,
+			MinHeight = 660,
+			Background = Brush.Parse("#0d1a14"),
+			Content = root,
+		};
+
+		window.Opened += async (_, _) =>
+		{
+			await root.StartAsync();
+			if (args.Contains("--offline"))
+				backend.Unreachable = true;
 		};
 
 		// "--demo <file>" plays the movements once, writes the frame timing and closes.
@@ -55,12 +77,22 @@ public sealed class App : Application
 			window.ShowInTaskbar = false;
 			window.Opened += async (_, _) =>
 			{
-				await table.PlayDemoAsync();
-				await File.WriteAllTextAsync(report, table.FrameReport);
+				await Demo.PlayAsync(root);
+				await File.WriteAllTextAsync(report, root.Table!.FrameReport);
 				window.Close();
 			};
 		}
 
 		return window;
 	}
+
+	// Motion is off when Windows animation effects are off.
+	private static bool WindowsAnimations()
+	{
+		const int ClientAreaAnimation = 0x1042;
+		return !OperatingSystem.IsWindows() || !SystemParametersInfo(ClientAreaAnimation, 0, out var enabled, 0) || enabled;
+	}
+
+	[DllImport("user32.dll", EntryPoint = "SystemParametersInfoW")]
+	private static extern bool SystemParametersInfo(int action, int parameter, [MarshalAs(UnmanagedType.Bool)] out bool value, int flags);
 }

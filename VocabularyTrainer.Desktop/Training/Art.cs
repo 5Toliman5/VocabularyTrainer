@@ -36,6 +36,24 @@ internal static class Art
 		IsHitTestVisible = false,
 	};
 
+	/// <summary>A small plate in the colours of the theme, so that writing reads on any part of the table.</summary>
+	public static Border Plate(Control child, Thickness padding)
+	{
+		var look = Styling.Look.Current;
+		return new Border
+		{
+			Child = child,
+			Padding = padding,
+			Background = Styling.Look.Brush(look.Plate),
+			BorderBrush = Styling.Look.Brush(look.Edge),
+			BorderThickness = new Thickness(1),
+			CornerRadius = new CornerRadius(10),
+			BoxShadow = BoxShadows.Parse("0 3 9 0 #60000000"),
+			HorizontalAlignment = HorizontalAlignment.Center,
+			VerticalAlignment = VerticalAlignment.Center,
+		};
+	}
+
 	// Places a control of a known size so that its centre lands on the point.
 	public static T At<T>(T control, double x, double y, double width, double height) where T : Control
 	{
@@ -46,10 +64,56 @@ internal static class Art
 		return control;
 	}
 
-	// Decoding on first use would stall the movement that needed the picture.
-	public static void Preload()
+	/// <summary>The picture of the back the cards of a deck wear; the table in use says which.</summary>
+	public static Func<int, string> BackOfDeck { get; set; } = _ => BackPicture(Settings.CardBack.Classic);
+
+	public static string BackPicture(Settings.CardBack back) => Toned(back switch
 	{
-		foreach (var name in new[] { "table", "card-face", "card-face-reverse", "card-back", "shadow", "deck-full", "deck-half", "deck-last", "scissors-lower", "scissors-upper", "chip-back", "chip-flip", "chip-good" })
+		Settings.CardBack.Midnight => "card-back-midnight",
+		Settings.CardBack.Emerald => "card-back-emerald",
+		Settings.CardBack.Chess => "card-back-chess",
+		_ => "card-back",
+	});
+
+	/// <summary>The picture of the chosen card face; its translation side adds "-reverse".</summary>
+	public static string CardFace { get; set; } = "card-face-medallions";
+
+	/// <summary>The evening table is for tired eyes: whatever lies on it is grey and dim.</summary>
+	public static bool Night => Styling.Look.Current.Theme == Settings.TableTheme.Evening;
+
+	/// <summary>The grey copy of a picture at night; see the `night` asset in casino.py.</summary>
+	public static string Toned(string name) => Night ? $"{name}-night" : name;
+
+	/// <summary>The face on the table: the chosen one, but graphite at night.</summary>
+	public static string FaceOnTable(Settings.CardFace face) => Night ? "card-face-night" : FacePicture(face);
+
+	public static string FacePicture(Settings.CardFace face) => face switch
+	{
+		Settings.CardFace.Silver => "card-face-silver",
+		Settings.CardFace.Blueprint => "card-face-blueprint",
+		Settings.CardFace.Royal => "card-face-royal",
+		Settings.CardFace.Parchment => "card-face",
+		_ => "card-face-medallions",
+	};
+
+	/// <summary>The colours of the writing on the chosen face, as the WinForms client has them.</summary>
+	public static (IBrush Word, IBrush Translation, IBrush Label, IBrush Hint) Writing => CardFace switch
+	{
+		"card-face-silver" => Colours("1a2230", "683a08", "303a4c"),
+		"card-face-blueprint" => Colours("eef6ff", "ffde80", "c4def8"),
+		"card-face-royal" => Colours("fceac0", "ffd480", "eccc8e"),
+		"card-face-night" => Colours("c4c4c4", "c4c4c4", "8c8c8c"),
+		"card-face-medallions" => Colours("2b1d10", "2b1d10", "8a6826"),
+		_ => Colours("30261e", "7a241e", "685034"),
+	};
+
+	private static (IBrush, IBrush, IBrush, IBrush) Colours(string word, string translation, string label) =>
+		(Brush.Parse($"#{word}"), Brush.Parse($"#{translation}"), Brush.Parse($"#{label}"), Brush.Parse($"#b0{word}"));
+
+	// Decoding on first use would stall the movement that needed the picture.
+	public static void Preload(params string[] names)
+	{
+		foreach (var name in names)
 			Load(name);
 	}
 
@@ -57,7 +121,7 @@ internal static class Art
 	{
 		if (!Cache.TryGetValue(name, out var bitmap))
 		{
-			var extension = name == "table"
+			var extension = name.StartsWith("table", StringComparison.Ordinal)
 				? "jpg"
 				: "png";
 			using var stream = AssetLoader.Open(new Uri($"avares://VocabularyTrainer.Desktop/Assets/{name}.{extension}"));

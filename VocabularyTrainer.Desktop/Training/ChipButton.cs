@@ -54,12 +54,16 @@ public sealed class ChipButton : Button
 
 	public static ChipButton Create(string image, string label, string key, Action click)
 	{
-		var content = new Canvas { Width = 150, Height = 182 };
+		var content = new Canvas { Width = 150, Height = 196 };
 		var picture = Art.Picture(image, 150, 140);
-		var name = Art.Text(label, 17, Art.Ivory);
-		var hint = Art.Text(key, 13, Art.Sage);
-		content.Children.AddRange([picture, Art.At(name, 75, 144, 150, 24), Art.At(hint, 75, 165, 150, 18)]);
-		var button = new ChipButton { Content = content };
+		var look = Styling.Look.Current;
+		var name = Art.Text(label, 17, Styling.Look.Brush(look.TableInk));
+		var hint = Art.Text(key, 13, Styling.Look.Brush(look.TableMuted));
+		var caption = Art.Plate(new StackPanel { Children = { name, hint } }, new Thickness(12, 3));
+		caption.MinWidth = 76;
+		content.Children.AddRange([picture, Art.At(new Panel { Children = { caption } }, 75, 164, 156, 56)]);
+		var button = new ChipButton { Content = content, Tag = name };
+		Avalonia.Automation.AutomationProperties.SetName(button, label);
 		button.Click += (_, _) => click();
 		return button;
 	}
