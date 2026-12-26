@@ -143,7 +143,7 @@ public sealed partial class WordsViewModel : ObservableObject
 			var search = Search.Trim();
 			var changed = (search.Length == 0 ? null : search) != _applied.Search || DeckId != _applied.DictionaryId
 				|| (Language.Length == 0 ? null : Language) != _applied.Language
-				|| DateFrom?.Date != _applied.DateFrom || DateTo?.Date != _applied.DateTo;
+				|| DateFrom?.Date != _applied.DateFrom || DateTo?.Date != _applied.DateTo?.Date;
 			return changed ? Strings.MyWordsDraftFilters
 				: _applied.Search is not null && TotalCount > 0 ? Strings.MyWordsSearchHint : "";
 		}
@@ -153,7 +153,19 @@ public sealed partial class WordsViewModel : ObservableObject
 
 	public Task EnterAsync() => Runner.RunAsync(async () =>
 	{
-		await _decks.RefreshAsync();
+		try
+		{
+			await _decks.RefreshAsync();
+		}
+		catch (Exception ex) when (ex is not SessionExpiredException)
+		{
+			// The page offers Retry instead of loading for ever.
+			_retryAppend = false;
+			State = WordsState.Failed;
+			Failure = Strings.MyWordsStaleResults;
+			throw;
+		}
+
 		if (_applied.DictionaryId is { } id && _decks.Find(id) is null)
 		{
 			_applied = _applied with { DictionaryId = null };
@@ -177,7 +189,8 @@ public sealed partial class WordsViewModel : ObservableObject
 			DictionaryId = DeckId,
 			Language = Language.Length == 0 ? null : Language,
 			DateFrom = DateFrom?.Date,
-			DateTo = DateTo?.Date,
+			// The server compares moments, so the chosen day lasts until its last tick.
+			DateTo = DateTo?.Date.AddDays(1).AddTicks(-1),
 		};
 		await LoadAsync();
 	});

@@ -3,6 +3,7 @@ using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.Desktop.Presentation;
 using VocabularyTrainer.Desktop.Resources;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
 
@@ -60,6 +61,8 @@ public sealed class CardControl : Panel
 	private readonly StackPanel _lines = new() { Spacing = 8 };
 	private readonly ScrollViewer _answer = new() { Width = 420, Margin = new Thickness(0, 100, 0, 46), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
 	private readonly Viewbox _front;
+	// What can be typed out on the side shown, in reading order.
+	private readonly List<(TextBlock Block, string Text)> _written = [];
 	private Pose _pose;
 
 	public CardControl()
@@ -98,25 +101,57 @@ public sealed class CardControl : Panel
 	public void Show(WordDto word, bool answer)
 	{
 		ShowsAnswer = answer;
+		Shown++;
+		_word.Inlines?.Clear();
+		_written.Clear();
 		_front.IsVisible = !answer;
 		_answer.IsVisible = answer;
 		_hint.IsVisible = !answer;
 		_eyebrow.Text = answer
 			? Strings.Translation.ToUpper(System.Globalization.CultureInfo.CurrentCulture)
 			: LanguageChoice.NameOf(word.LanguageCode).ToUpper(System.Globalization.CultureInfo.CurrentCulture);
-		_paper.Source = Art.Load(answer
-			? $"{Art.CardFace}-reverse"
-			: Art.CardFace);
-		_word.Text = word.Value;
 		Wear(Art.BackOfDeck(word.DictionaryId), word.Id);
-		var writing = OnScrap ? Art.PaperWriting : Art.Writing;
+		// Typed sheets bring their own face, as cut paper does.
+		var face = OnSheet ? Art.Toned("card-face-typewriter") : Art.CardFace;
+		_paper.Source = Art.Load(answer ? $"{face}-reverse" : face);
+		var typed = Art.Typewriter || OnSheet;
+		_word.Text = word.Value;
+		_word.FontFamily = typed ? Art.Courier : Art.Serif;
+		_word.FontWeight = typed ? FontWeight.Bold : FontWeight.Normal;
+		var writing = OnScrap ? Art.PaperWriting : OnSheet ? Art.SheetWriting : Art.Writing;
 		// The ink goes with the face, which may have changed since the card was made.
 		(_word.Foreground, _, _eyebrow.Foreground, _hint.Foreground) = writing;
 		_word.FontSize = word.Value.Length switch { <= 18 => 64, <= 40 => 46, <= 90 => 32, _ => 24 };
 		_word.MaxWidth = word.Value.Length <= 18 ? double.PositiveInfinity : 420;
 		ShownText = answer ? word.PrimaryTranslation : word.Value;
 		if (answer)
-			ShowLines(word, writing.Translation, writing.Label);
+			ShowLines(word, writing.Translation, writing.Label, _word.FontFamily);
+		else
+			_written.Add((_word, word.Value));
+	}
+
+	/// <summary>Counts the words shown, so that typing stops when another one has taken the sheet.</summary>
+	public int Shown { get; private set; }
+
+	public int Letters => _written.Sum(written => written.Text.Length);
+
+	/// <summary>Shows the first letters only. The rest is there unseen, so that nothing moves as they arrive.</summary>
+	public void Type(int letters)
+	{
+		foreach (var (block, text) in _written)
+		{
+			var count = Math.Clamp(letters, 0, text.Length);
+			letters -= count;
+			block.Inlines?.Clear();
+			if (count == text.Length)
+			{
+				block.Text = text;
+				continue;
+			}
+
+			block.Text = null;
+			(block.Inlines ??= []).AddRange([new Run(text[..count]), new Run(text[count..]) { Foreground = Brushes.Transparent }]);
+		}
 	}
 
 	/// <summary>The picture on the card's back.</summary>
@@ -126,6 +161,8 @@ public sealed class CardControl : Panel
 	public int Piece { get; private set; }
 
 	private bool OnScrap => Back.StartsWith("card-back-paper", StringComparison.Ordinal);
+
+	private bool OnSheet => Back.StartsWith("card-back-index", StringComparison.Ordinal);
 
 	/// <summary>The size of the card against a printed one; only cut paper differs.</summary>
 	public Size Proportions => OnScrap ? PaperScrap.SizeOf(Piece) : new Size(1, 1);
@@ -153,7 +190,7 @@ public sealed class CardControl : Panel
 	/// <summary>Moves the lines of a long answer, as the mouse wheel does.</summary>
 	public void Scroll(double by) => _answer.Offset = new Vector(0, Math.Clamp(_answer.Offset.Y + by, 0, Math.Max(0, _answer.Extent.Height - _answer.Viewport.Height)));
 
-	private void ShowLines(WordDto word, IBrush translation, IBrush label)
+	private void ShowLines(WordDto word, IBrush translation, IBrush label, FontFamily font)
 	{
 		_lines.Children.Clear();
 		_answer.Offset = default;
@@ -171,7 +208,8 @@ public sealed class CardControl : Panel
 				TranslationKind.Mnemonic => $"{Strings.MnemonicLabel} — {entry.Text}",
 				_ => entry.Text,
 			};
-			var line = Art.Text(text, size, entry.Kind == TranslationKind.Translation ? translation : label, Art.Serif);
+			var line = Art.Text(text, size, entry.Kind == TranslationKind.Translation ? translation : label, font);
+			_written.Add((line, text));
 			line.TextWrapping = TextWrapping.Wrap;
 			line.MaxWidth = 405;
 			_lines.Children.Add(line);

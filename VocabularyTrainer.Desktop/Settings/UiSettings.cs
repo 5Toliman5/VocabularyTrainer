@@ -4,10 +4,10 @@ namespace VocabularyTrainer.Desktop.Settings;
 
 public enum AppLanguage { English, Russian, German }
 
-public enum TableTheme { Casino, Evening, Day, Chess, Night }
+public enum TableTheme { Casino, Evening, Day, Chess, Night, Typewriter }
 
 // Stored as numbers: 2 was the green fans, which are gone and read as the default.
-public enum CardBack { Classic = 0, Midnight = 1, Chess = 3, Wheels = 4, Rosette = 5, Diamonds = 6, Gold = 7, Crown = 8, Compass = 9, Cube = 10, Stairs = 11, Paper = 12 }
+public enum CardBack { Classic = 0, Midnight = 1, Chess = 3, Wheels = 4, Rosette = 5, Diamonds = 6, Gold = 7, Crown = 8, Compass = 9, Cube = 10, Stairs = 11, Paper = 12, Sheets = 13 }
 
 public enum CardFace { Medallions, Parchment, Silver, Blueprint, Royal }
 
@@ -34,8 +34,13 @@ public sealed class UiSettings
 		}
 	}
 
-	public static string DefaultPath => Path.Combine(
-		Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VocabularyTrainer.Desktop", "settings.json");
+	public static string DefaultPath => InProfile("settings.json");
+
+	// Decks are known here by number, and the sample decks must not dress the real ones.
+	public static string SamplePath => InProfile("settings.sample.json");
+
+	private static string InProfile(string file) => Path.Combine(
+		Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VocabularyTrainer.Desktop", file);
 
 	public AppLanguage? Language { get => _data.Language; set => Save(_data with { Language = value }); }
 	public TableTheme Theme { get => Known(_data.Theme); set => Save(_data with { Theme = value }); }

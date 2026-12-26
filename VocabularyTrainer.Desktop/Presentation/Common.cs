@@ -1,3 +1,4 @@
+using System.Net;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Common;
 using Common.Wrappers;
@@ -34,7 +35,18 @@ public interface INavigation
 	void GoTo(AppPage page);
 
 	/// <summary>Back to the sign-in screen with everything of the last user forgotten.</summary>
-	void SignedOut();
+	/// <param name="reason">Shown there; null when the user asked to sign out.</param>
+	void SignedOut(string? reason = null);
+}
+
+public static class ServerFailures
+{
+	/// <summary>No answer, or an answer that says to come back later: worth another try.</summary>
+	public static bool IsTemporary(Exception exception) =>
+		ApiFailures.IsUnreachable(exception) || exception is TimeoutException or HttpRequestException
+		{
+			StatusCode: HttpStatusCode.TooManyRequests or HttpStatusCode.BadGateway or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout,
+		};
 }
 
 /// <summary>One user action at a time, with one way of reporting failures.</summary>
@@ -56,10 +68,9 @@ public sealed partial class ActionRunner(IDialogs dialogs, INavigation navigatio
 		}
 		catch (SessionExpiredException)
 		{
-			dialogs.ShowError(Strings.SessionExpired);
-			navigation.SignedOut();
+			navigation.SignedOut(Strings.SessionExpired);
 		}
-		catch (Exception ex) when (ApiFailures.IsUnreachable(ex))
+		catch (Exception ex) when (ServerFailures.IsTemporary(ex))
 		{
 			dialogs.ShowError(Strings.ServerUnavailable);
 		}

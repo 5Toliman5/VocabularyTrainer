@@ -80,6 +80,7 @@ internal static class Art
 		Settings.CardBack.Cube => "card-back-cube",
 		Settings.CardBack.Stairs => "card-back-stairs",
 		Settings.CardBack.Paper => "card-back-paper",
+		Settings.CardBack.Sheets => "card-back-index",
 		_ => "card-back",
 	});
 
@@ -90,6 +91,12 @@ internal static class Art
 	public static bool Night => Styling.Look.Current.Theme == Settings.TableTheme.Night;
 
 	private static bool Evening => Styling.Look.Current.Theme == Settings.TableTheme.Evening;
+
+	/// <summary>On the typewriter table words are typed, whatever they are typed on.</summary>
+	public static bool Typewriter => Styling.Look.Current.Theme == Settings.TableTheme.Typewriter;
+
+	/// <summary>What typed words are written in.</summary>
+	public static FontFamily Courier { get; } = new("Courier New");
 
 	/// <summary>The copy of a picture that suits the light: grey at night, muted in the evening; see casino.py.</summary>
 	public static string Toned(string name) => Night ? $"{name}-night" : Evening ? $"{name}-evening" : name;
@@ -125,6 +132,11 @@ internal static class Art
 		? Colours("101010", "161616", "262626")
 		: Colours("1f2126", "173a8a", "5c5e66");
 
+	/// <summary>The ink on a typed sheet, which comes with its own face: black ribbon, and red for what the word means.</summary>
+	public static (IBrush Word, IBrush Translation, IBrush Label, IBrush Hint) SheetWriting => Night
+		? Colours("101010", "161616", "262626")
+		: Colours("1d1a17", "96241c", "6b5c43");
+
 	// Decoding on first use would stall the movement that needed the picture.
 	public static void Preload(params string[] names)
 	{
@@ -136,13 +148,31 @@ internal static class Art
 	{
 		if (!Cache.TryGetValue(name, out var bitmap))
 		{
-			var extension = name.StartsWith("table", StringComparison.Ordinal)
-				? "jpg"
-				: "png";
-			using var stream = AssetLoader.Open(new Uri($"avares://VocabularyTrainer.Desktop/Assets/{name}.{extension}"));
+			using var stream = Open(name);
 			Cache[name] = bitmap = new Bitmap(stream);
 		}
 
 		return bitmap;
+	}
+
+	/// <summary>A small copy for a picture shown small: several tables at full size would take most of the video memory cache.</summary>
+	public static Bitmap Thumbnail(string name, int width)
+	{
+		var key = $"{name}@{width}";
+		if (!Cache.TryGetValue(key, out var bitmap))
+		{
+			using var stream = Open(name);
+			Cache[key] = bitmap = Bitmap.DecodeToWidth(stream, width);
+		}
+
+		return bitmap;
+	}
+
+	private static Stream Open(string name)
+	{
+		var extension = name.StartsWith("table", StringComparison.Ordinal)
+			? "jpg"
+			: "png";
+		return AssetLoader.Open(new Uri($"avares://VocabularyTrainer.Desktop/Assets/{name}.{extension}"));
 	}
 }

@@ -20,11 +20,11 @@ public sealed partial class ShellViewModel(IAccountClient account, UiSettings se
 	/// <summary>Only the cards look different: rebuilding every screen for that would flicker.</summary>
 	public event Action? CardsChanged;
 
-	public event Action? SignOutRequested;
+	public event Action<string?>? SignOutRequested;
 
 	public void GoTo(AppPage page) => Page = page;
 
-	public void SignedOut() => SignOutRequested?.Invoke();
+	public void SignedOut(string? reason = null) => SignOutRequested?.Invoke(reason);
 
 	public void SetTheme(TableTheme theme)
 	{
@@ -41,6 +41,16 @@ public sealed partial class ShellViewModel(IAccountClient account, UiSettings se
 			return;
 
 		settings.Face = face;
+		CardsChanged?.Invoke();
+	}
+
+	/// <summary>The back belongs to a deck; it can be chosen with its other settings and beside the faces.</summary>
+	public void SetBack(int deck, CardBack back)
+	{
+		if (settings.DeckBack(deck) == back)
+			return;
+
+		settings.SetDeckBack(deck, back);
 		CardsChanged?.Invoke();
 	}
 

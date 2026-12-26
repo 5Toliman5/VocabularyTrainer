@@ -34,7 +34,13 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 	private const double ClothWidth = 1760;
 	private const double ClothHeight = 1120;
 
-	private static readonly Pose Centre = new(720, 430, -1.2, 1, TiltX: CardControl.ReadingTilt, Lift: 58);
+	// Where the card is read: in the middle of the table, or above the platen of the typewriter.
+	private readonly Pose Centre = Art.Typewriter
+		? new(720, 192, -0.4, 0.86, TiltX: CardControl.ReadingTilt, Lift: 46)
+		: new(720, 430, -1.2, 1, TiltX: CardControl.ReadingTilt, Lift: 58);
+	// Where the basket stands (casino.py renders its picture about this point) and where its middle is seen.
+	private static readonly Point BinStand = new(1185, 195);
+	private static readonly Point BinCentre = Projection.Table(new Point(1172, 222));
 	private static readonly Pose DeckPose = new(270, 420, -6, DeckScale, Spin: 180, Lift: 30);
 	private static readonly Point PileCentre = new(1170, 420);
 	private static readonly Point ScissorsCentre = new(720, 12);
@@ -49,6 +55,8 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 	// Cards in the air or cut apart live here, above the table.
 	private readonly Canvas _flying = new();
 	private readonly ScissorsControl _scissors = new();
+	private readonly Image _bin = new() { IsHitTestVisible = false };
+	private bool _rocking;
 	private readonly TextBlock _deckCount;
 	private readonly TextBlock _pileCount;
 	private readonly StackPanel _counters = new() { Orientation = Orientation.Horizontal, Spacing = 34 };
@@ -76,7 +84,7 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 	private bool _dragging;
 
 	// The card under the pointer chases this pose like a weight on a spring.
-	private Pose _target = Centre;
+	private Pose _target;
 	private Vector _velocity;
 	private bool _following;
 
@@ -86,6 +94,7 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		_animator = animator;
 		Focusable = true;
 		ClipToBounds = true;
+		_target = Centre;
 
 		var ink = Look.Brush(_look.TableInk);
 		var muted = Look.Brush(_look.TableMuted);
@@ -102,11 +111,16 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		Art.CardFace = Art.FaceOnTable(model.CardFace);
 		Art.BackOfDeck = deck => Art.BackPicture(model.BackOfDeck(deck));
 		// Only the backs in use: all ten would cost tens of megabytes.
-		foreach (var back in model.Decks.Select(deck => model.BackOfDeck(deck.Id)).Prepend(CardBack.Classic).Distinct().Select(Art.BackPicture))
+		foreach (var back in model.Decks.Select(deck => Art.BackOfDeck(deck.Id)).Prepend(Art.BackOfDeck(0)).Distinct())
 			Art.Preload(back, DeckPicture("full", back), DeckPicture("half", back), DeckPicture("last", back));
 		// A picture decoded in the middle of a movement would be a visible stall.
 		Art.Preload(Art.Toned("paper-sheet"));
 		Art.Preload(Art.CardFace, $"{Art.CardFace}-reverse", "shadow", "scissors-lower", "scissors-lower-shadow", "scissors-upper", "scissors-upper-shadow");
+		if (Art.Typewriter)
+		{
+			Art.Preload("paper-ball");
+			_bin.Source = Art.Picture("wastebasket", 260, 260).Source;
+		}
 		Build();
 
 		_card.Cursor = new Cursor(StandardCursorType.Hand);
@@ -119,7 +133,7 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 
 		RenderOptions.SetBitmapInterpolationMode(_table, BitmapInterpolationMode.MediumQuality);
 		// The cloth is larger than the surface and shows beyond it, so nothing on the way may clip.
-		Content = new Panel { Children = { new Viewbox { Child = _table, ClipToBounds = false }, _overlay } };
+		Content = new Panel { Children = { new Viewbox { Child = _table, ClipToBounds = false, Margin = new Thickness(0, ShellView.BarSpace, 0, 0) }, _overlay } };
 
 		// A rebuilt table shows what the last one held.
 		_model.Stage = this;
@@ -345,6 +359,8 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		_deckZone.IsVisible = _model.CanUndo;
 		_deckZone.Opacity = returning ? 1 : 0.55;
 		_scissorsZone.IsVisible = true;
+		if (OverScissors(now) && _scissorsZone.Opacity < 1)
+			_ = RockAsync();
 		_scissorsZone.Opacity = OverScissors(now) ? 1 : 0.4;
 		_scissors.Open = OverScissors(now) ? 26 : ScissorsControl.Resting;
 	}
@@ -404,11 +420,25 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		Settled();
 	}
 
-	private static bool OverPile(Point point) => Projection.Table(point) is { X: > 1000, Y: > 200 and < 660 };
+	// A small shake that dies down, about the foot of the basket.
+	private async Task RockAsync()
+	{
+		if (!Art.Typewriter || _rocking)
+			return;
+
+		_rocking = true;
+		await _animator.RunAsync(650, t => _bin.RenderTransform = new RotateTransform(5 * Math.Sin(t * 6 * Math.PI) * (1 - t)));
+		_rocking = false;
+	}
+
+	private static bool OverPile(Point point) => Projection.Table(point) is { X: > 1000, Y: > 200 and < 660 } && !(Art.Typewriter && OverScissors(point));
 
 	private static bool OverDeck(Point point) => Projection.Table(point) is { X: < 460, Y: > 290 and < 620 };
 
-	private static bool OverScissors(Point point) => Point.Distance(Projection.Table(point), ScissorsCentre) < 150;
+	// Or over the basket, which takes their place beside the typewriter.
+	private static bool OverScissors(Point point) => Art.Typewriter
+		? Point.Distance(Projection.Table(point), BinCentre) < 130
+		: Point.Distance(Projection.Table(point), ScissorsCentre) < 150;
 
 	// ---- State ---------------------------------------------------------------
 
@@ -428,7 +458,7 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		if (property is null or nameof(TrainingViewModel.Status) or nameof(TrainingViewModel.HasSchedule))
 			ShowCounters();
 		if (property is null or nameof(TrainingViewModel.Current) or nameof(TrainingViewModel.Revealed) or nameof(TrainingViewModel.AnswerSide)
-			or nameof(TrainingViewModel.CanUndo))
+			or nameof(TrainingViewModel.CanUndo) or nameof(TrainingViewModel.Empty))
 			ShowChips();
 		if (property is null or nameof(TrainingViewModel.Empty))
 			ShowEmpty();
@@ -437,7 +467,7 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 	}
 
 	/// <summary>The back of the card lying on top of the stack.</summary>
-	public string StackBack => _model.TopDeckId is { } deck ? Art.BackOfDeck(deck) : Art.BackPicture(CardBack.Classic);
+	public string StackBack => Art.BackOfDeck(_model.TopDeckId ?? 0);
 
 	private static string DeckPicture(string size, string back) => $"deck-{size}{back["card-back".Length..]}";
 
@@ -588,11 +618,24 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		ToolTip.SetTip(_deckPile, Strings.ChooseDeck);
 		Avalonia.Automation.AutomationProperties.SetName(_deckPile, Strings.ChooseDeck);
 
+		var deletion = Art.Typewriter ? BinCentre : ScissorsCentre;
 		_scissors.Place(ScissorsCentre.X, ScissorsCentre.Y, 0, -8, 0.82);
+		_scissors.IsVisible = !Art.Typewriter;
 		// The button is the area under the scissors; they themselves move about.
 		var scissors = new ChipButton { Content = new Border { Background = Brushes.Transparent } };
-		scissors.PointerEntered += (_, _) => _scissors.Open = 24;
-		scissors.PointerExited += (_, _) => _scissors.Open = ScissorsControl.Resting;
+		// The scissors open under the pointer; the basket is lit and rocks.
+		scissors.PointerEntered += (_, _) =>
+		{
+			_scissors.Open = 24;
+			_scissorsZone.Opacity = 1;
+			_scissorsZone.IsVisible = Art.Typewriter;
+			_ = RockAsync();
+		};
+		scissors.PointerExited += (_, _) =>
+		{
+			_scissors.Open = ScissorsControl.Resting;
+			_scissorsZone.IsVisible = false;
+		};
 		scissors.Click += (_, _) => _ = DeleteAsync();
 		ToolTip.SetTip(scissors, Strings.DeleteWordHint);
 		Avalonia.Automation.AutomationProperties.SetName(scissors, Strings.DeleteWordButton);
@@ -615,11 +658,12 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 			OnScreen(_deckPile, DeckPose.X, DeckPose.Y, 260, 180),
 			title,
 			counters,
-			OnTable(_scissorsZone, ScissorsCentre, 320, 160),
-			OnScreen(scissors, ScissorsCentre.X, ScissorsCentre.Y, 270, 130),
-			OnScreen(Plated(Art.Text($"{Strings.DeleteWordButton} · {Strings.DeleteKey}", 15, Look.Brush(_look.TableInk))), ScissorsCentre.X, ScissorsCentre.Y + 100, 320, 30),
+			OnTable(_scissorsZone, deletion, Art.Typewriter ? 220 : 320, 160),
+			OnScreen(scissors, deletion.X, deletion.Y, Art.Typewriter ? 180 : 270, 150),
+			OnScreen(Plated(Art.Text($"{Strings.DeleteWordButton} · {Strings.DeleteKey}", 15, Look.Brush(_look.TableInk))), deletion.X, deletion.Y + (Art.Typewriter ? 104 : 100), 320, 30),
 			// Below the cards in the drawing order: the scissors lie on the cloth and cards pass over them.
 			_scissors,
+			.. Art.Typewriter ? [OnScreen(_bin, BinStand.X, BinStand.Y, 260, 260)] : Array.Empty<Control>(),
 			OnScreen(_deckCountPlate, DeckPose.X, DeckPose.Y + 135, 240, 32),
 			OnScreen(_pileCountPlate, PileCentre.X, PileCentre.Y + 150, 240, 32),
 			_pileZone,

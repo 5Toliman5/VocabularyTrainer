@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using VocabularyTrainer.Desktop.Fakes;
 using VocabularyTrainer.Desktop.Presentation;
 using VocabularyTrainer.Desktop.Resources;
+using VocabularyTrainer.Desktop.Session;
 using VocabularyTrainer.Desktop.Settings;
 using VocabularyTrainer.Desktop.Training;
 using VocabularyTrainer.Desktop.Views;
@@ -22,7 +23,12 @@ internal static class Program
 	[STAThread]
 	public static void Main(string[] args) => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
 
-	public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UsePlatformDetect();
+	// Avalonia's 28 MB holds not even one table (31 MB decoded): it would go to the video card again on every frame.
+	public const long GpuCacheBytes = 256L << 20;
+
+	public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()
+		.UsePlatformDetect()
+		.With(new SkiaOptions { MaxGpuResourceSizeBytes = GpuCacheBytes });
 }
 
 public sealed class App : Application
@@ -41,39 +47,56 @@ public sealed class App : Application
 		base.OnFrameworkInitializationCompleted();
 	}
 
-	// Demo switches: --signed-out starts on the sign-in screen, --slow and --offline show loading and failures.
+	// "--sample-data" shows data in memory instead of the server; --signed-out, --slow and --offline go with it.
 	private static Window CreateWindow(string[] args)
 	{
 		var measuring = args is ["--demo", _];
-		var backend = new FakeBackend { Latency = TimeSpan.FromMilliseconds(args.Contains("--slow") ? 1500 : measuring ? 0 : 60) };
-		var settings = new UiSettings(measuring ? null : UiSettings.DefaultPath);
-		var services = AppServices.Build(backend, settings);
-		if (args.Contains("--signed-out"))
-			services.GetRequiredService<FakeAccount>().Remembered = false;
+		var sample = measuring || args.Contains("--sample-data");
 
 		if (!measuring)
 			ErrorLog.Folder = ErrorLog.DefaultFolder;
 
-		var animator = new Animator { Instant = !measuring && !WindowsAnimations() };
-		var root = new AppRoot(services, animator);
+		var settings = new UiSettings(measuring ? null : sample ? UiSettings.SamplePath : UiSettings.DefaultPath);
 		var window = new Window
 		{
-			Title = "Vocabulary Club",
+			Title = sample ? "Vocabulary Club — sample data" : "Vocabulary Club",
 			Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://VocabularyTrainer.Desktop/Assets/icon.ico"))),
 			Width = 1360,
 			Height = 850,
 			MinWidth = 1024,
 			MinHeight = 660,
 			Background = Brush.Parse("#0d1a14"),
-			Content = root,
 		};
+
+		FakeBackend? backend = null;
+		ServiceProvider services;
+		if (sample)
+		{
+			backend = new FakeBackend { Latency = TimeSpan.FromMilliseconds(args.Contains("--slow") ? 1500 : measuring ? 0 : 60) };
+			services = AppServices.Build(backend, settings);
+			if (args.Contains("--signed-out"))
+				services.GetRequiredService<FakeAccount>().Remembered = false;
+		}
+		else if (ClientConfig.ApiAddress(args, AppContext.BaseDirectory) is { } server)
+		{
+			services = AppServices.BuildForServer(server, settings);
+		}
+		else
+		{
+			window.Content = NoServerAddress(settings);
+			return window;
+		}
+
+		var animator = new Animator { Instant = !measuring && !WindowsAnimations() };
+		var root = new AppRoot(services, animator);
+		window.Content = root;
 
 		CatchTheUnexpected(root);
 
 		window.Opened += async (_, _) =>
 		{
 			await root.StartAsync();
-			if (args.Contains("--offline"))
+			if (backend is not null && args.Contains("--offline"))
 				backend.Unreachable = true;
 		};
 
@@ -94,6 +117,22 @@ public sealed class App : Application
 		}
 
 		return window;
+	}
+
+	// Sample data must never stand in for a server that is not configured.
+	private static TextBlock NoServerAddress(UiSettings settings)
+	{
+		ShellViewModel.ApplyLanguage(settings);
+		return new TextBlock
+		{
+			Text = string.Format(Strings.ServerAddressMissing, Path.Combine(AppContext.BaseDirectory, ClientConfig.FileName)),
+			Foreground = Brushes.White,
+			FontSize = 16,
+			TextWrapping = TextWrapping.Wrap,
+			TextAlignment = TextAlignment.Center,
+			VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+			Margin = new Thickness(40),
+		};
 	}
 
 	// A failure nothing caught is written down and shown, and the window stays open.

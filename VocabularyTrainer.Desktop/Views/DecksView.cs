@@ -413,7 +413,7 @@ internal sealed class DecksView : ScreenView
 			Ui.Field(Strings.AlgorithmLabel, algorithm),
 			scheduled,
 			Ui.Field(Strings.DeckColor, Colours(draft)),
-			Ui.Field(Strings.BackHeading, Backs(draft)),
+			Ui.Field(Strings.BackHeading, Backs(() => draft.Back, back => draft.Back = back)),
 			error);
 		return Ui.Column(18,
 			Ui.Heading(draft.Id is null ? Strings.AddDictionaryDialogTitle : Strings.DeckSettings, 24),
@@ -435,15 +435,18 @@ internal sealed class DecksView : ScreenView
 		return input;
 	}
 
-	private static Control Backs(DeckDraft draft)
+	/// <summary>Every card back as a picture to press, the chosen one ringed.</summary>
+	/// <param name="large">Tiles the size of the table ones, each with its name under it.</param>
+	internal static Control Backs(Func<CardBack> current, Action<CardBack> choose, bool large = false)
 	{
-		var panel = new WrapPanel { ItemSpacing = 8, LineSpacing = 8 };
+		var spacing = large ? 14 : 8;
+		var panel = new WrapPanel { ItemSpacing = spacing, LineSpacing = spacing };
 		var rings = new List<(CardBack Back, Button Button)>();
 		void Mark()
 		{
 			foreach (var (back, button) in rings)
 			{
-				var chosen = back == draft.Back;
+				var chosen = back == current();
 				button.BorderBrush = Look.Brush(chosen ? Look.Current.Accent : Look.Current.Edge);
 				button.BorderThickness = new Thickness(chosen ? 3 : 1);
 				button.Padding = new Thickness(chosen ? 4 : 6);
@@ -452,18 +455,26 @@ internal sealed class DecksView : ScreenView
 
 		void Add(CardBack back, Control content, string name)
 		{
-			var button = Ui.Button(content, () => { draft.Back = back; Mark(); }, ButtonKind.Secondary, name);
+			var button = Ui.Button(content, () => { choose(back); Mark(); }, ButtonKind.Secondary, name);
 			Ui.KeepPicturesSharp(button);
+			if (large)
+			{
+				button.Width = 154;
+				button.VerticalAlignment = VerticalAlignment.Top;
+			}
 			ToolTip.SetTip(button, name);
 			rings.Add((back, button));
 			panel.Children.Add(button);
 		}
 
-		foreach (var back in Enum.GetValues<CardBack>())
+		// The plain sheets first. The blue lattice is not offered, so that the rest make two rows; a deck that wears it keeps it.
+		foreach (var back in Enum.GetValues<CardBack>()
+			.Where(back => back != CardBack.Midnight)
+			.OrderBy(back => back switch { CardBack.Paper => 0, CardBack.Sheets => 1, _ => 2 }))
 		{
-			var picture = Art.Picture(Art.BackPicture(back), 60, 40);
+			var picture = Art.Picture(Art.BackPicture(back), large ? 126 : 60, large ? 84 : 40);
 			Avalonia.Media.RenderOptions.SetBitmapInterpolationMode(picture, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
-			Add(back, picture, back switch
+			var name = back switch
 			{
 				CardBack.Midnight => Strings.BackMidnight,
 				CardBack.Chess => Strings.BackChess,
@@ -476,8 +487,18 @@ internal sealed class DecksView : ScreenView
 				CardBack.Cube => Strings.BackCube,
 				CardBack.Stairs => Strings.BackStairs,
 				CardBack.Paper => Strings.BackPaper,
+				CardBack.Sheets => Strings.BackSheets,
 				_ => Strings.BackClassic,
-			});
+			};
+			Control content = picture;
+			if (large)
+			{
+				var title = Ui.Text(name, 14, serif: true);
+				title.TextWrapping = TextWrapping.Wrap;
+				title.TextAlignment = TextAlignment.Center;
+				content = Ui.Column(8, picture, title);
+			}
+			Add(back, content, name);
 		}
 
 		Mark();

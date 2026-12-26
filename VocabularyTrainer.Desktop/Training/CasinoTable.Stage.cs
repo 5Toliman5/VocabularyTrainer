@@ -23,7 +23,9 @@ public sealed partial class CasinoTable
 		_card.Show(card, false);
 		_card.Pose = DeckPose;
 		_card.IsVisible = true;
+		var typing = Blank();
 		await FlyAsync(_card, DeckPose, Centre, 620, 100, Animator.Settle);
+		Type(typing);
 	}
 
 	public async Task FlipAsync()
@@ -31,6 +33,7 @@ public sealed partial class CasinoTable
 		Settled();
 		var origin = _card.Pose;
 		var turned = false;
+		int? typing = null;
 		await _animator.RunAsync(580, t =>
 		{
 			var eased = Animator.EaseInOut(t);
@@ -48,6 +51,7 @@ public sealed partial class CasinoTable
 			{
 				turned = true;
 				_card.Show(_model.Current!, _model.AnswerSide);
+				typing = Blank();
 			}
 
 			// Half a turn apart, the two sides lie in the same plane.
@@ -58,6 +62,7 @@ public sealed partial class CasinoTable
 					: angle,
 			};
 		});
+		Type(typing);
 	}
 
 	public async Task DiscardAsync(WordDto card)
@@ -94,9 +99,73 @@ public sealed partial class CasinoTable
 		await PutDeckBackAsync();
 	}
 
+	// Takes the letters off the sheet, to be typed once it lies still; null where nothing is typed.
+	private int? Blank()
+	{
+		if (!Art.Typewriter || _animator.Instant)
+			return null;
+
+		_card.Type(0);
+		return _card.Shown;
+	}
+
+	// Nothing waits for the typing: the next action may come at once.
+	private void Type(int? sheet)
+	{
+		if (sheet is null)
+			return;
+
+		var letters = _card.Letters;
+		var lasting = Math.Min(0.9, letters * 0.05);
+		var elapsed = 0.0;
+		_animator.Loop(seconds =>
+		{
+			if (_card.Shown != sheet)
+				return false;
+
+			elapsed += seconds;
+			_card.Type(elapsed >= lasting ? letters : (int)(letters * elapsed / lasting));
+			return elapsed < lasting;
+		});
+	}
+
+	// The sheet is crumpled into a ball and thrown into the basket.
+	private async Task CrumpleAsync()
+	{
+		var origin = _card.Pose;
+		var small = origin with { Scale = 0.2, Angle = origin.Angle + 70, Lift = origin.Lift + 70 };
+		await _animator.RunAsync(280, t =>
+		{
+			_card.Pose = Pose.Between(origin, small, t * t);
+			_card.Opacity = 1 - t * t * t;
+		});
+		_card.IsVisible = false;
+		_card.Opacity = 1;
+
+		var ball = Art.Picture("paper-ball", 110, 110);
+		ball.IsHitTestVisible = false;
+		_flying.Children.Add(ball);
+		var from = Projection.Screen(small.X, small.Y, small.Lift);
+		var to = Projection.Screen(BinCentre.X, BinCentre.Y);
+		await _animator.RunAsync(520, t =>
+		{
+			Canvas.SetLeft(ball, from.X + (to.X - from.X) * t - 55);
+			Canvas.SetTop(ball, from.Y + (to.Y - from.Y) * t - 90 * Math.Sin(Math.PI * t) - 55);
+			ball.RenderTransform = new RotateTransform(320 * t);
+			ball.Opacity = t < 0.85 ? 1 : (1 - t) / 0.15;
+		});
+		_flying.Children.Remove(ball);
+	}
+
 	public async Task DestroyAsync(WordDto card)
 	{
 		Settled();
+		if (Art.Typewriter)
+		{
+			await CrumpleAsync();
+			return;
+		}
+
 		var origin = _card.Pose;
 		var held = new Pose(720, 400, 0, 0.82, TiltX: CardControl.ReadingTilt, Lift: 80);
 		var answer = _card.ShowsAnswer;
@@ -344,10 +413,11 @@ public sealed partial class CasinoTable
 
 	private Task ReturnAsync() => FlyAsync(_card, _card.Pose, Centre, 420, 30, Animator.Settle);
 
+	// Sheets thrown into the wire tray lie nearly square to it.
 	private Pose NextThrow() => new(
-		PileCentre.X + (_random.NextDouble() - 0.5) * 80,
-		PileCentre.Y + (_random.NextDouble() - 0.5) * 56,
-		(_random.NextDouble() - 0.5) * 70,
+		PileCentre.X + (_random.NextDouble() - 0.5) * (Art.Typewriter ? 30 : 80),
+		PileCentre.Y + (_random.NextDouble() - 0.5) * (Art.Typewriter ? 20 : 56),
+		(_random.NextDouble() - 0.5) * (Art.Typewriter ? 14 : 70),
 		PileScale,
 		Spin: 180,
 		Lift: 3);

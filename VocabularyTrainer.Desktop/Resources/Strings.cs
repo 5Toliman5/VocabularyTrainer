@@ -209,6 +209,11 @@ internal static class Strings
 	public static string TableCasinoHint => Get(nameof(TableCasinoHint));
 	public static string TableChess => Get(nameof(TableChess));
 	public static string TableChessHint => Get(nameof(TableChessHint));
+	public static string TableTypewriter => Get(nameof(TableTypewriter));
+	public static string TableTypewriterHint => Get(nameof(TableTypewriterHint));
+	public static string BackSheets => Get(nameof(BackSheets));
+	public static string FaceSheet => Get(nameof(FaceSheet));
+	public static string FaceSheetNote => Get(nameof(FaceSheetNote));
 	public static string TableDay => Get(nameof(TableDay));
 	public static string TableDayHint => Get(nameof(TableDayHint));
 	public static string TableEvening => Get(nameof(TableEvening));
@@ -330,5 +335,7 @@ internal static class Strings
 	public static string NewWordsPerDayHint => Get(nameof(NewWordsPerDayHint));
 	public static string Pinned => Get(nameof(Pinned));
 	public static string CustomColor => Get(nameof(CustomColor));
+	public static string ServerAddressMissing => Get(nameof(ServerAddressMissing));
+	public static string ServerUnavailableTitle => Get(nameof(ServerUnavailableTitle));
 	private static string Get(string key) => Manager.GetString(key) ?? key;
 }

@@ -108,7 +108,12 @@ public sealed partial class TrainingViewModel : ObservableObject
 	public CardBack BackOfDeck(int deck) => _settings.DeckBack(deck);
 
 	/// <summary>The decks in training that are cut paper; their cards have no printed face.</summary>
-	public IReadOnlyList<string> PaperDecks => [.. InScope().Where(deck => _settings.DeckBack(deck.Id) == CardBack.Paper).Select(deck => deck.Name)];
+	public IReadOnlyList<string> PaperDecks => DecksWearing(CardBack.Paper);
+
+	/// <summary>Those on typed sheets, which bring their own face too.</summary>
+	public IReadOnlyList<string> SheetDecks => DecksWearing(CardBack.Sheets);
+
+	private IReadOnlyList<string> DecksWearing(CardBack back) => [.. InScope().Where(deck => _settings.DeckBack(deck.Id) == back).Select(deck => deck.Name)];
 
 	/// <summary>The deck of the card lying on top of the stack; with all decks mixed, of the next card.</summary>
 	public int? TopDeckId => _scope ?? _topDeck;
@@ -130,9 +135,9 @@ public sealed partial class TrainingViewModel : ObservableObject
 	public bool HelpIsMixed => Current is null && _scope is null && _decks.Decks.Select(deck => deck.AlgorithmCode).Distinct().Count() > 1;
 
 	/// <summary>The screen was opened: decks may have changed elsewhere.</summary>
-	public Task EnterAsync() => Runner.RunAsync(EnterCoreAsync);
+	public Task EnterAsync() => LoadTableAsync(EnterCoreAsync);
 
-	public Task SelectDeckAsync(int? deckId) => Runner.RunAsync(async () =>
+	public Task SelectDeckAsync(int? deckId) => LoadTableAsync(async () =>
 	{
 		_scope = deckId;
 		if (!_trainer.SetScope(DictionaryScope.FromNullableId(deckId)))
@@ -153,14 +158,14 @@ public sealed partial class TrainingViewModel : ObservableObject
 	});
 
 	/// <summary>A grade chosen after the answer was seen.</summary>
-	public Task GradeAsync(ReviewGrade grade) => Runner.RunAsync(async () =>
+	public Task GradeAsync(ReviewGrade grade) => LoadTableAsync(async () =>
 	{
 		if (Revealed && Grades.Contains(grade))
 			await AnswerAsync(grade);
 	});
 
 	/// <summary>"I remember": the highest grade without the answer, "Good" after it. Without a card it refreshes.</summary>
-	public Task RememberAsync() => Runner.RunAsync(async () =>
+	public Task RememberAsync() => LoadTableAsync(async () =>
 	{
 		if (Current is null)
 			await RefreshCoreAsync();
@@ -169,15 +174,15 @@ public sealed partial class TrainingViewModel : ObservableObject
 	});
 
 	/// <summary>Thrown onto the pile by hand: the highest grade, seen or not.</summary>
-	public Task DiscardAsync() => Runner.RunAsync(async () =>
+	public Task DiscardAsync() => LoadTableAsync(async () =>
 	{
 		if (Current is not null && Grades.Count > 0)
 			await AnswerAsync(Grades.Max());
 	});
 
-	public Task RefreshAsync() => Runner.RunAsync(RefreshCoreAsync);
+	public Task RefreshAsync() => LoadTableAsync(RefreshCoreAsync);
 
-	public Task PracticeNowAsync() => Runner.RunAsync(async () =>
+	public Task PracticeNowAsync() => LoadTableAsync(async () =>
 	{
 		await _trainer.StartEarlyPracticeAsync();
 		await RecycleAsync();
@@ -253,6 +258,20 @@ public sealed partial class TrainingViewModel : ObservableObject
 		if (Empty is { CanRefresh: false } empty && _nextDueAt <= _now())
 			Empty = empty with { CanRefresh = true };
 	}
+
+	// A table left bare by a lost server says so and can be tried again; it must not look like an empty dictionary.
+	private Task LoadTableAsync(Func<Task> action) => Runner.RunAsync(async () =>
+	{
+		try
+		{
+			await action();
+		}
+		catch (Exception ex) when (Current is null && ServerFailures.IsTemporary(ex))
+		{
+			Empty = new EmptyTable(Strings.ServerUnavailableTitle, Strings.ServerUnavailable, true, false, false);
+			throw;
+		}
+	});
 
 	private async Task EnterCoreAsync()
 	{

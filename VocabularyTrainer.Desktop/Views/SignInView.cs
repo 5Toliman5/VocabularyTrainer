@@ -18,7 +18,10 @@ internal sealed class SignInView : ScreenView
 	private readonly TextBlock _error = Ui.Text("", 14, Look.Current.Danger, wrap: true);
 	private readonly TextBlock _info = Ui.Text("", 14, Look.Current.Accent, wrap: true);
 	private readonly StackPanel _body;
+	private readonly Button _restore;
 	private SignInStep? _shown;
+
+	public SignInViewModel Model => _model;
 
 	public SignInView(SignInViewModel model)
 	{
@@ -27,7 +30,9 @@ internal sealed class SignInView : ScreenView
 
 		var title = Ui.Heading("Vocabulary Club", 34);
 		title.HorizontalAlignment = HorizontalAlignment.Center;
-		_body = Ui.Column(14, title, _form, _info, _error);
+		_restore = Ui.Button(Strings.Retry, () => _ = model.RestoreAsync(), ButtonKind.Primary);
+		_restore.HorizontalAlignment = HorizontalAlignment.Center;
+		_body = Ui.Column(14, title, _form, _info, _error, _restore);
 		if (model.DemoHint is { } hint)
 			_body.Children.Add(Ui.Muted(hint, wrap: true));
 
@@ -55,7 +60,8 @@ internal sealed class SignInView : ScreenView
 		_error.IsVisible = _model.Error.Length > 0;
 		_info.Text = _model.Info;
 		_info.IsVisible = _model.Info.Length > 0;
-		_form.IsEnabled = !_model.IsBusy;
+		_restore.IsVisible = _model.CanRestore;
+		_form.IsEnabled = _restore.IsEnabled = !_model.IsBusy;
 	}
 
 	private void ShowStep()
