@@ -1,0 +1,237 @@
+using System.Runtime.InteropServices;
+using Avalonia.Headless;
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.VisualTree;
+using Microsoft.Extensions.DependencyInjection;
+using VocabularyTrainer.Desktop.Presentation;
+using VocabularyTrainer.Desktop.Settings;
+using VocabularyTrainer.Desktop.Styling;
+using VocabularyTrainer.Desktop.Training;
+using VocabularyTrainer.Desktop.Views;
+
+namespace VocabularyTrainer.Desktop.Tests;
+
+/// <summary>Changing the look rebuilds the screens of a running session.</summary>
+public sealed class LookTests
+{
+	// A rebuilt page fades in from nothing, which reads as a flicker.
+	[Fact]
+	public Task ChoosingACardFace_KeepsTheScreen() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		var shell = root.Session.GetRequiredService<ShellViewModel>();
+		shell.GoTo(AppPage.Appearance);
+		await Headless.SettleAsync();
+		var page = root.GetVisualDescendants().Single(visual => visual.GetType().Name == "AppearanceView");
+		var table = root.Table;
+
+		var royal = page.GetVisualDescendants().OfType<Button>()
+			.Single(button => AutomationProperties.GetName(button) == "Royal Velvet");
+		royal.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+		await Headless.SettleAsync();
+
+		Assert.Same(page, root.GetVisualDescendants().Single(visual => visual.GetType().Name == "AppearanceView"));
+		Assert.NotSame(table, root.Table);
+		Assert.Contains(royal.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "✓ Royal Velvet");
+		await Headless.SnapshotAsync(window, "appearance-face-chosen");
+		window.Close();
+		Art.CardFace = "card-face-medallions";
+	});
+
+	// Lifting a choice must move its picture whole: not one pixel of it may change.
+	[Theory]
+	[InlineData(1.0)]
+	[InlineData(1.25)]
+	public Task HoveringOverACardFace_OnlyLiftsIt(double scaling) => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 1200);
+		window.SetRenderScaling(scaling);
+		await root.StartAsync();
+		root.Session.GetRequiredService<ShellViewModel>().GoTo(AppPage.Appearance);
+		await Headless.SettleAsync();
+		var button = root.GetVisualDescendants().OfType<Button>()
+			.Single(candidate => AutomationProperties.GetName(candidate) == "Blueprint");
+		button.BringIntoView();
+		await Headless.SettleAsync();
+		var picture = button.GetVisualDescendants().OfType<Image>().Single();
+
+		byte[] Pixels()
+		{
+			var corner = picture.TranslatePoint(default, window)!.Value;
+			var area = new PixelRect((int)Math.Round(corner.X * scaling), (int)Math.Round(corner.Y * scaling),
+				(int)(picture.Bounds.Width * scaling) - 2, (int)(picture.Bounds.Height * scaling) - 2);
+			using var frame = window.CaptureRenderedFrame()!;
+			var pixels = new byte[area.Width * area.Height * 4];
+			var pinned = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+			frame.CopyPixels(area, pinned.AddrOfPinnedObject(), pixels.Length, area.Width * 4);
+			pinned.Free();
+			return pixels;
+		}
+
+		var resting = Pixels();
+		var before = picture.TranslatePoint(default, window)!.Value;
+		window.MouseMove(button.TranslatePoint(new Point(20, 20), window)!.Value);
+		await Headless.SettleAsync();
+
+		Assert.True(picture.TranslatePoint(default, window)!.Value.Y < before.Y);
+		// A level or two is the rounding of the resampling; a picture drawn between pixels differs far more.
+		Assert.InRange(resting.Zip(Pixels(), (before, after) => Math.Abs(before - after)).Max(), 0, 2);
+		window.Close();
+	});
+
+	[Fact]
+	public Task ADeckWithItsOwnBack_WearsItOnTheTable() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		var shell = root.Session.GetRequiredService<ShellViewModel>();
+		var decks = root.Session.GetRequiredService<DecksViewModel>();
+		var training = root.Session.GetRequiredService<TrainingViewModel>();
+		shell.GoTo(AppPage.Decks);
+		await Headless.SettleAsync();
+		var deck = decks.Decks[0];
+		decks.Select(deck.Id);
+		decks.EditDeck();
+		await Headless.SettleAsync();
+		await Headless.SnapshotAsync(window, "deck-settings-back");
+		decks.Editing!.Back = CardBack.Emerald;
+		await decks.SaveDeckAsync();
+		shell.SetFace(CardFace.Royal);
+		shell.GoTo(AppPage.Training);
+		await Headless.SettleAsync();
+
+		await training.SelectDeckAsync(deck.Id);
+		await Headless.SettleAsync();
+		Assert.Equal("card-back-emerald", root.Table!.StackBack);
+		Assert.Equal("card-back-emerald", root.Table!.CardBackShown);
+		Assert.Equal("card-face-royal", Art.CardFace);
+		Assert.Equal(Color.Parse("#fceac0"), InkOf(root, training));
+		await Headless.SnapshotAsync(window, "table-own-back-royal");
+
+		await training.SelectDeckAsync(null);
+		await Headless.SettleAsync();
+
+		shell.SetFace(CardFace.Silver);
+		await Headless.SettleAsync();
+		Assert.Equal(Color.Parse("#1a2230"), InkOf(root, training));
+		await Headless.SnapshotAsync(window, "table-silver");
+		shell.GoTo(AppPage.Appearance);
+		await Headless.SettleAsync();
+		await Headless.SnapshotAsync(window, "appearance-all");
+		window.Close();
+		Art.CardFace = "card-face-medallions";
+	});
+
+	[Fact]
+	public Task WithAllDecksMixed_EveryCardWearsTheBackOfItsDeck() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		await Headless.SettleAsync();
+		var training = root.Session.GetRequiredService<TrainingViewModel>();
+		var settings = root.Session.GetRequiredService<UiSettings>();
+		var backs = new[] { CardBack.Classic, CardBack.Midnight, CardBack.Emerald, CardBack.Chess };
+		foreach (var (deck, i) in training.Decks.Select((deck, i) => (deck, i)))
+			settings.SetDeckBack(deck.Id, backs[i % backs.Length]);
+		string Expected(int deck) => Art.BackPicture(settings.DeckBack(deck));
+
+		List<int> thrown = [];
+		for (var i = 0; i < 8; i++)
+		{
+			// The batch puts all cards of a deck together, so mixed piles need other decks' turns.
+			Assert.Equal(Expected(training.Current!.DictionaryId), root.Table!.CardBackShown);
+			thrown.Add(training.Current.DictionaryId);
+			await training.DiscardAsync();
+			await Headless.SettleAsync();
+		}
+
+		Assert.Equal(thrown.Select(Expected), root.Table!.PileBacks);
+		Assert.Equal(Expected(training.TopDeckId!.Value), root.Table.StackBack);
+		await Headless.SnapshotAsync(window, "table-mixed-backs");
+
+		// A table built anew, as after a change of theme, keeps the backs of the pile.
+		root.Session.GetRequiredService<ShellViewModel>().SetTheme(TableTheme.Chess);
+		await Headless.SettleAsync();
+		Assert.Equal(thrown.Select(Expected), root.Table!.PileBacks);
+		await Headless.SnapshotAsync(window, "table-chess");
+		window.Close();
+		Look.Apply(Application.Current!, TableTheme.Casino);
+	});
+
+	[Fact]
+	public Task TheEveningTable_TurnsTheCardsGreyWhateverWasChosen() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		await Headless.SettleAsync();
+		var shell = root.Session.GetRequiredService<ShellViewModel>();
+		var training = root.Session.GetRequiredService<TrainingViewModel>();
+		Assert.Equal(CardFace.Medallions, shell.Settings.Face);
+		Assert.Equal("card-face-medallions", Art.CardFace);
+
+		shell.SetTheme(TableTheme.Evening);
+		await Headless.SettleAsync();
+		Assert.Equal("card-face-night", Art.CardFace);
+		Assert.Equal("card-back-night", root.Table!.StackBack);
+		Assert.Equal(Color.Parse("#c4c4c4"), InkOf(root, training));
+		await Headless.SnapshotAsync(window, "table-night");
+		await training.DiscardAsync();
+		await training.FlipAsync();
+		await Headless.SettleAsync();
+		await Headless.SnapshotAsync(window, "table-night-answer");
+		root.Table.ShowDeckPicker();
+		await Headless.SettleAsync();
+		await Headless.SnapshotAsync(window, "night-decks");
+		shell.GoTo(AppPage.Appearance);
+		await Headless.SettleAsync();
+		await Headless.SnapshotAsync(window, "night-appearance");
+
+		shell.SetTheme(TableTheme.Casino);
+		await Headless.SettleAsync();
+		Assert.Equal("card-face-medallions", Art.CardFace);
+		window.Close();
+	});
+
+	// The colour the word on the card is written in.
+	private static Color InkOf(AppRoot root, TrainingViewModel training) => ((ISolidColorBrush)root.Table!.GetVisualDescendants()
+		.OfType<TextBlock>().First(text => text.Text == training.Current!.Value).Foreground!).Color;
+
+	[Fact]
+	public Task EveryThemeBackAndLanguage_CanBeSwitched() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		var shell = root.Session.GetRequiredService<ShellViewModel>();
+		await Headless.SettleAsync();
+
+		foreach (var page in new[] { AppPage.Training, AppPage.Appearance })
+		{
+			shell.GoTo(page);
+			await Headless.SettleAsync();
+			foreach (var theme in new[] { TableTheme.Evening, TableTheme.Day, TableTheme.Chess, TableTheme.Casino })
+			{
+				shell.SetTheme(theme);
+				await Headless.SettleAsync();
+			}
+
+			shell.SetFace(page == AppPage.Training ? CardFace.Royal : CardFace.Blueprint);
+			shell.SetLanguage(page == AppPage.Training ? AppLanguage.Russian : AppLanguage.German);
+			await Headless.SettleAsync();
+		}
+
+		window.Close();
+		Look.Apply(Application.Current!, TableTheme.Casino);
+		Art.CardFace = "card-face-medallions";
+	});
+}

@@ -28,6 +28,17 @@ public class WordTrainerServiceTests
 	}
 
 	[Fact]
+	public async Task PeekNextWord_IsTheOneAfterTheCurrentCard()
+	{
+		Batches([1, 2]);
+
+		await _service.GetNewWordAsync();
+		Assert.Equal(2, _service.PeekNextWord()!.Id);
+		await _service.GetNewWordAsync();
+		Assert.Null(_service.PeekNextWord());
+	}
+
+	[Fact]
 	public async Task GetNewWord_WalksTheBatchAndReloadsWhenItRunsOut()
 	{
 		Batches([1, 2], [3]);

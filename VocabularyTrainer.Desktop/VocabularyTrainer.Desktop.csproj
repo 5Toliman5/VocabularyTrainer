@@ -6,16 +6,29 @@
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
+		<!-- 1.0 is reserved for the public launch. -->
+		<Version>0.9.0</Version>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Avalonia" Version="12.2.2" />
 		<PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
 		<PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<AvaloniaResource Include="Assets\**" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <ProjectReference Include="..\VocabularyTrainer.Client.Core\VocabularyTrainer.Client.Core.csproj" />
+	  <ProjectReference Include="..\VocabularyTrainer.ApiClient\VocabularyTrainer.ApiClient.csproj" />
+	  <ProjectReference Include="..\Common\Common.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="VocabularyTrainer.Desktop.Tests" />
+	</ItemGroup>
 </Project>

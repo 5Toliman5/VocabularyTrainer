@@ -12,7 +12,7 @@ public sealed class BentCard : Panel
 
 	private readonly Image[] _strips = new Image[Strips];
 
-	public BentCard()
+	public BentCard(string back)
 	{
 		Width = CardControl.CardWidth;
 		Height = CardControl.CardHeight;
@@ -20,7 +20,7 @@ public sealed class BentCard : Panel
 		Canvas.SetTop(this, -CardControl.CardHeight / 2);
 		for (var i = 0; i < Strips; i++)
 		{
-			_strips[i] = Art.Picture("card-back", CardControl.CardWidth, CardControl.CardHeight);
+			_strips[i] = Art.Picture(back, CardControl.CardWidth, CardControl.CardHeight);
 			// A pixel of overlap, or the table shows through the joints.
 			_strips[i].Clip = new RectangleGeometry(new Rect(i * StripWidth - 1, 0, StripWidth + 2, CardControl.CardHeight));
 			Children.Add(_strips[i]);

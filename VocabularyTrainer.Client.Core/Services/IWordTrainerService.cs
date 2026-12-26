@@ -22,6 +22,8 @@ namespace VocabularyTrainer.Client.Core.Services
 		Task<Result> UndoReviewAsync();
 
 		WordDto? GetCurrentWord();
+		// The word after the current one, or null when the loaded batch ends with it.
+		WordDto? PeekNextWord();
 		Task<WordDto?> GetNewWordAsync();
 
 		Task<Result> AddWordAsync(AddWordRequest request);

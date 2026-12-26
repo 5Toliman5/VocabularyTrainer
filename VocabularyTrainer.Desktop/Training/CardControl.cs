@@ -1,4 +1,7 @@
 using Avalonia;
+using VocabularyTrainer.Client.Core.Models;
+using VocabularyTrainer.Desktop.Presentation;
+using VocabularyTrainer.Desktop.Resources;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -41,12 +44,16 @@ public sealed class CardControl : Panel
 	private readonly Image _shadow = Art.Picture("shadow", 640, 470);
 	private readonly Panel _body = new() { Width = CardWidth, Height = CardHeight };
 	private readonly Panel _face = new();
-	private readonly Image _paper = Art.Picture("card-face", CardWidth, CardHeight);
-	private readonly Image _back = Art.Picture("card-back", CardWidth, CardHeight);
+	private readonly Image _paper = Art.Picture(Art.CardFace, CardWidth, CardHeight);
+	private readonly Image _back = Art.Picture(Art.BackPicture(Settings.CardBack.Classic), CardWidth, CardHeight);
 	private readonly Border _sheen = new() { Width = BodyWidth, Height = BodyHeight, CornerRadius = new CornerRadius(20) };
-	private readonly TextBlock _eyebrow = Art.Text("", 14, Brush.Parse("#9a762f"));
-	private readonly TextBlock _word = Art.Text("", 64, Art.Ink, Art.Serif);
-	private readonly TextBlock _hint = Art.Text(Strings.FlipHint, 14, Brush.Parse("#802b1d10"));
+	private readonly TextBlock _eyebrow = Art.Text("", 14, Brushes.Transparent);
+	private readonly TextBlock _word = Art.Text("", 64, Brushes.Transparent, Art.Serif);
+	private readonly TextBlock _hint = Art.Text(Strings.FlipHint, 14, Brushes.Transparent);
+	// Every line of the answer; it scrolls when they do not fit the card.
+	private readonly StackPanel _lines = new() { Spacing = 8 };
+	private readonly ScrollViewer _answer = new() { Width = 420, Margin = new Thickness(0, 100, 0, 46), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
+	private readonly Viewbox _front;
 	private Pose _pose;
 
 	public CardControl()
@@ -61,33 +68,84 @@ public sealed class CardControl : Panel
 		_eyebrow.VerticalAlignment = VerticalAlignment.Top;
 		_hint.Margin = new Thickness(0, 0, 0, 58);
 		_hint.VerticalAlignment = VerticalAlignment.Bottom;
-		var word = new Viewbox
+		_word.TextWrapping = TextWrapping.Wrap;
+		_front = new Viewbox
 		{
 			Child = _word,
 			StretchDirection = StretchDirection.DownOnly,
-			MaxWidth = 410,
+			MaxWidth = 420,
+			MaxHeight = 160,
 			VerticalAlignment = VerticalAlignment.Center,
 		};
+		_answer.Content = _lines;
 
-		_face.Children.AddRange([_paper, _eyebrow, word, _hint]);
+		_face.Children.AddRange([_paper, _eyebrow, _front, _answer, _hint]);
 		_body.Children.AddRange([_face, _back, _sheen]);
 		Children.AddRange([_shadow, _body]);
 	}
 
-	public string ShownText => _word.Text ?? "";
+	public string ShownText { get; private set; } = "";
 
-	public void Show(Word word, bool translation)
+	public bool ShowsAnswer { get; private set; }
+
+	public void Show(WordDto word, bool answer)
 	{
-		_word.Text = translation
-			? word.Translation
-			: word.Value;
-		_eyebrow.Text = translation
-			? Strings.Translation
-			: Strings.Word;
-		_hint.IsVisible = !translation;
-		_paper.Source = Art.Load(translation
-			? "card-face-reverse"
-			: "card-face");
+		ShowsAnswer = answer;
+		_front.IsVisible = !answer;
+		_answer.IsVisible = answer;
+		_hint.IsVisible = !answer;
+		_eyebrow.Text = answer
+			? Strings.Translation.ToUpper(System.Globalization.CultureInfo.CurrentCulture)
+			: LanguageChoice.NameOf(word.LanguageCode).ToUpper(System.Globalization.CultureInfo.CurrentCulture);
+		_paper.Source = Art.Load(answer
+			? $"{Art.CardFace}-reverse"
+			: Art.CardFace);
+		_word.Text = word.Value;
+		Wear(Art.BackOfDeck(word.DictionaryId));
+		// The ink goes with the face, which may have changed since the card was made.
+		(_word.Foreground, _, _eyebrow.Foreground, _hint.Foreground) = Art.Writing;
+		_word.FontSize = word.Value.Length switch { <= 18 => 64, <= 40 => 46, <= 90 => 32, _ => 24 };
+		_word.MaxWidth = word.Value.Length <= 18 ? double.PositiveInfinity : 420;
+		ShownText = answer ? word.PrimaryTranslation : word.Value;
+		if (answer)
+			ShowLines(word);
+	}
+
+	/// <summary>The picture on the card's back.</summary>
+	public string Back { get; private set; } = Art.BackPicture(Settings.CardBack.Classic);
+
+	public void Wear(string back)
+	{
+		Back = back;
+		_back.Source = Art.Load(back);
+	}
+
+	/// <summary>Moves the lines of a long answer, as the mouse wheel does.</summary>
+	public void Scroll(double by) => _answer.Offset = new Vector(0, Math.Clamp(_answer.Offset.Y + by, 0, Math.Max(0, _answer.Extent.Height - _answer.Viewport.Height)));
+
+	private void ShowLines(WordDto word)
+	{
+		_lines.Children.Clear();
+		_answer.Offset = default;
+		var first = true;
+		foreach (var entry in word.Translations.OrderBy(entry => entry.Kind))
+		{
+			var primary = first && entry.Kind == TranslationKind.Translation;
+			first = false;
+			var size = primary
+				? entry.Text.Length switch { <= 24 => 44, <= 60 => 32, <= 160 => 23, _ => 18 }
+				: entry.Kind == TranslationKind.Translation && entry.Text.Length <= 60 ? 24 : 18;
+			var text = entry.Kind switch
+			{
+				TranslationKind.Explanation => $"{Strings.ExplanationLabel} — {entry.Text}",
+				TranslationKind.Mnemonic => $"{Strings.MnemonicLabel} — {entry.Text}",
+				_ => entry.Text,
+			};
+			var line = Art.Text(text, size, entry.Kind == TranslationKind.Translation ? Art.Writing.Translation : Art.Writing.Label, Art.Serif);
+			line.TextWrapping = TextWrapping.Wrap;
+			line.MaxWidth = 405;
+			_lines.Children.Add(line);
+		}
 	}
 
 	/// <summary>
@@ -183,15 +241,16 @@ public sealed class CardControl : Panel
 
 		var centre = Math.Clamp(0.5 - (spin + pose.Diagonal + pose.TiltY * 4) / 90 + (pose.TiltX - ReadingTilt) / 30, -0.2, 1.2);
 		_sheen.Opacity = strength;
+		var (light, glare) = Art.Night ? (Color.FromRgb(200, 200, 200), (byte)34) : (Color.FromRgb(255, 244, 214), (byte)105);
 		_sheen.Background = new LinearGradientBrush
 		{
 			StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
 			EndPoint = new RelativePoint(1, 0.45, RelativeUnit.Relative),
 			GradientStops =
 			[
-				new GradientStop(Color.FromArgb(0, 255, 244, 214), centre - 0.3),
-				new GradientStop(Color.FromArgb(105, 255, 244, 214), centre),
-				new GradientStop(Color.FromArgb(0, 255, 244, 214), centre + 0.3),
+				new GradientStop(Color.FromArgb(0, light.R, light.G, light.B), centre - 0.3),
+				new GradientStop(Color.FromArgb(glare, light.R, light.G, light.B), centre),
+				new GradientStop(Color.FromArgb(0, light.R, light.G, light.B), centre + 0.3),
 			],
 		};
 	}

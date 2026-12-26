@@ -13,8 +13,8 @@ public sealed class ScissorsControl : Panel
 
 	private readonly Image _lowerShadow = Shadow("scissors-lower-shadow");
 	private readonly Image _upperShadow = Shadow("scissors-upper-shadow");
-	private readonly Image _lower = Art.Picture("scissors-lower", Side, Side);
-	private readonly Image _upper = Art.Picture("scissors-upper", Side, Side);
+	private readonly Image _lower = Art.Picture(Art.Toned("scissors-lower"), Side, Side);
+	private readonly Image _upper = Art.Picture(Art.Toned("scissors-upper"), Side, Side);
 	private double _open = Resting;
 	private (double X, double Y, double Z, double Angle, double Scale) _place;
 

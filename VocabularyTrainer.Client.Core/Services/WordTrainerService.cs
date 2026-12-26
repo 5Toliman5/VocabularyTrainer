@@ -52,6 +52,8 @@ namespace VocabularyTrainer.Client.Core.Services
 
 		public WordDto? GetCurrentWord() => _session.CurrentWord;
 
+		public WordDto? PeekNextWord() => _session.Words.Skip(_session.CurrentWord is null ? 0 : 1).FirstOrDefault();
+
 		public async Task StartEarlyPracticeAsync()
 		{
 			const int pageSize = ValidationLimits.MaxCandidateLimit;
