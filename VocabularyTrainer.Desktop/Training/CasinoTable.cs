@@ -66,7 +66,7 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 	private readonly Panel _pileCountPlate;
 
 	// One throw per card in the pile, so Back and redraws keep the others where they fell.
-	private readonly List<(Pose Pose, string Back)> _throws = [];
+	private readonly List<(Pose Pose, string Back, int Piece)> _throws = [];
 	private readonly Random _random = new(11);
 	private readonly HashSet<Key> _held = [];
 	private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(20) };
@@ -101,9 +101,11 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		_clock.Tick += (_, _) => _model.Tick();
 		Art.CardFace = Art.FaceOnTable(model.CardFace);
 		Art.BackOfDeck = deck => Art.BackPicture(model.BackOfDeck(deck));
-		foreach (var back in Enum.GetValues<CardBack>().Select(Art.BackPicture))
+		// Only the backs in use: all ten would cost tens of megabytes.
+		foreach (var back in model.Decks.Select(deck => model.BackOfDeck(deck.Id)).Prepend(CardBack.Classic).Distinct().Select(Art.BackPicture))
 			Art.Preload(back, DeckPicture("full", back), DeckPicture("half", back), DeckPicture("last", back));
 		// A picture decoded in the middle of a movement would be a visible stall.
+		Art.Preload(Art.Toned("paper-sheet"));
 		Art.Preload(Art.CardFace, $"{Art.CardFace}-reverse", "shadow", "scissors-lower", "scissors-lower-shadow", "scissors-upper", "scissors-upper-shadow");
 		Build();
 
@@ -129,7 +131,10 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		}
 
 		while (_throws.Count < _model.PileCount)
-			_throws.Add((NextThrow(), Art.BackOfDeck(_model.PileDecks[_throws.Count])));
+		{
+			var (deck, word) = _model.PileCards[_throws.Count];
+			_throws.Add((NextThrow(), Art.BackOfDeck(deck), word));
+		}
 		ShowPile();
 		Render(null);
 	}
@@ -137,8 +142,27 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 	public string FrameReport => _animator.Report();
 	public bool PileVisible => _pile.Children.Count > 0;
 	public string CardBackShown => _card.Back;
+	public Size CardPiece => _card.Proportions;
 	public IReadOnlyList<string> PileBacks => [.. _pile.Children.Cast<CardControl>().Select(card => card.Back)];
 	public string CardText => _card.IsVisible ? _card.ShownText : "";
+
+	/// <summary>What a screen reader is told: the word, the answer or why there is no card.</summary>
+	public string Spoken => _spoken.Text ?? "";
+
+	// Unseen; a screen reader reads it out when it changes.
+	private readonly TextBlock _spoken = new() { Width = 1, Height = 1, Opacity = 0, IsHitTestVisible = false };
+
+	private void Announce()
+	{
+		var text = _model.Current is { } word
+			? _model.AnswerSide
+				? string.Format(Strings.AnswerAccessibleName, word.PrimaryTranslation)
+				: string.Format(Strings.WordAccessibleName, word.Value)
+			: _model.Empty is { } empty ? $"{empty.Title}. {empty.Message}" : null;
+		// Between two cards there is nothing to say.
+		if (text is not null && text != _spoken.Text)
+			_spoken.Text = text;
+	}
 
 	private bool Busy => _model.Runner.IsBusy;
 
@@ -408,6 +432,8 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 			ShowChips();
 		if (property is null or nameof(TrainingViewModel.Empty))
 			ShowEmpty();
+		if (property is null or nameof(TrainingViewModel.Current) or nameof(TrainingViewModel.AnswerSide) or nameof(TrainingViewModel.Empty))
+			Announce();
 	}
 
 	/// <summary>The back of the card lying on top of the stack.</summary>
@@ -508,18 +534,20 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 
 		_card.IsVisible = false;
 		var buttons = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, ItemSpacing = 10, LineSpacing = 10 };
-		void Add(bool wanted, string text, Func<Task> action, ButtonKind kind = ButtonKind.Secondary)
+		void Add(bool wanted, string text, Func<Task> action, ButtonKind kind = ButtonKind.Secondary, string? hint = null)
 		{
 			if (!wanted)
 				return;
 
 			var button = Ui.Button(text, () => _ = action(), kind);
 			button.Focusable = false;
+			if (hint is not null)
+				ToolTip.SetTip(button, hint);
 			buttons.Children.Add(button);
 		}
 
-		Add(empty.CanPracticeNow, Strings.PracticeNow, _model.PracticeNowAsync, ButtonKind.Primary);
-		Add(empty.CanRefresh, Strings.RefreshTraining, _model.RefreshAsync, empty.CanPracticeNow ? ButtonKind.Secondary : ButtonKind.Primary);
+		Add(empty.CanPracticeNow, Strings.PracticeNow, _model.PracticeNowAsync, ButtonKind.Primary, Strings.PracticeNowHint);
+		Add(empty.CanRefresh, Strings.RefreshTraining, _model.RefreshAsync, empty.CanPracticeNow ? ButtonKind.Secondary : ButtonKind.Primary, Strings.RefreshHint);
 		Add(empty.CanAddWord, Strings.AddWords, () => { _model.AddWord(); return Task.CompletedTask; }, ButtonKind.Primary);
 		Add(true, Strings.ChooseDeck, () => { ShowDeckPicker(); return Task.CompletedTask; });
 
@@ -542,6 +570,7 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		var help = new ChipButton { Content = _algorithm, HorizontalAlignment = HorizontalAlignment.Left };
 		_algorithm.IsHitTestVisible = true;
 		help.Click += (_, _) => ShowHelp();
+		ToolTip.SetTip(help, Strings.AlgorithmHelpHint);
 		deckButton.HorizontalAlignment = HorizontalAlignment.Left;
 		var title = Art.Plate(new StackPanel { Spacing = 4, Children = { deckButton, help } }, new Thickness(18, 8, 18, 10));
 		Canvas.SetLeft(title, 34);
@@ -565,6 +594,7 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		scissors.PointerEntered += (_, _) => _scissors.Open = 24;
 		scissors.PointerExited += (_, _) => _scissors.Open = ScissorsControl.Resting;
 		scissors.Click += (_, _) => _ = DeleteAsync();
+		ToolTip.SetTip(scissors, Strings.DeleteWordHint);
 		Avalonia.Automation.AutomationProperties.SetName(scissors, Strings.DeleteWordButton);
 
 		AddChip("back", Strings.UndoAnswer, "←", _model.UndoAsync);
@@ -575,9 +605,12 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		AddChip("good", Strings.GoodGrade, "3 · →", () => _model.GradeAsync(ReviewGrade.Good));
 		AddChip("easy", Strings.EasyGrade, "4", () => _model.GradeAsync(ReviewGrade.Easy));
 
+		Avalonia.Automation.AutomationProperties.SetLiveSetting(_spoken, Avalonia.Automation.AutomationLiveSetting.Polite);
+
 		_table.Children.AddRange(
 		[
 			cloth,
+			_spoken,
 			OnScreen(_deck, DeckPose.X, DeckPose.Y, 340, 260),
 			OnScreen(_deckPile, DeckPose.X, DeckPose.Y, 260, 180),
 			title,
@@ -606,6 +639,16 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		var image = $"{_look.Buttons}-{picture ?? key}";
 		var button = ChipButton.Create(image, label, shortcut, () => { Focus(); _ = action(); });
 		var shadow = ChipButton.Shadow(image);
+		ToolTip.SetTip(button, key switch
+		{
+			"back" => Strings.UndoAnswerHint,
+			"flip" => Strings.RevealHint,
+			"remember" => Strings.RememberedHint,
+			"again" => Strings.AgainHint,
+			"hard" => Strings.HardHint,
+			"easy" => Strings.EasyHint,
+			_ => Strings.RecordGradeHint,
+		});
 		// Chips slide to their new places when the row changes.
 		foreach (Control control in new Control[] { button, shadow })
 		{

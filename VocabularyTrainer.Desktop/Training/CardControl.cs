@@ -47,6 +47,12 @@ public sealed class CardControl : Panel
 	private readonly Image _paper = Art.Picture(Art.CardFace, CardWidth, CardHeight);
 	private readonly Image _back = Art.Picture(Art.BackPicture(Settings.CardBack.Classic), CardWidth, CardHeight);
 	private readonly Border _sheen = new() { Width = BodyWidth, Height = BodyHeight, CornerRadius = new CornerRadius(20) };
+	// Cut paper takes the place of both printed sides.
+	private readonly PaperScrap _faceScrap = new() { IsVisible = false };
+	private readonly PaperScrap _backScrap = new() { IsVisible = false };
+	private readonly Panel _reverse = new();
+	private Geometry? _faceSheen;
+	private Geometry? _backSheen;
 	private readonly TextBlock _eyebrow = Art.Text("", 14, Brushes.Transparent);
 	private readonly TextBlock _word = Art.Text("", 64, Brushes.Transparent, Art.Serif);
 	private readonly TextBlock _hint = Art.Text(Strings.FlipHint, 14, Brushes.Transparent);
@@ -79,8 +85,9 @@ public sealed class CardControl : Panel
 		};
 		_answer.Content = _lines;
 
-		_face.Children.AddRange([_paper, _eyebrow, _front, _answer, _hint]);
-		_body.Children.AddRange([_face, _back, _sheen]);
+		_face.Children.AddRange([_paper, _faceScrap, _eyebrow, _front, _answer, _hint]);
+		_reverse.Children.AddRange([_back, _backScrap]);
+		_body.Children.AddRange([_face, _reverse, _sheen]);
 		Children.AddRange([_shadow, _body]);
 	}
 
@@ -101,29 +108,52 @@ public sealed class CardControl : Panel
 			? $"{Art.CardFace}-reverse"
 			: Art.CardFace);
 		_word.Text = word.Value;
-		Wear(Art.BackOfDeck(word.DictionaryId));
+		Wear(Art.BackOfDeck(word.DictionaryId), word.Id);
+		var writing = OnScrap ? Art.PaperWriting : Art.Writing;
 		// The ink goes with the face, which may have changed since the card was made.
-		(_word.Foreground, _, _eyebrow.Foreground, _hint.Foreground) = Art.Writing;
+		(_word.Foreground, _, _eyebrow.Foreground, _hint.Foreground) = writing;
 		_word.FontSize = word.Value.Length switch { <= 18 => 64, <= 40 => 46, <= 90 => 32, _ => 24 };
 		_word.MaxWidth = word.Value.Length <= 18 ? double.PositiveInfinity : 420;
 		ShownText = answer ? word.PrimaryTranslation : word.Value;
 		if (answer)
-			ShowLines(word);
+			ShowLines(word, writing.Translation, writing.Label);
 	}
 
 	/// <summary>The picture on the card's back.</summary>
 	public string Back { get; private set; } = Art.BackPicture(Settings.CardBack.Classic);
 
-	public void Wear(string back)
+	/// <summary>The word whose piece of paper this is, if the card is cut paper.</summary>
+	public int Piece { get; private set; }
+
+	private bool OnScrap => Back.StartsWith("card-back-paper", StringComparison.Ordinal);
+
+	/// <summary>The size of the card against a printed one; only cut paper differs.</summary>
+	public Size Proportions => OnScrap ? PaperScrap.SizeOf(Piece) : new Size(1, 1);
+
+	public void Wear(string back, int piece = 0)
 	{
 		Back = back;
 		_back.Source = Art.Load(back);
+		Piece = piece;
+		_back.IsVisible = _paper.IsVisible = !OnScrap;
+		_backScrap.IsVisible = _faceScrap.IsVisible = OnScrap;
+		_faceSheen = _backSheen = null;
+		if (OnScrap)
+		{
+			_faceScrap.Cut(PaperScrap.Outline(piece, mirrored: true));
+			_backScrap.Cut(PaperScrap.Outline(piece, mirrored: false));
+			var corner = new Point((CardWidth - BodyWidth) / 2, (CardHeight - BodyHeight) / 2);
+			_faceSheen = PaperScrap.Outline(piece, mirrored: true, corner);
+			_backSheen = PaperScrap.Outline(piece, mirrored: false, corner);
+		}
+		// The shadow takes the size of the new piece at once.
+		Pose = _pose;
 	}
 
 	/// <summary>Moves the lines of a long answer, as the mouse wheel does.</summary>
 	public void Scroll(double by) => _answer.Offset = new Vector(0, Math.Clamp(_answer.Offset.Y + by, 0, Math.Max(0, _answer.Extent.Height - _answer.Viewport.Height)));
 
-	private void ShowLines(WordDto word)
+	private void ShowLines(WordDto word, IBrush translation, IBrush label)
 	{
 		_lines.Children.Clear();
 		_answer.Offset = default;
@@ -141,7 +171,7 @@ public sealed class CardControl : Panel
 				TranslationKind.Mnemonic => $"{Strings.MnemonicLabel} — {entry.Text}",
 				_ => entry.Text,
 			};
-			var line = Art.Text(text, size, entry.Kind == TranslationKind.Translation ? Art.Writing.Translation : Art.Writing.Label, Art.Serif);
+			var line = Art.Text(text, size, entry.Kind == TranslationKind.Translation ? translation : label, Art.Serif);
 			line.TextWrapping = TextWrapping.Wrap;
 			line.MaxWidth = 405;
 			_lines.Children.Add(line);
@@ -189,7 +219,8 @@ public sealed class CardControl : Panel
 			_pose = value;
 			var turned = Math.Cos(value.Spin * Math.PI / 180) < 0;
 			_face.IsVisible = !turned;
-			_back.IsVisible = turned;
+			_reverse.IsVisible = turned;
+			_sheen.Clip = turned ? _backSheen : _faceSheen;
 
 			// Past the edge the other side is shown, unmirrored.
 			var spin = turned
@@ -221,10 +252,11 @@ public sealed class CardControl : Panel
 
 			// The shadow lies on the cloth: it slides away from the lamp, spreads and fades as the card rises.
 			var spread = value.Scale * (1 + value.Lift * 0.003);
+			var (wide, tall) = (spread * Proportions.Width, spread * Proportions.Height);
 			_shadow.RenderTransform = new MatrixTransform(Projection.Plane(
 				(value.X + value.Lift * 0.45 + 3, value.Y + value.Lift * 0.5 + 5, 0),
-				(right.X * spread, right.Y * spread, 0),
-				(down.X * spread, down.Y * spread, 0)));
+				(right.X * wide, right.Y * wide, 0),
+				(down.X * tall, down.Y * tall, 0)));
 			_shadow.Opacity = Math.Clamp(0.8 - value.Lift * 0.003, 0.3, 0.8);
 
 			ShowSheen(value, spin);

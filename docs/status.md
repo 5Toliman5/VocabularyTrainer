@@ -12,7 +12,7 @@ Read this first when the task is "continue", "what's next" or anything that depe
 
 ## Next
 
-1. Avalonia client ([how it works](assistant/desktop.md)): all WinForms functions work on in-memory data ([desktop-parity.md](../specs/desktop-parity.md)), on branch `feature/desktop-parity`, in a pull request into `develop`. Next: the owner tries it and asks for corrections; then sounds.
+1. Avalonia client ([how it works](assistant/desktop.md)): all WinForms functions work on in-memory data ([desktop-parity.md](../specs/desktop-parity.md)). Next: the owner tries it and asks for corrections; then sounds.
 2. Server readiness for the public launch, independent of the client: stages 1–2 of [public-launch.md](../specs/public-launch.md) (production settings, account deletion). Not started.
 3. Installer, updates and version display belong to whichever client ships, so wait for item 1.
 
@@ -24,7 +24,8 @@ Hosting and monthly budget, domain, email delivery service, whether Russia is a 
 
 ## Not verified
 
-- Avalonia client: the owner has not seen the new screens, buttons or tables (built without the sketch gate, at their choice); brightness of the grey evening table on a real display; touch screen; 125–200 % scaling by hand; smoothness on a visible window. In the `--demo` run on 2026-12-26 with the GPU shared, the median frame equals the prototype's (25 ms), the worst is higher (about 125 ms against 70–100) in the first deal or flip.
+- Decks page: the owner has not seen it; the flight was checked only as headless frames, its smoothness not measured.
+- Avalonia client: the owner has not seen the new screens, buttons or tables (built without the sketch gate, at their choice); brightness of the evening and night tables on a real display; touch screen; 125–200 % scaling by hand; smoothness on a visible window. In the `--demo` run on 2026-12-26 with the GPU shared, the median frame equals the prototype's (25 ms), the worst is higher (about 125 ms against 70–100) in the first deal or flip.
 - WinForms 0.9.0: whether the tab-switching overlap is gone; layouts at 100% and 150% scaling; SM-2 deck settings and undo of an SM-2 answer by hand.
 - Moving the window between physical monitors with different DPI (see [technical-debt.md](technical-debt.md)).
 

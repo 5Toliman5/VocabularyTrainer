@@ -4,9 +4,10 @@ namespace VocabularyTrainer.Desktop.Settings;
 
 public enum AppLanguage { English, Russian, German }
 
-public enum TableTheme { Casino, Evening, Day, Chess }
+public enum TableTheme { Casino, Evening, Day, Chess, Night }
 
-public enum CardBack { Classic, Midnight, Emerald, Chess }
+// Stored as numbers: 2 was the green fans, which are gone and read as the default.
+public enum CardBack { Classic = 0, Midnight = 1, Chess = 3, Wheels = 4, Rosette = 5, Diamonds = 6, Gold = 7, Crown = 8, Compass = 9, Cube = 10, Stairs = 11, Paper = 12 }
 
 public enum CardFace { Medallions, Parchment, Silver, Blueprint, Royal }
 

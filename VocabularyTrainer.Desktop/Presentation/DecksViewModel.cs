@@ -37,6 +37,38 @@ public sealed partial class WordDraft : ObservableObject
 
 	public void AddEntry(TranslationKind kind = TranslationKind.Translation) => Entries.Add(new EntryDraft { Kind = kind });
 
+	// A new card takes three translations, one explanation and one mnemonic; editing a saved word has no such limit.
+	private static int Limit(TranslationKind kind) => kind == TranslationKind.Translation ? 3 : 1;
+
+	private bool HasRoom(TranslationKind kind) => Entries.Count(entry => entry.Kind == kind) < Limit(kind);
+
+	/// <summary>The kinds a line may take: those with room left and its own.</summary>
+	public IReadOnlyList<TranslationKind> KindsFor(EntryDraft entry) =>
+		[.. Enum.GetValues<TranslationKind>().Where(kind => kind == entry.Kind || HasRoom(kind))];
+
+	/// <summary>The kind of the line added next, translations first; null when the card is full.</summary>
+	public TranslationKind? NextKind => Enum.GetValues<TranslationKind>().Where(HasRoom).Select(kind => (TranslationKind?)kind).FirstOrDefault();
+
+	/// <summary>Empties the fields and keeps the lines with their kinds.</summary>
+	public void ClearTexts()
+	{
+		Value = "";
+		foreach (var entry in Entries)
+			entry.Text = "";
+	}
+
+	/// <summary>What is wrong with a new card, or null. Lines left empty are no trouble.</summary>
+	public string? CardProblem()
+	{
+		if (string.IsNullOrWhiteSpace(Value))
+			return Strings.WordRequired;
+		return FilledTranslations().All(entry => entry.Kind != TranslationKind.Translation)
+			? Strings.TranslationRequired
+			: null;
+	}
+
+	public IReadOnlyList<WordTranslationDto> FilledTranslations() => [.. Translations().Where(entry => entry.Text.Length > 0)];
+
 	public void Clear()
 	{
 		Value = "";
@@ -161,7 +193,15 @@ public sealed partial class DecksViewModel : ObservableObject
 		Runner = runner;
 		_dialogs = dialogs;
 		_training = training;
+		NewWord.Entries.CollectionChanged += (_, _) =>
+		{
+			// With a single line there is nothing to keep, and no control to turn pinning off.
+			if (NewWord.Entries.Count <= 1)
+				PinEntries = false;
+		};
 	}
+
+	public CardBack BackOf(int deckId) => _settings.DeckBack(deckId);
 
 	public ActionRunner Runner { get; }
 	public IReadOnlyList<DictionaryDto> Decks => _decks.Decks;
@@ -189,6 +229,9 @@ public sealed partial class DecksViewModel : ObservableObject
 	/// <summary>Raised when the deck list was reloaded, even with the same content.</summary>
 	public event Action? DecksChanged;
 
+	/// <summary>A card was saved: its word and first translation, before the fields are emptied.</summary>
+	public event Action<string, string>? CardSaved;
+
 	public Task EnterAsync() => Runner.RunAsync(async () =>
 	{
 		await LoadAlgorithmsAsync();
@@ -201,7 +244,8 @@ public sealed partial class DecksViewModel : ObservableObject
 		AddError = AddedNote = "";
 	}
 
-	public void NewDeck() => Editing = new DeckDraft(null);
+	// A new deck starts as slips of white paper.
+	public void NewDeck() => Editing = new DeckDraft(null, CardBack.Paper);
 
 	public void EditDeck()
 	{
@@ -298,20 +342,22 @@ public sealed partial class DecksViewModel : ObservableObject
 			return;
 		}
 
-		AddError = NewWord.Problem() ?? "";
+		AddError = NewWord.CardProblem() ?? "";
 		if (AddError.Length > 0)
 			return;
 
 		var value = NewWord.Value.Trim();
-		var result = await _trainer.AddWordAsync(new AddWordRequest(value, NewWord.Translations(), deck.Id));
+		var translations = NewWord.FilledTranslations();
+		var result = await _trainer.AddWordAsync(new AddWordRequest(value, translations, deck.Id));
 		if (!result.Successful)
 		{
 			AddError = Messages.Of(result);
 			return;
 		}
 
+		CardSaved?.Invoke(value, translations.First(entry => entry.Kind == TranslationKind.Translation).Text);
 		if (PinEntries)
-			NewWord.Value = "";
+			NewWord.ClearTexts();
 		else
 			NewWord.Clear();
 

@@ -32,6 +32,7 @@
 | --- | --- | --- |
 | [desktop-client.md](desktop-client.md) | Новый клиент для Windows на Avalonia: дизайн, технологии, этапы | В работе |
 | [desktop-parity.md](desktop-parity.md) | Новый клиент: все функции WinForms без сервера, этапы | В работе |
+| [desktop-decks.md](desktop-decks.md) | Новый клиент: вкладка колод и добавления слов как в WinForms | В работе |
 | [public-launch.md](public-launch.md) | Запуск 1.0 с сервером в интернете | Черновик |
 | [offline-mode.md](offline-mode.md) | WinApp без сервера | Отложено |
 | [v1-readiness.md](v1-readiness.md) | «Назад», счётчики на сегодня, лимит новых слов, дизайн | Реализовано, часть проверок не выполнена |

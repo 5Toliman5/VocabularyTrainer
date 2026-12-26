@@ -10,6 +10,7 @@ import math
 import os
 import random
 import shutil
+import struct
 import sys
 
 import bmesh
@@ -508,7 +509,7 @@ def stitches(x_from, y_from, x_to, y_to, mat, z, step=0.13):
               (x_from + (x_to - x_from) * b, y_from + (y_to - y_from) * b)], 0.009, mat, z)
 
 
-def table_evening():
+def table_night():
     """A black table for the night: greys only, and little light for tired eyes."""
     reset(384)
     seated(frame=CLOTH)
@@ -530,7 +531,32 @@ def table_evening():
         wire(points, radius, tool, -0.038, True)
     for x1, y1, x2, y2 in ((66, 139, 1374, 139), (66, 916, 1374, 916), (64, 141, 64, 914), (1376, 141, 1376, 914)):
         stitches(*at(x1, y1)[:2], *at(x2, y2)[:2], thread, -0.035)
+    render('table-night', jpeg=True)
+
+def table_evening():
+    """A desk in the evening: walnut, a blue leather mat, and one dim white lamp in the far right corner."""
+    reset(384)
+    seated(frame=CLOTH)
+    world(0.22, 'dfe4ee', '120d0a')
+    sun(0.45, 40, -45, 25, 'e8ecf6')
+    area(270, 1.4, (5.6, 2.9, 2.8), 'eef2ff')
+    area(90, 3.0, (-4.5, -2.0, 4.0), 'ffe6c8')
+    for ob in bpy.context.scene.collection.objects:
+        if ob.type == 'LIGHT':
+            ob.visible_glossy = False
+            ob.visible_camera = False
+
+    sheet(-420, 1860, -520, 1350, -0.2, 0.1, grain('walnut', '2b180d', '55331b', 0.5, 14, 3.2, 0.25, 0.1))
+    sheet(50, 1390, 125, 930, -0.1, 0.06, leather('172745', '223458', 0.55), 0.03, 0.3)
+    tool = material('brass', 'a8884c', 0.42, 1.0, bump=(34, 0.5, 0.006))
+    thread = material('thread', '8d7a55', 0.8)
+    for inset, radius in ((26, 0.012), (36, 0.005)):
+        points = [at(720 + x * 100, 527.5 - y * 100)[:2] for x, y in rounded((1340 - 2 * inset) / 100, (805 - 2 * inset) / 100, 0.18)]
+        wire(points, radius, tool, -0.038, True)
+    for x1, y1, x2, y2 in ((66, 139, 1374, 139), (66, 916, 1374, 916), (64, 141, 64, 914), (1376, 141, 1376, 914)):
+        stitches(*at(x1, y1)[:2], *at(x2, y2)[:2], thread, -0.035)
     render('table-evening', jpeg=True)
+
 
 def table_day():
     """Pale oak boards with the sun coming through a window."""
@@ -786,43 +812,6 @@ def lattice(ink, ground, z, half_w, half_h):
     glyph('♠', 0.56, ink, (0, 0, top + 0.01), 0.004)
 
 
-def fans(ink, ground, z, half_w, half_h):
-    """Art deco shell fans in staggered rows, the lower half a mirror of the upper."""
-    radius = half_w / 5
-    rows = int(half_h / radius) + 1
-
-    def arc_of(centre, r):
-        return [(centre[0] + r * math.cos(PI * i / 40), centre[1] + r * math.sin(PI * i / 40)) for i in range(41)]
-
-    for sy in (1, -1):
-        for row in range(rows):
-            for column in range(-6, 7):
-                centre = (column * 2 * radius + (radius if row % 2 else 0), row * radius)
-                lines = [(arc_of(centre, radius * 0.97), 0.014), (arc_of(centre, radius * 0.72), 0.006),
-                         (arc_of(centre, radius * 0.3), 0.01)]
-                for k in range(1, 6):
-                    a = PI * k / 6
-                    lines.append(([(centre[0] + radius * f * math.cos(a), centre[1] + radius * f * math.sin(a)) for f in (0.3, 0.72)], 0.006))
-                for points, thickness in lines:
-                    for run in inside(points, half_w, half_h):
-                        wire([(x, sy * y) for x, y in run], thickness, ink, z)
-    for run in inside([(-half_w, 0), (half_w, 0)], half_w, half_h):
-        wire(run, 0.01, ink, z)
-
-    def octagon(r):
-        return [(r * math.cos(PI / 8 + PI * i / 4), r * math.sin(PI / 8 + PI * i / 4)) for i in range(8)]
-
-    slab(octagon(0.92), z + 0.012, 0.006, ground)
-    top = z + 0.022
-    for r, thickness in ((0.92, 0.022), (0.82, 0.007), (0.56, 0.012)):
-        wire(octagon(r), thickness, ink, top, True)
-    for i in range(16):
-        a = 2 * PI * i / 16
-        wire([(f * math.cos(a), f * math.sin(a)) for f in (0.6, 0.76)], 0.008, ink, top)
-    wire(circle(0.4), 0.01, ink, top, True)
-    glyph('♣', 0.62, ink, (0, 0, top + 0.01), 0.004)
-
-
 def checks(ink, ground, z, half_w, half_h):
     """A checkerboard with a knight on a round plate in the middle."""
     step = half_w / 8
@@ -846,43 +835,375 @@ def checks(ink, ground, z, half_w, half_h):
     glyph('♞', 1.0, foil, (0, 0.02, top + 0.004), 0.008)
 
 
+# Six more backs in the manner of well-known poker decks; the designs themselves are our own.
+
+def mirrored(points, ink, thickness, z, cyclic=False):
+    """The line in all four quarters of the card."""
+    for sx in (1, -1):
+        for sy in (1, -1):
+            wire([(sx * x, sy * y) for x, y in points], thickness, ink, z, cyclic)
+
+
+def clipped(points, thickness, ink, z, half_w, half_h):
+    for run in inside(points, half_w, half_h):
+        wire(run, thickness, ink, z)
+
+
+def scrolls(ink, z, half_w, half_h, taken, radii=(0.26, 0.19, 0.13, 0.09, 0.065), seed=3):
+    """Fills one quarter with scrolls wherever the taken circles leave room, and mirrors them."""
+    rng = random.Random(seed)
+    taken = list(taken)
+    for radius in radii:
+        for _ in range(600):
+            x, y = rng.uniform(radius * 0.7, half_w - radius), rng.uniform(radius * 0.7, half_h - radius)
+            if not all(math.hypot(x - cx, y - cy) > radius * 0.9 + r for (cx, cy), r in taken):
+                continue
+            taken.append(((x, y), radius * 0.9))
+            start, hand = rng.uniform(0, 2 * PI), rng.choice((-1, 1))
+            mirrored(spiral((x, y), radius, 1.6, start, hand), ink, 0.012 if radius > 0.13 else 0.009, z)
+            mirrored(spiral((x, y), radius * 0.7, 0.6, start + PI, -hand), ink, 0.007, z)
+            tip = (x + radius * math.cos(start), y + radius * math.sin(start))
+            for sx in (1, -1):
+                for sy in (1, -1):
+                    disc(radius * 0.16, z - 0.004, 0.006, ink, (sx * tip[0], sy * tip[1]))
+
+
+def wheels(ink, ground, z, half_w, half_h):
+    """Two spoked wheels side by side in a thicket of scrolls."""
+    x = 0.92
+    for sx in (-1, 1):
+        for radius, thickness in ((0.78, 0.022), (0.70, 0.007), (0.30, 0.014)):
+            wire(circle(radius, (sx * x, 0)), thickness, ink, z, True)
+        for i in range(32):
+            a = 2 * PI * i / 32
+            wire([(sx * x + f * math.cos(a), f * math.sin(a)) for f in (0.33, 0.67 if i % 2 else 0.56)], 0.009, ink, z)
+            if not i % 2:
+                disc(0.026, z - 0.004, 0.008, ink, (sx * x + 0.62 * math.cos(a), 0.62 * math.sin(a)))
+        wire(petals((sx * x, 0), 0.8, 0.88, 28), 0.008, ink, z, True)
+        disc(0.22, z - 0.002, 0.008, ink, (sx * x, 0))
+        glyph('♠' if sx < 0 else '♥', 0.3, ground, (sx * x, 0, z + 0.012), 0.002)
+    for sy in (1, -1):
+        wire([(0, sy * 0.16), (0.14, sy * 0.5), (0, sy * 1.0), (-0.14, sy * 0.5)], 0.012, ink, z, True)
+    slab(diamond(0.13, tall=1.4), z, 0.01, ink)
+    taken = [((x, 0), 0.9), ((0, 0.55), 0.22), ((0, 0.9), 0.16), ((0, 0.15), 0.18)]
+    scrolls(ink, z, half_w, half_h, taken)
+
+
+def rosette(ink, ground, z, half_w, half_h):
+    """One great round window on a field of small diamonds."""
+    pitch = 0.155
+    for i in range(-int(half_w / pitch), int(half_w / pitch) + 1):
+        for j in range(-int(half_h / pitch), int(half_h / pitch) + 1):
+            x, y = i * pitch + (pitch / 2 if j % 2 else 0), j * pitch
+            corner = math.hypot(abs(x) - (half_w - 0.28), abs(y) - (half_h - 0.28))
+            if abs(x) < half_w - 0.05 and abs(y) < half_h - 0.04 and math.hypot(x, y) > 1.46 and corner > 0.34:
+                slab(diamond(0.042, (x, y)), z, 0.008, ink)
+    for radius, thickness in ((1.38, 0.026), (1.28, 0.007), (0.98, 0.012), (0.42, 0.016)):
+        wire(circle(radius), thickness, ink, z, True)
+    for i in range(48):
+        a = 2 * PI * i / 48
+        wire([(f * math.cos(a), f * math.sin(a)) for f in (1.01, 1.25)], 0.011, ink, z)
+        disc(0.022, z - 0.004, 0.008, ink, (1.33 * math.cos(a + PI / 48), 1.33 * math.sin(a + PI / 48)))
+    wire(petals((0, 0), 0.5, 0.95, 24), 0.009, ink, z, True)
+    wire(petals((0, 0), 0.55, 0.82, 24, PI / 24), 0.006, ink, z, True)
+    wire(petals((0, 0), 0.12, 0.38, 8), 0.012, ink, z, True)
+    disc(0.1, z - 0.002, 0.01, ink)
+    for sx in (1, -1):
+        for sy in (1, -1):
+            wheel((sx * (half_w - 0.28), sy * (half_h - 0.28)), 0.2, 12, ink, z)
+
+
+def diamonds(ink, ground, z, half_w, half_h):
+    """A close trellis from edge to edge, with nothing in the middle."""
+    pitch = 0.215
+    reach = half_w + half_h
+    for k in range(-int(reach / pitch) - 1, int(reach / pitch) + 2):
+        for hand in (1, -1):
+            line = [(-reach, -hand * reach * 1.25 + k * pitch * 1.25), (reach, hand * reach * 1.25 + k * pitch * 1.25)]
+            clipped(line, 0.024, ink, z, half_w, half_h)
+    wire([(-half_w, -half_h), (half_w, -half_h), (half_w, half_h), (-half_w, half_h)], 0.028, ink, z + 0.004, True)
+
+
+def engraved(ink, ground, z, half_w, half_h):
+    """Gold engraving on black: rays, a laurel and a great spade."""
+    for i in range(120):
+        a = 2 * PI * i / 120
+        clipped([(1.12 * math.cos(a), 1.02 * math.sin(a)), (4 * math.cos(a), 4 * math.sin(a))],
+                0.004, ink, z - 0.002, half_w - 0.07, half_h - 0.07)
+    for sx in (1, -1):
+        centre = (sx * (half_w - 0.42), half_h - 0.38)
+        for sy in (1, -1):
+            disc(0.3, z, 0.008, ground, (centre[0], sy * centre[1]))
+            wire(circle(0.3, (centre[0], sy * centre[1])), 0.016, ink, z + 0.012, True)
+            glyph('✦', 0.8, ink, (centre[0], sy * centre[1], z + 0.012), 0.004)
+    disc(1.08, z, 0.01, ground)
+    top = z + 0.014
+    for radius, thickness in ((1.08, 0.022), (1.0, 0.006)):
+        wire(circle(radius), thickness, ink, top, True)
+    # Two branches of leaves rising from below.
+    for sx in (1, -1):
+        for i in range(11):
+            a = -PI / 2 + sx * (0.22 + i * 0.23)
+            for r, lean in ((0.79, 0.5), (0.93, -0.5)):
+                centre = (r * math.cos(a), r * math.sin(a))
+                along = a + sx * (PI / 2 - lean)
+                leaf = [(centre[0] + 0.085 * math.cos(t) * math.cos(along) - 0.03 * math.sin(t) * math.sin(along),
+                         centre[1] + 0.085 * math.cos(t) * math.sin(along) + 0.03 * math.sin(t) * math.cos(along))
+                        for t in (2 * PI * k / 12 for k in range(12))]
+                slab(leaf, top, 0.01, ink)
+    glyph('♠', 3.1, ink, (0, 0.04, top + 0.004), 0.012)
+    disc(0.17, top + 0.02, 0.008, ground, (0, 0.06))
+    wire(circle(0.17, (0, 0.06)), 0.014, ink, top + 0.034, True)
+    glyph('✦', 0.34, ink, (0, 0.06, top + 0.034), 0.004)
+
+
+def crown(ink, ground, z, half_w, half_h):
+    """Fine stripes, a crowned medallion and a jewel on either side."""
+    foil = gold(0.24)
+    for i in range(-int(half_w / 0.085), int(half_w / 0.085) + 1):
+        wire([(i * 0.085, -half_h + 0.07), (i * 0.085, half_h - 0.07)], 0.005, ink, z - 0.002)
+    for centre_x, radius in ((0, 0.98), (-1.68, 0.4), (1.68, 0.4)):
+        disc(radius, z, 0.01, ground, (centre_x, 0))
+        for r, thickness in ((radius, 0.022), (radius * 0.9, 0.006)):
+            wire(circle(r, (centre_x, 0)), thickness, foil, z + 0.014, True)
+    for k in range(28):
+        a = 2 * PI * k / 28
+        disc(0.026, z + 0.008, 0.012, foil, (0.77 * math.cos(a), 0.77 * math.sin(a)), 0.006)
+    glyph('♛', 2.3, foil, (0, 0.03, z + 0.016), 0.01)
+    for sx in (1, -1):
+        glyph('♦', 1.1, foil, (sx * 1.68, 0, z + 0.016), 0.006)
+    for sy in (1, -1):
+        mirrored([(0, 1.22), (0.42, 1.1), (0.75, 1.24), (1.1, 1.14)], foil, 0.012, z + 0.006)
+    for sx in (1, -1):
+        for sy in (1, -1):
+            centre = (sx * (half_w - 0.24), sy * (half_h - 0.24))
+            disc(0.17, z, 0.01, ground, centre)
+            wire(circle(0.17, centre), 0.012, foil, z + 0.014, True)
+            glyph('♛', 0.42, foil, (centre[0], centre[1], z + 0.016), 0.004)
+
+
+def compass(ink, ground, z, half_w, half_h):
+    """A compass rose over running waves."""
+    for row in range(-9, 10):
+        for phase in (0, PI):
+            line = [(x / 40, row * 0.19 + 0.075 * math.sin(x / 40 * 9 + phase)) for x in range(-110, 111)]
+            clipped(line, 0.007, ink, z - 0.002, half_w - 0.07, half_h - 0.07)
+    disc(1.24, z, 0.01, ground)
+    top = z + 0.014
+    for radius, thickness in ((1.24, 0.024), (1.15, 0.006), (0.78, 0.01)):
+        wire(circle(radius), thickness, ink, top, True)
+    for k in range(64):
+        a = 2 * PI * k / 64
+        wire([(f * math.cos(a), f * math.sin(a)) for f in (1.01 if k % 4 else 0.95, 1.11)], 0.006, ink, top)
+
+    def point(angle, radius):
+        return (radius * math.cos(angle), radius * math.sin(angle))
+
+    for count, length, turn, height in ((4, 0.74, PI / 4, 0.0), (4, 1.12, 0.0, 0.012)):
+        for k in range(count):
+            a = turn + 2 * PI * k / count
+            tip, left, right = point(a, length), point(a + PI / 4, 0.2), point(a - PI / 4, 0.2)
+            # Half of every arm is solid and half only outlined, which gives the star its relief.
+            slab([(0, 0), tip, left], top + height, 0.012, ink)
+            wire([(0, 0), right, tip], 0.012, ink, top + height + 0.006)
+    disc(0.17, top + 0.02, 0.012, ground)
+    wire(circle(0.17), 0.016, ink, top + 0.036, True)
+    disc(0.06, top + 0.03, 0.012, ink)
+    for sx in (1, -1):
+        for sy in (1, -1):
+            wheel((sx * (half_w - 0.27), sy * (half_h - 0.27)), 0.19, 8, ink, z + 0.006)
+
+
+def bar(a, b, width, mat, z):
+    """A straight beam with square ends, so that beams meeting at a corner close it."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    length = math.hypot(dx, dy)
+    ux, uy = dx / length * width / 2, dy / length * width / 2
+    slab([(a[0] - ux + uy, a[1] - uy - ux), (b[0] + ux + uy, b[1] + uy - ux),
+          (b[0] + ux - uy, b[1] + uy + ux), (a[0] - ux - uy, a[1] - uy + ux)], z, 0.004, mat)
+
+
+def cube(ink, ground, z, half_w, half_h):
+    """The impossible cube: an edge at the back passes in front of an edge at the front."""
+    pitch = 0.3
+    for i in range(-20, 21):
+        for hand in (1, -1):
+            clipped([(-4, -hand * 4 * 0.577 + i * pitch), (4, hand * 4 * 0.577 + i * pitch)], 0.004, ink, z - 0.002, half_w - 0.07, half_h - 0.07)
+    disc(1.42, z, 0.008, ground)
+    for radius, thickness in ((1.42, 0.022), (1.35, 0.006)):
+        wire(circle(radius), thickness, ink, z + 0.012, True)
+    h, dx, dy, width = 0.7, 0.55, 0.42, 0.17
+    front = [(-h - dx / 2, -h - dy / 2), (h - dx / 2, -h - dy / 2), (h - dx / 2, h - dy / 2), (-h - dx / 2, h - dy / 2)]
+    back = [(x + dx, y + dy) for x, y in front]
+    top = z + 0.012
+    edges = [(back[i], back[(i + 1) % 4]) for i in range(4)] + list(zip(front, back)) + [(front[i], front[(i + 1) % 4]) for i in range(4)]
+    for i, (a, b) in enumerate(edges):
+        level = top + i * 0.0006
+        dx_, dy_ = b[0] - a[0], b[1] - a[1]
+        inset = width / 2 / math.hypot(dx_, dy_)
+        bar((a[0] + dx_ * inset, a[1] + dy_ * inset), (b[0] - dx_ * inset, b[1] - dy_ * inset), width, ink, level)
+        for point in (a, b):
+            disc(width / 2, level + 0.00025, 0.004, ink, point)
+
+    def over(at, along, level):
+        """Draws one beam again across the other, with a gap on either side of it."""
+        def piece(reach):
+            return (at[0] - along[0] * reach, at[1] - along[1] * reach), (at[0] + along[0] * reach, at[1] + along[1] * reach)
+
+        bar(*piece(0.005), width + 0.08, ground, level)
+        bar(*piece(0.2), width, ink, level + 0.006)
+
+    # The impossible crossing: the far upright lies over the near top edge. The other one is honest.
+    over((back[0][0], front[2][1]), (0, 1), top + 0.02)
+    over((front[1][0], back[0][1]), (0, 1), top + 0.02)
+    for sx in (1, -1):
+        for sy in (1, -1):
+            wheel((sx * (half_w - 0.27), sy * (half_h - 0.27)), 0.19, 6, ink, z + 0.006)
+
+
+def stairs(ink, ground, z, half_w, half_h):
+    """The endless staircase of Penrose: sixteen steps upwards end where they began."""
+    sides, wall = (6, 6, 2, 2), 1.0
+    rise = (sides[0] - sides[2]) / sum(sides)
+    cells = [(i, 0) for i in range(6)] + [(6, j) for j in range(6)] + [(6 - i, 6) for i in range(2)] + [(4, 6 - j) for j in range(2)]
+
+    def seen(x, y, height):
+        return ((x - y) * 0.866, height - (x + y) / 2)
+
+    faces = []
+    for step, (x, y) in enumerate(cells):
+        top = step * rise
+        low = top - wall
+        for shade, corners in (
+                (0, ((x + 1, y, low), (x + 1, y + 1, low), (x + 1, y + 1, top), (x + 1, y, top))),
+                (1, ((x, y + 1, low), (x + 1, y + 1, low), (x + 1, y + 1, top), (x, y + 1, top))),
+                (2, ((x, y, top), (x + 1, y, top), (x + 1, y + 1, top), (x, y + 1, top)))):
+            faces.append((x + y, shade, [seen(*corner) for corner in corners]))
+    faces.sort(key=lambda face: face[0])
+
+    xs = [p[0] for _, _, points in faces for p in points]
+    ys = [p[1] for _, _, points in faces for p in points]
+    unit = min((half_w * 2 - 0.5) / (max(xs) - min(xs)), (half_h * 2 - 0.25) / (max(ys) - min(ys)))
+    middle = ((max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2)
+    shades = (material('stair side', 'b9ad8e', 0.6), material('stair front', '6f6751', 0.6), ink)
+
+    # Fine rays behind, as on an engraving.
+    for i in range(96):
+        a = 2 * PI * i / 96
+        clipped([(1.6 * math.cos(a), 1.2 * math.sin(a)), (4 * math.cos(a), 4 * math.sin(a))], 0.004, ink, z - 0.002, half_w - 0.07, half_h - 0.07)
+    for order, (_, shade, points) in enumerate(faces):
+        placed = [((px - middle[0]) * unit, (py - middle[1]) * unit) for px, py in points]
+        level = z + order * 0.007
+        slab(placed, level, 0.001, shades[shade])
+        wire(placed, 0.004, ground, level + 0.002, True)
+
+
+scraps = random.Random(21)
+
+
+def scrap():
+    """A piece of printer paper cut out by hand: never quite the size or the shape of the last one."""
+    w, h = CARD_W / 2 * scraps.uniform(0.87, 0.99), CARD_H / 2 * scraps.uniform(0.87, 0.99)
+    corners = [(sx * w + scraps.uniform(-0.05, 0.05), sy * h + scraps.uniform(-0.05, 0.05)) for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
+    points = []
+    for (ax, ay), (bx, by) in zip(corners, corners[1:] + corners[:1]):
+        for i in range(6):
+            s = i / 6
+            jitter = scraps.uniform(-0.012, 0.012) if i else 0
+            length = math.hypot(bx - ax, by - ay)
+            points.append((ax + (bx - ax) * s - (by - ay) / length * jitter, ay + (by - ay) * s + (bx - ax) / length * jitter))
+    return points
+
+
+def whitened(name):
+    """The warm lamp turns every white to ivory; printer paper has to stay white."""
+    image = bpy.data.images.load(os.path.join(OUT, name + '.png'))
+    pixels = np.empty(len(image.pixels), np.float32)
+    image.pixels.foreach_get(pixels)
+    rgba = pixels.reshape(-1, 4)
+    rgba[:, :3] = np.clip(rgba[:, :3] * np.array([1.09, 1.16, 1.28], np.float32), 0, 1)
+    image.pixels.foreach_set(pixels)
+    image.save()
+
+
+def office_paper():
+    return material('office paper', 'f3f3f0', 0.75, bump=(130, 0.25, 0.006), mottling=(3.0, 'ebebe7'))
+
+
+def paper_sheet():
+    """Plain paper to the very edges; the client cuts its own pieces out of it."""
+    reset()
+    camera(520, 350)
+    world(0.8)
+    sun(1.9, 34, 40, 30)
+    slab([(x * 3, y * 2) for x, y in ((1, 1), (-1, 1), (-1, -1), (1, -1))], 0, THICK, office_paper())
+    render('paper-sheet')
+    whitened('paper-sheet')
+
+
+# style: (builder, ink, how far the print stops short of the edges)
+EXTRA = {
+    'wheels': (wheels, None, 0.44),
+    'rosette': (rosette, None, 0.44),
+    'diamonds': (diamonds, None, 0.3),
+    'engraved': (engraved, 'gold', 0.24),
+    'crown': (crown, 'silver', 0.3),
+    'compass': (compass, None, 0.34),
+    'cube': (cube, None, 0.34),
+    'stairs': (stairs, None, 0.34),
+}
+
+
 def back_of_card(z=0.0, turn=0.0, shift=(0, 0), detailed=True, colour='800612', style='filigree'):
     """A card lying face down; returns its parts grouped under one empty."""
     before = set(bpy.context.scene.collection.objects)
-    stock = paper('f6f1e4', 'efe9d8')
-    slab(rounded(CARD_W, CARD_H, CARD_R), 0, THICK, stock, 0.012)
+    if style == 'paper':
+        slab(scrap(), 0, THICK, office_paper())
+        detailed = False
+    else:
+        slab(rounded(CARD_W, CARD_H, CARD_R), 0, THICK, paper('f6f1e4', 'efe9d8'), 0.012)
     if detailed:
         # Printed ink on white stock with a wide white margin, as on a classic poker deck.
         red = material('back', colour, 0.62, bump=(60, 0.3, 0.008))
         ivory = material('white ink', 'f4efe2', 0.55, bump=(60, 0.3, 0.008))
-        width, height = CARD_W - 0.44, CARD_H - 0.44
+        if style in EXTRA:
+            build, metal, margin = EXTRA[style]
+            width, height = CARD_W - margin, CARD_H - margin
+        else:
+            build, metal, width, height = None, None, CARD_W - 0.44, CARD_H - 0.44
         slab(rounded(width, height, 0.1), THICK, 0.003, red)
         top = THICK + 0.006
-        if style == 'lattice':
-            ink = material('silver', 'cfd6e2', 0.34, 0.85, bump=(60, 0.3, 0.008))
+        if build:
+            ink = ivory
+            if metal == 'gold':
+                ink = gold(0.3)
+            elif metal == 'silver':
+                ink = material('silver', 'cfd6e2', 0.34, 0.85, bump=(60, 0.3, 0.008))
+            wire(rounded(width - 0.1, height - 0.1, 0.07), 0.014, ink, top, True)
+            build(ink, red, top, (width - 0.2) / 2, (height - 0.2) / 2)
         else:
-            ink = gold(0.34) if style == 'fans' else ivory
-        wire(rounded(width - 0.1, height - 0.1, 0.07), 0.014, ink, top, True)
-        wire(rounded(width - 0.2, height - 0.2, 0.05), 0.006, ink, top, True)
-        if style == 'lattice':
-            lattice(ink, red, top, (width - 0.24) / 2, (height - 0.24) / 2)
-        elif style == 'chess':
-            checks(ink, red, top, (width - 0.24) / 2, (height - 0.24) / 2)
-        elif style == 'fans':
-            fans(ink, red, top, (width - 0.24) / 2, (height - 0.24) / 2)
-        else:
-            filigree(ivory, top, (width - 0.26) / 2, (height - 0.26) / 2)
+            ink = ivory
+            if style == 'lattice':
+                ink = material('silver', 'cfd6e2', 0.34, 0.85, bump=(60, 0.3, 0.008))
+            wire(rounded(width - 0.1, height - 0.1, 0.07), 0.014, ink, top, True)
+            wire(rounded(width - 0.2, height - 0.2, 0.05), 0.006, ink, top, True)
+            if style == 'lattice':
+                lattice(ink, red, top, (width - 0.24) / 2, (height - 0.24) / 2)
+            elif style == 'chess':
+                checks(ink, red, top, (width - 0.24) / 2, (height - 0.24) / 2)
+            else:
+                filigree(ivory, top, (width - 0.26) / 2, (height - 0.26) / 2)
 
-            # The centre: a scalloped medallion with the four suits.
-            for radius, thickness in ((0.8, 0.014), (0.73, 0.006), (0.42, 0.012)):
-                wire(circle(radius), thickness, ivory, top, True)
-            wire(petals((0, 0), 0.82, 0.9, 32), 0.008, ivory, top, True)
-            wire(petals((0, 0), 0.46, 0.71, 16), 0.008, ivory, top, True)
-            wire(petals((0, 0), 0.5, 0.62, 16, PI / 16), 0.006, ivory, top, True)
-            disc(0.38, top - 0.002, 0.008, ivory)
-            for suit, x, y in (('♠', 0, 0.19), ('♥', 0.19, 0), ('♣', 0, -0.19), ('♦', -0.19, 0)):
-                glyph(suit, 0.3, red, (x, y, top + 0.012), 0.002)
-            disc(0.045, top + 0.004, 0.008, red)
+                # The centre: a scalloped medallion with the four suits.
+                for radius, thickness in ((0.8, 0.014), (0.73, 0.006), (0.42, 0.012)):
+                    wire(circle(radius), thickness, ivory, top, True)
+                wire(petals((0, 0), 0.82, 0.9, 32), 0.008, ivory, top, True)
+                wire(petals((0, 0), 0.46, 0.71, 16), 0.008, ivory, top, True)
+                wire(petals((0, 0), 0.5, 0.62, 16, PI / 16), 0.006, ivory, top, True)
+                disc(0.38, top - 0.002, 0.008, ivory)
+                for suit, x, y in (('♠', 0, 0.19), ('♥', 0.19, 0), ('♣', 0, -0.19), ('♦', -0.19, 0)):
+                    glyph(suit, 0.3, red, (x, y, top + 0.012), 0.002)
+                disc(0.045, top + 0.004, 0.008, red)
 
     parts = [o for o in bpy.context.scene.collection.objects if o not in before]
     group = bpy.data.objects.new('card', None)
@@ -1025,23 +1346,36 @@ def card_face():
             build(translation)
             render('card-face%s%s' % (suffix, side))
 
-BACKS = (('', '800612', 'filigree'), ('-midnight', '0c1c52', 'lattice'), ('-emerald', '064a2c', 'fans'), ('-chess', '14110f', 'chess'))
+BACKS = (('', '800612', 'filigree'), ('-midnight', '0c1c52', 'lattice'), ('-chess', '14110f', 'chess'),
+         ('-wheels', '0b5560', 'wheels'), ('-rosette', '3a1a63', 'rosette'), ('-diamonds', 'a30f1c', 'diamonds'),
+         ('-gold', '0d0b09', 'engraved'), ('-crown', '0a1638', 'crown'), ('-compass', '9a430a', 'compass'),
+         ('-cube', '1d3a4a', 'cube'), ('-stairs', '3d3a1c', 'stairs'), ('-paper', 'ffffff', 'paper'))
+
+
+def backs():
+    """All the backs, or with VT_BACKS=wheels,crown only those, so that the others are not rendered anew."""
+    only = os.environ.get('VT_BACKS')
+    return [back for back in BACKS if not only or back[0][1:] in only.split(',')]
 
 
 def card_back():
-    for suffix, colour, style in BACKS:
+    for suffix, colour, style in backs():
         reset()
         camera(520, 350)
         world(0.8)
         sun(1.9, 34, 40, 30)
         back_of_card(colour=colour, style=style)
         render('card-back' + suffix)
+        if style == 'paper':
+            whitened('card-back' + suffix)
 
 
 def decks():
-    for suffix, colour, style in BACKS:
+    for suffix, colour, style in backs():
         for size, layers in (('full', 10), ('half', 4), ('last', 1)):
             deck('deck-%s%s' % (size, suffix), layers, colour, style)
+            if style == 'paper':
+                whitened('deck-%s%s' % (size, suffix))
 
 
 def deck(name, layers, colour, style):
@@ -1340,7 +1674,12 @@ def face_night():
         render('card-face-night' + side)
 
 
-def greyed(source, target, strength):
+def dimmed(source, target, strength):
+    """A muted copy of a rendered picture: the colours stay, less of them and less light."""
+    greyed(source, target, strength, colour=0.85)
+
+
+def greyed(source, target, strength, colour=0.0):
     """A grey, dimmed copy of a rendered picture; the transparency stays."""
     name = os.path.join(OUT, source)
     image = bpy.data.images.load(name)
@@ -1348,7 +1687,7 @@ def greyed(source, target, strength):
     image.pixels.foreach_get(pixels)
     rgba = pixels.reshape(-1, 4)
     grey = rgba[:, :3] @ np.array([0.299, 0.587, 0.114], np.float32) * strength
-    rgba[:, :3] = grey[:, None]
+    rgba[:, :3] = grey[:, None] * (1 - colour) + rgba[:, :3] * strength * colour
     image.pixels.foreach_set(pixels)
     image.filepath_raw = os.path.join(OUT, target)
     image.file_format = 'PNG'
@@ -1357,7 +1696,8 @@ def greyed(source, target, strength):
 
 def night():
     """Everything the evening table borrows from the others, in grey."""
-    for suffix, _, _ in BACKS:
+    greyed('paper-sheet.png', 'paper-sheet-night.png', 0.45)
+    for suffix, _, _ in backs():
         greyed('card-back%s.png' % suffix, 'card-back%s-night.png' % suffix, 0.45)
         for size in ('full', 'half', 'last'):
             greyed('deck-%s%s.png' % (size, suffix), 'deck-%s%s-night.png' % (size, suffix), 0.45)
@@ -1370,23 +1710,194 @@ def night():
     greyed('rail.png', 'rail-night.png', 0.5)
 
 
+def evening():
+    """The evening table keeps every colour, turned down."""
+    for suffix, _ in FACES:
+        for side in ('', '-reverse'):
+            dimmed('card-face%s%s.png' % (suffix, side), 'card-face%s-evening%s.png' % (suffix, side), 0.74)
+    dimmed('paper-sheet.png', 'paper-sheet-evening.png', 0.7)
+    for suffix, _, _ in backs():
+        dimmed('card-back%s.png' % suffix, 'card-back%s-evening.png' % suffix, 0.72)
+        for size in ('full', 'half', 'last'):
+            dimmed('deck-%s%s.png' % (size, suffix), 'deck-%s%s-evening.png' % (size, suffix), 0.72)
+    for kind in KINDS:
+        dimmed('leather-%s.png' % kind, 'evening-%s.png' % kind, 0.8)
+        shutil.copyfile(os.path.join(OUT, 'leather-%s-shadow.png' % kind), os.path.join(OUT, 'evening-%s-shadow.png' % kind))
+    for part in ('lower', 'upper'):
+        dimmed('scissors-%s.png' % part, 'scissors-%s-evening.png' % part, 0.72)
+        shutil.copyfile(os.path.join(OUT, 'scissors-%s-shadow.png' % part), os.path.join(OUT, 'scissors-%s-evening-shadow.png' % part))
+    dimmed('rail.png', 'rail-evening.png', 0.75)
+
+
+# ---- Decks page --------------------------------------------------------------
+
+def band(name, layers):
+    """A thin white ribbon lying across a stack of the decks() picture, as thin on a full deck as on a single card."""
+    reset()
+    seated((270, 420), 340, 260)
+    studio()
+    x, y, _ = at(270, 420)
+    top = (layers - 1) * 0.03 + THICK * 0.8 + 0.02
+    stock = material('band', 'f4f2ee', 0.7, bump=(60, 0.25, 0.008))
+    foil = gold()
+    parts = [slab(rounded(CARD_W * 0.46 + 0.02, 0.52, 0.02), top, 0.012, stock, 0.003)]
+    for edge in (-0.195, 0.195):
+        parts.append(wire([(-1.14, edge), (1.14, edge)], 0.012, foil, top + 0.008))
+    holder = bpy.data.objects.new('band', None)
+    bpy.context.scene.collection.objects.link(holder)
+    for part in parts:
+        part.parent = holder
+    holder.location = (x, y, 0)
+    holder.rotation_euler.z = math.radians(6)
+    render(name)
+
+
+def bands():
+    for size, layers in (('full', 10), ('half', 4), ('last', 1)):
+        band('band-' + size, layers)
+
+
+def pen():
+    """A fountain pen lying upright, nib at the bottom; the app tips it over and writes with it."""
+    reset()
+    camera(60, 420)
+    world(0.8)
+    sun(2.0, 34, 40, 25)
+    area(30, 1.5, (-2.0, 0.5, 2.5))
+    lacquer = material('lacquer', '5a0d18', 0.16, coat=1.0)
+    black = material('black', '141210', 0.3, coat=0.6)
+    foil = gold(0.2)
+    pieces = (
+        ([(0.008, 0), (0.035, 0.1), (0.085, 0.3), (0.1, 0.46)], foil),
+        ([(0.11, 0.46), (0.12, 0.6), (0.13, 0.95)], black),
+        ([(0.165, 0.95), (0.17, 1.03)], foil),
+        ([(0.16, 1.03), (0.175, 1.7), (0.165, 2.5)], lacquer),
+        ([(0.18, 2.5), (0.18, 2.62)], foil),
+        ([(0.175, 2.62), (0.175, 3.66), (0.14, 3.76), (0.06, 3.8)], lacquer),
+        ([(0.065, 3.8), (0.05, 3.88), (0.015, 3.91)], foil),
+    )
+    for profile, mat in pieces:
+        turned(profile, (0, 0, -1.95), mat).rotation_euler.x = math.radians(-90)
+    slab([(px, py + 0.95) for px, py in rounded(0.075, 1.0, 0.035)], 0.175, 0.035, foil, 0.012)
+    slit = material('slit', '2a1c08', 0.4)
+    wire([(0, -1.86), (0, -1.58)], 0.006, slit, 0.075)
+    disc(0.018, 0.07, 0.02, slit, (0, -1.56))
+    render('pen')
+
+
+# ---- App icon ----------------------------------------------------------------
+
+def icon_card(parts, x, y, turn, z):
+    """Hangs finished parts of a card on one holder, so that it can be fanned."""
+    holder = bpy.data.objects.new('card', None)
+    bpy.context.scene.collection.objects.link(holder)
+    for part in parts:
+        part.parent = holder
+    holder.location = (x, y, z)
+    holder.rotation_euler.z = math.radians(turn)
+
+
+def icon_art(name, small):
+    """Two fanned cards, a red back and an ivory face with a V. The small one drops what 16 pixels cannot hold."""
+    reset()
+    camera(512, 512)
+    world(0.85)
+    sun(1.8, 34, 40, 25)
+    wide, high = (3.0, 4.1) if small else (2.8, 3.9)
+    radius, thick = 0.3, 0.09
+    red = material('red', '8d1426', 0.32, coat=0.5)
+    ivory = material('ivory', 'f8efd8', 0.55)
+    foil = gold(0.24)
+    rule = 0.075 if small else 0.038
+
+    behind = [slab(rounded(wide, high, radius), 0, thick, ivory, 0.02),
+              slab(rounded(wide - 0.3, high - 0.3, radius - 0.1), thick, 0.012, red, 0.004),
+              wire(rounded(wide - 0.56, high - 0.56, 0.14), rule * 0.8, foil, thick + 0.02, True)]
+    icon_card(behind, -0.6, 0.12, 15, 0)
+
+    front = [slab(rounded(wide, high, radius), 0, thick, ivory, 0.025),
+             wire(rounded(wide - 0.32, high - 0.32, radius - 0.12), rule, foil, thick + 0.01, True),
+             glyph('V', 3.0 if small else 2.6, material('ink', '7c1022', 0.3, coat=0.4),
+                   (0, 0, thick + 0.012), extrude=0.03, font='georgiab.ttf')]
+    if not small:
+        for x, y in ((-0.9, 1.46), (0.9, -1.46)):
+            front.append(glyph('\u2660', 0.6, foil, (x, y, thick + 0.012), extrude=0.02))
+    icon_card(front, 0.45, -0.16, -7, 0.35)
+    render(name)
+
+
+def shrunk(pixels, size):
+    """Averages the picture down to size x size; colours are weighed by their opacity."""
+    edges = np.linspace(0, pixels.shape[0], size + 1)
+    start = np.arange(pixels.shape[0])
+    weight = np.clip(np.minimum(edges[1:, None], start + 1) - np.maximum(edges[:-1, None], start), 0, None)
+    weight /= weight.sum(1, keepdims=True)
+    solid = np.dstack((pixels[..., :3] * pixels[..., 3:], pixels[..., 3]))
+    out = np.einsum('ik,jl,klc->ijc', weight, weight, solid, optimize=True)
+    out[..., :3] /= np.maximum(out[..., 3:], 1e-6)
+    return out.astype(np.float32)
+
+
+def png_of(pixels, path):
+    size = pixels.shape[0]
+    image = bpy.data.images.new('size', size, size, alpha=True)
+    image.pixels.foreach_set(np.ascontiguousarray(pixels).ravel())
+    image.filepath_raw = path
+    image.file_format = 'PNG'
+    image.save()
+    bpy.data.images.remove(image)
+    with open(path, 'rb') as file:
+        data = file.read()
+    os.remove(path)
+    return data
+
+
+def app_icon():
+    """Assets/icon.ico: up to 32 pixels from the plain drawing, above that from the detailed one."""
+    pictures = []
+    for name, small, sizes in (('icon-small', True, (16, 20, 24, 32)), ('icon-large', False, (40, 48, 64, 128, 256))):
+        icon_art(name, small)
+        path = os.path.join(OUT, name + '.png')
+        image = bpy.data.images.load(path)
+        pixels = np.empty(len(image.pixels), np.float32)
+        image.pixels.foreach_get(pixels)
+        pixels = pixels.reshape(image.size[1], image.size[0], 4)
+        pictures += [(size, png_of(shrunk(pixels, size), path + '.tmp.png')) for size in sizes]
+        os.remove(path)
+
+    # An ICO file: a header, one entry for each size, then the PNG pictures themselves.
+    head = struct.pack('<HHH', 0, 1, len(pictures))
+    offset = len(head) + 16 * len(pictures)
+    for size, data in pictures:
+        head += struct.pack('<BBBBHHII', size % 256, size % 256, 0, 0, 1, 32, len(data), offset)
+        offset += len(data)
+    with open(os.path.join(OUT, 'icon.ico'), 'wb') as file:
+        file.write(head + b''.join(data for _, data in pictures))
+
+
 ASSETS = {
     'table': table,
     'table-evening': table_evening,
+    'table-night': table_night,
     'table-day': table_day,
     'table-chess': table_chess,
     'rail': rail,
     'card-face': card_face,
     'card-back': card_back,
+    'paper-sheet': paper_sheet,
     'deck': decks,
+    'band': bands,
+    'pen': pen,
     'chips': chips,
     'leathers': leathers,
     'tags': tags,
     'boards': boards,
     'face-night': face_night,
     'night': night,
+    'evening': evening,
     'scissors': scissors,
     'shadow': soft_shadow,
+    'icon': app_icon,
 }
 
 wanted = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []

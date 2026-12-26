@@ -34,6 +34,13 @@ internal static class Ui
 		return text;
 	}
 
+	/// <summary>A hint on hover.</summary>
+	public static T Tip<T>(T control, string tip) where T : Control
+	{
+		ToolTip.SetTip(control, tip);
+		return control;
+	}
+
 	public static TextBlock Muted(string value, double size = 13, bool wrap = false) => Text(value, size, Look.Current.Muted, wrap: wrap);
 
 	public static TextBlock Heading(string value, double size = 30) => Text(value, size, serif: true);

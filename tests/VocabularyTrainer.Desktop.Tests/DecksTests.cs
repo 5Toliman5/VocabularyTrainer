@@ -1,0 +1,158 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using Microsoft.Extensions.DependencyInjection;
+using VocabularyTrainer.Client.Core.Models;
+using VocabularyTrainer.Desktop.Presentation;
+using VocabularyTrainer.Desktop.Settings;
+using VocabularyTrainer.Desktop.Styling;
+using VocabularyTrainer.Desktop.Training;
+using VocabularyTrainer.Desktop.Views;
+
+namespace VocabularyTrainer.Desktop.Tests;
+
+/// <summary>The decks page: the rules of a new card's lines and the flight of a saved one.</summary>
+public sealed class DecksTests
+{
+	[Fact]
+	public void ANewCard_TakesThreeTranslationsOneExplanationAndOneMnemonic()
+	{
+		var draft = new WordDraft();
+		while (draft.NextKind is { } kind)
+			draft.AddEntry(kind);
+
+		Assert.Equal(
+			[TranslationKind.Translation, TranslationKind.Translation, TranslationKind.Translation, TranslationKind.Explanation, TranslationKind.Mnemonic],
+			draft.Entries.Select(entry => entry.Kind));
+		// A line may stay what it is, but not become a kind that is full.
+		Assert.Equal([TranslationKind.Explanation], draft.KindsFor(draft.Entries[3]));
+		Assert.Equal([TranslationKind.Translation], draft.KindsFor(draft.Entries[0]));
+	}
+
+	[Fact]
+	public void EmptyLines_AreLeftOut_ButATranslationIsNeeded()
+	{
+		var draft = new WordDraft { Value = "bank" };
+		draft.AddEntry(TranslationKind.Explanation);
+		draft.Entries[1].Text = "of a river";
+		Assert.NotNull(draft.CardProblem());
+
+		draft.AddEntry();
+		draft.Entries[2].Text = " берег ";
+		Assert.Null(draft.CardProblem());
+		Assert.Equal(["of a river", "берег"], draft.FilledTranslations().Select(entry => entry.Text));
+	}
+
+	[Fact]
+	public Task Pinning_KeepsTheLinesAndTheirKinds() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		var decks = root.Session.GetRequiredService<DecksViewModel>();
+		root.Session.GetRequiredService<ShellViewModel>().GoTo(AppPage.Decks);
+		await Headless.SettleAsync();
+
+		decks.NewWord.Value = "wanderlust abroad";
+		decks.NewWord.Entries[0].Text = "счастливая находка";
+		decks.NewWord.AddEntry(TranslationKind.Mnemonic);
+		decks.NewWord.Entries[1].Text = "Serendip";
+		decks.PinEntries = true;
+		await Headless.SnapshotAsync(window, "decks-rows");
+		await decks.AddWordAsync();
+
+		Assert.Equal("", decks.AddError);
+		Assert.Equal("", decks.NewWord.Value);
+		Assert.Equal([TranslationKind.Translation, TranslationKind.Mnemonic], decks.NewWord.Entries.Select(entry => entry.Kind));
+		Assert.All(decks.NewWord.Entries, entry => Assert.Equal("", entry.Text));
+
+		decks.NewWord.Entries.RemoveAt(1);
+		Assert.False(decks.PinEntries);
+		window.Close();
+	});
+
+	[Theory]
+	[InlineData(1360, 850)]
+	[InlineData(1024, 660)]
+	public Task TheCard_GrowsDownwardsOnlyWhenTheLinesNoLongerFit(int width, int height) => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, width, height);
+		await root.StartAsync();
+		var decks = root.Session.GetRequiredService<DecksViewModel>();
+		root.Session.GetRequiredService<ShellViewModel>().GoTo(AppPage.Decks);
+		await Headless.SettleAsync();
+		var card = (Control)root.GetVisualDescendants().OfType<Control>().Single(control => control.GetType().Name == "PaperCard").Parent!;
+		var standard = card.Bounds.Size;
+
+		decks.NewWord.AddEntry();
+		decks.NewWord.AddEntry();
+		await Headless.SettleAsync();
+		Assert.Equal(standard, card.Bounds.Size);
+		await Headless.SnapshotAsync(window, $"decks-three-lines-{width}");
+
+		decks.NewWord.AddEntry(TranslationKind.Explanation);
+		decks.NewWord.AddEntry(TranslationKind.Mnemonic);
+		await Headless.SettleAsync();
+		Assert.Equal(standard.Width, card.Bounds.Width);
+		Assert.True(card.Bounds.Height > standard.Height);
+		await Headless.SnapshotAsync(window, $"decks-five-lines-{width}");
+
+		decks.NewWord.Clear();
+		await Headless.SettleAsync();
+		Assert.Equal(standard, card.Bounds.Size);
+		window.Close();
+	});
+
+	[Theory]
+	[InlineData(TableTheme.Casino)]
+	[InlineData(TableTheme.Day)]
+	public Task ASavedCard_IsWrittenAndFliesToItsDeck(TableTheme theme) => Headless.Run(async () =>
+	{
+		List<Action<TimeSpan>> waiting = [];
+		var time = TimeSpan.Zero;
+		var animator = new Animator { FrameSource = waiting.Add };
+		var services = AppServices.Build(new Fakes.FakeBackend(), new UiSettings(null) { Language = AppLanguage.English, Theme = theme });
+		var root = new AppRoot(services, animator);
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		var decks = root.Session.GetRequiredService<DecksViewModel>();
+		root.Session.GetRequiredService<ShellViewModel>().GoTo(AppPage.Decks);
+		await PlayAsync(3000);
+		var before = decks.Selected!.WordCount;
+
+		decks.NewWord.Value = "wanderlust abroad";
+		decks.NewWord.Entries[0].Text = "a happy accident";
+		await decks.AddWordAsync();
+		var view = root.GetVisualDescendants().Single(visual => visual.GetType().Name == "DecksView");
+		bool Flying() => view.GetVisualDescendants().Any(visual => visual.GetType().Name == "CardFlight");
+		Assert.True(Flying());
+
+		foreach (var (at, name) in new[] { (600, "writing"), (600, "translating"), (340, "flying"), (400, "arriving") })
+		{
+			await PlayAsync(at);
+			await Headless.SnapshotAsync(window, $"flight-{theme}-{name}".ToLowerInvariant());
+		}
+
+		await PlayAsync(1000);
+		Assert.False(Flying());
+		Assert.Equal(before + 1, decks.Selected!.WordCount);
+		await Headless.SnapshotAsync(window, $"flight-{theme}-done".ToLowerInvariant());
+		window.Close();
+		Look.Apply(Application.Current!, TableTheme.Casino);
+
+		// Frames of 20 ms, as many as the time asked for.
+		async Task PlayAsync(int milliseconds)
+		{
+			for (var passed = 0; passed < milliseconds; passed += 20)
+			{
+				time += TimeSpan.FromMilliseconds(20);
+				var frames = waiting.ToList();
+				waiting.Clear();
+				frames.ForEach(frame => frame(time));
+			}
+
+			await Headless.SettleAsync();
+		}
+	});
+}

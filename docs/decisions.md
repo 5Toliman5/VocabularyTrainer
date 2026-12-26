@@ -31,6 +31,10 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 | 2026-12-26 | The other screens were built without a sketch approval first | Owner chose to judge screenshots and ask for corrections |
 | 2026-12-26 | Sounds will be CC0 recordings with a setting to switch them off | Owner chose recordings over silence |
 | 2026-12-26 | A change of theme or language builds the views again; a card face or back rebuilds only the table | No live rebinding of every colour and text, and no flicker while comparing them |
-| 2026-12-26 | Evening is a black table with everything grey, cards included, whatever face is chosen | Owner: for use in low light without straining the eyes; it was too like the chess table |
-| 2026-12-26 | Card faces are the four WinForms themes and the medallions (the default), one for the app; a back (four patterns, red by default) is set only in a deck's settings and every card wears its deck's | Owner: faces differ by colour as before, backs tell decks apart |
+| 2026-12-26 | The black table with everything grey, cards included, is now called Night | Owner: for use in the least light; as Evening it was too like the chess table |
+| 2026-12-26 | A new deck wears white paper; a paper deck in training locks the choice of face and says why | Owner: paper on both sides is consistent, but a choice that does nothing was puzzling |
+| 2026-12-26 | The icon is two fanned cards with a V | Owner asked for one; the WinForms icon is 16 px pixel art |
+| 2026-12-26 | Evening is the everyday dark table: walnut, a blue mat, a dim white lamp from the right, all colours and the chosen face, muted | Owner: a comfortable dark theme, not a black one |
+| 2026-12-26 | Card faces are the four WinForms themes and the medallions (the default), one for the app; a back (twelve, red by default; one is cut office paper, which also replaces the face) is set only in a deck's settings and every card wears its deck's | Owner: faces differ by colour as before, backs tell decks apart |
+| 2026-12-26 | On the decks page a deck keeps the back it wears on the table and shows its colour as a paper band; the band is tinted at run time, its gold rules kept | A stack tinted whole would differ from the same deck in training |
 | 2026-12-25 | CI requires a documentation change with every code change, or a stated reason ([script](../tools/check-docs.sh)) | A written rule alone can be forgotten silently; the check cannot judge the text, only its presence |

@@ -6,6 +6,8 @@
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
+		<!-- Rendered by the "icon" asset of design/blender/casino.py. -->
+		<ApplicationIcon>Assets\icon.ico</ApplicationIcon>
 		<!-- 1.0 is reserved for the public launch. -->
 		<Version>0.9.0</Version>
 	</PropertyGroup>

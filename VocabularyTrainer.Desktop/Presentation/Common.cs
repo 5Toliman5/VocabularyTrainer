@@ -65,6 +65,7 @@ public sealed partial class ActionRunner(IDialogs dialogs, INavigation navigatio
 		}
 		catch (Exception ex)
 		{
+			ErrorLog.Write(ex);
 			dialogs.ShowError(string.Format(Strings.UnexpectedError, ex.Message));
 		}
 		finally
