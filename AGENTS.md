@@ -10,7 +10,8 @@ Open only what the task needs:
 | --- | --- |
 | Where are we, what is next, what is unverified | [docs/status.md](docs/status.md) |
 | Why something is the way it is | [docs/decisions.md](docs/decisions.md) |
-| Desktop client: screens, training table, hotkeys, checking UI | [docs/assistant/winapp.md](docs/assistant/winapp.md) |
+| WinForms client: screens, training table, hotkeys, checking UI | [docs/assistant/winapp.md](docs/assistant/winapp.md) |
+| Avalonia client (prototype): run, test, measure | [docs/assistant/desktop.md](docs/assistant/desktop.md) |
 | Words, decks, review transactions, algorithms, undo | [docs/assistant/training.md](docs/assistant/training.md) |
 | Sign-in, sessions, codes, secrets | [docs/assistant/authentication.md](docs/assistant/authentication.md) |
 | Schema and migrations | [docs/assistant/database.md](docs/assistant/database.md) |
@@ -65,13 +66,14 @@ Tests use xUnit v3 on Microsoft.Testing.Platform (opted in by `global.json`) and
 dotnet test --project tests/VocabularyTrainer.UnitTests
 dotnet test --project tests/VocabularyTrainer.IntegrationTests
 dotnet test --project tests/VocabularyTrainer.WinApp.Tests
+dotnet test --project tests/VocabularyTrainer.Desktop.Tests
 ```
 
 - `UnitTests` needs nothing but the SDK.
 - `IntegrationTests` runs SQL Server in a container (Testcontainers), so Docker must be running; never point it at a local SQL Server. Only the OpenAPI snapshot test runs without Docker.
 - `WinApp.Tests` is Windows-only and opens windows off screen.
 
-CI runs all three in `.github/workflows/tests.yml`. Add `--coverage` to collect code coverage. A new SQL script or migration must also be added to the lists in `SqlServerFixture` and `MigrationTests`.
+CI runs all four in `.github/workflows/tests.yml`. Add `--coverage` to collect code coverage. A new SQL script or migration must also be added to the lists in `SqlServerFixture` and `MigrationTests`.
 
 ## Architecture
 
@@ -94,6 +96,7 @@ Api → Api.Contract
 - **Api.Contract** holds wire DTOs and stable numeric enum values. Preserve backward compatibility with older installations.
 - **Client.Core** owns client models, IWordsClient, IDictionariesClient, ITrainingClient, IAlgorithmCatalog and the stateful WordTrainerService. Do not reference server projects.
 - **ApiClient** implements HTTP clients, IAccountClient, IAccountSettingsClient and AuthHeaderHandler. Register a separate session scope and isolated ITokenStore per user. Only the transport is shared. Never share a refresh token across users.
+- **Desktop** is the Avalonia client, so far a prototype without a server.
 - **WinApp** uses MVP, folders by feature. Never hardcode UI text. Details: [winapp.md](docs/assistant/winapp.md).
 - **Common** holds Result, Result<T>, ResultErrorKind, generic extensions, ErrorCodes (part of the wire contract) and ValidationLimits shared by server and client. Keep it independent of web and desktop concerns.
 - **Database** mirrors SQL Server via SSDT. Write corresponding numbered scripts in VocabularyTrainer.Database/Migrations and apply them manually before deploying the matching API.

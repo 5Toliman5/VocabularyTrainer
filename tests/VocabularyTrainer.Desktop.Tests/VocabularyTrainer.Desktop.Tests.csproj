@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Avalonia.Headless" Version="12.2.2" />
+		<PackageReference Include="Avalonia.Skia" Version="12.2.2" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\VocabularyTrainer.Desktop\VocabularyTrainer.Desktop.csproj" />
+	</ItemGroup>
+</Project>

@@ -16,4 +16,14 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 | 2026-12-25 | WinForms is frozen at 0.9.0; 1.0 is reserved for the public launch | GDI+ draws on the CPU and has no animation system, so it cannot reach the wanted visual level |
 | 2026-12-25 | The next client is planned in Avalonia, starting with a one-screen prototype | GPU rendering and animations on the same .NET, with a path to iOS and Android |
 | 2026-12-25 | API versioning: additive changes stay in `/api/v1`, breaking ones go to `/api/v2` beside it; no minor versions | Old clients ignore new fields; see [compatibility](../tools/README.md) |
+| 2026-12-26 | WinForms functions are ported to the new client first without a backend, against the existing client interfaces with in-memory fakes | Owner asked for no backend yet; the server is then a change of registrations |
+| 2026-12-25 | The new client keeps the card table: "material table" direction (wood, felt, paper, light) | Owner chose it over calm glass and warm illustration |
+| 2026-12-25 | Main theme is a casino club (green velvet cloth; first felt, changed 2026-12-26); also an evening-lamp and a sunny-day theme; theme and card back are chosen separately | Owner likes the playful casino look; other proposals did not appeal |
+| 2026-12-25 | The delete scissors and drag targets stay visible; the discard pile appears only with cards, loosely scattered; targets suit touch | Dragging must show where the card can go |
+| 2026-12-25 | Each table has its own button design (chips only on the casino table); scissors are realistic objects lying on the table; no lamp is drawn in the evening scene, only its dim light | Controls and objects must belong to their scene |
+| 2026-12-25 | The sketches are mockups only; the product must look far better, with real textures and animations | Sketch quality is not the acceptance bar |
+| 2026-12-25 | Card movements use an own animator on the frame callback, not Avalonia transitions | Frames can be measured and tests get the final pose at once |
+| 2026-12-26 | The table is seen at 32° by a seated person; Blender and the app share one camera, flat things get a perspective matrix | Owner asked for perspective; moving cards stay correct anywhere without pre-rendered frames |
+| 2026-12-26 | Textures are Blender renders; the card back is an original design in the manner of a classic poker deck | Owner asked for realism and a Bicycle-like back; the brand artwork is not ours to copy |
+| 2026-12-26 | The card flips about its diagonal; both sides are one ivory, the translation a shade deeper; dragging onto the deck is Back; restarting the deck gathers the pile and shuffles | Owner's requests after trying the prototype |
 | 2026-12-25 | CI requires a documentation change with every code change, or a stated reason ([script](../tools/check-docs.sh)) | A written rule alone can be forgotten silently; the check cannot judge the text, only its presence |
