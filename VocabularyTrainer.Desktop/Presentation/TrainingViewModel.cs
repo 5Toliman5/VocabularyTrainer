@@ -47,7 +47,7 @@ public sealed partial class TrainingViewModel : ObservableObject
 	private readonly Stack<bool> _answers = [];
 	private int? _scope;
 	private int? _topDeck;
-	private readonly List<int> _pileDecks = [];
+	private readonly List<(int Deck, int Word)> _pileCards = [];
 	private DateTime? _nextDueAt;
 
 	public TrainingViewModel(IWordTrainerService trainer, DeckCatalog decks, ActionRunner runner, IDialogs dialogs, INavigation navigation, UiSettings settings, Func<DateTime>? now = null)
@@ -107,11 +107,14 @@ public sealed partial class TrainingViewModel : ObservableObject
 	/// <summary>The back the cards of a deck wear.</summary>
 	public CardBack BackOfDeck(int deck) => _settings.DeckBack(deck);
 
+	/// <summary>The decks in training that are cut paper; their cards have no printed face.</summary>
+	public IReadOnlyList<string> PaperDecks => [.. InScope().Where(deck => _settings.DeckBack(deck.Id) == CardBack.Paper).Select(deck => deck.Name)];
+
 	/// <summary>The deck of the card lying on top of the stack; with all decks mixed, of the next card.</summary>
 	public int? TopDeckId => _scope ?? _topDeck;
 
-	/// <summary>The decks of the cards in the discard pile, the lowest first.</summary>
-	public IReadOnlyList<int> PileDecks => _pileDecks;
+	/// <summary>The cards in the discard pile with their decks, the lowest first.</summary>
+	public IReadOnlyList<(int Deck, int Word)> PileCards => _pileCards;
 
 	public CardFace CardFace => _settings.Face;
 
@@ -199,7 +202,7 @@ public sealed partial class TrainingViewModel : ObservableObject
 		var counted = _answers.TryPop(out _) && PileCount > 0;
 		if (counted)
 		{
-			_pileDecks.RemoveAt(_pileDecks.Count - 1);
+			_pileCards.RemoveAt(_pileCards.Count - 1);
 			PileCount--;
 		}
 		Current = null;
@@ -237,7 +240,7 @@ public sealed partial class TrainingViewModel : ObservableObject
 		_trainer.ResetWords();
 		Current = null;
 		Stage?.Clear();
-		_pileDecks.Clear();
+		_pileCards.Clear();
 		PileCount = 0;
 		DeckCount = 0;
 		CanUndo = false;
@@ -287,7 +290,7 @@ public sealed partial class TrainingViewModel : ObservableObject
 				_trainer.ResetWords();
 				Current = null;
 				Stage.Clear();
-				_pileDecks.Clear();
+				_pileCards.Clear();
 				PileCount = 0;
 				await ShowNextAsync();
 			}
@@ -298,7 +301,7 @@ public sealed partial class TrainingViewModel : ObservableObject
 		_answers.Push(grade == ReviewGrade.Again);
 		Current = null;
 		await Stage.DiscardAsync(card);
-		_pileDecks.Add(card.DictionaryId);
+		_pileCards.Add((card.DictionaryId, card.Id));
 		PileCount++;
 		await ShowNextAsync();
 	}
@@ -308,7 +311,7 @@ public sealed partial class TrainingViewModel : ObservableObject
 		if (PileCount == 0)
 			return;
 
-		_pileDecks.Clear();
+		_pileCards.Clear();
 		PileCount = 0;
 		await Stage.RecycleAsync();
 	}
@@ -352,7 +355,7 @@ public sealed partial class TrainingViewModel : ObservableObject
 	{
 		Current = null;
 		Empty = null;
-		_pileDecks.Clear();
+		_pileCards.Clear();
 		PileCount = 0;
 		DeckCount = 0;
 		CanUndo = false;

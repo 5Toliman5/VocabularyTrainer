@@ -70,22 +70,32 @@ internal static class Art
 	public static string BackPicture(Settings.CardBack back) => Toned(back switch
 	{
 		Settings.CardBack.Midnight => "card-back-midnight",
-		Settings.CardBack.Emerald => "card-back-emerald",
 		Settings.CardBack.Chess => "card-back-chess",
+		Settings.CardBack.Wheels => "card-back-wheels",
+		Settings.CardBack.Rosette => "card-back-rosette",
+		Settings.CardBack.Diamonds => "card-back-diamonds",
+		Settings.CardBack.Gold => "card-back-gold",
+		Settings.CardBack.Crown => "card-back-crown",
+		Settings.CardBack.Compass => "card-back-compass",
+		Settings.CardBack.Cube => "card-back-cube",
+		Settings.CardBack.Stairs => "card-back-stairs",
+		Settings.CardBack.Paper => "card-back-paper",
 		_ => "card-back",
 	});
 
 	/// <summary>The picture of the chosen card face; its translation side adds "-reverse".</summary>
 	public static string CardFace { get; set; } = "card-face-medallions";
 
-	/// <summary>The evening table is for tired eyes: whatever lies on it is grey and dim.</summary>
-	public static bool Night => Styling.Look.Current.Theme == Settings.TableTheme.Evening;
+	/// <summary>The night table is for the least light: whatever lies on it is grey and dim.</summary>
+	public static bool Night => Styling.Look.Current.Theme == Settings.TableTheme.Night;
 
-	/// <summary>The grey copy of a picture at night; see the `night` asset in casino.py.</summary>
-	public static string Toned(string name) => Night ? $"{name}-night" : name;
+	private static bool Evening => Styling.Look.Current.Theme == Settings.TableTheme.Evening;
 
-	/// <summary>The face on the table: the chosen one, but graphite at night.</summary>
-	public static string FaceOnTable(Settings.CardFace face) => Night ? "card-face-night" : FacePicture(face);
+	/// <summary>The copy of a picture that suits the light: grey at night, muted in the evening; see casino.py.</summary>
+	public static string Toned(string name) => Night ? $"{name}-night" : Evening ? $"{name}-evening" : name;
+
+	/// <summary>The face on the table: the chosen one, muted in the evening, but graphite at night.</summary>
+	public static string FaceOnTable(Settings.CardFace face) => Night ? "card-face-night" : Toned(FacePicture(face));
 
 	public static string FacePicture(Settings.CardFace face) => face switch
 	{
@@ -97,7 +107,7 @@ internal static class Art
 	};
 
 	/// <summary>The colours of the writing on the chosen face, as the WinForms client has them.</summary>
-	public static (IBrush Word, IBrush Translation, IBrush Label, IBrush Hint) Writing => CardFace switch
+	public static (IBrush Word, IBrush Translation, IBrush Label, IBrush Hint) Writing => CardFace.Replace("-evening", "") switch
 	{
 		"card-face-silver" => Colours("1a2230", "683a08", "303a4c"),
 		"card-face-blueprint" => Colours("eef6ff", "ffde80", "c4def8"),
@@ -109,6 +119,11 @@ internal static class Art
 
 	private static (IBrush, IBrush, IBrush, IBrush) Colours(string word, string translation, string label) =>
 		(Brush.Parse($"#{word}"), Brush.Parse($"#{translation}"), Brush.Parse($"#{label}"), Brush.Parse($"#b0{word}"));
+
+	/// <summary>The ink on cut paper, which has no printed face whatever was chosen for the others.</summary>
+	public static (IBrush Word, IBrush Translation, IBrush Label, IBrush Hint) PaperWriting => Night
+		? Colours("101010", "161616", "262626")
+		: Colours("1f2126", "173a8a", "5c5e66");
 
 	// Decoding on first use would stall the movement that needed the picture.
 	public static void Preload(params string[] names)

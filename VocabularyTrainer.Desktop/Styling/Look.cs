@@ -28,7 +28,12 @@ public sealed record Look(
 		Hex("#f22a1013"), Hex("#4a1c22"), Hex("#1b0a0c"), Hex("#8a6a35"), Hex("#ff9d8a"),
 		Hex("#fbf1d5"), Hex("#c4d6bd"), Hex("#d906281a"));
 
-	private static readonly Look Evening = new(TableTheme.Evening, "table-evening", "night",
+	private static readonly Look Evening = new(TableTheme.Evening, "table-evening", "evening",
+		Hex("#e4d8bf"), Hex("#a8997d"), Hex("#cfa25c"), Hex("#1c130a"),
+		Hex("#f2161c2a"), Hex("#242d40"), Hex("#0d111b"), Hex("#6e5a38"), Hex("#e8907c"),
+		Hex("#e4d8bf"), Hex("#b3a488"), Hex("#e0101420"));
+
+	private static readonly Look Night = new(TableTheme.Night, "table-night", "night",
 		Hex("#bdbdbd"), Hex("#858585"), Hex("#9a9a9a"), Hex("#101010"),
 		Hex("#f2121212"), Hex("#232323"), Hex("#090909"), Hex("#424242"), Hex("#b8807a"),
 		Hex("#b4b4b4"), Hex("#808080"), Hex("#e60d0d0d"));
@@ -50,6 +55,7 @@ public sealed record Look(
 	public static Look Of(TableTheme theme) => theme switch
 	{
 		TableTheme.Evening => Evening,
+		TableTheme.Night => Night,
 		TableTheme.Day => Day,
 		TableTheme.Chess => Chess,
 		_ => Casino,

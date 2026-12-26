@@ -23,22 +23,22 @@ internal sealed class AccountView : ScreenView
 
 		var profile = Card(Strings.PersonNameLabel,
 			Ui.Muted(string.Format(Strings.DisplayNameHint, ValidationLimits.DisplayNameLength), wrap: true),
-			Ui.Input(model, nameof(AccountViewModel.DisplayName), null, ValidationLimits.DisplayNameLength),
-			Right(Ui.Button(Strings.Save, () => _ = model.SaveNameAsync(), ButtonKind.Primary)));
+			Ui.Tip(Ui.Input(model, nameof(AccountViewModel.DisplayName), null, ValidationLimits.DisplayNameLength), string.Format(Strings.DisplayNameHint, ValidationLimits.DisplayNameLength)),
+			Right(Ui.Tip(Ui.Button(Strings.Save, () => _ = model.SaveNameAsync(), ButtonKind.Primary), Strings.SaveNameHint)));
 
 		var password = Card(Strings.ChangePassword,
 			Ui.Muted(Strings.PasswordDescription, wrap: true),
-			Ui.Field(Strings.CurrentPassword, Ui.Password(model, nameof(AccountViewModel.CurrentPassword))),
-			Ui.Field(Strings.NewPassword, Ui.Password(model, nameof(AccountViewModel.NewPassword))),
-			Ui.Field(Strings.ConfirmPassword, Ui.Password(model, nameof(AccountViewModel.NewPasswordAgain))),
-			Right(Ui.Button(Strings.ChangePassword, () => _ = model.ChangePasswordAsync(), ButtonKind.Primary)));
+			Ui.Field(Strings.CurrentPassword, Ui.Tip(Ui.Password(model, nameof(AccountViewModel.CurrentPassword)), Strings.CurrentPasswordHint)),
+			Ui.Field(Strings.NewPassword, Ui.Tip(Ui.Password(model, nameof(AccountViewModel.NewPassword)), Strings.PasswordRuleHint)),
+			Ui.Field(Strings.ConfirmPassword, Ui.Tip(Ui.Password(model, nameof(AccountViewModel.NewPasswordAgain)), Strings.RepeatNewPasswordHint)),
+			Right(Ui.Tip(Ui.Button(Strings.ChangePassword, () => _ = model.ChangePasswordAsync(), ButtonKind.Primary), Strings.ChangePasswordHint)));
 
 		var methods = Card(Strings.SignInMethods,
-			_identities,
-			Ui.Field(Strings.NewEmail, Ui.Input(model, nameof(AccountViewModel.LinkEmail), Strings.EmailLabel)),
-			Right(Ui.Button(Strings.SendCode, () => _ = model.SendLinkCodeAsync())),
-			Ui.Field(Strings.CodeLabel, Ui.Input(model, nameof(AccountViewModel.LinkCode), null, 12)),
-			Right(Ui.Button(Strings.AddEmail, () => _ = model.LinkEmailAsync(), ButtonKind.Primary)));
+			Ui.Tip(_identities, Strings.IdentitiesHint),
+			Ui.Field(Strings.NewEmail, Ui.Tip(Ui.Input(model, nameof(AccountViewModel.LinkEmail), Strings.EmailLabel), Strings.AddEmailHint)),
+			Right(Ui.Tip(Ui.Button(Strings.SendCode, () => _ = model.SendLinkCodeAsync()), Strings.SendCodeHint)),
+			Ui.Field(Strings.CodeLabel, Ui.Tip(Ui.Input(model, nameof(AccountViewModel.LinkCode), null, 12), Strings.CodeFromEmailHint)),
+			Right(Ui.Tip(Ui.Button(Strings.AddEmail, () => _ = model.LinkEmailAsync(), ButtonKind.Primary), Strings.LinkEmailHint)));
 
 		var language = new ComboBox
 		{
@@ -72,8 +72,8 @@ internal sealed class AccountView : ScreenView
 
 		var session = Card(Strings.Session,
 			Ui.Wrap(10,
-				Ui.Button(Strings.SignOut, () => _ = model.SignOutAsync()),
-				Ui.Button(Strings.SignOutEverywhere, () => _ = model.SignOutEverywhereAsync(), ButtonKind.Danger)));
+				Ui.Tip(Ui.Button(Strings.SignOut, () => _ = model.SignOutAsync()), Strings.SignOutHint),
+				Ui.Tip(Ui.Button(Strings.SignOutEverywhere, () => _ = model.SignOutEverywhereAsync(), ButtonKind.Danger), Strings.SignOutEverywhereHint)));
 
 		var columns = Ui.Columns("*,*,*", 16,
 			Ui.Column(16, profile, preferences),
@@ -102,6 +102,7 @@ internal sealed class AccountView : ScreenView
 			var text = Ui.Column(0, Ui.Text(identity.ProviderKey), Ui.Muted(name, 12));
 			var remove = Ui.Button(Strings.RemoveMethod, () => _ = _model.UnlinkAsync(identity), ButtonKind.Quiet);
 			remove.IsEnabled = _model.Identities.Count > 1;
+			Ui.Tip(remove, Strings.RemoveSelectedHint);
 			_identities.Children.Add(Ui.Columns("*,Auto", 8, text, remove));
 		}
 	}

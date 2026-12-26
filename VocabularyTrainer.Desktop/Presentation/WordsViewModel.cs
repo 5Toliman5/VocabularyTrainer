@@ -23,6 +23,7 @@ public sealed partial class WordsViewModel : ObservableObject
 	private readonly IDialogs _dialogs;
 	private readonly UiSettings _settings;
 	private readonly TrainingViewModel _training;
+	private readonly INavigation _navigation;
 
 	private GetWordsPagedRequest _applied = new();
 	private List<WordDto> _words = [];
@@ -30,8 +31,9 @@ public sealed partial class WordsViewModel : ObservableObject
 	private int _detailsVersion;
 	private bool _retryAppend;
 
-	public WordsViewModel(IWordsClient client, DeckCatalog decks, ActionRunner runner, IDialogs dialogs, UiSettings settings, TrainingViewModel training)
+	public WordsViewModel(IWordsClient client, DeckCatalog decks, ActionRunner runner, IDialogs dialogs, UiSettings settings, TrainingViewModel training, INavigation navigation)
 	{
+		_navigation = navigation;
 		_client = client;
 		_decks = decks;
 		Runner = runner;
@@ -129,6 +131,25 @@ public sealed partial class WordsViewModel : ObservableObject
 	}
 
 	public bool HasMore => Items.Count < TotalCount;
+
+	/// <summary>What the list was last searched for.</summary>
+	public string AppliedSearch => _applied.Search ?? "";
+
+	/// <summary>That the typed filters are not in effect yet, or that a search looks into every line.</summary>
+	public string FilterHint
+	{
+		get
+		{
+			var search = Search.Trim();
+			var changed = (search.Length == 0 ? null : search) != _applied.Search || DeckId != _applied.DictionaryId
+				|| (Language.Length == 0 ? null : Language) != _applied.Language
+				|| DateFrom?.Date != _applied.DateFrom || DateTo?.Date != _applied.DateTo;
+			return changed ? Strings.MyWordsDraftFilters
+				: _applied.Search is not null && TotalCount > 0 ? Strings.MyWordsSearchHint : "";
+		}
+	}
+
+	public void AddWords() => _navigation.GoTo(AppPage.Decks);
 
 	public Task EnterAsync() => Runner.RunAsync(async () =>
 	{
@@ -260,8 +281,9 @@ public sealed partial class WordsViewModel : ObservableObject
 		{
 			await Runner.RunAsync(() => throw new SessionExpiredException());
 		}
-		catch (Exception)
+		catch (Exception ex)
 		{
+			ErrorLog.Write(ex);
 			if (version != _detailsVersion)
 				return;
 
@@ -314,6 +336,9 @@ public sealed partial class WordsViewModel : ObservableObject
 		Editing = null;
 		_training.Invalidate();
 		await ReloadKeepingPlaceAsync(word.Id);
+		// Saved, but the list no longer shows it: say so, or it looks lost.
+		if (result.Successful && State != WordsState.Failed && Selected?.Id != word.Id)
+			_dialogs.ShowInfo(Strings.MyWordsSavedMoved);
 	});
 
 	public Task DeleteAsync() => Runner.RunAsync(async () =>
@@ -386,8 +411,9 @@ public sealed partial class WordsViewModel : ObservableObject
 		{
 			throw;
 		}
-		catch (Exception)
+		catch (Exception ex)
 		{
+			ErrorLog.Write(ex);
 			_retryAppend = append;
 			State = WordsState.Failed;
 			Failure = append ? Strings.MyWordsLoadMoreFailed : Strings.MyWordsStaleResults;

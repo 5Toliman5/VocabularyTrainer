@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -30,6 +31,7 @@ internal sealed class WordsView : ScreenView
 	private readonly Control _dates;
 	private readonly TextBlock _dateError = Ui.Text("", 14, Look.Current.Danger);
 	private readonly TextBlock _status = Ui.Muted("");
+	private readonly TextBlock _filterHint = Ui.Text("", 13, Look.Current.Accent, wrap: true);
 	private readonly TextBlock _message = Ui.Text("", 18, serif: true, wrap: true);
 	private readonly Button _retry;
 	private readonly Button _more;
@@ -82,8 +84,14 @@ internal sealed class WordsView : ScreenView
 		_from.SelectedDateChanged += (_, _) => { if (!_syncing) model.DateFrom = _from.SelectedDate; };
 		_to.SelectedDateChanged += (_, _) => { if (!_syncing) model.DateTo = _to.SelectedDate; };
 
-		var apply = Ui.Button(Strings.Search, () => _ = model.ApplyAsync(), ButtonKind.Primary);
-		var reset = Ui.Button(Strings.Reset, () => _ = model.ResetAsync());
+		var apply = Ui.Tip(Ui.Button(Strings.Search, () => _ = model.ApplyAsync(), ButtonKind.Primary), Strings.ApplyFiltersHint);
+		var reset = Ui.Tip(Ui.Button(Strings.Reset, () => _ = model.ResetAsync()), Strings.ResetHint);
+		Ui.Tip(search, Strings.SearchBoxHint);
+		Ui.Tip(_deck, Strings.FilterDeckHint);
+		Ui.Tip(_language, Strings.FilterLanguageHint);
+		Ui.Tip(_range, Strings.QuickDatesHint);
+		Ui.Tip(_from, Strings.DateFromHint);
+		Ui.Tip(_to, Strings.DateToHint);
 		var filters = Ui.Wrap(10, search, _deck, _language, _range, apply, reset);
 		_dates = Ui.Wrap(10, Ui.Row(8, Ui.Muted(Strings.From), _from), Ui.Row(8, Ui.Muted(Strings.To), _to));
 		_dates.IsVisible = false;
@@ -99,7 +107,7 @@ internal sealed class WordsView : ScreenView
 		Label(_list, Strings.WordsList);
 
 		_retry = Ui.Button(Strings.Retry, () => _ = model.RetryAsync(), ButtonKind.Primary);
-		_more = Ui.Button(Strings.LoadMore, () => _ = model.LoadMoreAsync());
+		_more = Ui.Tip(Ui.Button(Strings.LoadMore, () => _ = model.LoadMoreAsync()), Strings.LoadMoreHint);
 		var footer = Ui.Columns("*,Auto,Auto", 10, _status, _retry, _more);
 		_status.VerticalAlignment = VerticalAlignment.Center;
 		_message.HorizontalAlignment = HorizontalAlignment.Center;
@@ -111,7 +119,10 @@ internal sealed class WordsView : ScreenView
 		table.RowSpacing = 8;
 		var body = Ui.Columns("*,300", 16, Ui.Panel(table, 12), Ui.Panel(new ScrollViewer { Content = _details }, 18));
 
-		var top = Ui.Column(10, Ui.Column(2, Ui.Heading(Strings.MyWordsTitle), Ui.Muted(Strings.MyWordsSubtitle)), filters, _dates, _dateError, _chips);
+		var titles = Ui.Column(2, Ui.Heading(Strings.MyWordsTitle), Ui.Muted(Strings.MyWordsSubtitle));
+		var add = Ui.Button(Strings.AddWords, model.AddWords);
+		add.VerticalAlignment = VerticalAlignment.Center;
+		var top = Ui.Column(10, Ui.Columns("*,Auto", 12, titles, add), filters, _dates, _dateError, _filterHint, _chips);
 		var page = Ui.Rows("Auto,*", top, body);
 		page.RowSpacing = 12;
 		page.Margin = new Thickness(28, 24);
@@ -158,6 +169,9 @@ internal sealed class WordsView : ScreenView
 		}
 
 		_syncing = false;
+
+		_filterHint.Text = _model.FilterHint;
+		_filterHint.IsVisible = _filterHint.Text.Length > 0;
 
 		_dateError.Text = _model.DateError;
 		_dateError.IsVisible = _model.DateError.Length > 0;
@@ -212,7 +226,7 @@ internal sealed class WordsView : ScreenView
 			button.HorizontalAlignment = HorizontalAlignment.Stretch;
 			button.HorizontalContentAlignment = HorizontalAlignment.Left;
 			button.Padding = new Thickness(0, 4);
-			ToolTip.SetTip(button, $"Ctrl+{i + 1}");
+			ToolTip.SetTip(button, $"{Strings.GridHint}\nCtrl+{i + 1}");
 			Grid.SetColumn(button, i);
 			_header.Children.Add(button);
 		}
@@ -244,19 +258,45 @@ internal sealed class WordsView : ScreenView
 			return;
 		}
 
-		_details.Children.Add(Ui.Text(word.Value, 24, serif: true, wrap: true));
+		_details.Children.Add(Marked(Ui.Text(word.Value, 24, serif: true, wrap: true), _model.AppliedSearch));
 		foreach (var group in word.Translations.GroupBy(entry => entry.Kind).OrderBy(group => group.Key))
 		{
 			_details.Children.Add(Ui.Muted(EntryRows.KindName(group.Key)));
 			foreach (var entry in group)
-				_details.Children.Add(Ui.Text(entry.Text, 15, wrap: true));
+				_details.Children.Add(Marked(Ui.Text(entry.Text, 15, wrap: true), _model.AppliedSearch));
 		}
 
 		_details.Children.Add(Ui.Muted($"{word.DictionaryName} · {LanguageChoice.NameOf(word.LanguageCode)}", wrap: true));
 		_details.Children.Add(Ui.Muted(string.Format(Strings.AddedOn, word.DateAdded.ToLocalTime())));
 		_details.Children.Add(Ui.Wrap(10,
-			Ui.Button(Strings.EditWord, () => _ = _model.EditAsync(), ButtonKind.Primary),
-			Ui.Button(Strings.DeleteSelected, () => _ = _model.DeleteAsync(), ButtonKind.Danger)));
+			Ui.Tip(Ui.Button(Strings.EditWord, () => _ = _model.EditAsync(), ButtonKind.Primary), Strings.EditWordHint),
+			Ui.Tip(Ui.Button(Strings.DeleteSelected, () => _ = _model.DeleteAsync(), ButtonKind.Danger), Strings.DeleteSelectedHint)));
+	}
+
+	// Lays a marker over every occurrence of what was searched for.
+	private static TextBlock Marked(TextBlock block, string search)
+	{
+		var text = block.Text ?? "";
+		var at = search.Length == 0 ? -1 : text.IndexOf(search, StringComparison.CurrentCultureIgnoreCase);
+		if (at < 0)
+			return block;
+
+		block.Text = null;
+		var done = 0;
+		while (at >= 0)
+		{
+			block.Inlines!.Add(new Run(text[done..at]));
+			block.Inlines.Add(new Run(text.Substring(at, search.Length))
+			{
+				Background = Look.Brush(Look.Current.Accent),
+				Foreground = Look.Brush(Look.Current.OnAccent),
+			});
+			done = at + search.Length;
+			at = text.IndexOf(search, done, StringComparison.CurrentCultureIgnoreCase);
+		}
+
+		block.Inlines!.Add(new Run(text[done..]));
+		return block;
 	}
 
 	private void ShowEditor()

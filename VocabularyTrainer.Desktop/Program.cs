@@ -3,10 +3,14 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media;
+using Avalonia.Platform;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Avalonia.Themes.Fluent;
 using Microsoft.Extensions.DependencyInjection;
 using VocabularyTrainer.Desktop.Fakes;
+using VocabularyTrainer.Desktop.Presentation;
+using VocabularyTrainer.Desktop.Resources;
 using VocabularyTrainer.Desktop.Settings;
 using VocabularyTrainer.Desktop.Training;
 using VocabularyTrainer.Desktop.Views;
@@ -47,11 +51,15 @@ public sealed class App : Application
 		if (args.Contains("--signed-out"))
 			services.GetRequiredService<FakeAccount>().Remembered = false;
 
+		if (!measuring)
+			ErrorLog.Folder = ErrorLog.DefaultFolder;
+
 		var animator = new Animator { Instant = !measuring && !WindowsAnimations() };
 		var root = new AppRoot(services, animator);
 		var window = new Window
 		{
 			Title = "Vocabulary Club",
+			Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://VocabularyTrainer.Desktop/Assets/icon.ico"))),
 			Width = 1360,
 			Height = 850,
 			MinWidth = 1024,
@@ -59,6 +67,8 @@ public sealed class App : Application
 			Background = Brush.Parse("#0d1a14"),
 			Content = root,
 		};
+
+		CatchTheUnexpected(root);
 
 		window.Opened += async (_, _) =>
 		{
@@ -84,6 +94,23 @@ public sealed class App : Application
 		}
 
 		return window;
+	}
+
+	// A failure nothing caught is written down and shown, and the window stays open.
+	private static void CatchTheUnexpected(AppRoot root)
+	{
+		AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+		{
+			if (e.ExceptionObject is Exception exception)
+				ErrorLog.Write(exception);
+		};
+		TaskScheduler.UnobservedTaskException += (_, e) => ErrorLog.Write(e.Exception);
+		Dispatcher.UIThread.UnhandledException += (_, e) =>
+		{
+			ErrorLog.Write(e.Exception);
+			root.Session.GetRequiredService<IDialogs>().ShowError(string.Format(Strings.UnexpectedError, e.Exception.Message));
+			e.Handled = true;
+		};
 	}
 
 	// Motion is off when Windows animation effects are off.

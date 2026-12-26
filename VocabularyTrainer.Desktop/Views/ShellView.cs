@@ -53,7 +53,13 @@ internal sealed class ShellView : UserControl
 		base.OnDetachedFromVisualTree(e);
 	}
 
-	private void OnShellChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => _ = OpenAsync(_shell.Page);
+	private void OnShellChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+	{
+		// What may be chosen there depends on the decks, which change on other screens.
+		if (_shell.Page != AppPage.Appearance && _built.Remove(AppPage.Appearance, out var appearance))
+			_pages.Children.Remove(appearance);
+		_ = OpenAsync(_shell.Page);
+	}
 
 	private void Rebuild()
 	{
@@ -62,11 +68,13 @@ internal sealed class ShellView : UserControl
 		_ = OpenAsync(_shell.Page);
 	}
 
-	// The table is the only page that shows cards; it is out of sight while they are being chosen.
+	// The table and the editor of a new card show cards; both are out of sight while they are being chosen.
 	private void ChangeCards()
 	{
 		if (_built.Remove(AppPage.Training, out var table))
 			_pages.Children.Remove(table);
+		if (_shell.Page != AppPage.Decks && _built.Remove(AppPage.Decks, out var decks))
+			_pages.Children.Remove(decks);
 		Page(AppPage.Training);
 		// Whatever page is open stays so, the table included.
 		_ = OpenAsync(_shell.Page);
@@ -144,9 +152,9 @@ internal sealed class ShellView : UserControl
 		Control control = page switch
 		{
 			AppPage.Training => new CasinoTable(_services.GetRequiredService<TrainingViewModel>(), _animator),
-			AppPage.Decks => new DecksView(_services.GetRequiredService<DecksViewModel>()),
+			AppPage.Decks => new DecksView(_services.GetRequiredService<DecksViewModel>(), _animator),
 			AppPage.Words => new WordsView(_services.GetRequiredService<WordsViewModel>()),
-			AppPage.Appearance => new AppearanceView(_shell),
+			AppPage.Appearance => new AppearanceView(_shell, _services.GetRequiredService<TrainingViewModel>().PaperDecks),
 			_ => new AccountView(_services.GetRequiredService<AccountViewModel>(), _shell),
 		};
 		control.IsVisible = false;

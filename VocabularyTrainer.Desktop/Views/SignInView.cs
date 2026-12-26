@@ -62,14 +62,19 @@ internal sealed class SignInView : ScreenView
 	{
 		_shown = _model.Step;
 		var form = new StackPanel { Spacing = 10 };
-		var email = Ui.Field(Strings.EmailLabel, Ui.Input(_model, nameof(SignInViewModel.Email)));
-		Control Code() => Ui.Column(8,
-			Ui.Field(Strings.CodeLabel, Ui.Input(_model, nameof(SignInViewModel.Code), null, 12)),
-			Ui.Button(Strings.SendCode, () => _ = _model.SendCodeAsync()));
-		Control Password(string label, string path) => Ui.Field(label, Ui.Password(_model, path));
-		Button Submit(string text)
+		var email = Ui.Field(Strings.EmailLabel, Ui.Tip(Ui.Input(_model, nameof(SignInViewModel.Email)), _model.Step switch
 		{
-			var button = Ui.Button(text, () => _ = _model.SubmitAsync(), ButtonKind.Primary);
+			SignInStep.SignIn => Strings.SignInLoginHint,
+			SignInStep.Register => Strings.RegisterEmailHint,
+			_ => Strings.ResetEmailHint,
+		}));
+		Control Code() => Ui.Column(8,
+			Ui.Field(Strings.CodeLabel, Ui.Tip(Ui.Input(_model, nameof(SignInViewModel.Code), null, 12), Strings.CodeFromEmailHint)),
+			Ui.Tip(Ui.Button(Strings.SendCode, () => _ = _model.SendCodeAsync()), _model.Step == SignInStep.Reset ? Strings.ResetSendCodeHint : Strings.SendCodeHint));
+		Control Password(string label, string path, string hint) => Ui.Field(label, Ui.Tip(Ui.Password(_model, path), hint));
+		Button Submit(string text, string hint)
+		{
+			var button = Ui.Tip(Ui.Button(text, () => _ = _model.SubmitAsync(), ButtonKind.Primary), hint);
 			button.HorizontalAlignment = HorizontalAlignment.Stretch;
 			return button;
 		}
@@ -84,17 +89,17 @@ internal sealed class SignInView : ScreenView
 		switch (_model.Step)
 		{
 			case SignInStep.SignIn:
-				form.Children.AddRange([email, Password(Strings.PasswordLabel, nameof(SignInViewModel.Password)), Submit(Strings.SignIn),
+				form.Children.AddRange([email, Password(Strings.PasswordLabel, nameof(SignInViewModel.Password), Strings.SignInPasswordHint), Submit(Strings.SignIn, Strings.SignInHint),
 					Link(Strings.CreateAccount, SignInStep.Register), Link(Strings.ForgotPassword, SignInStep.Reset)]);
 				break;
 			case SignInStep.Register:
-				form.Children.AddRange([Ui.Field(Strings.PersonNameLabel, Ui.Input(_model, nameof(SignInViewModel.Name), null, ValidationLimits.DisplayNameLength)),
-					email, Code(), Password(Strings.PasswordLabel, nameof(SignInViewModel.Password)), Password(Strings.ConfirmPassword, nameof(SignInViewModel.PasswordAgain)),
-					Submit(Strings.CreateAccount), Link(Strings.BackToSignIn, SignInStep.SignIn)]);
+				form.Children.AddRange([Ui.Field(Strings.PersonNameLabel, Ui.Tip(Ui.Input(_model, nameof(SignInViewModel.Name), null, ValidationLimits.DisplayNameLength), Strings.RegisterNameHint)),
+					email, Code(), Password(Strings.PasswordLabel, nameof(SignInViewModel.Password), Strings.PasswordRuleHint), Password(Strings.ConfirmPassword, nameof(SignInViewModel.PasswordAgain), Strings.RepeatPasswordHint),
+					Submit(Strings.CreateAccount, Strings.RegisterHint), Link(Strings.BackToSignIn, SignInStep.SignIn)]);
 				break;
 			default:
-				form.Children.AddRange([email, Code(), Password(Strings.NewPassword, nameof(SignInViewModel.Password)), Password(Strings.ConfirmPassword, nameof(SignInViewModel.PasswordAgain)),
-					Submit(Strings.ResetPassword), Link(Strings.BackToSignIn, SignInStep.SignIn)]);
+				form.Children.AddRange([email, Code(), Password(Strings.NewPassword, nameof(SignInViewModel.Password), Strings.ResetNewPasswordHint), Password(Strings.ConfirmPassword, nameof(SignInViewModel.PasswordAgain), Strings.ResetConfirmationHint),
+					Submit(Strings.ResetPassword, Strings.ResetPasswordHint), Link(Strings.BackToSignIn, SignInStep.SignIn)]);
 				break;
 		}
 

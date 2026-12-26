@@ -69,7 +69,7 @@ public sealed partial class CasinoTable
 		thrown.Show(card, _card.ShowsAnswer);
 		_flying.Children.Add(thrown);
 		_card.IsVisible = false;
-		_throws.Add((target, thrown.Back));
+		_throws.Add((target, thrown.Back, thrown.Piece));
 
 		_landing = LandAsync(thrown, origin, target);
 		await _animator.RunAsync(150, _ => { });
@@ -217,7 +217,7 @@ public sealed partial class CasinoTable
 	{
 		_flying.Children.Clear();
 		// The shuffled stack shows the backs of the cards that were gathered.
-		var backs = _throws.Select(thrown => thrown.Back).ToList();
+		var backs = _throws.Select(thrown => (thrown.Back, thrown.Piece)).ToList();
 		_throws.Clear();
 		// Cards are added in their final order, so the drawing order is right once they interleave.
 		var cards = Enumerable.Range(0, ShuffleCards)
@@ -225,7 +225,7 @@ public sealed partial class CasinoTable
 			.Select(i => new CardControl { IsHitTestVisible = false, CastsShadow = i < 2, Pose = ShuffleSpot with { Lift = 4 + i * 2 } })
 			.ToList();
 		for (var i = 0; i < cards.Count; i++)
-			cards[i].Wear(backs[i % backs.Count]);
+			cards[i].Wear(backs[i % backs.Count].Back, backs[i % backs.Count].Piece);
 		_flying.Children.AddRange(cards);
 
 		static int Side(int i) => i % 2 == 0 ? -1 : 1;
@@ -358,14 +358,14 @@ public sealed partial class CasinoTable
 		var shown = Math.Min(_throws.Count, 9);
 		var first = _throws.Count - shown;
 		var cards = _pile.Children.Cast<CardControl>().ToList();
-		if (cards.Count == shown && cards.Select(card => (card.Pose, card.Back)).SequenceEqual(_throws.Skip(first)))
+		if (cards.Count == shown && cards.Select(card => (card.Pose, card.Back, card.Piece)).SequenceEqual(_throws.Skip(first)))
 			return;
 
 		_pile.Children.Clear();
-		foreach (var (pose, back) in _throws.Skip(first))
+		foreach (var (pose, back, piece) in _throws.Skip(first))
 		{
 			var card = new CardControl { IsHitTestVisible = false, Pose = pose };
-			card.Wear(back);
+			card.Wear(back, piece);
 			_pile.Children.Add(card);
 		}
 	}

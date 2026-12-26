@@ -102,7 +102,7 @@ public sealed class LookTests
 		decks.EditDeck();
 		await Headless.SettleAsync();
 		await Headless.SnapshotAsync(window, "deck-settings-back");
-		decks.Editing!.Back = CardBack.Emerald;
+		decks.Editing!.Back = CardBack.Cube;
 		await decks.SaveDeckAsync();
 		shell.SetFace(CardFace.Royal);
 		shell.GoTo(AppPage.Training);
@@ -110,8 +110,8 @@ public sealed class LookTests
 
 		await training.SelectDeckAsync(deck.Id);
 		await Headless.SettleAsync();
-		Assert.Equal("card-back-emerald", root.Table!.StackBack);
-		Assert.Equal("card-back-emerald", root.Table!.CardBackShown);
+		Assert.Equal("card-back-cube", root.Table!.StackBack);
+		Assert.Equal("card-back-cube", root.Table!.CardBackShown);
 		Assert.Equal("card-face-royal", Art.CardFace);
 		Assert.Equal(Color.Parse("#fceac0"), InkOf(root, training));
 		await Headless.SnapshotAsync(window, "table-own-back-royal");
@@ -131,7 +131,7 @@ public sealed class LookTests
 	});
 
 	[Fact]
-	public Task WithAllDecksMixed_EveryCardWearsTheBackOfItsDeck() => Headless.Run(async () =>
+	public Task CutPaper_GivesEveryWordItsOwnPiece_OnBothSides() => Headless.Run(async () =>
 	{
 		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
 		var window = Headless.Show(root, 1360, 850);
@@ -139,7 +139,64 @@ public sealed class LookTests
 		await Headless.SettleAsync();
 		var training = root.Session.GetRequiredService<TrainingViewModel>();
 		var settings = root.Session.GetRequiredService<UiSettings>();
-		var backs = new[] { CardBack.Classic, CardBack.Midnight, CardBack.Emerald, CardBack.Chess };
+		foreach (var deck in training.Decks)
+			settings.SetDeckBack(deck.Id, CardBack.Paper);
+		// A table built anew takes the backs up.
+		root.Session.GetRequiredService<ShellViewModel>().SetTheme(TableTheme.Day);
+		await Headless.SettleAsync();
+
+		var first = root.Table!.CardPiece;
+		await Headless.SnapshotAsync(window, "paper-word");
+		await training.FlipAsync();
+		await Headless.SettleAsync();
+		Assert.Equal(first, root.Table.CardPiece);
+		await Headless.SnapshotAsync(window, "paper-answer");
+
+		List<Size> pieces = [first];
+		for (var i = 0; i < 4; i++)
+		{
+			await training.DiscardAsync();
+			await Headless.SettleAsync();
+			pieces.Add(root.Table.CardPiece);
+		}
+
+		Assert.Equal(pieces.Count, pieces.Distinct().Count());
+		Assert.All(pieces, piece => Assert.InRange(piece.Width, 0.86, 1));
+		await Headless.SnapshotAsync(window, "paper-pile");
+
+		await training.UndoAsync();
+		await Headless.SettleAsync();
+		Assert.Equal(pieces[^2], root.Table.CardPiece);
+		window.Close();
+		Look.Apply(Application.Current!, TableTheme.Casino);
+	});
+
+	[Fact]
+	public Task EveryBack_HasItsPicturesForEveryLight() => Headless.Run(() =>
+	{
+		foreach (var name in Enum.GetValues<CardBack>().Select(Art.BackPicture))
+		{
+			foreach (var light in new[] { "", "-night", "-evening" })
+			{
+				Art.Load(name + light);
+				foreach (var size in new[] { "full", "half", "last" })
+					Art.Load(name.Replace("card-back", $"deck-{size}") + light);
+			}
+		}
+
+		return Task.CompletedTask;
+	});
+
+	[Fact]
+	public Task WithAllDecksMixed_EveryCardWearsTheBackOfItsDeck()=> Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		await Headless.SettleAsync();
+		var training = root.Session.GetRequiredService<TrainingViewModel>();
+		var settings = root.Session.GetRequiredService<UiSettings>();
+		var backs = new[] { CardBack.Classic, CardBack.Midnight, CardBack.Paper, CardBack.Chess };
 		foreach (var (deck, i) in training.Decks.Select((deck, i) => (deck, i)))
 			settings.SetDeckBack(deck.Id, backs[i % backs.Length]);
 		string Expected(int deck) => Art.BackPicture(settings.DeckBack(deck));
@@ -168,7 +225,7 @@ public sealed class LookTests
 	});
 
 	[Fact]
-	public Task TheEveningTable_TurnsTheCardsGreyWhateverWasChosen() => Headless.Run(async () =>
+	public Task TheNightTable_TurnsTheCardsGreyWhateverWasChosen() => Headless.Run(async () =>
 	{
 		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
 		var window = Headless.Show(root, 1360, 850);
@@ -179,7 +236,7 @@ public sealed class LookTests
 		Assert.Equal(CardFace.Medallions, shell.Settings.Face);
 		Assert.Equal("card-face-medallions", Art.CardFace);
 
-		shell.SetTheme(TableTheme.Evening);
+		shell.SetTheme(TableTheme.Night);
 		await Headless.SettleAsync();
 		Assert.Equal("card-face-night", Art.CardFace);
 		Assert.Equal("card-back-night", root.Table!.StackBack);
@@ -202,6 +259,45 @@ public sealed class LookTests
 		window.Close();
 	});
 
+	[Fact]
+	public Task TheEveningTable_KeepsTheChosenFaceButMutesIt() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		await Headless.SettleAsync();
+		var shell = root.Session.GetRequiredService<ShellViewModel>();
+		var training = root.Session.GetRequiredService<TrainingViewModel>();
+
+		shell.SetTheme(TableTheme.Evening);
+		foreach (var face in Enum.GetValues<CardFace>())
+		{
+			Art.Load(Art.FacePicture(face) + "-evening-reverse");
+			shell.SetFace(face);
+			await Headless.SettleAsync();
+			Assert.Equal(Art.FacePicture(face) + "-evening", Art.CardFace);
+		}
+
+		shell.SetFace(CardFace.Medallions);
+		await Headless.SettleAsync();
+		Assert.Equal("card-back-evening", root.Table!.StackBack);
+		Assert.Equal(Color.Parse("#2b1d10"), InkOf(root, training));
+		await training.DiscardAsync();
+		await Headless.SettleAsync();
+		await Headless.SnapshotAsync(window, "table-evening");
+		shell.GoTo(AppPage.Decks);
+		await Headless.SettleAsync();
+		await Headless.SnapshotAsync(window, "evening-decks");
+		shell.SetLanguage(AppLanguage.German);
+		shell.GoTo(AppPage.Appearance);
+		await Headless.SettleAsync();
+		await Headless.SnapshotAsync(window, "evening-appearance");
+		shell.SetLanguage(AppLanguage.English);
+		shell.SetTheme(TableTheme.Casino);
+		await Headless.SettleAsync();
+		window.Close();
+	});
+
 	// The colour the word on the card is written in.
 	private static Color InkOf(AppRoot root, TrainingViewModel training) => ((ISolidColorBrush)root.Table!.GetVisualDescendants()
 		.OfType<TextBlock>().First(text => text.Text == training.Current!.Value).Foreground!).Color;
@@ -219,7 +315,7 @@ public sealed class LookTests
 		{
 			shell.GoTo(page);
 			await Headless.SettleAsync();
-			foreach (var theme in new[] { TableTheme.Evening, TableTheme.Day, TableTheme.Chess, TableTheme.Casino })
+			foreach (var theme in new[] { TableTheme.Evening, TableTheme.Night, TableTheme.Day, TableTheme.Chess, TableTheme.Casino })
 			{
 				shell.SetTheme(theme);
 				await Headless.SettleAsync();

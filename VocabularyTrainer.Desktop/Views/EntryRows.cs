@@ -1,7 +1,9 @@
 using System.Collections.Specialized;
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Avalonia.Media;
 using Common;
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.Desktop.Presentation;
@@ -9,24 +11,35 @@ using VocabularyTrainer.Desktop.Resources;
 
 namespace VocabularyTrainer.Desktop.Views;
 
-/// <summary>The lines of a word: translations, explanations and mnemonics.</summary>
+/// <summary>
+/// The lines of a word: translations, explanations and mnemonics. On a new card the number of each kind
+/// is limited and a lone translation shows neither its kind nor a way to remove it.
+/// </summary>
 internal sealed class EntryRows : UserControl
 {
 	private readonly WordDraft _draft;
+	private readonly bool _newCard;
 	private readonly StackPanel _rows = new() { Spacing = 8 };
-	private bool _focusLast;
+	private readonly List<(EntryDraft Entry, ComboBox Kind, Button Remove)> _controls = [];
+	private readonly Button _add;
+	private EntryDraft? _added;
+	private bool _offering;
 
-	public EntryRows(WordDraft draft)
+	/// <param name="add">The button that adds a line, when the screen places it itself.</param>
+	public EntryRows(WordDraft draft, bool newCard = false, Button? add = null)
 	{
 		_draft = draft;
-		var add = Ui.Button(Strings.AddEntry, () =>
+		_newCard = newCard;
+		_add = add ?? Ui.Button(Strings.AddEntry, () => { });
+		_add.Click += (_, _) => Add();
+		ToolTip.SetTip(_add, Strings.AddRowHint);
+		if (add is null)
 		{
-			_focusLast = true;
-			// A second line is usually an explanation or a mnemonic, but the kind is the user's choice.
-			_draft.AddEntry();
-		});
-		add.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
-		Content = Ui.Column(10, _rows, add);
+			_add.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
+			Content = Ui.Column(10, _rows, _add);
+		}
+		else
+			Content = _rows;
 	}
 
 	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -51,36 +64,96 @@ internal sealed class EntryRows : UserControl
 		_ => Strings.TranslationHeading,
 	};
 
+	private void Add()
+	{
+		var kind = _newCard ? _draft.NextKind : TranslationKind.Translation;
+		if (kind is not { } next)
+			return;
+
+		_draft.AddEntry(next);
+		_added = _draft.Entries[^1];
+		Render();
+	}
+
 	private void Render()
 	{
 		_rows.Children.Clear();
+		_controls.Clear();
 		foreach (var entry in _draft.Entries)
 		{
 			var kind = new ComboBox
 			{
-				ItemsSource = Enum.GetValues<TranslationKind>(),
-				ItemTemplate = new FuncDataTemplate<TranslationKind>((value, _) => Ui.Text(KindName(value))),
-				Width = 160,
+				// No colour of its own: the writing takes that of the surface it lies on.
+				ItemTemplate = new FuncDataTemplate<TranslationKind>((value, _) => new TextBlock { Text = KindName(value), FontSize = 14 }),
+				Width = 136,
 				MinHeight = 38,
 			};
 			Avalonia.Automation.AutomationProperties.SetName(kind, Strings.EntryKind);
-			Ui.TwoWay(kind, ComboBox.SelectedItemProperty, entry, nameof(EntryDraft.Kind));
+			ToolTip.SetTip(kind, Strings.RowKindHint);
+			kind.SelectionChanged += (_, _) =>
+			{
+				if (_offering || kind.SelectedItem is not TranslationKind chosen)
+					return;
+
+				entry.Kind = chosen;
+				OfferKinds();
+			};
 
 			var text = Ui.Input(entry, nameof(EntryDraft.Text), Strings.EntryText, ValidationLimits.TranslationLength);
-			text.TextWrapping = Avalonia.Media.TextWrapping.Wrap;
+			text.TextWrapping = TextWrapping.Wrap;
 			text.MaxHeight = 96;
+			ToolTip.SetTip(text, Strings.RowTextHint);
 
 			var remove = Ui.Button("✕", () => _draft.Entries.Remove(entry), ButtonKind.Quiet, Strings.RemoveEntry);
-			remove.IsEnabled = _draft.Entries.Count > 1;
+			if (_newCard)
+				((TextBlock)remove.Content!).ClearValue(TextBlock.ForegroundProperty);
 			remove.Padding = new Thickness(10, 6);
-			ToolTip.SetTip(remove, Strings.RemoveEntry);
+			ToolTip.SetTip(remove, Strings.RemoveRowHint);
 
-			_rows.Children.Add(Ui.Columns("Auto,*,Auto", 8, kind, text, remove));
-			if (_focusLast && entry == _draft.Entries[^1])
+			var row = Ui.Columns("*,Auto,Auto", 8, text, kind, remove);
+			_rows.Children.Add(row);
+			_controls.Add((entry, kind, remove));
+			if (entry == _added)
 			{
-				_focusLast = false;
+				_added = null;
+				SlideIn(row);
 				Avalonia.Threading.Dispatcher.UIThread.Post(() => text.Focus());
 			}
 		}
+
+		OfferKinds();
+	}
+
+	private void OfferKinds()
+	{
+		_offering = true;
+		var alone = _draft.Entries.Count <= 1;
+		foreach (var (entry, kind, remove) in _controls)
+		{
+			kind.ItemsSource = _newCard ? _draft.KindsFor(entry) : Enum.GetValues<TranslationKind>();
+			kind.SelectedItem = entry.Kind;
+			kind.IsVisible = !_newCard || !alone || entry.Kind != TranslationKind.Translation;
+			remove.IsVisible = !_newCard || !alone;
+			remove.IsEnabled = !alone;
+		}
+
+		_add.IsEnabled = !_newCard || _draft.NextKind is not null;
+		_offering = false;
+	}
+
+	private static void SlideIn(Control row)
+	{
+		row.Opacity = 0;
+		row.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("translate(0px, -10px)");
+		row.Transitions =
+		[
+			new DoubleTransition { Property = Visual.OpacityProperty, Duration = TimeSpan.FromMilliseconds(180) },
+			new TransformOperationsTransition { Property = Visual.RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(180) },
+		];
+		Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+		{
+			row.Opacity = 1;
+			row.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("translate(0px, 0px)");
+		}, Avalonia.Threading.DispatcherPriority.Loaded);
 	}
 }
