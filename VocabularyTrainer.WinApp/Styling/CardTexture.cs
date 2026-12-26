@@ -11,6 +11,15 @@ namespace VocabularyTrainer.WinApp.Styling
 
 		public Bitmap Project(RectangleF card, Rectangle bounds, float cosine, float sine)
 		{
+			// Perspective is transient: rasterize fewer pixels and let GDI+ scale the frame smoothly.
+			const float frameScale = 0.75f;
+			card = new RectangleF(
+				(card.X - bounds.X) * frameScale,
+				(card.Y - bounds.Y) * frameScale,
+				card.Width * frameScale,
+				card.Height * frameScale
+			);
+			bounds = new Rectangle(0, 0, Math.Max(1, (int)Math.Ceiling(bounds.Width * frameScale)), Math.Max(1, (int)Math.Ceiling(bounds.Height * frameScale)));
 			_pixels ??= ReadPixels(Image);
 			var projected = new Bitmap(bounds.Width, bounds.Height, PixelFormat.Format32bppPArgb);
 			var length = bounds.Width * bounds.Height;

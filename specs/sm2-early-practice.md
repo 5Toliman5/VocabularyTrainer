@@ -10,6 +10,11 @@ Explain an empty training queue separately from a truly empty deck. For SM-2, sh
 - Successful early SM-2 reviews preserve scheduling parameters; Again resets the schedule normally. All reviews use the existing idempotent review transaction and history. Normal on-time SM-2 updates are unchanged.
 - After a successful check finds no cards and the discard pile is empty, hide Refresh. Practice now remains available for SM-2; an empty deck still offers Add word. If there are discarded cards, Refresh remains available to return them to the deck; when the next review time arrives, Refresh becomes available again even if the pile is empty. Failed checks leave Refresh available for retry.
 - An older API without the new status endpoint reports an error instead of falsely presenting a date.
+- WinForms shows empty-queue and session messages in a separate, scrollable status panel on the training table, not on a flashcard. Showing a new card or clearing the table hides the panel; existing practice and refresh actions remain available.
+
+## WinForms status-panel plan
+- Route status messages separately from card translations and keep the panel within the training table on resize and DPI changes.
+- WinForms tests cover the message-to-card transition, long text, resizing and existing early-practice actions. `dotnet test --project tests/VocabularyTrainer.WinApp.Tests` passed (135 tests), and `dotnet build VocabularyTrainer.WinApp -c Release` succeeded. An off-screen snapshot checked the supplied message at the current DPI; other sizes and DPI remain visually unverified.
 
 ## Verification
 Build API and WinApp Release and update OpenAPI. A temporary harness checked successful early reviews, early Again, on-time Good, pagination across 450 cards, finite practice and return to normal mode. Interactive API/database and WinForms checks, including ownership, empty and mixed scopes, and error handling, require running services and remain unverified.

@@ -364,11 +364,11 @@ namespace VocabularyTrainer.WinApp.Features.Training
 			SetTrainingButtonColor(_addTrainingWordButton, Color.FromArgb(97, 60, 110));
 		}
 
-		private static void SetTrainingButtonColor(Button button, Color color)
+		private void SetTrainingButtonColor(Button button, Color color)
 		{
 			button.FlatAppearance.MouseOverBackColor = ControlPaint.Light(color, 0.18f);
 			button.FlatAppearance.MouseDownBackColor = ControlPaint.Dark(color, 0.15f);
-			if (!button.Enabled) return;
+			if (!button.Enabled && !(_trainingBusy && _hasTrainingWord) && _trainingDeck?.IsAnimating != true) return;
 
 			button.BackColor = color;
 			button.ForeColor = UiTheme.OnPrimary;
@@ -546,26 +546,19 @@ namespace VocabularyTrainer.WinApp.Features.Training
 
 		public void DisplayTranslation(string translation)
 		{
-			DisplayTranslationTextBox.Font = _hasTrainingWord
-				? UiTheme.CardText
-				: UiTheme.CardMessage;
+			DisplayTranslationTextBox.Font = UiTheme.CardText;
 			DisplayTranslationTextBox.Text = translation;
-			DisplayTranslationTextBox.AccessibleName = _hasTrainingWord
-				? string.Format(Constants.AnswerAccessibleName, translation)
-				: string.Format(Constants.StatusAccessibleName, translation);
+			DisplayTranslationTextBox.AccessibleName = string.Format(Constants.AnswerAccessibleName, translation);
 			DisplayTranslationTextBox.Select(0, 0);
 			DisplayTranslationTextBox.ScrollToCaret();
-			if (_hasTrainingWord)
-			{
-				_translationRevealed = true;
-				UpdateTrainingActions();
-				_trainingDeck.Reveal(IsActive);
-			}
-			else
-			{
-				_trainingDeck.ShowMessage();
-			}
+			if (!_hasTrainingWord) return;
+
+			_translationRevealed = true;
+			UpdateTrainingActions();
+			_trainingDeck.Reveal(IsActive);
 		}
+
+		public void DisplayTrainingMessage(string message) => _trainingDeck.ShowMessage(message);
 
 		public void SetCurrentWordDictionary(string dictionaryName)
 		{

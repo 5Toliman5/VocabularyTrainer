@@ -31,6 +31,7 @@ namespace VocabularyTrainer.WinApp.Features.Training
 		void ClearShowWordOutput();
 		void DisplayNewWord(string word);
 		void DisplayTranslation(string translation);
+		void DisplayTrainingMessage(string message);
 		void SetCurrentWordDictionary(string dictionaryName);
 		void SetShowNextButtonText(string text);
 		void SetUndoAvailable(bool available);
