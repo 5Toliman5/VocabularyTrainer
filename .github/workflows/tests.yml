@@ -27,6 +27,24 @@ jobs:
           name: coverage-server
           path: artifacts/test-results
 
+  desktop:
+    name: Desktop tests
+    # Windows: the scenes use the system fonts.
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Desktop tests
+        run: dotnet test --project tests/VocabularyTrainer.Desktop.Tests -c Release --coverage --coverage-output-format cobertura --results-directory artifacts/test-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-desktop
+          path: artifacts/test-results
+
   winapp:
     name: WinApp tests
     runs-on: windows-latest

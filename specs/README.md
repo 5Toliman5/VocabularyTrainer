@@ -30,6 +30,8 @@
 
 | Спецификация | О чём | Состояние |
 | --- | --- | --- |
+| [desktop-client.md](desktop-client.md) | Новый клиент для Windows на Avalonia: дизайн, технологии, этапы | В работе |
+| [desktop-parity.md](desktop-parity.md) | Новый клиент: все функции WinForms без сервера, этапы | Запланировано |
 | [public-launch.md](public-launch.md) | Запуск 1.0 с сервером в интернете | Черновик |
 | [offline-mode.md](offline-mode.md) | WinApp без сервера | Отложено |
 | [v1-readiness.md](v1-readiness.md) | «Назад», счётчики на сегодня, лимит новых слов, дизайн | Реализовано, часть проверок не выполнена |
