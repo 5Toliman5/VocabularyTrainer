@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using VocabularyTrainer.Client.Core.Models;
@@ -68,6 +69,34 @@ public sealed class DecksTests
 
 		decks.NewWord.Entries.RemoveAt(1);
 		Assert.False(decks.PinEntries);
+		window.Close();
+	});
+
+	// Windows types no character after a key press that something has handled.
+	[Fact]
+	public Task TheDeckWindow_LeavesTypedKeysToItsFields() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		var decks = root.Session.GetRequiredService<DecksViewModel>();
+		root.Session.GetRequiredService<ShellViewModel>().GoTo(AppPage.Decks);
+		await Headless.SettleAsync();
+		decks.NewDeck();
+		await Headless.SettleAsync();
+		var handled = new List<bool>();
+		window.AddHandler(InputElement.KeyDownEvent, (_, e) => handled.Add(e.Handled), handledEventsToo: true);
+
+		var fields = root.GetVisualDescendants().Single(visual => visual.GetType().Name == "Modal")
+			.GetVisualDescendants().OfType<TextBox>().ToList();
+		foreach (var field in fields)
+		{
+			field.Focus();
+			Headless.Tap(window, Key.A);
+		}
+
+		Assert.NotEmpty(fields);
+		Assert.Equal(fields.Select(_ => false), handled);
 		window.Close();
 	});
 

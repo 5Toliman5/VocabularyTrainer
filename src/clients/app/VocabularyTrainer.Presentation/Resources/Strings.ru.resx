@@ -108,7 +108,7 @@
   <data name="FaceSilverHint" xml:space="preserve"><value>Серебро — для чудовищ.</value></data>
   <data name="FilterByDeck" xml:space="preserve"><value>Фильтр по колоде</value></data>
   <data name="FilterByLanguage" xml:space="preserve"><value>Фильтр по языку</value></data>
-  <data name="FlipHint" xml:space="preserve"><value>слева — перевернуть · справа — помню</value></data>
+  <data name="FlipHint" xml:space="preserve"><value>клик слева — перевернуть · справа — помню</value></data>
   <data name="ForgotPassword" xml:space="preserve"><value>Забыли пароль</value></data>
   <data name="From" xml:space="preserve"><value>С</value></data>
   <data name="FromChip" xml:space="preserve"><value>С: {0:d}</value></data>

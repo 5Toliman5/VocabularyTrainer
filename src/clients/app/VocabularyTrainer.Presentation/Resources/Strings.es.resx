@@ -108,7 +108,7 @@
   <data name="FaceSilverHint" xml:space="preserve"><value>Plata para los monstruos.</value></data>
   <data name="FilterByDeck" xml:space="preserve"><value>Filtrar por mazo</value></data>
   <data name="FilterByLanguage" xml:space="preserve"><value>Filtrar por idioma</value></data>
-  <data name="FlipHint" xml:space="preserve"><value>mitad izquierda: girar · mitad derecha: la recuerdo</value></data>
+  <data name="FlipHint" xml:space="preserve"><value>clic en la mitad izquierda: girar · mitad derecha: la recuerdo</value></data>
   <data name="ForgotPassword" xml:space="preserve"><value>He olvidado la contraseña</value></data>
   <data name="From" xml:space="preserve"><value>Desde</value></data>
   <data name="FromChip" xml:space="preserve"><value>Desde: {0:d}</value></data>

@@ -108,7 +108,7 @@
   <data name="FaceSilverHint" xml:space="preserve"><value>Silber für Monster.</value></data>
   <data name="FilterByDeck" xml:space="preserve"><value>Nach Stapel filtern</value></data>
   <data name="FilterByLanguage" xml:space="preserve"><value>Nach Sprache filtern</value></data>
-  <data name="FlipHint" xml:space="preserve"><value>links: umdrehen · rechts: gewusst</value></data>
+  <data name="FlipHint" xml:space="preserve"><value>Klick links: umdrehen · rechts: gewusst</value></data>
   <data name="ForgotPassword" xml:space="preserve"><value>Passwort vergessen</value></data>
   <data name="From" xml:space="preserve"><value>Von</value></data>
   <data name="FromChip" xml:space="preserve"><value>Von: {0:d}</value></data>
