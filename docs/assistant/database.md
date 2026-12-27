@@ -8,6 +8,8 @@ Schema is **DB-first**: edit the `.sql` files in `VocabularyTrainer.Database/` t
 
 ### Key tables and relationships
 
+- `PronunciationAssets` and `PronunciationRequests` store shared WAV data and durable per-word work; [schema and retention](pronunciation-storage-schema.md). Requires migration 007.
+
 - `TrainingReviews` (unique `UserId, ReviewId`, FK `WordId → Words ON DELETE CASCADE`, DictionaryId, AlgorithmCode, Grade, ReviewedAt). Requires migration 004. `PreviousState` (undo) and `Dictionaries.NewWordsPerDay` (default 20) require migration 006.
 
 - `Users` (PK `ID`, `DisplayName`, `PasswordHash` NULL, `CreatedAt`, `IsBlocked`).

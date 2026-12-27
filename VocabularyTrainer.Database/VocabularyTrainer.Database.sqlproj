@@ -65,6 +65,8 @@
     <Build Include="Algorithms.sql" />
     <Build Include="Dictionaries.sql" />
     <Build Include="Words.sql" />
+    <Build Include="PronunciationAssets.sql" />
+    <Build Include="PronunciationRequests.sql" />
     <Build Include="WordTranslations.sql" />
     <Build Include="WordWeightBasedParams.sql" />
     <Build Include="WordSm2Params.sql" />

@@ -10,6 +10,8 @@ Use GET /api/v1/words/{wordId} before editing. A paged list contains only the pr
 
 The first Translation entry supplies the primary translation. Creation and editing require at least one Translation. Changing dictionary language updates its existing words in the same transaction. The server rejects deletion of the last dictionary with dictionary.last_remaining.
 
+Adding or editing a word also queues pronunciation generation in the same database transaction; it does not change training progress. See [pronunciation](pronunciation.md).
+
 ## Core Domain Concept: Pluggable Training Algorithms
 
 Each `Dictionary` references an `Algorithm` (FK `AlgorithmId → Algorithms.ID`) that selects a training algorithm at runtime via `ITrainingAlgorithmRegistry`. The algorithm-specific data lives in **satellite tables** (1:1 with `Words`), not on `Words` itself, so a word can carry parameters for multiple algorithms in parallel and switching algorithms doesn't destroy prior progress.

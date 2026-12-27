@@ -4,6 +4,7 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-26 | Use Kokoro for en-US/en-GB/es-ES and Silero for ru/de; generate in background and share SQL audio by exact synthesis identity ([spec](../specs/pronunciation-backend.md)) | Owner selected voices and requested reuse; Silero production rights remain unresolved |
 | 2026-12-26 | The Avalonia client runs on the server by default; sample data only with `--sample-data`, never as a fallback ([spec](../specs/desktop-api-session.md)) | Invented cards shown during an outage would pass for the user's own |
 | 2026-12-26 | Avalonia keeps its own refresh token, one DPAPI file per server address | A token shared with WinForms would be rotated by one client under the other; one server's token must not reach another |
 | 2026-12-26 | Stage 1 is text flashcards plus on-demand pronunciation; stage 2 is audio flashcards ([stage-one plan](../specs/flashcards-stage-one.md)) | Owner accepted this order: complete usable increments within the card module before other major learning modules |

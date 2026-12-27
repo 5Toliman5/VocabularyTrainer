@@ -30,6 +30,7 @@
 
 | Спецификация | О чём | Состояние |
 | --- | --- | --- |
+| [pronunciation-backend.md](pronunciation-backend.md) | Фоновый синтез, общее SQL-хранилище и HTTP | Реализовано в ветке; UI и лицензия Silero остаются |
 | [flashcards-product.md](flashcards-product.md) | Карточный модуль: текст и произношение, затем аудиокарточки | Последовательность этапов принята |
 | [flashcards-stage-one.md](flashcards-stage-one.md) | Оставшиеся работы: реальный API, текстовый путь, оценки/цели, произношение, FSRS и приёмка | План; реализация и приёмка не выполнены |
 | [desktop-client.md](desktop-client.md) | Новый клиент для Windows на Avalonia: дизайн, технологии, этапы | В работе |

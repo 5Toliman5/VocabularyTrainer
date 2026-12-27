@@ -1,0 +1,17 @@
+# Pronunciation backend
+
+Implementation and HTTP contract: [specification](../../specs/pronunciation-backend.md); SQL tables and transaction boundaries: [schema](pronunciation-storage-schema.md). Adding or editing a word queues generation in the same SQL transaction. A hosted worker writes WAV to SQL Server; users reuse one asset only when exact text, locale, voice, engine, model version and output profile match. Ownership is checked before every read. No review or training progress is written.
+
+The current Desktop deck language chooser uses neutral cultures, so it cannot select `en-US` or `en-GB`; existing neutral `en` returns `pronunciation.language_unsupported`. A separate Desktop task must add an explicit regional choice before English playback is usable there.
+
+`GET /api/v1/words/{id}/pronunciation` and legacy `/api/words/{id}/pronunciation` return `202` with `Retry-After: 2` while pending and `200 audio/wav` when ready; errors use ProblemDetails codes. Client opt-in is `AddPronunciationClient()` after scoped `AddApiClient()`; a pending response is `Result` with code `pronunciation.pending`. Desktop has no player yet.
+
+Kokoro-ONNX handles `en-US`, `en-GB`, `es`/`es-ES`; Silero handles `ru`/`ru-RU`, `de`/`de-DE`. Neutral `en`, French and unsupported languages return a distinct error. Initial voices are `af_heart`, `bf_emma`, `ef_dora`, `xenia`, `eva_k`; override them through server options. [Research](pronunciation-quality-research.md) records limits of the listening tests.
+
+**Production release gate:** selected Silero `v5_6_ru` and `v3_de` are licensed for noncommercial use. Resolve rights for production and review the exact model, output, voices and dependencies before deployment. [Silero license](https://github.com/snakers4/silero-models/blob/master/LICENSE). The MIT CIS base model is not equivalent: it lacks automatic Russian stress.
+
+Supply trusted local files and Python environments. `Pronunciation:Kokoro`, `Pronunciation:SileroRussian`, `Pronunciation:SileroGerman` each require `PythonPath`, `LibraryDirectory`, `ModelPath`, `ModelVersion`; Kokoro also requires `VoicesPath`. Models and machine paths are not bundled. The worker script ships with Infrastructure; optional `Pronunciation:WorkerPath` overrides its path. Voice overrides are `Pronunciation:EnglishUsVoice`, `EnglishGbVoice`, `SpanishVoice`, `RussianVoice`, `GermanVoice`. Change ModelVersion whenever model weights or synthesis settings change, and keep versions and voices consistent across server instances. Silero packages execute code when loaded, so only use trusted model files.
+
+The worker polls every two seconds, uses 120-second SQL leases, limits each local process to 30 seconds and runs at most two processes in a host. Failed synthesis uses bounded retry and cooldown; a caller does not cancel shared background work. Ready audio is eligible for deletion 30 days after its last authorized read; an hourly cleanup removes at most 100 eligible rows per pass, including old failures and expired abandoned leases, so retention can be longer. Canonical identity bytes contain the word text; neither they nor the audio should be logged or exposed. No paid API is used.
+
+Migration `007_pronunciation.sql` must be manually applied before deploying this API; it has only been exercised on SQL Server in Testcontainers, not the owner's database. Synthetic HTTP/SQL tests and a local Kokoro HTTP/SQL test passed; Desktop playback, production load and all voice pronunciations remain unverified.
