@@ -12,9 +12,17 @@ namespace VocabularyTrainer.Application
 		// The host must also register ITokenService and IEmailSender, and bind AuthOptions.
 		public static IServiceCollection AddApplication(this IServiceCollection services)
 		{
+			services.AddApplicationCore();
+			services.AddAuthScoped();
+
+			return services;
+		}
+
+		// Words, decks and training without accounts and sign-in; needs only the repositories.
+		public static IServiceCollection AddApplicationCore(this IServiceCollection services)
+		{
 			services.AddVocabularyTrainerCoreScoped();
 			services.AddTrainingAlgorithmsScoped();
-			services.AddAuthScoped();
 			services.AddScoped<IApiTrainingService, TrainingService>();
 			services.AddScoped<AlgorithmsSeeder>();
 			services.AddScoped<IApiAlgorithmService, AlgorithmService>();

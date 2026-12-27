@@ -72,24 +72,13 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 			await provider.Received(1).SynthesizeAsync(Arg.Any<int>(), "book", "en-US", "af_heart", Arg.Any<CancellationToken>());
 		}
 
-		[Fact]
-		public async Task MissingEngineConfigurationReturnsDistinctProblem()
-		{
-			using var client = await fixture.Host.CreateSignedInClientAsync();
-			var wordId = await AddWordAsync(client);
-			using var response = await client.GetAsync($"api/v1/words/{wordId}/pronunciation");
-			Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
-			Assert.Equal("application/problem+json", response.Content.Headers.ContentType!.MediaType);
-			var problem = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
-			Assert.Equal("pronunciation.unavailable", problem.GetProperty("code").GetString());
-		}
 		private async Task SignInAsync(HttpClient client)
 		{
 			var tokens = await fixture.Host.RegisterAsync(client, DatabaseFixture.NewEmail());
 			client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
 		}
 
-		private static async Task<int> AddWordAsync(HttpClient client, string language = "en-US")
+		internal static async Task<int> AddWordAsync(HttpClient client, string language = "en-US")
 		{
 			using var dictionaryResponse = await client.PostAsJsonAsync("api/v1/dictionaries", new AddDictionaryRequest("English", language));
 			dictionaryResponse.EnsureSuccessStatusCode();
@@ -124,6 +113,23 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 		{
 			started.TrySetResult();
 			return await completed.Task.WaitAsync((CancellationToken)call[4]);
+		}
+	}
+
+	// A class of its own, so a database of its own: every started host runs a pronunciation worker,
+	// and this one, with no engine, would take the requests of the test above from the shared queue.
+	public class PronunciationUnavailableTests(ApiFixture fixture) : IClassFixture<ApiFixture>
+	{
+		[Fact]
+		public async Task MissingEngineConfigurationReturnsDistinctProblem()
+		{
+			using var client = await fixture.Host.CreateSignedInClientAsync();
+			var wordId = await PronunciationEndpointTests.AddWordAsync(client);
+			using var response = await client.GetAsync($"api/v1/words/{wordId}/pronunciation");
+			Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+			Assert.Equal("application/problem+json", response.Content.Headers.ContentType!.MediaType);
+			var problem = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+			Assert.Equal("pronunciation.unavailable", problem.GetProperty("code").GetString());
 		}
 	}
 }

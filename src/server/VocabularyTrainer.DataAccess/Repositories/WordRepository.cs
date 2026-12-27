@@ -8,7 +8,7 @@ using VocabularyTrainer.Domain.Repositories;
 
 namespace VocabularyTrainer.DataAccess.Repositories
 {
-	internal sealed class WordRepository(IVocabularyTrainerDbContext dbContext, ISqlDialect dialect) : IWordRepository
+	internal sealed class WordRepository(IVocabularyTrainerDbContext dbContext, ISqlDialect dialect, IPronunciationOutbox pronunciation) : IWordRepository
 	{
 		public async Task<WordDto?> GetByIdAsync(int wordId, int userId)
 		{
@@ -62,10 +62,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				if (!string.IsNullOrWhiteSpace(request.Search))
 				{
-					var search = request.Search.Trim();
-					query = query.Where(w =>
-						w.Value.Contains(search) ||
-						w.Translations.Any(t => t.Text.Contains(search)));
+					query = dialect.Search(query, request.Search.Trim());
 				}
 
 				query = ApplySort(query, request.SortBy, request.SortDesc).ThenBy(word => word.Id);
@@ -132,7 +129,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				dbContext.Words.Add(entity);
 				await dbContext.SaveChangesAsync();
-				await dbContext.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO dbo.PronunciationRequests (WordId, Status) VALUES ({entity.Id}, 0)");
+				await pronunciation.WordAddedAsync(dbContext, entity.Id);
 				await transaction.CommitAsync();
 
 				return entity.Id;
@@ -177,15 +174,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 				}
 
 				await dbContext.SaveChangesAsync();
-				await dbContext.Database.ExecuteSqlInterpolatedAsync($"""
-					UPDATE dbo.PronunciationRequests
-					SET Revision = Revision + 1, DesiredKey = NULL, Status = 0, AttemptCount = 0,
-						NextAttemptUtc = NULL, LeaseToken = NULL, LeaseExpiresUtc = NULL,
-						LastErrorCode = NULL, UpdatedUtc = SYSUTCDATETIME()
-					WHERE WordId = {request.WordId};
-					IF @@ROWCOUNT = 0
-						INSERT INTO dbo.PronunciationRequests (WordId, Status) VALUES ({request.WordId}, 0);
-					""");
+				await pronunciation.WordChangedAsync(dbContext, request.WordId);
 				await transaction.CommitAsync();
 
 				return true;

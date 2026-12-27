@@ -4,6 +4,7 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-27 | The first version of the local mode has no pronunciation ([spec](../specs/offline-mode.md)) | Owner's choice; pronunciation is produced by the server |
 | 2026-12-27 | Pronunciation uses Kokoro for regional English and Spanish, Silero for Russian and German, with shared WAV assets and a durable SQL queue ([reference](assistant/pronunciation.md)) | The owner chose the preferred samples and reuse across accounts; Silero production rights remain to be resolved |
 | 2026-12-27 | A local mode on SQLite reuses the `Application` services through `Client.Local`; Avalonia keeps the server mode too, WinForms becomes local only ([spec](../specs/offline-mode.md)) | Owner wants work without a server with the same rules; one implementation serves both clients |
 | 2026-12-27 | Local mode has no sign-in; one database per Windows user, shared by both clients, not tied to the SID; server words are not moved over | The Windows profile already separates users, and a backup must open on another computer |

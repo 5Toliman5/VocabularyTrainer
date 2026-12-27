@@ -5,7 +5,7 @@ using VocabularyTrainer.Domain.Exceptions;
 using VocabularyTrainer.Domain.Models.Auth;
 using VocabularyTrainer.Domain.Repositories;
 
-namespace VocabularyTrainer.DataAccess.Repositories
+namespace VocabularyTrainer.DataAccess.SqlServer.Repositories
 {
 	public class VerificationCodeRepository(IVocabularyTrainerDbContext dbContext) : IVerificationCodeRepository
 	{
