@@ -1,13 +1,11 @@
 using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Common;
 using VocabularyTrainer.Client.Core.Models.Auth;
 using VocabularyTrainer.Desktop.Presentation;
 using VocabularyTrainer.Desktop.Resources;
-using VocabularyTrainer.Desktop.Settings;
 
 namespace VocabularyTrainer.Desktop.Views;
 
@@ -40,32 +38,11 @@ internal sealed class AccountView : ScreenView
 			Ui.Field(Strings.CodeLabel, Ui.Tip(Ui.Input(model, nameof(AccountViewModel.LinkCode), null, 12), Strings.CodeFromEmailHint)),
 			Right(Ui.Tip(Ui.Button(Strings.AddEmail, () => _ = model.LinkEmailAsync(), ButtonKind.Primary), Strings.LinkEmailHint)));
 
-		var language = new ComboBox
-		{
-			ItemsSource = Enum.GetValues<AppLanguage>(),
-			ItemTemplate = new FuncDataTemplate<AppLanguage>((value, _) => Ui.Text(value switch
-			{
-				AppLanguage.Russian => "Русский",
-				AppLanguage.German => "Deutsch",
-				_ => "English",
-			})),
-			SelectedItem = ShellViewModel.CurrentLanguage(shell.Settings),
-			HorizontalAlignment = HorizontalAlignment.Stretch,
-			MinHeight = 38,
-		};
-		language.SelectionChanged += (_, _) =>
-		{
-			// Posted: changing the language rebuilds this very screen.
-			if (language.SelectedItem is AppLanguage chosen)
-				Avalonia.Threading.Dispatcher.UIThread.Post(() => shell.SetLanguage(chosen));
-		};
-
 		var confirm = Tick(Strings.ConfirmWordDeletion, !shell.Settings.SkipDeleteConfirmation, value => shell.Settings.SkipDeleteConfirmation = !value);
 		var sounds = Tick(Strings.Sounds, shell.Settings.Sounds, value => shell.Settings.Sounds = value);
 
 		var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "";
 		var preferences = Card(Strings.Preferences,
-			Ui.Field(Strings.LanguageHeading, language),
 			confirm,
 			sounds,
 			Ui.Muted(string.Format(Strings.AppVersion, version)));

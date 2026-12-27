@@ -70,6 +70,7 @@ public sealed partial class ShellViewModel(IAccountClient account, UiSettings se
 		{
 			"ru" => AppLanguage.Russian,
 			"de" => AppLanguage.German,
+			"es" => AppLanguage.Spanish,
 			_ => AppLanguage.English,
 		};
 
@@ -79,6 +80,7 @@ public sealed partial class ShellViewModel(IAccountClient account, UiSettings se
 		{
 			AppLanguage.Russian => "ru-RU",
 			AppLanguage.German => "de-DE",
+			AppLanguage.Spanish => "es-ES",
 			_ => "en-US",
 		});
 		CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = culture;

@@ -42,7 +42,7 @@
 | [v1-readiness.md](v1-readiness.md) | «Назад», счётчики на сегодня, лимит новых слов, дизайн | Реализовано, часть проверок не выполнена |
 | [my-words-redesign.md](my-words-redesign.md) (большой) | Экран «Мои слова» | Реализовано; статус в файле не обновлён |
 | [my-decks-workspace.md](my-decks-workspace.md) (большой) | Добавление слов и управление колодами | Реализовано |
-| [localization.md](localization.md) | ru, en-US, de | Реализовано, часть проверок не выполнена |
+| [localization.md](localization.md) | ru, en-US, de, es | Реализовано, часть проверок не выполнена |
 | [sm2-early-practice.md](sm2-early-practice.md) | Досрочная практика SM-2 | Реализовано |
 | [training-answer-grades.md](training-answer-grades.md) | Раскрытие ответа и оценки | Реализовано |
 | [train-yourself-interactions.md](train-yourself-interactions.md) | Жесты и анимации стола | Реализовано; клавиши — в `docs/assistant/winapp.md` |

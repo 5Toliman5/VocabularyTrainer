@@ -17,6 +17,7 @@ public sealed class ScreenTests
 	[InlineData(TableTheme.Evening, AppLanguage.English, 1360, 850)]
 	[InlineData(TableTheme.Day, AppLanguage.German, 1360, 850)]
 	[InlineData(TableTheme.Casino, AppLanguage.German, 1024, 660)]
+	[InlineData(TableTheme.Day, AppLanguage.Spanish, 1024, 660)]
 	[InlineData(TableTheme.Day, AppLanguage.Russian, 1920, 1010)]
 	public Task EveryPage_Opens(TableTheme theme, AppLanguage language, int width, int height) => Headless.Run(async () =>
 	{

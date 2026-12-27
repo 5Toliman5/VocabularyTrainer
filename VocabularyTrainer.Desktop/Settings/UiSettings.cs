@@ -2,12 +2,12 @@ using System.Text.Json;
 
 namespace VocabularyTrainer.Desktop.Settings;
 
-public enum AppLanguage { English, Russian, German }
+public enum AppLanguage { English, Russian, German, Spanish }
 
 public enum TableTheme { Casino, Evening, Day, Chess, Night, Typewriter }
 
 // Stored as numbers: 2 was the green fans, which are gone and read as the default.
-public enum CardBack { Classic = 0, Midnight = 1, Chess = 3, Wheels = 4, Rosette = 5, Diamonds = 6, Gold = 7, Crown = 8, Compass = 9, Cube = 10, Stairs = 11, Paper = 12, Sheets = 13 }
+public enum CardBack { Classic = 0, Midnight = 1, Emerald = 2, Chess = 3, Wheels = 4, Rosette = 5, Diamonds = 6, Gold = 7, Crown = 8, Compass = 9, Cube = 10, Stairs = 11, Paper = 12, Sheets = 13 }
 
 public enum CardFace { Medallions, Parchment, Silver, Blueprint, Royal }
 

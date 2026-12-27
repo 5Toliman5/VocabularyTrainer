@@ -468,7 +468,7 @@ public sealed class LookTests
 		await Headless.SettleAsync();
 		var page = root.GetVisualDescendants().Single(visual => visual.GetType().Name == "AppearanceView");
 		var deck = training.Decks[1];
-		page.GetVisualDescendants().OfType<ComboBox>().Single().SelectedIndex = 1;
+		page.GetVisualDescendants().OfType<ComboBox>().Single(box => AutomationProperties.GetName(box) == Strings.ChooseDeck).SelectedIndex = 1;
 		await Headless.SettleAsync();
 
 		page.GetVisualDescendants().OfType<Button>()

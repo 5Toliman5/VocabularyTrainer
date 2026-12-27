@@ -2,7 +2,7 @@ using System.Resources;
 
 namespace VocabularyTrainer.Desktop.Resources;
 
-/// <summary>Every visible text, in the language of the current UI culture. A new one also goes into the three resx files.</summary>
+/// <summary>Every visible text, in the language of the current UI culture. A new one also goes into the four resx files.</summary>
 internal static class Strings
 {
 	private static readonly ResourceManager Manager = new("VocabularyTrainer.Desktop.Resources.Strings", typeof(Strings).Assembly);
@@ -38,6 +38,7 @@ internal static class Strings
 	public static string BackClassic => Get(nameof(BackClassic));
 	public static string BackHeading => Get(nameof(BackHeading));
 	public static string BackMidnight => Get(nameof(BackMidnight));
+	public static string BackEmerald => Get(nameof(BackEmerald));
 	public static string BackToSignIn => Get(nameof(BackToSignIn));
 	public static string Cancel => Get(nameof(Cancel));
 	public static string CannotDeleteLastDictionary => Get(nameof(CannotDeleteLastDictionary));

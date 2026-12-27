@@ -459,7 +459,8 @@ internal sealed class DecksView : ScreenView
 			Ui.KeepPicturesSharp(button);
 			if (large)
 			{
-				button.Width = 154;
+				// Seven of these end where the six table and face tiles above them do.
+				button.Width = 164;
 				button.VerticalAlignment = VerticalAlignment.Top;
 			}
 			ToolTip.SetTip(button, name);
@@ -467,16 +468,16 @@ internal sealed class DecksView : ScreenView
 			panel.Children.Add(button);
 		}
 
-		// The plain sheets first. The blue lattice is not offered, so that the rest make two rows; a deck that wears it keeps it.
+		// The plain sheets first.
 		foreach (var back in Enum.GetValues<CardBack>()
-			.Where(back => back != CardBack.Midnight)
 			.OrderBy(back => back switch { CardBack.Paper => 0, CardBack.Sheets => 1, _ => 2 }))
 		{
-			var picture = Art.Picture(Art.BackPicture(back), large ? 126 : 60, large ? 84 : 40);
+			var picture = Art.Picture(Art.BackPicture(back), large ? 136 : 60, large ? 91 : 40);
 			Avalonia.Media.RenderOptions.SetBitmapInterpolationMode(picture, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
 			var name = back switch
 			{
 				CardBack.Midnight => Strings.BackMidnight,
+				CardBack.Emerald => Strings.BackEmerald,
 				CardBack.Chess => Strings.BackChess,
 				CardBack.Wheels => Strings.BackWheels,
 				CardBack.Rosette => Strings.BackRosette,

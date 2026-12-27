@@ -10,7 +10,7 @@ namespace VocabularyTrainer.Api.Infrastructure
 			var options = new RequestLocalizationOptions()
 				.SetDefaultCulture("en-US")
 				.AddSupportedCultures("en-US")
-				.AddSupportedUICultures("en-US", "ru", "de");
+				.AddSupportedUICultures("en-US", "ru", "de", "es");
 
 			options.RequestCultureProviders = [new AcceptLanguageHeaderRequestCultureProvider()];
 

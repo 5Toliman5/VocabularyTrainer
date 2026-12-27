@@ -18,6 +18,7 @@ public partial class ResourceTests
 			{
 				data.Add(assembly, "ru");
 				data.Add(assembly, "de");
+				data.Add(assembly, "es");
 			}
 
 			return data;
