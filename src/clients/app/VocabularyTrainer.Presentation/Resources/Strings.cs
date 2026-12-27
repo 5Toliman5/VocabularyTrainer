@@ -17,6 +17,9 @@ internal static class Strings
 	public static string PronunciationReplay => Get(nameof(PronunciationReplay));
 
 	public static string Account => Get(nameof(Account));
+	public static string SpecialBackFaceNote => Get(nameof(SpecialBackFaceNote));
+	public static string DefaultDeckLanguage => Get(nameof(DefaultDeckLanguage));
+	public static string DefaultDeckLanguageHint => Get(nameof(DefaultDeckLanguageHint));
 	public static string Add => Get(nameof(Add));
 	public static string AddCard => Get(nameof(AddCard));
 	public static string AddDictionaryDialogTitle => Get(nameof(AddDictionaryDialogTitle));

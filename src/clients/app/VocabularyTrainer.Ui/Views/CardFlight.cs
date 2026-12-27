@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using VocabularyTrainer.Presentation.Settings;
 using VocabularyTrainer.Ui.Training;
 
 namespace VocabularyTrainer.Ui.Views;
@@ -19,6 +20,8 @@ internal sealed class CardFlight : Canvas
 
 	private readonly Rect _from;
 	private readonly Rect _to;
+	private readonly string _face;
+	private readonly CardBack _back;
 	private readonly Grid _card;
 	private readonly Grid _fresh;
 	private readonly Line _word;
@@ -30,12 +33,19 @@ internal sealed class CardFlight : Canvas
 	private bool _finished;
 
 	/// <param name="from">The editor's card and <paramref name="to"/> the deck it goes to, both on this surface.</param>
-	public CardFlight(Rect from, Rect to, string word, string translation, Action landed, Action done)
+	public CardFlight(Rect from, Rect to, string word, string translation, string face, CardBack back, Action landed, Action done)
 	{
 		(_from, _to, _landed, _done) = (from, to, landed, done);
+		_face = face;
+		_back = back;
 		Background = Brushes.Transparent;
 
-		var (ink, second, _, _) = Art.Writing;
+		var (ink, second, _, _) = back switch
+		{
+			CardBack.Paper => Art.PaperWriting,
+			CardBack.Sheets => Art.SheetWriting,
+			_ => Art.WritingOf(face),
+		};
 		_word = new Line(word, 44, ink, from.Width - 90);
 		_translation = new Line(translation, 30, second, from.Width - 90);
 		var lines = new Canvas();
@@ -87,7 +97,16 @@ internal sealed class CardFlight : Canvas
 	private Grid Blank(Control? writing)
 	{
 		var card = new Grid { Width = _from.Width, Height = _from.Height };
-		card.Children.Add(new PaperCard());
+		if (_back == CardBack.Paper)
+		{
+			var scrap = new PaperScrap { Width = CardControl.CardWidth, Height = CardControl.CardHeight, Texture = "paper-sheet" };
+			scrap.Cut(PaperScrap.Outline(1, mirrored: true));
+			card.Children.Add(new Viewbox { Child = scrap, Stretch = Stretch.Fill });
+		}
+		else
+		{
+			card.Children.Add(new PaperCard { Face = _back == CardBack.Sheets ? "card-face-typewriter" : _face });
+		}
 		if (writing is not null)
 			card.Children.Add(writing);
 		Put(card, _from.X, _from.Y);

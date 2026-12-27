@@ -53,6 +53,7 @@ internal sealed class DesktopApp : App
 			Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://VocabularyTrainer.Ui/Assets/icon.ico"))),
 			Width = 1360,
 			Height = 850,
+			WindowState = measuring ? WindowState.Normal : WindowState.Maximized,
 			MinWidth = 1024,
 			MinHeight = 660,
 			Background = Brush.Parse("#0d1a14"),

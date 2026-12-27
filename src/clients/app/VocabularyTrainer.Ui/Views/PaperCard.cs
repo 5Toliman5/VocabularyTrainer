@@ -12,6 +12,8 @@ namespace VocabularyTrainer.Ui.Views;
 /// </summary>
 internal sealed class PaperCard : Control
 {
+	public string? Face { get; init; }
+
 	// Of the 520×350 face: the corner that holds its ornament.
 	private const double Corner = 80;
 	private const double CornerDrawn = 64;
@@ -24,7 +26,7 @@ internal sealed class PaperCard : Control
 
 	public override void Render(DrawingContext context)
 	{
-		var face = Art.Load(Art.CardFace);
+		var face = Art.Load(Face ?? Art.CardFace);
 		var area = new Rect(Bounds.Size);
 		var shadow = Art.Load("shadow");
 		using (context.PushOpacity(0.7))

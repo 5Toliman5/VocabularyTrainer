@@ -24,9 +24,12 @@ public sealed class CompositionTests
 		var path = Path.Combine(Path.GetTempPath(), $"vt-settings-{Guid.NewGuid():N}.json");
 		try
 		{
-			_ = new UiSettings(path) { Theme = TableTheme.Day, Face = CardFace.Royal, Sounds = false };
+			_ = new UiSettings(path) { Theme = TableTheme.Day, Face = CardFace.Royal, Sounds = false, DefaultDeckLanguage = "de" };
 			var restored = new UiSettings(path);
 			Assert.Equal((TableTheme.Day, CardFace.Royal, false), (restored.Theme, restored.Face, restored.Sounds));
+			Assert.Equal("de", restored.DefaultDeckLanguage);
+			restored.DefaultDeckLanguage = null;
+			Assert.Null(new UiSettings(path).DefaultDeckLanguage);
 
 			File.WriteAllText(path, "{ not json");
 			Assert.Equal(TableTheme.Casino, new UiSettings(path).Theme);

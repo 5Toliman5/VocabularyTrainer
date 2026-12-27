@@ -19,11 +19,20 @@ namespace VocabularyTrainer.Ui.Views;
 internal sealed class DecksView : ScreenView
 {
 	// The standard card and how many lines it holds.
-	private const double CardWidth = 520, CardHeight = 380, LineHeight = 48;
+	private const double CardWidth = 520, CardHeight = 420, LineHeight = 48;
 	private const int Lines = 3;
 
 	private readonly DecksViewModel _model;
 	private readonly Animator _animator;
+	private readonly string _face;
+	private readonly Panel _cardArt = new() { IsHitTestVisible = false };
+	private readonly Control _writing;
+	private readonly TextBlock _wordLabel;
+	private readonly TextBlock _translationLabel;
+	private readonly Button _addRow;
+	private IBrush _cardWordInk = Art.Ink;
+	private IBrush _cardLabelInk = Art.Ink;
+	private bool _darkCard;
 	private readonly StackPanel _decks = new() { Spacing = 10 };
 	private readonly ContentControl _preview = new() { HorizontalContentAlignment = HorizontalAlignment.Center, MaxWidth = 340 };
 	private readonly TextBlock _title = Widgets.Heading("", 22);
@@ -46,10 +55,11 @@ internal sealed class DecksView : ScreenView
 	private DeckDraft? _shown;
 	private CardFlight? _flight;
 
-	public DecksView(DecksViewModel model, Animator animator)
+	public DecksView(DecksViewModel model, Animator animator, CardFace face = CardFace.Medallions)
 	{
 		_model = model;
 		_animator = animator;
+		_face = Art.FacePicture(face);
 		Watch(model, model.Runner);
 
 		_newDeck = Widgets.Button($"+ {Strings.NewDeck}", model.NewDeck);
@@ -65,24 +75,27 @@ internal sealed class DecksView : ScreenView
 		_word.MinHeight = 48;
 		ToolTip.SetTip(_word, Strings.InputWordHint);
 
-		var addRow = Ghost(Strings.AddEntry, () => { });
-		_rows = new EntryRows(model.NewWord, newCard: true, add: addRow);
+		_addRow = Ghost(Strings.AddEntry, () => { });
+		_rows = new EntryRows(model.NewWord, newCard: true, add: _addRow);
 		_pin = Ghost(Strings.Pin, () => model.PinEntries = !model.PinEntries);
 		ToolTip.SetTip(_pin, Strings.PinRowsHint);
 		_add = Widgets.Button(Strings.AddCard, () => _ = AddAsync(), ButtonKind.Primary);
 		_add.MinWidth = 150;
 		ToolTip.SetTip(_add, Strings.AddDataHint);
 
-		var (ink, _, label, _) = Art.Writing;
-		var word = Widgets.Column(6, Label(Strings.WordLabel, label), _word, _wordError);
+		var (ink, _, label, _) = Art.WritingOf(_face);
+		_wordLabel = Label(Strings.WordLabel, label);
+		_translationLabel = Label(Strings.Translations, label);
+		var word = Widgets.Column(6, _wordLabel, _word, _wordError);
 		Avalonia.Automation.AutomationProperties.SetName(_word, Strings.WordLabel);
-		var form = Widgets.Column(16, word, Widgets.Column(8, Label(Strings.Translations, label), _rows, _rowsError));
-		var actions = Widgets.Columns("Auto,Auto,*,Auto", 10, addRow, _pin, new Panel(), _add);
+		var form = Widgets.Column(16, word, Widgets.Column(8, _translationLabel, _rows, _rowsError));
+		var actions = Widgets.Columns("Auto,Auto,*,Auto", 10, _addRow, _pin, new Panel(), _add);
 		var writing = Widgets.Rows("*,Auto", new ScrollViewer { Content = form, Padding = new Thickness(0, 0, 8, 0) }, Widgets.Column(8, _added, actions));
 		writing.RowSpacing = 12;
-		writing.Margin = new Thickness(44, 40, 40, 38);
+		writing.Margin = new Thickness(60, 55, 60, 55);
 		Dress(writing, ((ISolidColorBrush)ink).Color);
-		_card = new Grid { Children = { new PaperCard(), writing }, VerticalAlignment = VerticalAlignment.Top };
+		_writing = writing;
+		_card = new Grid { Children = { _cardArt, writing }, VerticalAlignment = VerticalAlignment.Top };
 		_stage.Children.Add(_card);
 		_stage.SizeChanged += (_, _) => SizeCard();
 		_card.Margin = new Thickness(0, 0, 0, 12);
@@ -177,6 +190,7 @@ internal sealed class DecksView : ScreenView
 
 	private void ShowDecks()
 	{
+		ShowCardFace();
 		_decks.Children.Clear();
 		foreach (var deck in _model.Decks)
 		{
@@ -229,8 +243,9 @@ internal sealed class DecksView : ScreenView
 			|| _preview.TranslatePoint(default, _overlay) is not { } to)
 			return;
 
+		var back = _model.Selected is { } selected ? _model.BackOf(selected.Id) : CardBack.Classic;
 		var flight = new CardFlight(new Rect(from, _card.Bounds.Size), new Rect(to, _preview.Bounds.Size),
-			word, translation, Bump, Landed);
+			word, translation, _face, back, Bump, Landed);
 		_flight = flight;
 		_overlay.Children.Add(flight);
 		Lock(true);
@@ -281,13 +296,13 @@ internal sealed class DecksView : ScreenView
 	}
 
 	// Without a colour the note is written in the ink of the card.
-	private static void Show(TextBlock note, string text, Color? colour)
+	private void Show(TextBlock note, string text, Color? colour)
 	{
 		note.Text = text;
 		note.IsVisible = text.Length > 0;
-		var brush = colour is null ? Art.Writing.Label : Art.CardFace is "card-face-blueprint" or "card-face-royal"
+		var brush = colour is null ? _cardLabelInk : _darkCard
 			? Look.Brush(Color.Parse("#ffb4a0"))
-			: Look.Brush(Color.Parse(Art.Night ? "#b8807a" : "#a11f12"));
+			: Look.Brush(Color.Parse("#a11f12"));
 		note.Foreground = brush;
 	}
 
@@ -314,6 +329,42 @@ internal sealed class DecksView : ScreenView
 
 	private static SolidColorBrush Faint(Color colour, byte alpha) => new(new Color(alpha, colour.R, colour.G, colour.B));
 
+	private void ShowCardFace()
+	{
+		var back = _model.Selected is { } selected ? _model.BackOf(selected.Id) : CardBack.Classic;
+		var face = back == CardBack.Sheets ? "card-face-typewriter" : _face;
+		var writing = back switch
+		{
+			CardBack.Paper => Art.PaperWriting,
+			CardBack.Sheets => Art.SheetWriting,
+			_ => Art.WritingOf(face),
+		};
+		(_cardWordInk, _, _cardLabelInk, _) = writing;
+		_writing.Margin = back == CardBack.Sheets ? new Thickness(60, 105, 60, 55) : new Thickness(60, 55, 60, 55);
+		_darkCard = back is not (CardBack.Paper or CardBack.Sheets) && face is "card-face-blueprint" or "card-face-royal";
+		_wordLabel.Foreground = _translationLabel.Foreground = _cardLabelInk;
+		var ink = ((ISolidColorBrush)_cardWordInk).Color;
+		Dress(_writing, ink);
+		foreach (var button in new[] { _addRow, _pin })
+		{
+			((TextBlock)button.Content!).Foreground = _cardWordInk;
+			button.Background = Faint(ink, 0x14);
+			button.BorderBrush = Faint(ink, 0x80);
+		}
+
+		_cardArt.Children.Clear();
+		if (back == CardBack.Paper)
+		{
+			var scrap = new PaperScrap { Width = CardControl.CardWidth, Height = CardControl.CardHeight, Texture = "paper-sheet" };
+			scrap.Cut(PaperScrap.Outline(1, mirrored: true));
+			_cardArt.Children.Add(new Viewbox { Child = scrap, Stretch = Stretch.Fill });
+		}
+		else
+		{
+			_cardArt.Children.Add(new PaperCard { Face = face });
+		}
+	}
+
 	// The fields on the card take its ink instead of the colours of the theme.
 	private static void Dress(Control surface, Color ink)
 	{
@@ -330,8 +381,8 @@ internal sealed class DecksView : ScreenView
 		Set(solid, "TextControlForeground", "TextControlForegroundPointerOver", "TextControlForegroundFocused",
 			"ComboBoxForeground", "ComboBoxForegroundFocused", "ComboBoxForegroundFocusedPressed", "ComboBoxDropDownGlyphForeground",
 			"ButtonForeground", "ButtonForegroundPointerOver", "ButtonForegroundPressed", "ButtonForegroundDisabled");
-		Set(Faint(ink, 0x80), "TextControlPlaceholderForeground", "TextControlPlaceholderForegroundPointerOver", "TextControlPlaceholderForegroundFocused");
-		Set(Faint(ink, 0x55), "TextControlBorderBrush", "ComboBoxBorderBrush");
+		Set(solid, "TextControlPlaceholderForeground", "TextControlPlaceholderForegroundPointerOver", "TextControlPlaceholderForegroundFocused");
+		Set(Faint(ink, 0x88), "TextControlBorderBrush", "ComboBoxBorderBrush");
 		Set(Faint(ink, 0xb0), "TextControlBorderBrushPointerOver", "TextControlBorderBrushFocused", "ComboBoxBorderBrushPointerOver");
 		Avalonia.Controls.Documents.TextElement.SetForeground(surface, solid);
 	}

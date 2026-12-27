@@ -338,14 +338,14 @@ Gewusst: Das Gewicht sinkt, es erscheint seltener. „Weiß ich!“ und die Abla
   <data name="AnswerAccessibleName" xml:space="preserve"><value>Antwort: {0}</value></data>
   <data name="FacePaperHint" xml:space="preserve"><value>Durch die Rückseite des Stapels festgelegt.</value></data>
   <data name="FacePaper" xml:space="preserve"><value>Weißes Papier</value></data>
-  <data name="FacePaperNote" xml:space="preserve"><value>Das sind Zettel, keine Karten: Es gibt keine Vorderseite zu bedrucken. Um eine Vorderseite zu wählen, nehmen Sie eine andere Rückseite weiter unten für den Stapel: {0}.</value></data>
+  <data name="FacePaperNote" xml:space="preserve"><value>Diese Stapel verwenden eigene Papierzettel: {0}. Die gewählte Vorderseite gilt für die anderen Stapel.</value></data>
   <data name="ServerAddressMissing" xml:space="preserve"><value>Die Serveradresse fehlt. Tragen Sie ApiBaseUrl in {0} ein oder starten Sie das Programm mit --api.</value></data>
   <data name="ServerUnavailableTitle" xml:space="preserve"><value>Keine Verbindung</value></data>
   <data name="TableTypewriter" xml:space="preserve"><value>Schreibmaschine</value></data>
   <data name="TableTypewriterHint" xml:space="preserve"><value>Spielstand speichern.</value></data>
   <data name="BackSheets" xml:space="preserve"><value>Getippte Blätter</value></data>
   <data name="FaceSheet" xml:space="preserve"><value>Getipptes Blatt</value></data>
-  <data name="FaceSheetNote" xml:space="preserve"><value>Das sind getippte Blätter mit eigener Vorderseite. Um eine Vorderseite zu wählen, nehmen Sie eine andere Rückseite weiter unten für den Stapel: {0}.</value></data>
+  <data name="FaceSheetNote" xml:space="preserve"><value>Diese Stapel verwenden eigene linierte Karten: {0}. Die gewählte Vorderseite gilt für die anderen Stapel.</value></data>
   <data name="PronunciationPlay" xml:space="preserve"><value>Aussprache abspielen</value></data>
   <data name="PronunciationStop" xml:space="preserve"><value>Stoppen</value></data>
   <data name="PronunciationLoading" xml:space="preserve"><value>Aussprache wird geladen…</value></data>
@@ -355,4 +355,7 @@ Gewusst: Das Gewicht sinkt, es erscheint seltener. „Weiß ich!“ und die Abla
   <data name="PronunciationPause" xml:space="preserve"><value>Aussprache pausieren</value></data>
   <data name="PronunciationResume" xml:space="preserve"><value>Aussprache fortsetzen</value></data>
   <data name="PronunciationReplay" xml:space="preserve"><value>Von Anfang an abspielen</value></data>
+  <data name="DefaultDeckLanguage" xml:space="preserve"><value>Standardsprache für neue Stapel</value></data>
+  <data name="DefaultDeckLanguageHint" xml:space="preserve"><value>Optional; wird auf diesem Gerät gespeichert. Leeren Sie das Feld für keine Standardsprache.</value></data>
+  <data name="SpecialBackFaceNote" xml:space="preserve"><value>Dieser Stapel hat eine Papierrückseite und daher auch eine Papiervorderseite. Die allgemeine Vorderseite gilt für ihn nicht.</value></data>
 </root>

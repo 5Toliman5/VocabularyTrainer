@@ -22,14 +22,17 @@ namespace VocabularyTrainer.Ui.Views;
 /// <summary>Every word, with search, filters, sorting, details, editing and deleting.</summary>
 internal sealed class WordsView : ScreenView
 {
-	private const string Widths = "3*,3*,2*,1.2*,1.2*";
+	private const string Widths = "*,*,120,100,110";
 
 	private readonly WordsViewModel _model;
+	private readonly string _face;
+	private readonly DeckBacks? _backs;
+	private readonly Panel _cardArt = new() { IsHitTestVisible = false };
 	private readonly PronunciationPlayer? _pronunciation;
 	private readonly PronunciationControls _pronunciationControls = new();
 	private readonly DispatcherTimer _audioClock = new() { Interval = TimeSpan.FromMilliseconds(150) };
 	private readonly ListBox _list = new() { Background = null, SelectionMode = SelectionMode.Single };
-	private readonly Grid _header = new() { ColumnDefinitions = ColumnDefinitions.Parse(Widths), Margin = new Thickness(12, 0, 24, 0) };
+	private readonly Grid _header = new() { ColumnDefinitions = ColumnDefinitions.Parse(Widths), ColumnSpacing = 10, Margin = new Thickness(12, 0, 24, 0) };
 	private readonly WrapPanel _chips = new() { ItemSpacing = 8, LineSpacing = 8 };
 	private readonly ComboBox _deck = new() { MinHeight = 38, Width = 180 };
 	private readonly ComboBox _language = new() { MinHeight = 38, Width = 150 };
@@ -54,9 +57,11 @@ internal sealed class WordsView : ScreenView
 	private WordDraft? _shownEditor;
 	private bool _syncing;
 
-	public WordsView(WordsViewModel model, PronunciationPlayer? pronunciation = null)
+	public WordsView(WordsViewModel model, PronunciationPlayer? pronunciation = null, CardFace face = CardFace.Medallions, DeckBacks? backs = null)
 	{
 		_model = model;
+		_face = Art.FacePicture(face);
+		_backs = backs;
 		_pronunciation = pronunciation;
 		_pronunciationControls.SpeakerClicked += () => _pronunciation?.Toggle();
 		_pronunciationControls.ReplayClicked += () => _pronunciation?.Replay();
@@ -141,11 +146,14 @@ internal sealed class WordsView : ScreenView
 		var table = Widgets.Rows("Auto,*,Auto", _header, new Panel { Children = { _list, _message } }, footer);
 		table.RowSpacing = 8;
 		_tablePanel = Widgets.Panel(table, 12);
-		var card = new Grid { Margin = new Thickness(10) };
-		card.Children.Add(new PaperCard { IsHitTestVisible = false });
-		card.Children.Add(new ScrollViewer { Content = _details, Margin = new Thickness(42), HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled });
-		_detailsPanel = card;
+		var card = new Grid { Margin = new Thickness(10), MinHeight = 300, MaxWidth = 700, VerticalAlignment = VerticalAlignment.Top };
+		card.SizeChanged += (_, e) => card.MinHeight = Math.Max(300, e.NewSize.Width * CardControl.CardHeight / CardControl.CardWidth);
+		card.Children.Add(_cardArt);
+		_details.Margin = new Thickness(42);
+		card.Children.Add(_details);
+		_detailsPanel = new ScrollViewer { Content = card, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
 		_body.ColumnSpacing = 16;
+		_body.HorizontalAlignment = HorizontalAlignment.Stretch;
 		_body.Children.Add(_tablePanel);
 		_body.Children.Add(_detailsPanel);
 		SizeChanged += (_, _) => ArrangeBody();
@@ -320,7 +328,10 @@ internal sealed class WordsView : ScreenView
 	private void ArrangeBody()
 	{
 		var compact = Bounds.Width > 0 && Bounds.Width < 1050;
-		_body.ColumnDefinitions = ColumnDefinitions.Parse(compact ? "*" : "*,360");
+		var detailsWidth = Math.Min(650, 430 + Math.Max(0, Bounds.Width - 1360) * 0.32);
+		_body.ColumnDefinitions = compact
+			? ColumnDefinitions.Parse("*")
+			: new ColumnDefinitions { new ColumnDefinition(GridLength.Star), new ColumnDefinition(new GridLength(detailsWidth)) };
 		Grid.SetColumn(_tablePanel, 0);
 		Grid.SetColumn(_detailsPanel, compact ? 0 : 1);
 		_tablePanel.IsVisible = !compact || !_showCompactDetails;
@@ -373,7 +384,15 @@ internal sealed class WordsView : ScreenView
 	private void ShowDetails()
 	{
 		_details.Children.Clear();
-		var (wordInk, translationInk, labelInk, _) = Art.Writing;
+		var back = _backs?.Of(_model.Selected?.DictionaryId) ?? CardBack.Classic;
+		ShowCardFace(back);
+		_details.Margin = new Thickness(back == CardBack.Paper ? 60 : 42);
+		var (wordInk, translationInk, labelInk, _) = back switch
+		{
+			CardBack.Paper => Art.PaperWriting,
+			CardBack.Sheets => Art.SheetWriting,
+			_ => Art.WritingOf(_face),
+		};
 		TextBlock CardText(string text, double size, IBrush ink, bool serif = false)
 		{
 			var block = Widgets.Text(text, size, serif: serif, wrap: true);
@@ -409,6 +428,23 @@ internal sealed class WordsView : ScreenView
 		_details.Children.Add(Widgets.Wrap(10,
 			Widgets.Tip(Widgets.Button(Strings.EditWord, () => _ = _model.EditAsync(), ButtonKind.Primary), Strings.EditWordHint),
 			Widgets.Tip(Widgets.Button(Strings.DeleteSelected, () => _ = _model.DeleteAsync()), Strings.DeleteSelectedHint)));
+	}
+
+	private void ShowCardFace(CardBack back)
+	{
+		_cardArt.Children.Clear();
+		if (back == CardBack.Paper && _model.Selected is { } word)
+		{
+			var scrap = new PaperScrap { Width = CardControl.CardWidth, Height = CardControl.CardHeight, Texture = "paper-sheet" };
+			scrap.Cut(PaperScrap.Outline(word.Id, mirrored: true));
+			_cardArt.Children.Add(new Viewbox { Child = scrap, Stretch = Stretch.Fill });
+			return;
+		}
+
+		var face = back == CardBack.Sheets
+			? "card-face-typewriter"
+			: _face;
+		_cardArt.Children.Add(new PaperCard { Face = face });
 	}
 
 	// Lays a marker over every occurrence of what was searched for.

@@ -45,6 +45,7 @@ public sealed class UiSettings
 	public AppLanguage? Language { get => _data.Language; set => Save(_data with { Language = value }); }
 	public TableTheme Theme { get => Known(_data.Theme); set => Save(_data with { Theme = value }); }
 	public CardFace Face { get => Known(_data.Face); set => Save(_data with { Face = value }); }
+	public string? DefaultDeckLanguage { get => _data.DefaultDeckLanguage; set => Save(_data with { DefaultDeckLanguage = string.IsNullOrWhiteSpace(value) ? null : value }); }
 
 	/// <summary>The back a deck wears, red unless another was chosen. The server knows nothing of it yet.</summary>
 	public CardBack DeckBack(int? deck) => deck is { } id && _data.DeckBacks?.TryGetValue(id, out var back) == true ? Known(back) : CardBack.Classic;
@@ -93,6 +94,7 @@ public sealed class UiSettings
 		public AppLanguage? Language { get; init; }
 		public TableTheme Theme { get; init; }
 		public CardFace Face { get; init; }
+		public string? DefaultDeckLanguage { get; init; }
 		public Dictionary<int, CardBack>? DeckBacks { get; init; }
 		public bool Sounds { get; init; } = true;
 		public bool SkipDeleteConfirmation { get; init; }
