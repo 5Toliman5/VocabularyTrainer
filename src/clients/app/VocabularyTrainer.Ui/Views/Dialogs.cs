@@ -53,8 +53,10 @@ internal sealed class Modal : Border
 			_cancel();
 		else if (e.Key == Key.Enter && !e.Handled && _accept is not null && e.Source is not Button)
 			_accept();
-		// Nothing below the dialog may hear the keyboard.
-		e.Handled = true;
+		// Nothing below the dialog may hear the keyboard. A key typed into a field stays unhandled,
+		// or Windows drops the character that follows it.
+		if (e.Key is Key.Escape or Key.Enter || e.Source is not TextBox)
+			e.Handled = true;
 	}
 }
 
