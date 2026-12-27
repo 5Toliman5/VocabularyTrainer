@@ -4105,8 +4105,7 @@
             "type": "integer",
             "format": "int32"
           }
-        },
-        "additionalProperties": false
+        }
       },
       "AlgorithmCost": {
         "enum": [
@@ -4153,8 +4152,7 @@
           "hasSchedule": {
             "type": "boolean"
           }
-        },
-        "additionalProperties": false
+        }
       },
       "AuthTokensResponse": {
         "required": [
@@ -4183,8 +4181,7 @@
           "user": {
             "$ref": "#/components/schemas/UserResponse"
           }
-        },
-        "additionalProperties": false
+        }
       },
       "ChangePasswordRequest": {
         "required": [
@@ -4266,8 +4263,7 @@
           "hasSchedule": {
             "type": "boolean"
           }
-        },
-        "additionalProperties": false
+        }
       },
       "ExternalLoginRequest": {
         "required": [
@@ -4524,8 +4520,7 @@
             "type": "integer",
             "format": "int32"
           }
-        },
-        "additionalProperties": false
+        }
       },
       "TranslationKind": {
         "enum": [
@@ -4640,8 +4635,7 @@
             "format": "date-time",
             "nullable": true
           }
-        },
-        "additionalProperties": false
+        }
       },
       "UserResponse": {
         "required": [
@@ -4657,8 +4651,7 @@
           "displayName": {
             "type": "string"
           }
-        },
-        "additionalProperties": false
+        }
       },
       "VerificationPurpose": {
         "enum": [
@@ -4712,8 +4705,7 @@
             "type": "string",
             "format": "date-time"
           }
-        },
-        "additionalProperties": false
+        }
       },
       "WordPageResponse": {
         "required": [
@@ -4755,8 +4747,7 @@
           "hasNextPage": {
             "type": "boolean"
           }
-        },
-        "additionalProperties": false
+        }
       },
       "WordResponse": {
         "required": [
@@ -4820,8 +4811,7 @@
             },
             "nullable": true
           }
-        },
-        "additionalProperties": false
+        }
       },
       "WordSortBy": {
         "enum": [
@@ -4853,8 +4843,7 @@
           "kind": {
             "$ref": "#/components/schemas/TranslationKind"
           }
-        },
-        "additionalProperties": false
+        }
       }
     },
     "securitySchemes": {

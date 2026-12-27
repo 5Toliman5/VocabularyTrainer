@@ -41,6 +41,7 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 | 2026-12-27 | The server owns trimming, repeat grades, the scheduled flag, the card back and UTC dates | A second client would otherwise repeat these rules ([spec](../specs/server-owned-rules.md)) |
 | 2026-12-27 | Deliberate departures from SOLID are listed, not hidden | Owner asked; the list is [here](assistant/architecture-exceptions.md) |
 | 2026-12-27 | Pictures stay rendered at twice the 1440×900 surface; other screen sizes get copies made from them | Already above 1440p; 3× would cost about 2.25 times the memory |
+| 2026-12-27 | v1 response schemas allow unknown fields; request schemas stay closed; [oasdiff levels](../tools/oasdiff-levels.txt) lower the findings of comparing with a closed snapshot | A new response field is additive, clients ignore it; the overrides alone would leave the contract claiming otherwise |
 | 2026-12-26 | The new client is navigated by a macOS-like bar at the top, always visible and the same on every table | Owner found the leather rail on the left out of place |
 | 2026-12-26 | A typewriter table: the word is typed on a sheet above a machine modelled on a photograph of an office one, without its maker's name | Owner's idea; the first, toy-like model was rejected |
 | 2026-12-26 | The typewriter table keeps the chosen card face and backs; its typed sheets are a separate card back that fixes the face, as cut paper does | Owner: consistency between tables |

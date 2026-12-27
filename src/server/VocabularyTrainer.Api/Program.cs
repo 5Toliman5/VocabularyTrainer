@@ -48,6 +48,7 @@ builder.Services.AddSwaggerGen(options =>
 	options.MapType<DictionaryScope>(() => new OpenApiSchema { Type = "string", Description = "all or a positive dictionary id" });
 	options.OperationFilter<ApiOperationFilter>();
 	options.SchemaFilter<ContractSchemaFilter>();
+	options.DocumentFilter<OpenResponseSchemasFilter>();
 	options.SupportNonNullableReferenceTypes();
 	options.DescribeAllParametersInCamelCase();
 
