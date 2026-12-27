@@ -444,7 +444,7 @@ internal sealed class WordsView : ScreenView
 		var face = back == CardBack.Sheets
 			? "card-face-typewriter"
 			: _face;
-		_cardArt.Children.Add(new PaperCard { Face = face });
+		_cardArt.Children.Add(new PaperCard { Face = face, PlainSheet = back == CardBack.Sheets });
 	}
 
 	// Lays a marker over every occurrence of what was searched for.
