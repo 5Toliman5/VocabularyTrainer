@@ -5,7 +5,7 @@ Where code goes, and how to extend the system without editing what already works
 ## Layout
 
 ```
-src/server/            Api, Application, Domain, DataAccess, DataAccess.SqlServer, Infrastructure, Database
+src/server/            Api, Application, Domain, DataAccess, DataAccess.SqlServer, DataAccess.Sqlite, Infrastructure, Database
 src/shared/            Common, Api.Contract            server and clients
 src/clients/shared/    Client.Core, ApiClient          every C# client
 src/clients/app/       Presentation, Ui, SampleData    the app on any platform

@@ -218,13 +218,11 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			return q;
 		}
 
-		private static IOrderedQueryable<Word> ApplySort(IQueryable<Word> query, WordSortBy sort, bool desc) =>
+		private IOrderedQueryable<Word> ApplySort(IQueryable<Word> query, WordSortBy sort, bool desc) =>
 			sort switch
 			{
 				WordSortBy.Value => desc ? query.OrderByDescending(w => w.Value) : query.OrderBy(w => w.Value),
-				WordSortBy.Translation => desc
-					? query.OrderByDescending(w => w.Translations.OrderBy(t => t.Kind != TranslationKind.Translation).ThenBy(t => t.Id).Select(t => t.Text).FirstOrDefault())
-					: query.OrderBy(w => w.Translations.OrderBy(t => t.Kind != TranslationKind.Translation).ThenBy(t => t.Id).Select(t => t.Text).FirstOrDefault()),
+				WordSortBy.Translation => dialect.SortByTranslation(query, desc),
 				WordSortBy.DictionaryName => desc ? query.OrderByDescending(w => w.Dictionary.Name) : query.OrderBy(w => w.Dictionary.Name),
 				WordSortBy.Language => desc ? query.OrderByDescending(w => w.LanguageCode) : query.OrderBy(w => w.LanguageCode),
 				WordSortBy.DateAdded => desc ? query.OrderByDescending(w => w.DateAdded) : query.OrderBy(w => w.DateAdded),

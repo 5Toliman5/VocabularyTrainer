@@ -13,6 +13,9 @@ namespace VocabularyTrainer.DataAccess
 		// Words whose text or one of whose translations contains the text, ignoring case.
 		IQueryable<Word> Search(IQueryable<Word> words, string text);
 
+		// By the text of the first translation, in the order that a column of translations has.
+		IOrderedQueryable<Word> SortByTranslation(IQueryable<Word> words, bool descending);
+
 		// Call inside a transaction: the locks are held until it ends.
 		Task LockUserAsync(IVocabularyTrainerDbContext db, int userId);
 
