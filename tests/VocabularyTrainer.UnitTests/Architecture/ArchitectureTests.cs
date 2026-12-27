@@ -55,6 +55,28 @@ public partial class ArchitectureTests
 		});
 	}
 
+	// The solution shows the layers only while its folders are those of the disk.
+	[Fact]
+	public void SolutionFolders_MirrorTheDisk()
+	{
+		var solution = File.ReadAllText(Path.Combine(Root, "VocabularyTrainer.sln"));
+		var entries = SolutionEntryPattern().Matches(solution)
+			.ToDictionary(entry => entry.Groups["id"].Value, entry => (Name: entry.Groups["name"].Value, Path: entry.Groups["path"].Value.Replace('\\', '/')));
+		var parents = NestingPattern().Matches(solution).ToDictionary(line => line.Groups["child"].Value, line => line.Groups["parent"].Value);
+
+		string FolderOf(string id) =>
+			parents.TryGetValue(id, out var parent) ? $"{FolderOf(parent)}/{entries[parent].Name}".TrimStart('/') : "";
+
+		var projects = entries.Where(entry => entry.Value.Path.EndsWith("proj", StringComparison.Ordinal)).ToList();
+
+		Assert.NotEmpty(projects);
+		Assert.All(projects, project =>
+		{
+			var onDisk = project.Value.Path.Split('/')[..^2];
+			Assert.Equal(string.Join('/', onDisk[0] == "src" ? onDisk[1..] : onDisk), FolderOf(project.Key));
+		});
+	}
+
 	// What is shared by platforms must not know one of them.
 	[Theory]
 	[InlineData("src/shared")]
@@ -121,6 +143,12 @@ public partial class ArchitectureTests
 
 		return directory?.FullName ?? throw new InvalidOperationException("Repository root not found.");
 	}
+
+	[GeneratedRegex("""^Project\("[^"]+"\) = "(?<name>[^"]+)", "(?<path>[^"]+)", "(?<id>[^"]+)"\r?$""", RegexOptions.Multiline)]
+	private static partial Regex SolutionEntryPattern();
+
+	[GeneratedRegex(@"^\s*(?<child>\{[^}]+\}) = (?<parent>\{[^}]+\})\r?$", RegexOptions.Multiline)]
+	private static partial Regex NestingPattern();
 
 	[GeneratedRegex(@"\busing Avalonia\b|\bAvalonia\.\w|\bSystem\.Windows\.Forms\b")]
 	private static partial Regex ToolkitPattern();
