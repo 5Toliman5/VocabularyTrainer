@@ -10,12 +10,12 @@ Read this first when the task is "continue", "what's next" or anything that depe
 - Avalonia: en, ru, de, es ([spec](../specs/localization.md)).
 - Code is under `src/`, split for other platforms ([architecture](assistant/architecture.md)), on `feature/client-architecture`.
 - Avalonia uses the API by default ([session](../specs/desktop-api-session.md)); tested against a stub only.
-- The API and database are deployed only on the owner's machine (local IIS, `http://localhost:8080`, SQL Server). Migrations up to 007 are applied there; the current API was deployed on 2026-12-27.
+- The API and database are deployed only on the owner's machine (local IIS, `http://localhost:8080`, SQL Server). The owner applied migration 008; the pronunciation API and local models were deployed on 2026-12-27.
 - Version 1.0 is meant for other people, hosted on the internet; not started.
 
 ## Next
 
-1. [Stage 1](../specs/flashcards-stage-one.md): text and pronunciation, then audio cards. [Parallel tasks](workstreams/parallel-flashcards.md): A (Avalonia on the API) is written; B (pronunciation backend) is committed on `feature/pronunciation-backend`; merging needs the `src/` paths and its migration renumbered to 008. Then speaker/player; grading, targets and FSRS follow in iterations. Decks await the owner's eye ([spec](../specs/desktop-decks.md)).
+1. [Stage 1](../specs/flashcards-stage-one.md): pronunciation backend deployed; [player](../specs/desktop-pronunciation.md) and [backfill](assistant/pronunciation.md) implemented. Backfill not run; authenticated synthesis and real Desktop playback unchecked. Grading, targets and FSRS follow. Decks await the owner's eye ([spec](../specs/desktop-decks.md)).
 2. Server readiness for the launch: stages 1–2 of [public-launch.md](../specs/public-launch.md). Not started.
 3. Installer, updates and version display wait for item 1.
 4. [Local mode](../specs/offline-mode.md): planned, not started.

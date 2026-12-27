@@ -48,7 +48,7 @@ public sealed class CardControl : Panel
 	private readonly Panel _face = new();
 	private readonly Image _paper = Art.Picture(Art.CardFace, CardWidth, CardHeight);
 	private readonly Image _back = Art.Picture(Art.BackPicture(CardBack.Classic), CardWidth, CardHeight);
-	private readonly Border _sheen = new() { Width = BodyWidth, Height = BodyHeight, CornerRadius = new CornerRadius(20) };
+	private readonly Border _sheen = new() { Width = BodyWidth, Height = BodyHeight, CornerRadius = new CornerRadius(20), IsHitTestVisible = false };
 	// Cut paper takes the place of both printed sides.
 	private readonly PaperScrap _faceScrap = new() { IsVisible = false };
 	private readonly PaperScrap _backScrap = new() { IsVisible = false };
@@ -62,6 +62,7 @@ public sealed class CardControl : Panel
 	private readonly StackPanel _lines = new() { Spacing = 8 };
 	private readonly ScrollViewer _answer = new() { Width = 420, Margin = new Thickness(0, 100, 0, 46), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
 	private readonly Viewbox _front;
+	private readonly PronunciationControls _pronunciation = new() { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 58, 52) };
 	// What can be typed out on the side shown, in reading order.
 	private readonly List<(TextBlock Block, string Text)> _written = [];
 	private Pose _pose;
@@ -88,12 +89,19 @@ public sealed class CardControl : Panel
 			VerticalAlignment = VerticalAlignment.Center,
 		};
 		_answer.Content = _lines;
+		_pronunciation.SpeakerClicked += () => SpeakerClicked?.Invoke();
+		_pronunciation.ReplayClicked += () => ReplayClicked?.Invoke();
 
-		_face.Children.AddRange([_paper, _faceScrap, _eyebrow, _front, _answer, _hint]);
+		_face.Children.AddRange([_paper, _faceScrap, _eyebrow, _front, _answer, _hint, _pronunciation]);
 		_reverse.Children.AddRange([_back, _backScrap]);
 		_body.Children.AddRange([_face, _reverse, _sheen]);
 		Children.AddRange([_shadow, _body]);
 	}
+
+	public event Action? SpeakerClicked;
+	public event Action? ReplayClicked;
+
+	public void ShowPronunciation(PronunciationPlayback state) => _pronunciation.ShowState(state);
 
 	public string ShownText { get; private set; } = "";
 
@@ -122,6 +130,7 @@ public sealed class CardControl : Panel
 		var writing = OnScrap ? Art.PaperWriting : OnSheet ? Art.SheetWriting : Art.Writing;
 		// The ink goes with the face, which may have changed since the card was made.
 		(_word.Foreground, _, _eyebrow.Foreground, _hint.Foreground) = writing;
+		_pronunciation.SetInk(_word.Foreground);
 		_word.FontSize = word.Value.Length switch { <= 18 => 64, <= 40 => 46, <= 90 => 32, _ => 24 };
 		_word.MaxWidth = word.Value.Length <= 18 ? double.PositiveInfinity : 420;
 		ShownText = answer ? word.PrimaryTranslation : word.Value;

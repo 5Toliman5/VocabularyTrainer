@@ -346,4 +346,13 @@ Gewusst: Das Gewicht sinkt, es erscheint seltener. „Weiß ich!“ und die Abla
   <data name="BackSheets" xml:space="preserve"><value>Getippte Blätter</value></data>
   <data name="FaceSheet" xml:space="preserve"><value>Getipptes Blatt</value></data>
   <data name="FaceSheetNote" xml:space="preserve"><value>Das sind getippte Blätter mit eigener Vorderseite. Um eine Vorderseite zu wählen, nehmen Sie eine andere Rückseite weiter unten für den Stapel: {0}.</value></data>
+  <data name="PronunciationPlay" xml:space="preserve"><value>Aussprache abspielen</value></data>
+  <data name="PronunciationStop" xml:space="preserve"><value>Stoppen</value></data>
+  <data name="PronunciationLoading" xml:space="preserve"><value>Aussprache wird geladen…</value></data>
+  <data name="PronunciationPending" xml:space="preserve"><value>Die Aussprache wird vorbereitet. Versuchen Sie es später erneut.</value></data>
+  <data name="PronunciationUnavailable" xml:space="preserve"><value>Die Aussprache ist nicht verfügbar.</value></data>
+  <data name="PronunciationUnsupported" xml:space="preserve"><value>Für diese Sprache ist keine Aussprache verfügbar.</value></data>
+  <data name="PronunciationPause" xml:space="preserve"><value>Aussprache pausieren</value></data>
+  <data name="PronunciationResume" xml:space="preserve"><value>Aussprache fortsetzen</value></data>
+  <data name="PronunciationReplay" xml:space="preserve"><value>Von Anfang an abspielen</value></data>
 </root>

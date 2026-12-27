@@ -16,6 +16,7 @@ namespace VocabularyTrainer.IntegrationTests.Support
 		[
 			"Users", "Algorithms", "Dictionaries", "Words", "WordTranslations", "WordWeightBasedParams",
 			"WordSm2Params", "TrainingReviews", "UserIdentities", "RefreshTokens", "VerificationCodes",
+			"PronunciationAssets", "PronunciationRequests",
 		];
 
 		// Started on first use, so tests that need no database still run on a machine without Docker.

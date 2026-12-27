@@ -11,6 +11,7 @@ public sealed record LanguageChoice(string Code, string Name)
 	public static IReadOnlyList<LanguageChoice> All() =>
 	[
 		.. CultureInfo.GetCultures(CultureTypes.NeutralCultures)
+			.Concat(new[] { CultureInfo.GetCultureInfo("en-US"), CultureInfo.GetCultureInfo("en-GB"), CultureInfo.GetCultureInfo("es-ES") })
 			.Where(culture => culture.Name.Length is > 0 and <= ValidationLimits.LanguageCodeLength)
 			.Select(culture => new LanguageChoice(culture.Name, culture.DisplayName))
 			.OrderBy(choice => choice.Name, StringComparer.CurrentCultureIgnoreCase),

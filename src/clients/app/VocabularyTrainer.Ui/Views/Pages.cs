@@ -32,7 +32,7 @@ internal static class Pages
 		new(AppPage.Training, () => Strings.TrainingPage, "M3 7 L13 4 L18 20 L8 23 Z M14 4 L21 5 L20 19", (services, animator) =>
 		{
 			var model = services.GetRequiredService<TrainingViewModel>();
-			var table = new CasinoTable(model, animator);
+			var table = new CasinoTable(model, animator, services.GetService<PronunciationPlayer>());
 			return new OpenPage(table, () =>
 			{
 				table.FocusTable();
@@ -47,7 +47,8 @@ internal static class Pages
 		new(AppPage.Words, () => Strings.MyWordsTitle, "M12 5 C9 3 5 3 3 4 V20 C5 19 9 19 12 21 C15 19 19 19 21 20 V4 C19 3 15 3 12 5 V21", (services, _) =>
 		{
 			var model = services.GetRequiredService<WordsViewModel>();
-			return new OpenPage(new WordsView(model), model.EnterAsync);
+			var view = new WordsView(model, services.GetService<PronunciationPlayer>());
+			return new OpenPage(view, view.EnterAsync);
 		}),
 		new(AppPage.Appearance, () => Strings.Appearance, "M12 3 C6 3 2 7 2 12 C2 17 6 21 11 21 C14 21 12 17 15 16 C18 15 22 17 22 12 C22 7 18 3 12 3 Z M7 9 H7.5 M12 7 H12.5 M17 9 H17.5 M7 14 H7.5", (services, _) =>
 			new OpenPage(new AppearanceView(services.GetRequiredService<ShellViewModel>(), services.GetRequiredService<TrainingViewModel>(),

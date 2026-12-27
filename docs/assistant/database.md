@@ -4,6 +4,8 @@
 
 SQL Server only. The connection string is the `ConnectionStrings:Default` secret (see [authentication and secrets](authentication.md)); never put credentials into tracked files, documentation or output.
 
+Migration 008 adds shared pronunciation assets and per-word generation requests; the owner applied it to the local database. See [pronunciation](pronunciation.md).
+
 Schema is **DB-first**: edit the `.sql` files in `src/server/VocabularyTrainer.Database/` to keep the SSDT project in sync with the live schema, and write a corresponding migration script in `src/server/VocabularyTrainer.Database/Migrations/<NNN_description>.sql` that can be run against the existing database.
 
 ### Key tables and relationships

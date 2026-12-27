@@ -346,4 +346,13 @@ Remember: decrease its weight, so it is less likely to appear. “I remember!”
   <data name="BackSheets" xml:space="preserve"><value>Typed sheets</value></data>
   <data name="FaceSheet" xml:space="preserve"><value>Typed sheet</value></data>
   <data name="FaceSheetNote" xml:space="preserve"><value>These are typed sheets, which come with their own face. To choose a face, pick another card back below for the deck: {0}.</value></data>
+  <data name="PronunciationPlay" xml:space="preserve"><value>Play pronunciation</value></data>
+  <data name="PronunciationStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="PronunciationLoading" xml:space="preserve"><value>Loading pronunciation…</value></data>
+  <data name="PronunciationPending" xml:space="preserve"><value>Pronunciation is being prepared. Try again shortly.</value></data>
+  <data name="PronunciationUnavailable" xml:space="preserve"><value>Pronunciation is unavailable.</value></data>
+  <data name="PronunciationUnsupported" xml:space="preserve"><value>Pronunciation is not available for this language.</value></data>
+  <data name="PronunciationPause" xml:space="preserve"><value>Pause pronunciation</value></data>
+  <data name="PronunciationResume" xml:space="preserve"><value>Resume pronunciation</value></data>
+  <data name="PronunciationReplay" xml:space="preserve"><value>Play again from the beginning</value></data>
 </root>

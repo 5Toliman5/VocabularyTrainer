@@ -11,6 +11,7 @@ using VocabularyTrainer.Api.Infrastructure.Auth;
 using VocabularyTrainer.Api.Middleware;
 using VocabularyTrainer.Application.Services.Algorithms;
 using VocabularyTrainer.Infrastructure;
+using VocabularyTrainer.Api.Infrastructure.Pronunciation;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +33,9 @@ if (exportPath is null)
 
 	builder.Services.AddDataAccess(connectionString);
 	builder.Services.AddApplication();
+	builder.Services.AddPronunciationApplication();
+	builder.Services.AddHostedService<PronunciationHostedService>();
+	builder.Services.AddHostedService<PronunciationCleanupHostedService>();
 	builder.Services.AddInfrastructure(builder.Configuration);
 	builder.Services.AddApiAuthentication(builder.Configuration);
 }
@@ -47,6 +51,7 @@ builder.Services.AddSwaggerGen(options =>
 	options.DocInclusionPredicate((version, api) => api.RelativePath?.StartsWith($"api/{version}/") == true);
 	options.MapType<DictionaryScope>(() => new OpenApiSchema { Type = "string", Description = "all or a positive dictionary id" });
 	options.OperationFilter<ApiOperationFilter>();
+	options.OperationFilter<PronunciationOperationFilter>();
 	options.SchemaFilter<ContractSchemaFilter>();
 	options.DocumentFilter<OpenResponseSchemasFilter>();
 	options.SupportNonNullableReferenceTypes();

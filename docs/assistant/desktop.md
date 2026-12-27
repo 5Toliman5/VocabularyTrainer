@@ -60,7 +60,7 @@ dotnet test --project tests/VocabularyTrainer.Desktop.Tests
 - The app icon is `Ui/Assets/icon.ico`, drawn by the `icon` asset of `casino.py` (a plainer drawing up to 32 px).
 - A button carrying a picture rises without a transition and by whole screen pixels (`Widgets.KeepPicturesSharp`), or fine lines crawl.
 - Motion is off when Windows animation effects are off.
-- Not yet there: sounds.
+- Pronunciation: on Windows the training card and saved-word details use the same speaker controls, shown only after audio is ready; press to play or pause, press again to resume, and replay from the beginning with the arrow while paused. The client polls while generation is pending and stops when the word or page changes; sample-data mode does not offer it. Windows playback uses a temporary WAV removed on stop; a crash can leave that file behind. Setup and limitations are in [pronunciation.md](pronunciation.md). Interface sounds are not implemented.
 
 ## Textures
 

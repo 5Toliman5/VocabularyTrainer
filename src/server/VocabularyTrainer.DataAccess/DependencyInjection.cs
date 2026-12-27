@@ -24,6 +24,8 @@ namespace VocabularyTrainer.DataAccess
 			services.AddScoped<IWordWeightBasedParamsRepository, WordWeightBasedParamsRepository>();
 			services.AddScoped<IWordSm2ParamsRepository, WordSm2ParamsRepository>();
 			services.AddScoped<ITrainingReviewRepository, TrainingReviewRepository>();
+			services.AddScoped<IPronunciationAssetRepository, PronunciationAssetRepository>();
+			services.AddScoped<IPronunciationRequestRepository, PronunciationRequestRepository>();
 
 			return services;
 		}

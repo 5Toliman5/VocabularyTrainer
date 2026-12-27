@@ -173,6 +173,7 @@ internal sealed class ShellView : UserControl
 
 	private async Task OpenAsync(AppPage page)
 	{
+		_services.GetService<PronunciationPlayer>()?.Stop();
 		var opening = ++_entering;
 		var shown = Page(page);
 		foreach (var control in _built.Values.Select(built => built.View))

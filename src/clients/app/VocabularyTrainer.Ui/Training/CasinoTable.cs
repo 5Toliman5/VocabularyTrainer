@@ -10,6 +10,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Media.Transformation;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.Presentation;
 using VocabularyTrainer.Presentation.Resources;
@@ -41,6 +42,8 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 	private Point PileCentre => new(1170, _scene.PileY);
 
 	private readonly TrainingViewModel _model;
+	private readonly PronunciationPlayer? _pronunciation;
+	private readonly DispatcherTimer _audioClock = new() { Interval = TimeSpan.FromMilliseconds(150) };
 	private readonly Animator _animator;
 	private readonly Look _look = Look.Current;
 	private readonly TableScene _scene;
@@ -82,9 +85,10 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 	private Vector _velocity;
 	private bool _following;
 
-	public CasinoTable(TrainingViewModel model, Animator animator)
+	public CasinoTable(TrainingViewModel model, Animator animator, PronunciationPlayer? pronunciation = null)
 	{
 		_model = model;
+		_pronunciation = pronunciation;
 		_animator = animator;
 		_scene = _look.Scene;
 		_eraser = _scene.CreateEraser(animator);
@@ -105,6 +109,9 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		_pileZone = BuildZone(Strings.ToPile, PileCentre);
 		_deckZone = BuildZone(Strings.ToDeck, new Point(DeckPose.X, DeckPose.Y + 10), 260, captionBelow: true);
 		_clock.Tick += (_, _) => _model.Tick();
+		_audioClock.Tick += (_, _) => _pronunciation?.RefreshPlayback();
+		_card.SpeakerClicked += () => _pronunciation?.Toggle();
+		_card.ReplayClicked += () => _pronunciation?.Replay();
 		Art.CardFace = Art.FaceOnTable(model.CardFace);
 		Art.BackOfDeck = deck => Art.BackPicture(model.BackOfDeck(deck));
 		// Only the backs in use: all ten would cost tens of megabytes.
@@ -174,14 +181,25 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 	private bool Busy => _model.Runner.IsBusy;
 
 	/// <summary>Takes the keyboard back, as after a dialog.</summary>
-	public void FocusTable() => Focus();
+	public void FocusTable()
+	{
+		Focus();
+		PreparePronunciation();
+	}
+
+	private void PreparePronunciation()
+	{
+		if (_pronunciation is not null && _model.Current is { } word) _ = _pronunciation.PrepareAsync(word.Id);
+	}
 
 	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
 	{
 		base.OnAttachedToVisualTree(e);
 		_animator.Surface = TopLevel.GetTopLevel(this);
 		_model.PropertyChanged += OnModelChanged;
+		if (_pronunciation is not null) _pronunciation.Changed += PronunciationChanged;
 		_clock.Start();
+		_audioClock.Start();
 		Render(null);
 		Focus();
 	}
@@ -189,11 +207,27 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
 	{
 		_model.PropertyChanged -= OnModelChanged;
+		if (_pronunciation is not null)
+		{
+			_pronunciation.Changed -= PronunciationChanged;
+			_pronunciation.Stop();
+		}
 		_clock.Stop();
+		_audioClock.Stop();
 		base.OnDetachedFromVisualTree(e);
 	}
 
-	private void OnModelChanged(object? sender, PropertyChangedEventArgs e) => Render(e.PropertyName);
+	private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
+	{
+		if (e.PropertyName == nameof(TrainingViewModel.Current))
+		{
+			_pronunciation?.Stop();
+			if (IsVisible) PreparePronunciation();
+		}
+		Render(e.PropertyName);
+	}
+
+	private void PronunciationChanged() => _card.ShowPronunciation(_pronunciation?.State ?? PronunciationPlayback.Unavailable);
 
 	protected override void OnKeyDown(KeyEventArgs e)
 	{
@@ -305,6 +339,7 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 
 	private void OnCardPressed(object? sender, PointerPressedEventArgs e)
 	{
+		if (e.Source is Visual visual && (visual is Button || visual.GetVisualAncestors().OfType<Button>().Any())) return;
 		Focus();
 		if (Busy || !e.GetCurrentPoint(_table).Properties.IsLeftButtonPressed)
 			return;
