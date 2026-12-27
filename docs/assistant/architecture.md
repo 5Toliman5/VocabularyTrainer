@@ -13,6 +13,8 @@ src/clients/windows/   Desktop (Avalonia head), WinForms (frozen)
 tests/  design/  docs/  specs/  tools/
 ```
 
+The folders of `VocabularyTrainer.sln` repeat this (without `src/`), so give a new project its folder there too.
+
 ## Who owns what
 
 - **Server** owns every rule about data: validation, trimming, normalization, scheduling, limits, what a card may be answered with and whether it comes back. A client asks the contract, never an algorithm code. Dates leave it in UTC.
