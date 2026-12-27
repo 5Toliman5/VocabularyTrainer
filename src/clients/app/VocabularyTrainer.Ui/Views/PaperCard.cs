@@ -13,6 +13,7 @@ namespace VocabularyTrainer.Ui.Views;
 internal sealed class PaperCard : Control
 {
 	public string? Face { get; init; }
+	public bool PlainSheet { get; init; }
 
 	// Of the 520×350 face: the corner that holds its ornament.
 	private const double Corner = 80;
@@ -36,12 +37,12 @@ internal sealed class PaperCard : Control
 		using (context.PushTransform(Matrix.CreateTranslation(-area.Center.X, -area.Center.Y)
 			* Matrix.CreateRotation(-0.012)
 			* Matrix.CreateTranslation(area.Center.X - 3, area.Center.Y + 5)))
-			Nine(context, face, area, face.Size.Width * Corner / 520, CornerDrawn);
+			Nine(context, face, area, face.Size.Width * Corner / 520, CornerDrawn, PlainSheet);
 
-		Nine(context, face, area, face.Size.Width * Corner / 520, CornerDrawn);
+		Nine(context, face, area, face.Size.Width * Corner / 520, CornerDrawn, PlainSheet);
 	}
 
-	private static void Nine(DrawingContext context, Bitmap image, Rect into, double corner, double drawn)
+	private static void Nine(DrawingContext context, Bitmap image, Rect into, double corner, double drawn, bool plainSheet = false)
 	{
 		drawn = Math.Min(drawn, Math.Min(into.Width, into.Height) / 2);
 		double[] from = [0, corner, image.Size.Width - corner, image.Size.Width];
@@ -49,9 +50,15 @@ internal sealed class PaperCard : Control
 		double[] x = [into.Left, into.Left + drawn, into.Right - drawn, into.Right];
 		double[] y = [into.Top, into.Top + drawn, into.Bottom - drawn, into.Bottom];
 		for (var row = 0; row < 3; row++)
+		{
 			for (var column = 0; column < 3; column++)
+			{
+				// The sheet's printed rule is just below the top corners.
+				var sourceTop = plainSheet && row == 1 ? image.Size.Height * 0.32 : down[row];
 				context.DrawImage(image,
-					new Rect(from[column], down[row], from[column + 1] - from[column], down[row + 1] - down[row]),
+					new Rect(from[column], sourceTop, from[column + 1] - from[column], down[row + 1] - sourceTop),
 					new Rect(x[column], y[row], x[column + 1] - x[column], y[row + 1] - y[row]));
+			}
+		}
 	}
 }
