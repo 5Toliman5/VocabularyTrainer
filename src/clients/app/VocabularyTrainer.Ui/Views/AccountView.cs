@@ -40,11 +40,34 @@ internal sealed class AccountView : ScreenView
 
 		var confirm = Tick(Strings.ConfirmWordDeletion, !shell.Settings.SkipDeleteConfirmation, value => shell.Settings.SkipDeleteConfirmation = !value);
 		var sounds = Tick(Strings.Sounds, shell.Settings.Sounds, value => shell.Settings.Sounds = value);
+		var languageChoices = LanguageChoice.All();
+		var defaultLanguage = new AutoCompleteBox
+		{
+			ItemsSource = languageChoices,
+			Text = LanguageChoice.NameOf(shell.Settings.DefaultDeckLanguage),
+			FilterMode = AutoCompleteFilterMode.Contains,
+			MinimumPrefixLength = 0,
+			MaxDropDownHeight = 240,
+			PlaceholderText = Strings.NoLanguage,
+		};
+		if (shell.Settings.DefaultDeckLanguage is null)
+			defaultLanguage.Text = "";
+		defaultLanguage.TextChanged += (_, _) =>
+		{
+			var text = defaultLanguage.Text ?? "";
+			var choice = languageChoices.FirstOrDefault(item => string.Equals(item.Name, text, StringComparison.CurrentCultureIgnoreCase));
+			if (choice is not null || text.Length == 0)
+				shell.Settings.DefaultDeckLanguage = choice?.Code;
+		};
+		defaultLanguage.LostFocus += (_, _) => defaultLanguage.Text = shell.Settings.DefaultDeckLanguage is { } code ? LanguageChoice.NameOf(code) : "";
+		Widgets.Tip(defaultLanguage, Strings.DefaultDeckLanguageHint);
 
 		var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "";
 		var preferences = Card(Strings.Preferences,
 			confirm,
 			sounds,
+			Widgets.Field(Strings.DefaultDeckLanguage, defaultLanguage),
+			Widgets.Muted(Strings.DefaultDeckLanguageHint, 12, wrap: true),
 			Widgets.Muted(string.Format(Strings.AppVersion, version)));
 
 		var session = Card(Strings.Session,

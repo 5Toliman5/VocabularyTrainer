@@ -16,6 +16,88 @@ namespace VocabularyTrainer.Desktop.Tests;
 public sealed class DecksTests
 {
 	[Fact]
+	public Task TheOrnamentedInputCard_KeepsFieldsInsideTheBorder() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		var shell = root.Session.GetRequiredService<ShellViewModel>();
+		shell.SetFace(CardFace.Parchment);
+		shell.GoTo(AppPage.Decks);
+		await Headless.SettleAsync();
+		var view = window.GetVisualDescendants().OfType<DecksView>().Single(page => page.IsEffectivelyVisible);
+		var card = view.GetVisualDescendants().OfType<PaperCard>().Single();
+		var input = view.GetVisualDescendants().OfType<TextBox>()
+			.Single(box => Avalonia.Automation.AutomationProperties.GetName(box) == VocabularyTrainer.Presentation.Resources.Strings.WordLabel);
+		var position = input.TranslatePoint(default, card)!.Value;
+		Assert.True(position.X >= 50 && position.Y >= 50);
+		await Headless.SnapshotAsync(window, "input-card-parchment");
+		window.Close();
+	});
+
+	[Theory]
+	[InlineData(CardBack.Paper)]
+	[InlineData(CardBack.Sheets)]
+	[InlineData(CardBack.Classic)]
+	public Task TheFlyingCard_KeepsTheDecksFace(CardBack back) => Headless.Run(() =>
+	{
+		var flight = new CardFlight(new Rect(0, 0, 520, 420), new Rect(0, 0, 160, 100),
+			"word", "translation", "card-face-royal", back, () => { }, () => { });
+		var window = Headless.Show(flight, 800, 600);
+		if (back == CardBack.Paper)
+		{
+			Assert.Equal(2, flight.GetVisualDescendants().OfType<PaperScrap>().Count());
+		}
+		else
+		{
+			var expected = back == CardBack.Sheets ? "card-face-typewriter" : "card-face-royal";
+			Assert.All(flight.GetVisualDescendants().OfType<PaperCard>(), card => Assert.Equal(expected, card.Face));
+			Assert.Equal(2, flight.GetVisualDescendants().OfType<PaperCard>().Count());
+		}
+
+		window.Close();
+		return Task.CompletedTask;
+	});
+
+	[Fact]
+	public Task TheInputCard_FollowsTheSelectedDeckWithoutLosingTheDraft() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		var shell = root.Session.GetRequiredService<ShellViewModel>();
+		shell.SetFace(CardFace.Royal);
+		shell.GoTo(AppPage.Decks);
+		await Headless.SettleAsync();
+		var model = root.Session.GetRequiredService<DecksViewModel>();
+		var backs = root.Session.GetRequiredService<DeckBacks>();
+		var first = model.Decks[0];
+		var second = model.Decks[1];
+		var third = model.Decks[2];
+		backs.Show(first, CardBack.Classic);
+		backs.Show(second, CardBack.Paper);
+		backs.Show(third, CardBack.Sheets);
+		model.NewWord.Value = "draft";
+
+		model.Select(first.Id);
+		await Headless.SettleAsync();
+		var page = window.GetVisualDescendants().OfType<DecksView>().Single(view => view.IsEffectivelyVisible);
+		Assert.Equal("card-face-royal", Assert.Single(page.GetVisualDescendants().OfType<PaperCard>()).Face);
+		await Headless.SnapshotAsync(window, "input-card-royal");
+		model.Select(second.Id);
+		await Headless.SettleAsync();
+		Assert.Single(page.GetVisualDescendants().OfType<PaperScrap>());
+		Assert.Equal("draft", model.NewWord.Value);
+		await Headless.SnapshotAsync(window, "input-card-paper");
+		model.Select(third.Id);
+		await Headless.SettleAsync();
+		Assert.Equal("card-face-typewriter", Assert.Single(page.GetVisualDescendants().OfType<PaperCard>()).Face);
+		Assert.Equal("draft", model.NewWord.Value);
+		await Headless.SnapshotAsync(window, "input-card-sheets");
+		window.Close();
+	});
+
+	[Fact]
 	public void ANewCard_TakesThreeTranslationsOneExplanationAndOneMnemonic()
 	{
 		var draft = new WordDraft();
@@ -111,7 +193,7 @@ public sealed class DecksTests
 		var decks = root.Session.GetRequiredService<DecksViewModel>();
 		root.Session.GetRequiredService<ShellViewModel>().GoTo(AppPage.Decks);
 		await Headless.SettleAsync();
-		var card = (Control)root.GetVisualDescendants().OfType<Control>().Single(control => control.GetType().Name == "PaperCard").Parent!;
+		var card = (Control)root.GetVisualDescendants().OfType<Control>().Single(control => control.GetType().Name == "PaperCard").Parent!.Parent!;
 		var standard = card.Bounds.Size;
 
 		decks.NewWord.AddEntry();

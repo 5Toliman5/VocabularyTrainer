@@ -338,14 +338,14 @@ Remember: decrease its weight, so it is less likely to appear. “I remember!”
   <data name="AnswerAccessibleName" xml:space="preserve"><value>Answer: {0}</value></data>
   <data name="FacePaperHint" xml:space="preserve"><value>Set by the back of the deck.</value></data>
   <data name="FacePaper" xml:space="preserve"><value>White paper</value></data>
-  <data name="FacePaperNote" xml:space="preserve"><value>These cards are slips of paper, so there is no face to print. To choose a face, pick another card back below for the deck: {0}.</value></data>
+  <data name="FacePaperNote" xml:space="preserve"><value>These decks use their own paper slips: {0}. The chosen face applies to other decks.</value></data>
   <data name="ServerAddressMissing" xml:space="preserve"><value>The server address is not set. Set ApiBaseUrl in {0} or start the program with --api.</value></data>
   <data name="ServerUnavailableTitle" xml:space="preserve"><value>No connection</value></data>
   <data name="TableTypewriter" xml:space="preserve"><value>Typewriter</value></data>
   <data name="TableTypewriterHint" xml:space="preserve"><value>Save your progress.</value></data>
   <data name="BackSheets" xml:space="preserve"><value>Typed sheets</value></data>
   <data name="FaceSheet" xml:space="preserve"><value>Typed sheet</value></data>
-  <data name="FaceSheetNote" xml:space="preserve"><value>These are typed sheets, which come with their own face. To choose a face, pick another card back below for the deck: {0}.</value></data>
+  <data name="FaceSheetNote" xml:space="preserve"><value>These decks use their own ruled cards: {0}. The chosen face applies to other decks.</value></data>
   <data name="PronunciationPlay" xml:space="preserve"><value>Play pronunciation</value></data>
   <data name="PronunciationStop" xml:space="preserve"><value>Stop</value></data>
   <data name="PronunciationLoading" xml:space="preserve"><value>Loading pronunciation…</value></data>
@@ -355,4 +355,7 @@ Remember: decrease its weight, so it is less likely to appear. “I remember!”
   <data name="PronunciationPause" xml:space="preserve"><value>Pause pronunciation</value></data>
   <data name="PronunciationResume" xml:space="preserve"><value>Resume pronunciation</value></data>
   <data name="PronunciationReplay" xml:space="preserve"><value>Play again from the beginning</value></data>
+  <data name="DefaultDeckLanguage" xml:space="preserve"><value>Default language for new decks</value></data>
+  <data name="DefaultDeckLanguageHint" xml:space="preserve"><value>Optional; saved on this device. Clear the field for no default.</value></data>
+  <data name="SpecialBackFaceNote" xml:space="preserve"><value>This deck has a paper back, so its face is paper too. The common card face does not apply to it.</value></data>
 </root>

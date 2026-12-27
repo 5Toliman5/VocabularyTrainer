@@ -42,14 +42,16 @@ internal static class Pages
 		new(AppPage.Decks, () => Strings.DecksPage, "M4 8 H20 V22 H4 Z M6 5 H18 M8 2 H16 M9 15 H15 M12 12 V18", (services, animator) =>
 		{
 			var model = services.GetRequiredService<DecksViewModel>();
-			return new OpenPage(new DecksView(model, animator), model.EnterAsync);
+			var face = services.GetRequiredService<ShellViewModel>().Settings.Face;
+			return new OpenPage(new DecksView(model, animator, face), model.EnterAsync);
 		}) { ShowsCards = true },
 		new(AppPage.Words, () => Strings.MyWordsTitle, "M12 5 C9 3 5 3 3 4 V20 C5 19 9 19 12 21 C15 19 19 19 21 20 V4 C19 3 15 3 12 5 V21", (services, _) =>
 		{
 			var model = services.GetRequiredService<WordsViewModel>();
-			var view = new WordsView(model, services.GetService<PronunciationPlayer>());
+			var face = services.GetRequiredService<ShellViewModel>().Settings.Face;
+			var view = new WordsView(model, services.GetService<PronunciationPlayer>(), face, services.GetRequiredService<DeckBacks>());
 			return new OpenPage(view, view.EnterAsync);
-		}),
+		}) { ShowsCards = true },
 		new(AppPage.Appearance, () => Strings.Appearance, "M12 3 C6 3 2 7 2 12 C2 17 6 21 11 21 C14 21 12 17 15 16 C18 15 22 17 22 12 C22 7 18 3 12 3 Z M7 9 H7.5 M12 7 H12.5 M17 9 H17.5 M7 14 H7.5", (services, _) =>
 			new OpenPage(new AppearanceView(services.GetRequiredService<ShellViewModel>(), services.GetRequiredService<TrainingViewModel>(),
 				services.GetRequiredService<BackChoice>()))) { Fresh = true },

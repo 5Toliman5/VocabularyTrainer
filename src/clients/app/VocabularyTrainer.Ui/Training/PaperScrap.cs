@@ -19,6 +19,8 @@ internal sealed class PaperScrap : Control
 
 	private Geometry? _outline;
 
+	public string? Texture { get; init; }
+
 	public void Cut(Geometry outline)
 	{
 		_outline = outline;
@@ -71,6 +73,6 @@ internal sealed class PaperScrap : Control
 		if (_outline is null)
 			return;
 
-		context.DrawGeometry(new ImageBrush(Art.Load(Art.Toned("paper-sheet"))) { Stretch = Stretch.Fill }, Edge, _outline);
+		context.DrawGeometry(new ImageBrush(Art.Load(Texture ?? Art.Toned("paper-sheet"))) { Stretch = Stretch.Fill }, Edge, _outline);
 	}
 }

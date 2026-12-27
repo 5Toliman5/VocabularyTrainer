@@ -32,8 +32,8 @@ Hosting and monthly budget, domain, email delivery service, whether Russia is a 
 
 - Spanish: no native-speaker or full screen check.
 - Avalonia on a real server: restart, both algorithms, email codes (`LiveApiTests`).
-- Decks page: unseen by the owner; flight smoothness not measured.
-- My words catalogue: live window, real API, DPI, faces on every theme ([spec](../specs/desktop-words-catalog.md)).
+- Decks page: revised paper faces and input layout await the owner's review; flight smoothness not measured.
+- My words catalogue: live window, real API and physical DPI ([spec](../specs/desktop-words-catalog.md)).
 - Avalonia client: typewriter table, top bar and keys unchecked in a real window; brightness of the evening and night tables on a real display; touch screen; 125–200 % scaling by hand; smoothness on a visible window. `--demo`, 2026-12-26, GPU shared: median frame as the prototype's (25 ms), worst about 125 ms (70–100) in the first deal or flip.
 - WinForms 0.9.0: tab-switching overlap; 100% and 150% layouts; SM-2 deck settings and undo by hand.
 - WinForms across monitors of different DPI ([technical-debt.md](technical-debt.md)).

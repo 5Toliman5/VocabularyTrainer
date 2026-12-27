@@ -338,14 +338,14 @@ La recuerdo: reduce su peso, así aparece con menos probabilidad. «La recuerdo�
   <data name="AnswerAccessibleName" xml:space="preserve"><value>Respuesta: {0}</value></data>
   <data name="FacePaperHint" xml:space="preserve"><value>La determina el dorso del mazo.</value></data>
   <data name="FacePaper" xml:space="preserve"><value>Papel blanco</value></data>
-  <data name="FacePaperNote" xml:space="preserve"><value>Estas tarjetas son papelitos, así que no hay cara que imprimir. Para elegir una cara, escoge abajo otro dorso para el mazo: {0}.</value></data>
+  <data name="FacePaperNote" xml:space="preserve"><value>Estos mazos usan sus propios papelitos: {0}. La cara elegida se aplica a los demás mazos.</value></data>
   <data name="ServerAddressMissing" xml:space="preserve"><value>No se ha indicado la dirección del servidor. Define ApiBaseUrl en {0} o inicia el programa con --api.</value></data>
   <data name="ServerUnavailableTitle" xml:space="preserve"><value>Sin conexión</value></data>
   <data name="TableTypewriter" xml:space="preserve"><value>Máquina de escribir</value></data>
   <data name="TableTypewriterHint" xml:space="preserve"><value>Guarda tu progreso.</value></data>
   <data name="BackSheets" xml:space="preserve"><value>Hojas mecanografiadas</value></data>
   <data name="FaceSheet" xml:space="preserve"><value>Hoja mecanografiada</value></data>
-  <data name="FaceSheetNote" xml:space="preserve"><value>Son hojas mecanografiadas, que traen su propia cara. Para elegir una cara, escoge abajo otro dorso para el mazo: {0}.</value></data>
+  <data name="FaceSheetNote" xml:space="preserve"><value>Estos mazos usan sus propias tarjetas rayadas: {0}. La cara elegida se aplica a los demás mazos.</value></data>
   <data name="PronunciationPlay" xml:space="preserve"><value>Escuchar pronunciación</value></data>
   <data name="PronunciationStop" xml:space="preserve"><value>Detener</value></data>
   <data name="PronunciationLoading" xml:space="preserve"><value>Cargando pronunciación…</value></data>
@@ -355,4 +355,7 @@ La recuerdo: reduce su peso, así aparece con menos probabilidad. «La recuerdo�
   <data name="PronunciationPause" xml:space="preserve"><value>Pausar pronunciación</value></data>
   <data name="PronunciationResume" xml:space="preserve"><value>Reanudar pronunciación</value></data>
   <data name="PronunciationReplay" xml:space="preserve"><value>Escuchar desde el principio</value></data>
+  <data name="DefaultDeckLanguage" xml:space="preserve"><value>Idioma predeterminado para mazos nuevos</value></data>
+  <data name="DefaultDeckLanguageHint" xml:space="preserve"><value>Opcional; se guarda en este dispositivo. Vacía el campo para no establecer un idioma.</value></data>
+  <data name="SpecialBackFaceNote" xml:space="preserve"><value>Este mazo tiene un dorso de papel, por lo que su cara también es de papel. La cara general no se aplica a este mazo.</value></data>
 </root>

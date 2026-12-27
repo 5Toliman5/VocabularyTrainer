@@ -114,7 +114,9 @@ internal static class Art
 	};
 
 	/// <summary>The colours of the writing on the chosen face, as the WinForms client has them.</summary>
-	public static (IBrush Word, IBrush Translation, IBrush Label, IBrush Hint) Writing => CardFace.Replace("-evening", "") switch
+	public static (IBrush Word, IBrush Translation, IBrush Label, IBrush Hint) Writing => WritingOf(CardFace);
+
+	public static (IBrush Word, IBrush Translation, IBrush Label, IBrush Hint) WritingOf(string face) => face.Replace("-evening", "") switch
 	{
 		"card-face-silver" => Colours("1a2230", "683a08", "303a4c"),
 		"card-face-blueprint" => Colours("eef6ff", "ffde80", "c4def8"),

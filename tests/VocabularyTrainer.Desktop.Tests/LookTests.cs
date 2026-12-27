@@ -469,8 +469,12 @@ public sealed class LookTests
 		await Headless.SettleAsync();
 		var page = root.GetVisualDescendants().Single(visual => visual.GetType().Name == "AppearanceView");
 		var deck = training.Decks[1];
-		page.GetVisualDescendants().OfType<ComboBox>().Single(box => AutomationProperties.GetName(box) == Strings.ChooseDeck).SelectedIndex = 1;
+		var choice = page.GetVisualDescendants().OfType<ComboBox>().Single(box => AutomationProperties.GetName(box) == Strings.ChooseDeck);
+		choice.SelectedIndex = 1;
 		await Headless.SettleAsync();
+		var note = page.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == Strings.SpecialBackFaceNote);
+		Assert.False(note.IsVisible);
+		Assert.Same(choice.Parent, note.Parent);
 
 		page.GetVisualDescendants().OfType<Button>()
 			.Single(button => AutomationProperties.GetName(button) == Strings.BackSheets)
@@ -479,10 +483,53 @@ public sealed class LookTests
 
 		Assert.Equal(CardBack.Sheets, shell.Settings.DeckBack(deck.Id));
 		Assert.Contains(deck.Name, training.SheetDecks);
-		// The screen stays; only the faces answer to the choice.
+		// The screen stays and the note follows the selected deck and back.
 		Assert.Same(page, root.GetVisualDescendants().Single(visual => visual.GetType().Name == "AppearanceView"));
-		Assert.Contains(page.GetVisualDescendants().OfType<Button>(), button => AutomationProperties.GetName(button) == Strings.FaceSheet);
+		Assert.True(note.IsVisible);
+		Assert.DoesNotContain(page.GetVisualDescendants().OfType<Button>(), button => AutomationProperties.GetName(button) == Strings.FaceSheet);
+		choice.SelectedIndex = 0;
+		await Headless.SettleAsync();
+		Assert.False(note.IsVisible);
+		choice.SelectedIndex = 1;
+		await Headless.SettleAsync();
+		Assert.True(note.IsVisible);
+		page.GetVisualDescendants().OfType<Button>()
+			.Single(button => AutomationProperties.GetName(button) == Strings.BackClassic)
+			.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+		await Headless.SettleAsync();
+		Assert.False(note.IsVisible);
+		page.GetVisualDescendants().OfType<Button>()
+			.Single(button => AutomationProperties.GetName(button) == Strings.BackPaper)
+			.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+		await Headless.SettleAsync();
+		Assert.True(note.IsVisible);
 		await Headless.SnapshotAsync(window, "appearance-backs");
+		window.Close();
+	});
+
+	[Theory]
+	[InlineData(AppLanguage.Russian)]
+	[InlineData(AppLanguage.German)]
+	[InlineData(AppLanguage.Spanish)]
+	public Task TheSpecialBackNote_FitsInACompactWindow(AppLanguage language) => Headless.Run(async () =>
+	{
+		var services = Headless.Services();
+		services.GetRequiredService<UiSettings>().Language = language;
+		var root = new AppRoot(services, new Animator { Instant = true });
+		var window = Headless.Show(root, 1024, 660);
+		await root.StartAsync();
+		var training = root.Session.GetRequiredService<TrainingViewModel>();
+		var backs = root.Session.GetRequiredService<DeckBacks>();
+		foreach (var deck in training.Decks)
+		{
+			backs.Show(deck, CardBack.Paper);
+		}
+		root.Session.GetRequiredService<ShellViewModel>().GoTo(AppPage.Appearance);
+		await Headless.SettleAsync();
+		var note = root.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == Strings.SpecialBackFaceNote);
+		Assert.True(note.IsVisible);
+		Assert.True(note.DesiredSize.Width <= 560);
+		Assert.DoesNotContain(note.TextLayout.TextLines, line => line.HasCollapsed);
 		window.Close();
 	});
 

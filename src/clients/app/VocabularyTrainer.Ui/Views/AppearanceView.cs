@@ -36,15 +36,9 @@ internal sealed class AppearanceView : UserControl
 			tables.Children.Add(tile);
 		}
 
-		// Filled again when a back is changed: some backs decide the face.
 		var faceColumn = Widgets.Column(12);
-		void Faces()
-		{
-			faceColumn.Children.Clear();
-			faceColumn.Children.Add(Widgets.Heading(Strings.FaceHeading, 20));
-			faceColumn.Children.AddRange(FaceChoices(shell, training));
-		}
-		Faces();
+		faceColumn.Children.Add(Widgets.Heading(Strings.FaceHeading, 20));
+		faceColumn.Children.AddRange(FaceChoices(shell));
 
 		var page = Widgets.Column(16,
 			Widgets.Heading(Strings.Appearance),
@@ -52,7 +46,7 @@ internal sealed class AppearanceView : UserControl
 			Widgets.Panel(Widgets.Column(12, Widgets.Heading(Strings.TableHeading, 20), tables), 18),
 			Widgets.Panel(faceColumn, 18));
 		if (training.Decks.Count > 0)
-			page.Children.Add(Widgets.Panel(Widgets.Column(12, Widgets.Heading(Strings.BackHeading, 20), BackChoices(training, backs, Faces)), 18));
+			page.Children.Add(Widgets.Panel(Widgets.Column(12, Widgets.Heading(Strings.BackHeading, 20), BackChoices(training, backs)), 18));
 		page.Margin = new Thickness(28, 24);
 		page.MaxWidth = 1280;
 		Content = new ScrollViewer { Content = page };
@@ -86,7 +80,7 @@ internal sealed class AppearanceView : UserControl
 	}
 
 	// The back is kept per deck, so the deck is picked first.
-	private static Control BackChoices(TrainingViewModel training, BackChoice backs, Action changed)
+	private static Control BackChoices(TrainingViewModel training, BackChoice backs)
 	{
 		var decks = training.Decks;
 		var shown = training.SelectedDeckId ?? training.TopDeckId;
@@ -98,34 +92,35 @@ internal sealed class AppearanceView : UserControl
 		};
 		Avalonia.Automation.AutomationProperties.SetName(choice, Strings.ChooseDeck);
 		var holder = new ContentControl();
+		var note = Widgets.Text(Strings.SpecialBackFaceNote, 14, Look.Current.Accent, wrap: true);
+		note.MaxWidth = 560;
+		note.VerticalAlignment = VerticalAlignment.Center;
+		void ShowNote(int deck)
+		{
+			note.IsVisible = backs.Of(deck) is CardBack.Paper or CardBack.Sheets;
+		}
+
 		void Show()
 		{
 			var deck = decks[Math.Max(0, choice.SelectedIndex)].Id;
+			ShowNote(deck);
 			holder.Content = DecksView.Backs(() => backs.Of(deck), back =>
 			{
 				_ = backs.ChooseAsync(deck, back);
-				changed();
+				ShowNote(deck);
 			}, large: true);
 		}
 		choice.SelectionChanged += (_, _) => Show();
 		Show();
 		var label = Widgets.Text($"{Strings.DeckLabel}:", 15);
 		label.VerticalAlignment = VerticalAlignment.Center;
-		return Widgets.Column(12, Widgets.Row(10, label, choice), holder);
+		return Widgets.Column(12, Widgets.Wrap(10, label, choice, note), holder);
 	}
 
-	private static Control[] FaceChoices(ShellViewModel shell, TrainingViewModel training)
+	private static Control[] FaceChoices(ShellViewModel shell)
 	{
 		var faces = new WrapPanel { ItemSpacing = 14, LineSpacing = 14 };
 		var marks = new Dictionary<CardFace, Action<bool>>();
-		// Some decks bring their own face with their back: cut paper and typed sheets.
-		(IReadOnlyList<string> Decks, string Picture, string Name, string Note)[] fixedFaces =
-		[
-			(training.PaperDecks, "card-back-paper", Strings.FacePaper, Strings.FacePaperNote),
-			(training.SheetDecks, Art.Toned("card-face-typewriter"), Strings.FaceSheet, Strings.FaceSheetNote),
-		];
-		var inUse = fixedFaces.Where(face => face.Decks.Count > 0).ToList();
-		var locked = inUse.Count > 0;
 		Control FacePreview(string asset)
 		{
 			var picture = Art.Picture(asset, TileWidth - 32, (TileWidth - 32) * 350 / 520.0);
@@ -133,18 +128,6 @@ internal sealed class AppearanceView : UserControl
 			return picture;
 		}
 
-		if (locked)
-		{
-			foreach (var fixedFace in inUse)
-			{
-				var (tile, _) = Choice(FacePreview(fixedFace.Picture), fixedFace.Name, Strings.FacePaperHint, true, () => { });
-				tile.Width = TileWidth;
-				tile.IsEnabled = false;
-				// It is a face in use: locked, but not faded like the ones that cannot be had.
-				tile.Opacity = 1;
-				faces.Children.Add(tile);
-			}
-		}
 		foreach (var face in Enum.GetValues<CardFace>())
 		{
 			var (name, hint) = face switch
@@ -156,7 +139,7 @@ internal sealed class AppearanceView : UserControl
 				_ => (Strings.FaceParchment, Strings.FaceParchmentHint),
 			};
 			// Only the mark moves, so the screen stays still while the faces are compared.
-			var (button, mark) = Choice(FacePreview(Art.FacePicture(face)), name, hint, !locked && shell.Settings.Face == face, () =>
+			var (button, mark) = Choice(FacePreview(Art.FacePicture(face)), name, hint, shell.Settings.Face == face, () =>
 			{
 				shell.SetFace(face);
 				foreach (var (other, select) in marks)
@@ -164,16 +147,12 @@ internal sealed class AppearanceView : UserControl
 			});
 			marks[face] = mark;
 			button.Width = TileWidth;
-			button.IsEnabled = !locked;
 			faces.Children.Add(button);
 		}
 
 		var faceNote = Widgets.Muted(Strings.FaceNightNote, wrap: true);
-		faceNote.IsVisible = Art.Night && !locked;
-		var paperNote = Widgets.Text(string.Join("\n", inUse.Select(face => string.Format(face.Note, string.Join(", ", face.Decks.Select(name => $"«{name}»"))))), 14, Look.Current.Accent, wrap: true);
-		paperNote.IsVisible = locked;
-
-		return [paperNote, faceNote, faces];
+		faceNote.IsVisible = Art.Night;
+		return [faceNote, faces];
 	}
 
 	private static (Button Button, Action<bool> Mark) Choice(Control picture, string name, string hint, bool selected, Action choose)

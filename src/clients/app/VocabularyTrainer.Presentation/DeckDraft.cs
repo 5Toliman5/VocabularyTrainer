@@ -10,12 +10,12 @@ public sealed partial class DeckDraft : ObservableObject
 {
 	private (string, string, string, int, int, CardBack) _original;
 
-	public DeckDraft(DictionaryDto? deck, CardBack back = CardBack.Classic)
+	public DeckDraft(DictionaryDto? deck, CardBack back = CardBack.Classic, string? defaultLanguage = null)
 	{
 		Back = back;
 		Id = deck?.Id;
 		Name = deck?.Name ?? "";
-		Language = deck?.LanguageCode ?? "";
+		Language = deck is null ? defaultLanguage ?? "" : deck.LanguageCode ?? "";
 		Algorithm = deck?.AlgorithmCode ?? AlgorithmCodes.Default;
 		Color = deck?.ColorRgb ?? DecksViewModel.Palette[0];
 		NewWordsPerDay = deck?.NewWordsPerDay ?? ValidationLimits.DefaultNewWordsPerDay;

@@ -19,11 +19,13 @@ public sealed partial class DecksViewModel : ObservableObject
 	private readonly IDialogs _dialogs;
 	private readonly IDeckChanges _training;
 	private readonly DeckBacks _backs;
+	private readonly UiSettings _settings;
 
 	public DecksViewModel(IDictionariesClient client, IAlgorithmCatalog catalog, IWordTrainerService trainer, DeckCatalog decks,
-		ActionRunner runner, IDialogs dialogs, IDeckChanges training, DeckBacks backs)
+		ActionRunner runner, IDialogs dialogs, IDeckChanges training, DeckBacks backs, UiSettings settings)
 	{
 		_backs = backs;
+		_settings = settings;
 		_client = client;
 		_catalog = catalog;
 		_trainer = trainer;
@@ -83,7 +85,7 @@ public sealed partial class DecksViewModel : ObservableObject
 	}
 
 	// A new deck starts as slips of white paper.
-	public void NewDeck() => Editing = new DeckDraft(null, CardBack.Paper);
+	public void NewDeck() => Editing = new DeckDraft(null, CardBack.Paper, _settings.DefaultDeckLanguage);
 
 	public void EditDeck()
 	{
