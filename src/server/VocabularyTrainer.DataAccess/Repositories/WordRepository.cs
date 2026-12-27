@@ -132,6 +132,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				dbContext.Words.Add(entity);
 				await dbContext.SaveChangesAsync();
+				await dbContext.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO dbo.PronunciationRequests (WordId, Status) VALUES ({entity.Id}, 0)");
 				await transaction.CommitAsync();
 
 				return entity.Id;
@@ -151,6 +152,8 @@ namespace VocabularyTrainer.DataAccess.Repositories
 		{
 			try
 			{
+				await using var transaction = await dbContext.Database.BeginTransactionAsync();
+
 				var word = await dbContext.Words
 					.Include(item => item.Translations)
 					.SingleOrDefaultAsync(item => item.Id == request.WordId && item.UserId == request.UserId);
@@ -174,6 +177,16 @@ namespace VocabularyTrainer.DataAccess.Repositories
 				}
 
 				await dbContext.SaveChangesAsync();
+				await dbContext.Database.ExecuteSqlInterpolatedAsync($"""
+					UPDATE dbo.PronunciationRequests
+					SET Revision = Revision + 1, DesiredKey = NULL, Status = 0, AttemptCount = 0,
+						NextAttemptUtc = NULL, LeaseToken = NULL, LeaseExpiresUtc = NULL,
+						LastErrorCode = NULL, UpdatedUtc = SYSUTCDATETIME()
+					WHERE WordId = {request.WordId};
+					IF @@ROWCOUNT = 0
+						INSERT INTO dbo.PronunciationRequests (WordId, Status) VALUES ({request.WordId}, 0);
+					""");
+				await transaction.CommitAsync();
 
 				return true;
 			}

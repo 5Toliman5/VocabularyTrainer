@@ -31,6 +31,8 @@
 | Спецификация | О чём | Состояние |
 | --- | --- | --- |
 | [flashcards-product.md](flashcards-product.md) | Карточный модуль: текст и произношение, затем аудиокарточки | Последовательность этапов принята |
+| [desktop-pronunciation.md](desktop-pronunciation.md) | Произношение в Desktop и миграция общего хранилища | В работе |
+| [pronunciation-backend.md](pronunciation-backend.md) | Серверное произношение и общее хранилище аудио | В работе |
 | [flashcards-stage-one.md](flashcards-stage-one.md) | Оставшиеся работы: реальный API, текстовый путь, оценки/цели, произношение, FSRS и приёмка | План; реализация и приёмка не выполнены |
 | [client-architecture.md](client-architecture.md) | Папки, общие библиотеки клиентов, SOLID и его проверка | Реализовано |
 | [server-owned-rules.md](server-owned-rules.md) | Что решает сервер, а не клиент | Реализовано |

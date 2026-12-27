@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Common;
 using VocabularyTrainer.Client.Core.Models;
@@ -24,6 +25,9 @@ internal sealed class WordsView : ScreenView
 	private const string Widths = "3*,3*,2*,1.2*,1.2*";
 
 	private readonly WordsViewModel _model;
+	private readonly PronunciationPlayer? _pronunciation;
+	private readonly PronunciationControls _pronunciationControls = new();
+	private readonly DispatcherTimer _audioClock = new() { Interval = TimeSpan.FromMilliseconds(150) };
 	private readonly ListBox _list = new() { Background = null, SelectionMode = SelectionMode.Single };
 	private readonly Grid _header = new() { ColumnDefinitions = ColumnDefinitions.Parse(Widths), Margin = new Thickness(12, 0, 24, 0) };
 	private readonly WrapPanel _chips = new() { ItemSpacing = 8, LineSpacing = 8 };
@@ -50,9 +54,13 @@ internal sealed class WordsView : ScreenView
 	private WordDraft? _shownEditor;
 	private bool _syncing;
 
-	public WordsView(WordsViewModel model)
+	public WordsView(WordsViewModel model, PronunciationPlayer? pronunciation = null)
 	{
 		_model = model;
+		_pronunciation = pronunciation;
+		_pronunciationControls.SpeakerClicked += () => _pronunciation?.Toggle();
+		_pronunciationControls.ReplayClicked += () => _pronunciation?.Replay();
+		_audioClock.Tick += (_, _) => { if (IsVisible) _pronunciation?.RefreshPlayback(); };
 		Watch(model);
 
 		var search = Widgets.Input(model, nameof(WordsViewModel.Search), Strings.SearchWords, ValidationLimits.TranslationLength);
@@ -157,6 +165,8 @@ internal sealed class WordsView : ScreenView
 
 	protected override void Render(string? property)
 	{
+		var wordChanged = property is nameof(WordsViewModel.Selected) or nameof(WordsViewModel.Details) or nameof(WordsViewModel.Editing);
+		if (wordChanged && IsVisible) _pronunciation?.Stop();
 		_syncing = true;
 		if (property is null or nameof(WordsViewModel.Items) or nameof(WordsViewModel.State))
 		{
@@ -220,9 +230,42 @@ internal sealed class WordsView : ScreenView
 			ShowDetails();
 		if (_shownEditor != _model.Editing)
 			ShowEditor();
+		if (wordChanged && IsVisible) PreparePronunciation();
+	}
+
+	public async Task EnterAsync()
+	{
+		await _model.EnterAsync();
+		PreparePronunciation();
+	}
+
+	private void PreparePronunciation()
+	{
+		if (_pronunciation is not null && _model.Editing is null && _model.Details is { } word && _model.Selected?.Id == word.Id)
+			_ = _pronunciation.PrepareAsync(word.Id);
 	}
 
 	private static void Label(Control control, string name) => Avalonia.Automation.AutomationProperties.SetName(control, name);
+
+	protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		base.OnAttachedToVisualTree(e);
+		if (_pronunciation is not null) _pronunciation.Changed += PronunciationChanged;
+		_audioClock.Start();
+	}
+
+	protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+	{
+		if (_pronunciation is not null)
+		{
+			_pronunciation.Changed -= PronunciationChanged;
+			_pronunciation.Stop();
+		}
+		_audioClock.Stop();
+		base.OnDetachedFromVisualTree(e);
+	}
+
+	private void PronunciationChanged() => _pronunciationControls.ShowState(_pronunciation?.State ?? PronunciationPlayback.Unavailable);
 
 	private static Control Row(WordDto word)
 	{
@@ -348,6 +391,12 @@ internal sealed class WordsView : ScreenView
 		}
 
 		_details.Children.Add(Marked(CardText(word.Value, 28, wordInk, true), _model.AppliedSearch));
+		if (_pronunciation is not null)
+		{
+			_pronunciationControls.SetInk(wordInk);
+			_pronunciationControls.ShowState(_pronunciation.State);
+			_details.Children.Add(_pronunciationControls);
+		}
 		foreach (var group in word.Translations.GroupBy(entry => entry.Kind).OrderBy(group => group.Key))
 		{
 			_details.Children.Add(CardText(EntryRows.KindName(group.Key), 13, labelInk));

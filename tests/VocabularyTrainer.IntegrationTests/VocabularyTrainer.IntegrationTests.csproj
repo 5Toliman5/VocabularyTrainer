@@ -14,5 +14,6 @@
 	<ItemGroup>
 		<Content Include="..\..\src\server\VocabularyTrainer.Database\*.sql" LinkBase="Database" CopyToOutputDirectory="PreserveNewest" />
 		<Content Include="..\..\src\server\VocabularyTrainer.Database\Migrations\*.sql" LinkBase="Database\Migrations" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="..\..\tools\backfill-pronunciation.sql" Link="Database\Tools\backfill-pronunciation.sql" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 </Project>

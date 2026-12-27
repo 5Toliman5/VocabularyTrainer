@@ -346,4 +346,13 @@ La recuerdo: reduce su peso, así aparece con menos probabilidad. «La recuerdo�
   <data name="BackSheets" xml:space="preserve"><value>Hojas mecanografiadas</value></data>
   <data name="FaceSheet" xml:space="preserve"><value>Hoja mecanografiada</value></data>
   <data name="FaceSheetNote" xml:space="preserve"><value>Son hojas mecanografiadas, que traen su propia cara. Para elegir una cara, escoge abajo otro dorso para el mazo: {0}.</value></data>
+  <data name="PronunciationPlay" xml:space="preserve"><value>Escuchar pronunciación</value></data>
+  <data name="PronunciationStop" xml:space="preserve"><value>Detener</value></data>
+  <data name="PronunciationLoading" xml:space="preserve"><value>Cargando pronunciación…</value></data>
+  <data name="PronunciationPending" xml:space="preserve"><value>La pronunciación se está preparando. Inténtalo de nuevo en unos momentos.</value></data>
+  <data name="PronunciationUnavailable" xml:space="preserve"><value>La pronunciación no está disponible.</value></data>
+  <data name="PronunciationUnsupported" xml:space="preserve"><value>La pronunciación no está disponible para este idioma.</value></data>
+  <data name="PronunciationPause" xml:space="preserve"><value>Pausar pronunciación</value></data>
+  <data name="PronunciationResume" xml:space="preserve"><value>Reanudar pronunciación</value></data>
+  <data name="PronunciationReplay" xml:space="preserve"><value>Escuchar desde el principio</value></data>
 </root>

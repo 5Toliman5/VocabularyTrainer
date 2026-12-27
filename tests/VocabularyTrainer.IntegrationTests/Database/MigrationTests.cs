@@ -28,6 +28,7 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 			"001_phase1.sql", "002_auth.sql", "003_words_cascade_on_dictionary_delete.sql",
 			"004_training_reviews.sql", "005_dictionary_color.sql",
 			"006_review_undo_daily_limit.sql", "007_dictionary_card_back.sql",
+			"008_pronunciation.sql",
 		];
 
 		[Fact]
@@ -65,7 +66,7 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 			await MigrateAsync(connectionString);
 
 			var tables = await SqlServerFixture.ScalarAsync<int>(connectionString, "SELECT COUNT(*) FROM sys.tables");
-			Assert.Equal(11, tables);
+			Assert.Equal(13, tables);
 		}
 
 		private static async Task MigrateAsync(string connectionString)

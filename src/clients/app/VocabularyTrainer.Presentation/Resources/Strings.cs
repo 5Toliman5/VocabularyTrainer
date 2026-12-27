@@ -6,6 +6,15 @@ namespace VocabularyTrainer.Presentation.Resources;
 internal static class Strings
 {
 	private static readonly ResourceManager Manager = new("VocabularyTrainer.Presentation.Resources.Strings", typeof(Strings).Assembly);
+	public static string PronunciationPlay => Get(nameof(PronunciationPlay));
+	public static string PronunciationStop => Get(nameof(PronunciationStop));
+	public static string PronunciationLoading => Get(nameof(PronunciationLoading));
+	public static string PronunciationPending => Get(nameof(PronunciationPending));
+	public static string PronunciationUnavailable => Get(nameof(PronunciationUnavailable));
+	public static string PronunciationUnsupported => Get(nameof(PronunciationUnsupported));
+	public static string PronunciationPause => Get(nameof(PronunciationPause));
+	public static string PronunciationResume => Get(nameof(PronunciationResume));
+	public static string PronunciationReplay => Get(nameof(PronunciationReplay));
 
 	public static string Account => Get(nameof(Account));
 	public static string Add => Get(nameof(Add));

@@ -2,6 +2,8 @@ using System.Runtime.Versioning;
 using Microsoft.Extensions.DependencyInjection;
 using VocabularyTrainer.ApiClient;
 using VocabularyTrainer.ApiClient.Auth;
+using VocabularyTrainer.ApiClient.Pronunciation;
+using VocabularyTrainer.Presentation;
 using VocabularyTrainer.SampleData;
 using VocabularyTrainer.Desktop.Session;
 using VocabularyTrainer.Presentation.Settings;
@@ -21,6 +23,12 @@ public static class AppServices
 		services.AddSingleton(settings);
 		AddTokenStore(services, server);
 		services.AddApiClient(server.AbsoluteUri, ClientType);
+		if (OperatingSystem.IsWindows())
+		{
+			services.AddPronunciationClient();
+			services.AddScoped<IPronunciationAudio, WindowsPronunciationAudio>();
+			services.AddScoped<PronunciationPlayer>();
+		}
 		services.AddScreens();
 		change?.Invoke(services);
 		return services.BuildServiceProvider();

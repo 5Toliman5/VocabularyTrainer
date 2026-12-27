@@ -7,6 +7,8 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using VocabularyTrainer.Client.Core.Models;
+using VocabularyTrainer.Client.Core.Pronunciation;
+using Common.Wrappers;
 using VocabularyTrainer.Presentation;
 using VocabularyTrainer.Presentation.Resources;
 using VocabularyTrainer.Ui.Training;
@@ -16,6 +18,76 @@ namespace VocabularyTrainer.Desktop.Tests;
 
 public sealed class CasinoTableTests
 {
+	[Fact]
+	public Task SpeakerClicksDoNotFlipOrDragTheCard() => Headless.Run(async () =>
+	{
+		var services = Headless.Services().CreateScope().ServiceProvider;
+		var model = services.GetRequiredService<TrainingViewModel>();
+		var sound = new CardAudio();
+		using var player = new PronunciationPlayer(new CardAudioClient(), sound);
+		var table = new CasinoTable(model, new Animator { Instant = true }, player);
+		var window = Headless.Show(table);
+		await model.EnterAsync();
+		table.FocusTable();
+		await Headless.SettleAsync();
+		var card = table.GetVisualDescendants().OfType<CardControl>().First(item => item.IsVisible);
+		var buttons = card.GetVisualDescendants().OfType<Button>().ToArray();
+		Assert.True(buttons[0].IsVisible);
+		var originalWord = model.Current!.Id;
+		var point = buttons[0].TranslatePoint(new Point(buttons[0].Bounds.Width / 2, buttons[0].Bounds.Height / 2), window)!.Value;
+		window.MouseDown(point, MouseButton.Left);
+		window.MouseUp(point, MouseButton.Left);
+		Assert.Equal(PronunciationPlayback.Playing, player.State);
+		Assert.Equal(originalWord, model.Current!.Id);
+		Assert.False(model.AnswerSide);
+		window.MouseDown(point, MouseButton.Left);
+		window.MouseUp(point, MouseButton.Left);
+		Assert.Equal(PronunciationPlayback.Paused, player.State);
+		Assert.True(buttons[1].IsVisible);
+		window.Close();
+	});
+
+	private sealed class CardAudioClient : IPronunciationClient
+	{
+		public Task<Result<byte[]>> GetAsync(int wordId, CancellationToken cancellationToken = default) => Task.FromResult(Result<byte[]>.Success([1]));
+	}
+
+	private sealed class CardAudio : IPronunciationAudio
+	{
+		public bool IsPlaying { get; private set; }
+		public void Play(byte[] audio) => IsPlaying = true;
+		public void Pause() => IsPlaying = false;
+		public void Resume() => IsPlaying = true;
+		public void Stop() => IsPlaying = false;
+	}
+
+	[Fact]
+	public Task PronunciationControlsFollowPlaybackState() => Headless.Run(async () =>
+	{
+		var card = new CardControl { Pose = new Pose(300, 220, 0, 1) };
+		var window = Headless.Show(new Canvas { Children = { card } }, 600, 440);
+		card.Show(new WordDto { Value = "book", LanguageCode = "en" }, false);
+		var buttons = card.GetVisualDescendants().OfType<Button>().ToArray();
+		Assert.Equal(2, buttons.Length);
+		card.ShowPronunciation(PronunciationPlayback.Unavailable);
+		Assert.All(buttons, button => Assert.False(button.IsVisible));
+		card.ShowPronunciation(PronunciationPlayback.Ready);
+		await Headless.SettleAsync();
+		Assert.True(buttons[0].IsVisible);
+		Assert.False(buttons[1].IsVisible);
+		var clicked = false;
+		card.SpeakerClicked += () => clicked = true;
+		var point = buttons[0].TranslatePoint(new Point(buttons[0].Bounds.Width / 2, buttons[0].Bounds.Height / 2), window)!.Value;
+		window.MouseDown(point, MouseButton.Left);
+		window.MouseUp(point, MouseButton.Left);
+		Assert.True(clicked);
+		await Headless.SnapshotAsync(window, "card-pronunciation-ready");
+		card.ShowPronunciation(PronunciationPlayback.Paused);
+		Assert.All(buttons, button => Assert.True(button.IsVisible));
+		await Headless.SnapshotAsync(window, "card-pronunciation-paused");
+		window.Close();
+	});
+
 	// The table alone in a window of its own size, on the first deck, with motion off.
 	private static Task OnTable(Func<Window, CasinoTable, TrainingViewModel, DialogHost, Task> test, int deck = 1) => Headless.Run(async () =>
 	{
