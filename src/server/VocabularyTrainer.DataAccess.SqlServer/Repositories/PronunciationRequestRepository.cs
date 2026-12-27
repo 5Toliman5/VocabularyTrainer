@@ -6,7 +6,7 @@ using VocabularyTrainer.Domain.Exceptions;
 using VocabularyTrainer.Domain.Models.Pronunciation;
 using VocabularyTrainer.Domain.Repositories;
 
-namespace VocabularyTrainer.DataAccess.Repositories
+namespace VocabularyTrainer.DataAccess.SqlServer.Repositories
 {
 	internal sealed class PronunciationRequestRepository(VocabularyTrainerDbContext db) : IPronunciationRequestRepository
 	{

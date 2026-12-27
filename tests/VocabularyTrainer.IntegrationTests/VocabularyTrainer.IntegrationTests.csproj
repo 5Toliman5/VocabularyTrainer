@@ -8,7 +8,7 @@
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\server\VocabularyTrainer.Api\VocabularyTrainer.Api.csproj" />
-		<ProjectReference Include="..\..\src\server\VocabularyTrainer.DataAccess\VocabularyTrainer.DataAccess.csproj" />
+		<ProjectReference Include="..\..\src\server\VocabularyTrainer.DataAccess.SqlServer\VocabularyTrainer.DataAccess.SqlServer.csproj" />
 		<ProjectReference Include="..\..\src\clients\shared\VocabularyTrainer.ApiClient\VocabularyTrainer.ApiClient.csproj" />
 	</ItemGroup>
 	<ItemGroup>

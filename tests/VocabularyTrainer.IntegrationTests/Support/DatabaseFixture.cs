@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Microsoft.Extensions.DependencyInjection;
 using VocabularyTrainer.DataAccess;
+using VocabularyTrainer.DataAccess.SqlServer;
 using VocabularyTrainer.Domain.Models;
 using VocabularyTrainer.Domain.Models.Auth;
 using VocabularyTrainer.Domain.Repositories;
@@ -28,7 +29,7 @@ namespace VocabularyTrainer.IntegrationTests.Support
 		}
 
 		public static ServiceProvider BuildServices(string connectionString) =>
-			new ServiceCollection().AddDataAccess(connectionString).BuildServiceProvider(validateScopes: true);
+			new ServiceCollection().AddSqlServerDataAccess(connectionString).BuildServiceProvider(validateScopes: true);
 
 		// A scope per call, like one HTTP request, so tracked entities never leak between steps.
 		public async Task<TResult> Run<TRepository, TResult>(Func<TRepository, Task<TResult>> action)

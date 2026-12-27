@@ -81,7 +81,7 @@ CI runs all four in `.github/workflows/tests.yml`. Add `--coverage` to collect c
 VocabularyTrainer is a modular monolith with a shared HTTP API. Every business operation must be available to clients without loading server assemblies. The API owns authorization, validation, normalization, review scheduling and persistence. Keep client presentation, session state and token storage separate.
 
 ```
-src/server          Api → Application, DataAccess, Infrastructure → Domain → Common; Api → Api.Contract
+src/server          Api → Application, DataAccess.SqlServer → DataAccess, Infrastructure → Domain → Common; Api → Api.Contract
 src/clients/shared  ApiClient → Client.Core → Common; ApiClient → Api.Contract
 src/clients/app     Ui → Presentation → ApiClient; SampleData → Presentation
 src/clients/windows Desktop → Ui; WinForms (frozen) → ApiClient
@@ -91,7 +91,7 @@ Follow SOLID: a new theme, tab or algorithm is a new entry, not an edit of what 
 
 - **Domain**: server entities, domain models, repository interfaces and service ports.
 - **Application** implements the IApi*Service interfaces: use cases and expected failures, algorithms, authentication. Independent of EF, DataAccess, HTTP and Api.Contract.
-- **DataAccess**: scoped repositories, one SQL Server EF context per request.
+- **DataAccess**: EF model and scoped repositories that do not know the database. **DataAccess.SqlServer** adds the provider, one context per request, and everything written in T-SQL.
 - **Infrastructure** implements external ports such as IEmailSender. AI providers belong here behind server ports; their credentials, prompts, quotas and rules stay out of clients.
 - **Api** composes the server. Use /api/v1 and keep legacy /api aliases. Update openapi-v1.json with tools/generate-sdk.ps1 and follow tools/README.md.
 - **Api.Contract** holds wire DTOs and stable numeric enum values. Preserve backward compatibility with older installations.
@@ -102,7 +102,7 @@ Follow SOLID: a new theme, tab or algorithm is a new entry, not an edit of what 
 - **Common**: Result types, ErrorCodes (part of the wire contract) and ValidationLimits for server and client.
 - **Database** is SSDT. Add numbered scripts in src/server/VocabularyTrainer.Database/Migrations and apply them before deploying the API.
 
-Each layer registers itself (`AddDataAccess`, `AddApiClient` and so on).
+Each layer registers itself (`AddSqlServerDataAccess`, `AddApiClient` and so on).
 
 ## Cross-cutting rules
 

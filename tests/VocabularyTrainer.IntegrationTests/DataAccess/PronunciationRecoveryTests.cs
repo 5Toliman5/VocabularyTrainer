@@ -4,6 +4,7 @@ using NSubstitute;
 using VocabularyTrainer.Application.Abstractions;
 using VocabularyTrainer.Application.Services;
 using VocabularyTrainer.DataAccess;
+using VocabularyTrainer.DataAccess.SqlServer;
 using VocabularyTrainer.Domain.Models.Pronunciation;
 using VocabularyTrainer.Domain.Services;
 using VocabularyTrainer.IntegrationTests.Support;
@@ -30,7 +31,7 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			"WAVE"u8.CopyTo(wav.AsSpan(8));
 			provider.SynthesizeAsync(Arg.Any<int>(), "legacy-book", "en-US", "af_heart", Arg.Any<CancellationToken>()).Returns(Result<byte[]>.Success(wav));
 			var services = new ServiceCollection();
-			services.AddDataAccess(db.ConnectionString);
+			services.AddSqlServerDataAccess(db.ConnectionString);
 			services.AddSingleton(catalog);
 			services.AddSingleton(provider);
 			services.AddScoped<IPronunciationWorkService, PronunciationWorkService>();
@@ -63,7 +64,7 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			provider.SynthesizeAsync(Arg.Any<int>(), "book", "en-US", "af_heart", Arg.Any<CancellationToken>())
 				.Returns(Result<byte[]>.Failure("Unavailable", ResultErrorKind.Unknown, "pronunciation.unavailable"), Result<byte[]>.Success(wav));
 			var services = new ServiceCollection();
-			services.AddDataAccess(db.ConnectionString);
+			services.AddSqlServerDataAccess(db.ConnectionString);
 			services.AddSingleton(catalog);
 			services.AddSingleton(provider);
 			services.AddScoped<IPronunciationWorkService, PronunciationWorkService>();

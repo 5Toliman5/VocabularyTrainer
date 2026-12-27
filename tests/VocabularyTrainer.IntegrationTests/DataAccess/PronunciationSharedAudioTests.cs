@@ -4,6 +4,7 @@ using NSubstitute;
 using VocabularyTrainer.Application.Abstractions;
 using VocabularyTrainer.Application.Services;
 using VocabularyTrainer.DataAccess;
+using VocabularyTrainer.DataAccess.SqlServer;
 using VocabularyTrainer.Domain.Models;
 using VocabularyTrainer.Domain.Models.Pronunciation;
 using VocabularyTrainer.Domain.Repositories;
@@ -29,7 +30,7 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			provider.SynthesizeAsync(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
 				.Returns(call => Result<byte[]>.Success(AudioFor((string)call[1])));
 			var services = new ServiceCollection();
-			services.AddDataAccess(db.ConnectionString);
+			services.AddSqlServerDataAccess(db.ConnectionString);
 			services.AddSingleton(catalog);
 			services.AddSingleton(provider);
 			services.AddScoped<IPronunciationWorkService, PronunciationWorkService>();

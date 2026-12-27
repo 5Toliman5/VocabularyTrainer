@@ -22,9 +22,10 @@ public partial class ArchitectureTests
 		["VocabularyTrainer.Domain"] = ["Common"],
 		["VocabularyTrainer.Application"] = ["Common", "VocabularyTrainer.Domain"],
 		["VocabularyTrainer.DataAccess"] = ["Common", "VocabularyTrainer.Domain"],
+		["VocabularyTrainer.DataAccess.SqlServer"] = ["Common", "VocabularyTrainer.Domain", "VocabularyTrainer.DataAccess"],
 		["VocabularyTrainer.Infrastructure"] = ["VocabularyTrainer.Domain"],
 		["VocabularyTrainer.Api"] = ["Common", "VocabularyTrainer.Api.Contract", "VocabularyTrainer.Domain", "VocabularyTrainer.Application",
-			"VocabularyTrainer.DataAccess", "VocabularyTrainer.Infrastructure"],
+			"VocabularyTrainer.DataAccess", "VocabularyTrainer.DataAccess.SqlServer", "VocabularyTrainer.Infrastructure"],
 
 		["VocabularyTrainer.Client.Core"] = ["Common"],
 		["VocabularyTrainer.ApiClient"] = ["Common", "VocabularyTrainer.Api.Contract", "VocabularyTrainer.Client.Core"],

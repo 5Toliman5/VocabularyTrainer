@@ -1,8 +1,9 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using VocabularyTrainer.Domain.Entities;
 using VocabularyTrainer.Domain.Models;
 
-namespace VocabularyTrainer.DataAccess
+namespace VocabularyTrainer.DataAccess.SqlServer
 {
 	internal sealed class SqlServerDialect : ISqlDialect
 	{
@@ -19,6 +20,10 @@ namespace VocabularyTrainer.DataAccess
 			return error is SqlException sqlException &&
 				(sqlException.Number == UniqueConstraintViolation || sqlException.Number == UniqueIndexViolation);
 		}
+
+		// The column collation of the database already ignores case in every language.
+		public IQueryable<Word> Search(IQueryable<Word> words, string text) =>
+			words.Where(w => w.Value.Contains(text) || w.Translations.Any(t => t.Text.Contains(text)));
 
 		public Task LockUserAsync(IVocabularyTrainerDbContext db, int userId)
 		{

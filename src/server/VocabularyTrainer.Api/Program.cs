@@ -3,7 +3,7 @@ using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.Swagger;
 using VocabularyTrainer.Api.Infrastructure;
 using VocabularyTrainer.Domain.Models;
-using VocabularyTrainer.DataAccess;
+using VocabularyTrainer.DataAccess.SqlServer;
 using System.Reflection;
 using Microsoft.OpenApi.Models;
 using VocabularyTrainer.Application;
@@ -31,7 +31,7 @@ if (exportPath is null)
 		);
 	}
 
-	builder.Services.AddDataAccess(connectionString);
+	builder.Services.AddSqlServerDataAccess(connectionString);
 	builder.Services.AddApplication();
 	builder.Services.AddPronunciationApplication();
 	builder.Services.AddHostedService<PronunciationHostedService>();

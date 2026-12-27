@@ -5,7 +5,7 @@ using VocabularyTrainer.Domain.Exceptions;
 using VocabularyTrainer.Domain.Models.Auth;
 using VocabularyTrainer.Domain.Repositories;
 
-namespace VocabularyTrainer.DataAccess.Repositories
+namespace VocabularyTrainer.DataAccess.SqlServer.Repositories
 {
 	internal sealed class UserIdentityRepository(IVocabularyTrainerDbContext dbContext, ISqlDialect dialect) : IUserIdentityRepository
 	{

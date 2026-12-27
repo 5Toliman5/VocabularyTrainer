@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\VocabularyTrainer.DataAccess\VocabularyTrainer.DataAccess.csproj" />
+    <ProjectReference Include="..\VocabularyTrainer.DataAccess.SqlServer\VocabularyTrainer.DataAccess.SqlServer.csproj" />
     <ProjectReference Include="..\..\shared\Common\Common.csproj" />
     <ProjectReference Include="..\VocabularyTrainer.Application\VocabularyTrainer.Application.csproj" />
     <ProjectReference Include="..\..\shared\VocabularyTrainer.Api.Contract\VocabularyTrainer.Api.Contract.csproj" />

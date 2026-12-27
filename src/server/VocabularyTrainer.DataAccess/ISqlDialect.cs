@@ -1,12 +1,17 @@
 using System.Data.Common;
+using VocabularyTrainer.Domain.Entities;
 using VocabularyTrainer.Domain.Models;
 
 namespace VocabularyTrainer.DataAccess
 {
 	// What the word, dictionary and training repositories cannot express in provider-neutral EF Core.
-	internal interface ISqlDialect
+	// Each database has its own implementation.
+	public interface ISqlDialect
 	{
 		bool IsUniqueViolation(Exception exception);
+
+		// Words whose text or one of whose translations contains the text, ignoring case.
+		IQueryable<Word> Search(IQueryable<Word> words, string text);
 
 		// Call inside a transaction: the locks are held until it ends.
 		Task LockUserAsync(IVocabularyTrainerDbContext db, int userId);

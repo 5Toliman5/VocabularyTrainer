@@ -9,6 +9,36 @@ namespace VocabularyTrainer.UnitTests.ApplicationTests;
 
 public class DependencyInjectionTests
 {
+	// The local mode has no accounts, so these must not ask for anything that serves sign-in.
+	[Fact]
+	public void AddApplicationCore_NeedsOnlyTheRepositoriesOfWordsAndTraining()
+	{
+		var services = new ServiceCollection();
+		services.AddApplicationCore();
+
+		Type[] external =
+		[
+			typeof(IWordRepository), typeof(IDictionaryRepository), typeof(IAlgorithmRepository),
+			typeof(IWordWeightBasedParamsRepository), typeof(IWordSm2ParamsRepository), typeof(ITrainingReviewRepository),
+		];
+
+		foreach (var type in external)
+		{
+			services.AddScoped(type, _ => Substitute.For([type], []));
+		}
+
+		using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+		using var scope = provider.CreateScope();
+
+		Type[] used =
+		[
+			typeof(IApiWordService), typeof(IApiDictionaryService), typeof(IApiTrainingService),
+			typeof(IApiAlgorithmService), typeof(AlgorithmsSeeder),
+		];
+
+		Assert.All(used, type => Assert.NotNull(scope.ServiceProvider.GetRequiredService(type)));
+	}
+
 	[Fact]
 	public void AddApplication_ResolvesEveryServiceTheApiUses()
 	{
