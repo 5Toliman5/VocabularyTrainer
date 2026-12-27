@@ -167,6 +167,17 @@ public partial class LanguageTests
 		Assert.All(tiles, tile => Assert.True(
 			((Control)tile.Content!).DesiredSize.Height + tile.Padding.Top + tile.Padding.Bottom + tile.BorderThickness.Top * 2 <= tile.Bounds.Height,
 			((TextBlock)((StackPanel)tile.Content!).Children[1]).Text));
+
+		// The card backs below: one height too, with the longest name inside.
+		var backs = root.GetVisualDescendants().OfType<Button>()
+			.Where(button => button.Content is StackPanel { Children: [Image, TextBlock] })
+			.ToList();
+
+		Assert.Equal(Enum.GetValues<CardBack>().Length, backs.Count);
+		Assert.Single(backs.Select(tile => tile.Bounds.Height).Distinct());
+		Assert.All(backs, tile => Assert.True(
+			((Control)tile.Content!).DesiredSize.Height + tile.Padding.Top + tile.Padding.Bottom + tile.BorderThickness.Top * 2 <= tile.Bounds.Height,
+			((TextBlock)((StackPanel)tile.Content!).Children[1]).Text));
 		window.Close();
 	});
 

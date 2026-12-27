@@ -461,7 +461,9 @@ internal sealed class DecksView : ScreenView
 			{
 				// Seven of these end where the six table and face tiles above them do.
 				button.Width = 164;
-				button.VerticalAlignment = VerticalAlignment.Top;
+				// Room for a name of two lines, so that every tile is as tall as the next.
+				button.Height = 148;
+				button.VerticalContentAlignment = VerticalAlignment.Top;
 			}
 			ToolTip.SetTip(button, name);
 			rings.Add((back, button));
