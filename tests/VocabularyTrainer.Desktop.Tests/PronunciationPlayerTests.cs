@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Common.Wrappers;
 using VocabularyTrainer.Client.Core.Pronunciation;
 using VocabularyTrainer.Presentation;
@@ -10,10 +11,15 @@ namespace VocabularyTrainer.Desktop.Tests;
 
 public sealed class PronunciationPlayerTests
 {
+	[DllImport("winmm.dll", EntryPoint = "waveOutGetNumDevs")]
+	private static extern uint AudioOutputDevices();
+
 	[Fact]
 	public void WindowsAudioCanPauseAndResumeSilentWav()
 	{
-		if (!OperatingSystem.IsWindows()) return;
+		Assert.SkipUnless(OperatingSystem.IsWindows(), "The player uses Windows audio.");
+		// A build server has no sound card, and then nothing can be played.
+		Assert.SkipWhen(AudioOutputDevices() == 0, "No audio output device.");
 		using var stream = new MemoryStream();
 		using var writer = new BinaryWriter(stream);
 		const int dataLength = 24000 * 2 * 3;

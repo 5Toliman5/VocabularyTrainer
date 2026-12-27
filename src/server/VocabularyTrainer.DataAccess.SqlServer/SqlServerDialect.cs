@@ -25,6 +25,11 @@ namespace VocabularyTrainer.DataAccess.SqlServer
 		public IQueryable<Word> Search(IQueryable<Word> words, string text) =>
 			words.Where(w => w.Value.Contains(text) || w.Translations.Any(t => t.Text.Contains(text)));
 
+		public IOrderedQueryable<Word> SortByTranslation(IQueryable<Word> words, bool descending) =>
+			descending
+				? words.OrderByDescending(w => w.Translations.OrderBy(t => t.Kind != TranslationKind.Translation).ThenBy(t => t.Id).Select(t => t.Text).FirstOrDefault())
+				: words.OrderBy(w => w.Translations.OrderBy(t => t.Kind != TranslationKind.Translation).ThenBy(t => t.Id).Select(t => t.Text).FirstOrDefault());
+
 		public Task LockUserAsync(IVocabularyTrainerDbContext db, int userId)
 		{
 			FormattableString query = $"SELECT ID AS [Value] FROM dbo.Users WITH (UPDLOCK) WHERE ID = {userId}";

@@ -18,7 +18,7 @@ Read this first when the task is "continue", "what's next" or anything that depe
 1. [Stage 1](../specs/flashcards-stage-one.md): pronunciation backend deployed; [player](../specs/desktop-pronunciation.md) and [backfill](assistant/pronunciation.md) implemented. Backfill not run; authenticated synthesis and real Desktop playback unchecked. Grading, targets and FSRS follow. Decks await the owner's eye ([spec](../specs/desktop-decks.md)).
 2. Server readiness for the launch: stages 1–2 of [public-launch.md](../specs/public-launch.md). Not started.
 3. Installer, updates and version display wait for item 1.
-4. [Local mode](../specs/offline-mode.md): stage 1 of 6 (data layer split) on `feature/local-mode-data-layer`; no local mode yet.
+4. [Local mode](../specs/offline-mode.md): stages 1–2 of 6 (data layer split, SQLite database) done; no local mode yet.
 
 The owner chooses the order; do not start a new item unasked.
 

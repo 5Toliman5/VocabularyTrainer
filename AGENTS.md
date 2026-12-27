@@ -66,15 +66,16 @@ Tests use xUnit v3 on Microsoft.Testing.Platform (opted in by `global.json`) and
 ```powershell
 dotnet test --project tests/VocabularyTrainer.UnitTests
 dotnet test --project tests/VocabularyTrainer.IntegrationTests
+dotnet test --project tests/VocabularyTrainer.LocalTests
 dotnet test --project tests/VocabularyTrainer.WinForms.Tests
 dotnet test --project tests/VocabularyTrainer.Desktop.Tests
 ```
 
-- `UnitTests` needs nothing but the SDK.
+- `UnitTests` and `LocalTests` (SQLite) need nothing but the SDK.
 - `IntegrationTests` runs SQL Server in a container (Testcontainers), so Docker must be running; never point it at a local SQL Server. Only the OpenAPI snapshot test runs without Docker.
 - `WinForms.Tests` is Windows-only and opens windows off screen.
 
-CI runs all four in `.github/workflows/tests.yml`. Add `--coverage` to collect code coverage. A new SQL script or migration must also be added to the lists in `SqlServerFixture` and `MigrationTests`.
+CI runs all five in `.github/workflows/tests.yml`. Add `--coverage` to collect code coverage. A new SQL script or migration must also be added to the lists in `SqlServerFixture` and `MigrationTests`; an EF model change needs a SQLite migration too.
 
 ## Architecture
 
@@ -91,7 +92,7 @@ Follow SOLID: a new theme, tab or algorithm is a new entry, not an edit of what 
 
 - **Domain**: server entities, domain models, repository interfaces and service ports.
 - **Application** implements the IApi*Service interfaces: use cases and expected failures, algorithms, authentication. Independent of EF, DataAccess, HTTP and Api.Contract.
-- **DataAccess**: EF model and scoped repositories that do not know the database. **DataAccess.SqlServer** adds the provider, one context per request, and everything written in T-SQL.
+- **DataAccess**: EF model and scoped repositories that do not know the database. **DataAccess.SqlServer** adds the provider, one context per request, and everything written in T-SQL; **DataAccess.Sqlite** serves the local mode.
 - **Infrastructure** implements external ports such as IEmailSender. AI providers belong here behind server ports; their credentials, prompts, quotas and rules stay out of clients.
 - **Api** composes the server. Use /api/v1 and keep legacy /api aliases. Update openapi-v1.json with tools/generate-sdk.ps1 and follow tools/README.md.
 - **Api.Contract** holds wire DTOs and stable numeric enum values. Preserve backward compatibility with older installations.

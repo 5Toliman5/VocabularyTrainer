@@ -2,11 +2,22 @@
 
 ## Database
 
-SQL Server only. The connection string is the `ConnectionStrings:Default` secret (see [authentication and secrets](authentication.md)); never put credentials into tracked files, documentation or output.
+There are two databases of one EF model: SQL Server behind the API, and SQLite for the [local mode](../../specs/offline-mode.md). What follows is about SQL Server unless it says otherwise. The connection string is the `ConnectionStrings:Default` secret (see [authentication and secrets](authentication.md)); never put credentials into tracked files, documentation or output.
 
 Migration 008 adds shared pronunciation assets and per-word generation requests; the owner applied it to the local database. See [pronunciation](pronunciation.md).
 
 Schema is **DB-first**: edit the `.sql` files in `src/server/VocabularyTrainer.Database/` to keep the SSDT project in sync with the live schema, and write a corresponding migration script in `src/server/VocabularyTrainer.Database/Migrations/<NNN_description>.sql` that can be run against the existing database.
+
+### SQLite
+
+`DataAccess.Sqlite` adjusts the shared model in `SqliteVocabularyTrainerDbContext`: text collation and search done by .NET (SQLite ignores case only for Latin letters), UTC dates, dates set by the application. After any change of the model add a migration; `LocalTests` fails while it is missing:
+
+```powershell
+dotnet tool restore
+dotnet dotnet-ef migrations add <Name> --project src/server/VocabularyTrainer.DataAccess.Sqlite
+```
+
+Migrations already in `develop` are never edited. A rule about text or order belongs in both `TextRulesTests` (local and integration): the two databases must answer alike.
 
 ### Key tables and relationships
 

@@ -22,6 +22,11 @@ namespace VocabularyTrainer.DataAccess
 		{
 		}
 
+		// For a provider that has to adjust the model in a context of its own.
+		protected VocabularyTrainerDbContext(DbContextOptions options) : base(options)
+		{
+		}
+
 		protected override void OnModelCreating(ModelBuilder modelBuilder)
 		{
 			modelBuilder.ApplyConfiguration(new UserConfiguration());

@@ -23,6 +23,7 @@ public partial class ArchitectureTests
 		["VocabularyTrainer.Application"] = ["Common", "VocabularyTrainer.Domain"],
 		["VocabularyTrainer.DataAccess"] = ["Common", "VocabularyTrainer.Domain"],
 		["VocabularyTrainer.DataAccess.SqlServer"] = ["Common", "VocabularyTrainer.Domain", "VocabularyTrainer.DataAccess"],
+		["VocabularyTrainer.DataAccess.Sqlite"] = ["Common", "VocabularyTrainer.Domain", "VocabularyTrainer.DataAccess"],
 		["VocabularyTrainer.Infrastructure"] = ["VocabularyTrainer.Domain"],
 		["VocabularyTrainer.Api"] = ["Common", "VocabularyTrainer.Api.Contract", "VocabularyTrainer.Domain", "VocabularyTrainer.Application",
 			"VocabularyTrainer.DataAccess", "VocabularyTrainer.DataAccess.SqlServer", "VocabularyTrainer.Infrastructure"],
@@ -110,7 +111,9 @@ public partial class ArchitectureTests
 	{
 		var register = File.ReadAllText(Path.Combine(Root, Exceptions));
 
+		// Migrations of EF Core are generated; their length says nothing about a design.
 		var unexplained = Sources("src")
+			.Where(source => !source.Replace('\\', '/').Contains("/Migrations/"))
 			.Where(source => File.ReadLines(source).Count() > LongFile)
 			.Select(source => Path.GetFileName(source))
 			.Where(name => !register.Contains($"`{name}`"))
