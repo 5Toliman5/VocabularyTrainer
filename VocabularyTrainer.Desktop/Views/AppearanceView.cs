@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -12,9 +13,14 @@ using VocabularyTrainer.Desktop.Training;
 
 namespace VocabularyTrainer.Desktop.Views;
 
-/// <summary>The table and the card face, chosen apart. A card back belongs to a deck, which is picked first. A choice is applied at once.</summary>
+/// <summary>The language, the table and the card face, chosen apart. A card back belongs to a deck, which is picked first. A choice is applied at once.</summary>
 internal sealed class AppearanceView : UserControl
 {
+	// Wide enough for the names and notes in every language; six tables still make one row in a 1360 window.
+	private const double TileWidth = 194;
+	// One height for tables and faces: the longest of them, a face with a name and a note of two lines each.
+	private const double TileHeight = 244;
+
 	public AppearanceView(ShellViewModel shell, TrainingViewModel training)
 	{
 		var tables = new WrapPanel { ItemSpacing = 14, LineSpacing = 14 };
@@ -31,11 +37,10 @@ internal sealed class AppearanceView : UserControl
 				_ => (Strings.TableCasino, Strings.TableCasinoHint),
 			};
 			// Twice the size of the tile, for a scaled screen.
-			var picture = new Image { Source = Art.Thumbnail(Look.Of(theme).Table, 312), Width = 126, Height = 82, Stretch = Stretch.UniformToFill };
+			var picture = new Image { Source = Art.Thumbnail(Look.Of(theme).Table, 324), Width = TileWidth - 32, Height = 105, Stretch = Stretch.UniformToFill };
 			RenderOptions.SetBitmapInterpolationMode(picture, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
 			var tile = Choice(picture, name, hint, shell.Settings.Theme == theme, () => shell.SetTheme(theme)).Button;
-			// Six of them in one row.
-			tile.Width = 154;
+			tile.Width = TileWidth;
 			tables.Children.Add(tile);
 		}
 
@@ -51,13 +56,41 @@ internal sealed class AppearanceView : UserControl
 
 		var page = Ui.Column(16,
 			Ui.Heading(Strings.Appearance),
+			Ui.Panel(Ui.Column(12, Ui.Heading(Strings.LanguageHeading, 20), Language(shell)), 18),
 			Ui.Panel(Ui.Column(12, Ui.Heading(Strings.TableHeading, 20), tables), 18),
 			Ui.Panel(faceColumn, 18));
 		if (training.Decks.Count > 0)
 			page.Children.Add(Ui.Panel(Ui.Column(12, Ui.Heading(Strings.BackHeading, 20), BackChoices(shell, training, Faces)), 18));
 		page.Margin = new Thickness(28, 24);
-		page.MaxWidth = 1060;
+		page.MaxWidth = 1280;
 		Content = new ScrollViewer { Content = page };
+	}
+
+	// Each language is listed under its own name, whatever the current one is.
+	private static ComboBox Language(ShellViewModel shell)
+	{
+		var language = new ComboBox
+		{
+			ItemsSource = Enum.GetValues<AppLanguage>(),
+			ItemTemplate = new FuncDataTemplate<AppLanguage>((value, _) => Ui.Text(value switch
+			{
+				AppLanguage.Russian => "Русский",
+				AppLanguage.German => "Deutsch",
+				AppLanguage.Spanish => "Español",
+				_ => "English",
+			})),
+			SelectedItem = ShellViewModel.CurrentLanguage(shell.Settings),
+			MinWidth = 260,
+			MinHeight = 38,
+		};
+		Avalonia.Automation.AutomationProperties.SetName(language, Strings.LanguageHeading);
+		language.SelectionChanged += (_, _) =>
+		{
+			// Posted: changing the language rebuilds this very screen.
+			if (language.SelectedItem is AppLanguage chosen)
+				Dispatcher.UIThread.Post(() => shell.SetLanguage(chosen));
+		};
+		return language;
 	}
 
 	// The back is kept per deck, so the deck is picked first.
@@ -101,11 +134,9 @@ internal sealed class AppearanceView : UserControl
 		];
 		var inUse = fixedFaces.Where(face => face.Decks.Count > 0).ToList();
 		var locked = inUse.Count > 0;
-		// More tiles then, and all of them still in one row.
-		var width = inUse.Count switch { 0 => 188, 1 => 156, _ => 132 };
 		Control FacePreview(string asset)
 		{
-			var picture = Art.Picture(asset, width - 32, (width - 32) * 350 / 520.0);
+			var picture = Art.Picture(asset, TileWidth - 32, (TileWidth - 32) * 350 / 520.0);
 			RenderOptions.SetBitmapInterpolationMode(picture, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
 			return picture;
 		}
@@ -116,7 +147,7 @@ internal sealed class AppearanceView : UserControl
 			foreach (var fixedFace in inUse)
 			{
 				var (tile, _) = Choice(FacePreview(fixedFace.Picture), fixedFace.Name, Strings.FacePaperHint, true, () => { });
-				tile.Width = width;
+				tile.Width = TileWidth;
 				tile.IsEnabled = false;
 				// It is a face in use: locked, but not faded like the ones that cannot be had.
 				tile.Opacity = 1;
@@ -141,7 +172,7 @@ internal sealed class AppearanceView : UserControl
 					select(other == face);
 			});
 			marks[face] = mark;
-			button.Width = width;
+			button.Width = TileWidth;
 			button.IsEnabled = !locked;
 			faces.Children.Add(button);
 		}
@@ -159,12 +190,12 @@ internal sealed class AppearanceView : UserControl
 		picture.HorizontalAlignment = HorizontalAlignment.Center;
 		var note = Ui.Muted(hint, 12, wrap: true);
 		note.MaxWidth = 290;
-		var title = Ui.Text(name, 16, serif: true);
+		var title = Ui.Text(name, 16, serif: true, wrap: true);
 		var content = Ui.Column(8, new Border { Child = picture, CornerRadius = new CornerRadius(8), ClipToBounds = true }, title, note);
 		// Posted: a change of theme rebuilds this very screen.
 		var button = Ui.Button(content, () => Dispatcher.UIThread.Post(choose), ButtonKind.Secondary, name);
-		button.Width = 316;
-		button.VerticalAlignment = VerticalAlignment.Top;
+		button.Height = TileHeight;
+		button.VerticalContentAlignment = VerticalAlignment.Top;
 		Ui.KeepPicturesSharp(button);
 
 		// Border and padding add up to the same, so that choosing moves nothing by a pixel.

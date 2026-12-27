@@ -1154,6 +1154,43 @@ EXTRA = {
 }
 
 
+def fans(ink, ground, z, half_w, half_h):
+    """Art deco shell fans in staggered rows, the lower half a mirror of the upper."""
+    radius = half_w / 5
+    rows = int(half_h / radius) + 1
+
+    def arc_of(centre, r):
+        return [(centre[0] + r * math.cos(PI * i / 40), centre[1] + r * math.sin(PI * i / 40)) for i in range(41)]
+
+    for sy in (1, -1):
+        for row in range(rows):
+            for column in range(-6, 7):
+                centre = (column * 2 * radius + (radius if row % 2 else 0), row * radius)
+                lines = [(arc_of(centre, radius * 0.97), 0.014), (arc_of(centre, radius * 0.72), 0.006),
+                         (arc_of(centre, radius * 0.3), 0.01)]
+                for k in range(1, 6):
+                    a = PI * k / 6
+                    lines.append(([(centre[0] + radius * f * math.cos(a), centre[1] + radius * f * math.sin(a)) for f in (0.3, 0.72)], 0.006))
+                for points, thickness in lines:
+                    for run in inside(points, half_w, half_h):
+                        wire([(x, sy * y) for x, y in run], thickness, ink, z)
+    for run in inside([(-half_w, 0), (half_w, 0)], half_w, half_h):
+        wire(run, 0.01, ink, z)
+
+    def octagon(r):
+        return [(r * math.cos(PI / 8 + PI * i / 4), r * math.sin(PI / 8 + PI * i / 4)) for i in range(8)]
+
+    slab(octagon(0.92), z + 0.012, 0.006, ground)
+    top = z + 0.022
+    for r, thickness in ((0.92, 0.022), (0.82, 0.007), (0.56, 0.012)):
+        wire(octagon(r), thickness, ink, top, True)
+    for i in range(16):
+        a = 2 * PI * i / 16
+        wire([(f * math.cos(a), f * math.sin(a)) for f in (0.6, 0.76)], 0.008, ink, top)
+    wire(circle(0.4), 0.01, ink, top, True)
+    glyph('♣', 0.62, ink, (0, 0, top + 0.01), 0.004)
+
+
 def back_of_card(z=0.0, turn=0.0, shift=(0, 0), detailed=True, colour='800612', style='filigree'):
     """A card lying face down; returns its parts grouped under one empty."""
     before = set(bpy.context.scene.collection.objects)
@@ -1188,12 +1225,16 @@ def back_of_card(z=0.0, turn=0.0, shift=(0, 0), detailed=True, colour='800612', 
             ink = ivory
             if style == 'lattice':
                 ink = material('silver', 'cfd6e2', 0.34, 0.85, bump=(60, 0.3, 0.008))
+            elif style == 'fans':
+                ink = gold(0.34)
             wire(rounded(width - 0.1, height - 0.1, 0.07), 0.014, ink, top, True)
             wire(rounded(width - 0.2, height - 0.2, 0.05), 0.006, ink, top, True)
             if style == 'lattice':
                 lattice(ink, red, top, (width - 0.24) / 2, (height - 0.24) / 2)
             elif style == 'chess':
                 checks(ink, red, top, (width - 0.24) / 2, (height - 0.24) / 2)
+            elif style == 'fans':
+                fans(ink, red, top, (width - 0.24) / 2, (height - 0.24) / 2)
             else:
                 filigree(ivory, top, (width - 0.26) / 2, (height - 0.26) / 2)
 
@@ -1349,7 +1390,7 @@ def card_face():
             build(translation)
             render('card-face%s%s' % (suffix, side))
 
-BACKS = (('', '800612', 'filigree'), ('-midnight', '0c1c52', 'lattice'), ('-chess', '14110f', 'chess'),
+BACKS = (('', '800612', 'filigree'), ('-midnight', '0c1c52', 'lattice'), ('-emerald', '064a2c', 'fans'), ('-chess', '14110f', 'chess'),
          ('-wheels', '0b5560', 'wheels'), ('-rosette', '3a1a63', 'rosette'), ('-diamonds', 'a30f1c', 'diamonds'),
          ('-gold', '0d0b09', 'engraved'), ('-crown', '0a1638', 'crown'), ('-compass', '9a430a', 'compass'),
          ('-cube', '1d3a4a', 'cube'), ('-stairs', '3d3a1c', 'stairs'), ('-paper', 'ffffff', 'paper'))

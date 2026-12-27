@@ -35,6 +35,7 @@
   <data name="BackClassic" xml:space="preserve"><value>Красная вязь</value></data>
   <data name="BackHeading" xml:space="preserve"><value>Рубашка карт</value></data>
   <data name="BackMidnight" xml:space="preserve"><value>Синяя решётка</value></data>
+  <data name="BackEmerald" xml:space="preserve"><value>Зелёные веера</value></data>
   <data name="BackToSignIn" xml:space="preserve"><value>Вернуться ко входу</value></data>
   <data name="Cancel" xml:space="preserve"><value>Отмена</value></data>
   <data name="CannotDeleteLastDictionary" xml:space="preserve"><value>Нельзя удалить последнюю колоду.</value></data>
@@ -97,14 +98,14 @@
   <data name="FaceBlueprintHint" xml:space="preserve"><value>Чертёжная бумага с белой сеткой.</value></data>
   <data name="FaceHeading" xml:space="preserve"><value>Лицо карты</value></data>
   <data name="FaceMedallions" xml:space="preserve"><value>Клубные медальоны</value></data>
-  <data name="FaceMedallionsHint" xml:space="preserve"><value>Слоновая кость, золотые линии и четыре масти.</value></data>
+  <data name="FaceMedallionsHint" xml:space="preserve"><value>Первое правило клуба…</value></data>
   <data name="FaceNightNote" xml:space="preserve"><value>За ночным столом карты всегда графитовые.</value></data>
   <data name="FaceParchment" xml:space="preserve"><value>Пергамент</value></data>
-  <data name="FaceParchmentHint" xml:space="preserve"><value>Состаренная бумага, как у старых игральных карт.</value></data>
+  <data name="FaceParchmentHint" xml:space="preserve"><value>Рукописи, как известно, не горят.</value></data>
   <data name="FaceRoyal" xml:space="preserve"><value>Королевский бархат</value></data>
   <data name="FaceRoyalHint" xml:space="preserve"><value>Бордовый и фиолетовый бархат с золотом.</value></data>
   <data name="FaceSilver" xml:space="preserve"><value>Серебряный туз</value></data>
-  <data name="FaceSilverHint" xml:space="preserve"><value>Полированные серебряные карты с тёмными чернилами.</value></data>
+  <data name="FaceSilverHint" xml:space="preserve"><value>Серебро — для чудовищ.</value></data>
   <data name="FilterByDeck" xml:space="preserve"><value>Фильтр по колоде</value></data>
   <data name="FilterByLanguage" xml:space="preserve"><value>Фильтр по языку</value></data>
   <data name="FlipHint" xml:space="preserve"><value>слева — перевернуть · справа — помню</value></data>
@@ -114,9 +115,9 @@
   <data name="GoodGrade" xml:space="preserve"><value>Хорошо</value></data>
   <data name="HardGrade" xml:space="preserve"><value>Трудно</value></data>
   <data name="InDeck" xml:space="preserve"><value>{0} в колоде</value></data>
-  <data name="InPile" xml:space="preserve"><value>в сбросе: {0}</value></data>
+  <data name="InPile" xml:space="preserve"><value>в отбое: {0}</value></data>
   <data name="InvalidDates" xml:space="preserve"><value>Начальная дата должна быть не позже конечной.</value></data>
-  <data name="InvalidEmail" xml:space="preserve"><value>Введите настоящий email.</value></data>
+  <data name="InvalidEmail" xml:space="preserve"><value>Введите корректный email.</value></data>
   <data name="IRemember" xml:space="preserve"><value>Помню!</value></data>
   <data name="LanguageChip" xml:space="preserve"><value>Язык: {0}</value></data>
   <data name="LanguageHeading" xml:space="preserve"><value>Язык интерфейса</value></data>
@@ -189,7 +190,7 @@
   <data name="ServerUnavailable" xml:space="preserve"><value>Сервер недоступен. Проверьте подключение и повторите.</value></data>
   <data name="Session" xml:space="preserve"><value>Сеанс</value></data>
   <data name="SessionExpired" xml:space="preserve"><value>Сеанс истёк. Войдите снова.</value></data>
-  <data name="SessionSummary" xml:space="preserve"><value>Итог сессии: повторено {0}, забыто {1}.</value></data>
+  <data name="SessionSummary" xml:space="preserve"><value>Итог занятия: повторено {0}, забыто {1}.</value></data>
   <data name="ShowFlashcardTranslation" xml:space="preserve"><value>Перевернуть</value></data>
   <data name="ShowFlashcardWord" xml:space="preserve"><value>К слову</value></data>
   <data name="SignIn" xml:space="preserve"><value>Войти</value></data>
@@ -203,13 +204,13 @@
   <data name="StartDictionary" xml:space="preserve"><value>Создайте первую колоду и добавьте слово на странице «Добавить слова и колоды».</value></data>
   <data name="StartWords" xml:space="preserve"><value>Эта подборка пуста. Добавьте слово на странице «Добавить слова и колоды».</value></data>
   <data name="TableCasino" xml:space="preserve"><value>Казино-клуб</value></data>
-  <data name="TableCasinoHint" xml:space="preserve"><value>Зелёное сукно и фишки.</value></data>
+  <data name="TableCasinoHint" xml:space="preserve"><value>Карты, деньги, два слова.</value></data>
   <data name="TableChess" xml:space="preserve"><value>Шахматы</value></data>
-  <data name="TableChessHint" xml:space="preserve"><value>Инкрустированная доска, точёные фигуры и свет лампы.</value></data>
+  <data name="TableChessHint" xml:space="preserve"><value>Шахматная доска, фигуры и свет лампы.</value></data>
   <data name="TableDay" xml:space="preserve"><value>Солнечный день</value></data>
-  <data name="TableDayHint" xml:space="preserve"><value>Светлый деревянный стол у окна, бумажные таблички.</value></data>
+  <data name="TableDayHint" xml:space="preserve"><value>В ослепительных снах.</value></data>
   <data name="TableEvening" xml:space="preserve"><value>Вечер</value></data>
-  <data name="TableEveningHint" xml:space="preserve"><value>Стол при тусклой лампе, приглушённые цвета на каждый день.</value></data>
+  <data name="TableEveningHint" xml:space="preserve"><value>Приглушённый свет и спокойные цвета.</value></data>
   <data name="TableHeading" xml:space="preserve"><value>Стол</value></data>
   <data name="To" xml:space="preserve"><value>По</value></data>
   <data name="ToChip" xml:space="preserve"><value>По: {0:d}</value></data>
@@ -232,9 +233,9 @@
   <data name="TrainingHelpSm2" xml:space="preserve"><value>Карточки появляются, когда наступает запланированное время повторения. Успешные ответы продвигают расписание; оценка влияет на коэффициент будущих интервалов.
 
 Снова: слово забыто; расписание повторений сбрасывается.
-Трудно: вспомнил с трудом.
-Хорошо: вспомнил правильно.
-Легко: вспомнил без усилий. «Помню!» и сброс засчитываются как «Легко».
+Трудно: вспомнилось с трудом.
+Хорошо: вспомнилось правильно.
+Легко: вспомнилось без усилий. «Помню!» и отбой засчитываются как «Легко».
 
 «Повторить сейчас» позволяет заниматься досрочно. Успешный досрочный ответ сохраняет расписание; «Снова» сбрасывает его. Колода ограничивает число новых слов в день; забытая карточка возвращается в той же подборке.</value></data>
   <data name="TrainingHelpSm2Title" xml:space="preserve"><value>SM-2 · интервальное повторение</value></data>
@@ -243,7 +244,7 @@
   <data name="TrainingHelpWeight" xml:space="preserve"><value>Трудные для вас слова выпадают чаще; точной даты следующего показа нет.
 
 «Не помню»: вес слова растёт, и оно выпадает чаще.
-«Помню»: вес уменьшается, и слово выпадает реже. «Помню!» и сброс засчитываются как «Помню».</value></data>
+«Помню»: вес уменьшается, и слово выпадает реже. «Помню!» и отбой засчитываются как «Помню».</value></data>
   <data name="TrainingHelpWeightTitle" xml:space="preserve"><value>Взвешенный алгоритм</value></data>
   <data name="TrainingPage" xml:space="preserve"><value>Тренировка</value></data>
   <data name="Translation" xml:space="preserve"><value>Перевод</value></data>
@@ -281,18 +282,18 @@
   <data name="Pinned" xml:space="preserve"><value>Закреплено</value></data>
   <data name="CustomColor" xml:space="preserve"><value>Свой цвет</value></data>
   <data name="TableNight" xml:space="preserve"><value>Ночь</value></data>
-  <data name="TableNightHint" xml:space="preserve"><value>Чёрный стол и серые карты: света по минимуму.</value></data>
+  <data name="TableNightHint" xml:space="preserve"><value>Чёрный стол и серые карты.</value></data>
   <data name="UndoAnswerHint" xml:space="preserve"><value>Отменить последний ответ и вернуться к той карточке (← или Ctrl+Z).</value></data>
   <data name="PracticeNowHint" xml:space="preserve"><value>Повторение раньше срока. Верные ответы сохраняют расписание; «Снова» сбрасывает его.</value></data>
   <data name="AlgorithmHelpHint" xml:space="preserve"><value>О текущем алгоритме, оценках и управлении.</value></data>
   <data name="RevealHint" xml:space="preserve"><value>Показать ответ без записи оценки.</value></data>
   <data name="RememberedHint" xml:space="preserve"><value>Помню правильно. Перетащите карту в отбой, чтобы поставить высшую оценку.</value></data>
   <data name="DeleteWordHint" xml:space="preserve"><value>Безвозвратно удалить слово и историю изучения.</value></data>
-  <data name="AgainHint" xml:space="preserve"><value>Я не вспомнил это слово.</value></data>
+  <data name="AgainHint" xml:space="preserve"><value>Слово не вспомнилось.</value></data>
   <data name="RecordGradeHint" xml:space="preserve"><value>Записать оценку и перейти к следующей карточке.</value></data>
-  <data name="HardHint" xml:space="preserve"><value>Вспомнил с трудом. Записать «Трудно» и продолжить.</value></data>
-  <data name="EasyHint" xml:space="preserve"><value>Вспомнил сразу. Записать «Легко» и продолжить.</value></data>
-  <data name="RefreshHint" xml:space="preserve"><value>Вернуть сброс в колоду и проверить доступные слова.</value></data>
+  <data name="HardHint" xml:space="preserve"><value>Вспомнилось с трудом. Записать «Трудно» и продолжить.</value></data>
+  <data name="EasyHint" xml:space="preserve"><value>Вспомнилось сразу. Записать «Легко» и продолжить.</value></data>
+  <data name="RefreshHint" xml:space="preserve"><value>Вернуть отбой в колоду и проверить доступные слова.</value></data>
   <data name="FilterDeckHint" xml:space="preserve"><value>Показать слова только этой колоды.</value></data>
   <data name="FilterLanguageHint" xml:space="preserve"><value>Показать слова только на этом языке.</value></data>
   <data name="SearchBoxHint" xml:space="preserve"><value>Поиск по словам и переводам. Enter применяет фильтры.</value></data>
@@ -337,12 +338,12 @@
   <data name="AnswerAccessibleName" xml:space="preserve"><value>Ответ: {0}</value></data>
   <data name="FacePaperHint" xml:space="preserve"><value>Задан рубашкой колоды.</value></data>
   <data name="FacePaper" xml:space="preserve"><value>Белый листок</value></data>
-  <data name="FacePaperNote" xml:space="preserve"><value>Сейчас это не карты, а бумажки, поэтому лицо печатать не на чем. Чтобы выбрать лицо, выберите ниже другую рубашку для колоды: {0}.</value></data>
+  <data name="FacePaperNote" xml:space="preserve"><value>Эти карты — простые листки бумаги, лицо на них не печатается. Чтобы выбрать лицо, выберите ниже другую рубашку для колоды: {0}.</value></data>
   <data name="ServerAddressMissing" xml:space="preserve"><value>Не задан адрес сервера. Укажите ApiBaseUrl в {0} или запустите программу с параметром --api.</value></data>
   <data name="ServerUnavailableTitle" xml:space="preserve"><value>Нет связи с сервером</value></data>
   <data name="TableTypewriter" xml:space="preserve"><value>Машинка</value></data>
-  <data name="TableTypewriterHint" xml:space="preserve"><value>Старая конторская машинка печатает слово.</value></data>
-  <data name="BackSheets" xml:space="preserve"><value>Картотека</value></data>
+  <data name="TableTypewriterHint" xml:space="preserve"><value>Сохрани свой прогресс.</value></data>
+  <data name="BackSheets" xml:space="preserve"><value>Машинописные листы</value></data>
   <data name="FaceSheet" xml:space="preserve"><value>Машинописный лист</value></data>
   <data name="FaceSheetNote" xml:space="preserve"><value>Это машинописные листы со своим лицом. Чтобы выбрать лицо, выберите ниже другую рубашку для колоды: {0}.</value></data>
 </root>

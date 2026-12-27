@@ -209,6 +209,8 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 
 			Assert.NotEqual(english, russian);
 			Assert.Matches("[а-яА-Я]", russian);
+			// A regional Spanish falls back to the neutral one.
+			Assert.Contains("mazo", await MissingDictionaryBodyAsync(client, "es-ES"));
 		}
 
 		[Fact]

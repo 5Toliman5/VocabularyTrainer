@@ -35,6 +35,7 @@
   <data name="BackClassic" xml:space="preserve"><value>Red filigree</value></data>
   <data name="BackHeading" xml:space="preserve"><value>Card back</value></data>
   <data name="BackMidnight" xml:space="preserve"><value>Blue lattice</value></data>
+  <data name="BackEmerald" xml:space="preserve"><value>Green fans</value></data>
   <data name="BackToSignIn" xml:space="preserve"><value>Back to sign in</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="CannotDeleteLastDictionary" xml:space="preserve"><value>Cannot delete the last deck.</value></data>
@@ -97,14 +98,14 @@
   <data name="FaceBlueprintHint" xml:space="preserve"><value>Drafting paper with a white grid.</value></data>
   <data name="FaceHeading" xml:space="preserve"><value>Card face</value></data>
   <data name="FaceMedallions" xml:space="preserve"><value>Club medallions</value></data>
-  <data name="FaceMedallionsHint" xml:space="preserve"><value>Ivory with gold rules and the four suits.</value></data>
+  <data name="FaceMedallionsHint" xml:space="preserve"><value>The first rule of the club…</value></data>
   <data name="FaceNightNote" xml:space="preserve"><value>At the night table the cards are always graphite.</value></data>
   <data name="FaceParchment" xml:space="preserve"><value>Parchment</value></data>
-  <data name="FaceParchmentHint" xml:space="preserve"><value>Aged paper, like old playing cards.</value></data>
+  <data name="FaceParchmentHint" xml:space="preserve"><value>Manuscripts don’t burn.</value></data>
   <data name="FaceRoyal" xml:space="preserve"><value>Royal Velvet</value></data>
   <data name="FaceRoyalHint" xml:space="preserve"><value>Burgundy and violet velvet with gold.</value></data>
   <data name="FaceSilver" xml:space="preserve"><value>Silver Ace</value></data>
-  <data name="FaceSilverHint" xml:space="preserve"><value>Polished silver cards with dark ink.</value></data>
+  <data name="FaceSilverHint" xml:space="preserve"><value>Silver for monsters.</value></data>
   <data name="FilterByDeck" xml:space="preserve"><value>Filter by deck</value></data>
   <data name="FilterByLanguage" xml:space="preserve"><value>Filter by language</value></data>
   <data name="FlipHint" xml:space="preserve"><value>left half: flip · right half: remembered</value></data>
@@ -131,7 +132,7 @@
   <data name="MnemonicLabel" xml:space="preserve"><value>Mnemonic</value></data>
   <data name="MyDecks" xml:space="preserve"><value>Decks and words</value></data>
   <data name="MyWordsDeckUnavailable" xml:space="preserve"><value>The selected deck is no longer available. Showing all decks.</value></data>
-  <data name="MyWordsDetailsFailed" xml:space="preserve"><value>Could not load word details. Use Retry details to try again.</value></data>
+  <data name="MyWordsDetailsFailed" xml:space="preserve"><value>Could not load word details. Use Retry to try again.</value></data>
   <data name="MyWordsEmptyCollection" xml:space="preserve"><value>Your collection is empty. Choose Add words to get started.</value></data>
   <data name="MyWordsLoadingMore" xml:space="preserve"><value>Loading more words…</value></data>
   <data name="MyWordsLoadingWord" xml:space="preserve"><value>Loading word…</value></data>
@@ -203,13 +204,13 @@
   <data name="StartDictionary" xml:space="preserve"><value>Create your first deck and add a word on the Add Words &amp; Decks page.</value></data>
   <data name="StartWords" xml:space="preserve"><value>This selection is empty. Add a word on the Add Words &amp; Decks page.</value></data>
   <data name="TableCasino" xml:space="preserve"><value>Casino club</value></data>
-  <data name="TableCasinoHint" xml:space="preserve"><value>Green velvet and chips.</value></data>
+  <data name="TableCasinoHint" xml:space="preserve"><value>Lock, stock and two smoking words.</value></data>
   <data name="TableChess" xml:space="preserve"><value>Chess</value></data>
   <data name="TableChessHint" xml:space="preserve"><value>An inlaid board, turned pieces and lamp light.</value></data>
   <data name="TableDay" xml:space="preserve"><value>Sunny day</value></data>
   <data name="TableDayHint" xml:space="preserve"><value>A light wooden table by the window, paper tags.</value></data>
   <data name="TableEvening" xml:space="preserve"><value>Evening</value></data>
-  <data name="TableEveningHint" xml:space="preserve"><value>A desk by a dim lamp, muted colours for every day.</value></data>
+  <data name="TableEveningHint" xml:space="preserve"><value>A desk by a dim lamp, muted colours.</value></data>
   <data name="TableHeading" xml:space="preserve"><value>Table</value></data>
   <data name="To" xml:space="preserve"><value>To</value></data>
   <data name="ToChip" xml:space="preserve"><value>To: {0:d}</value></data>
@@ -281,7 +282,7 @@ Remember: decrease its weight, so it is less likely to appear. I remember and Di
   <data name="Pinned" xml:space="preserve"><value>Pinned</value></data>
   <data name="CustomColor" xml:space="preserve"><value>Custom color</value></data>
   <data name="TableNight" xml:space="preserve"><value>Night</value></data>
-  <data name="TableNightHint" xml:space="preserve"><value>A black table and grey cards: as little light as possible.</value></data>
+  <data name="TableNightHint" xml:space="preserve"><value>A black table and grey cards.</value></data>
   <data name="UndoAnswerHint" xml:space="preserve"><value>Undo the last answer and return to that card (← or Ctrl+Z).</value></data>
   <data name="PracticeNowHint" xml:space="preserve"><value>Practice before the scheduled date. Correct answers keep the current schedule; Again resets it.</value></data>
   <data name="AlgorithmHelpHint" xml:space="preserve"><value>Learn about the current algorithm, ratings and controls.</value></data>
@@ -341,7 +342,7 @@ Remember: decrease its weight, so it is less likely to appear. I remember and Di
   <data name="ServerAddressMissing" xml:space="preserve"><value>The server address is not set. Set ApiBaseUrl in {0} or start the program with --api.</value></data>
   <data name="ServerUnavailableTitle" xml:space="preserve"><value>No connection</value></data>
   <data name="TableTypewriter" xml:space="preserve"><value>Typewriter</value></data>
-  <data name="TableTypewriterHint" xml:space="preserve"><value>An old office machine that types the word.</value></data>
+  <data name="TableTypewriterHint" xml:space="preserve"><value>Save your progress.</value></data>
   <data name="BackSheets" xml:space="preserve"><value>Typed sheets</value></data>
   <data name="FaceSheet" xml:space="preserve"><value>Typed sheet</value></data>
   <data name="FaceSheetNote" xml:space="preserve"><value>These are typed sheets, which come with their own face. To choose a face, pick another card back below for the deck: {0}.</value></data>

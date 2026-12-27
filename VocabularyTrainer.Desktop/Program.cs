@@ -37,6 +37,7 @@ public sealed class App : Application
 	{
 		Styles.Add(new FluentTheme());
 		RequestedThemeVariant = ThemeVariant.Dark;
+		TrimmedText.Watch();
 	}
 
 	public override void OnFrameworkInitializationCompleted()

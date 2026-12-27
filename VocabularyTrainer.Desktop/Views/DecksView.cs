@@ -467,9 +467,8 @@ internal sealed class DecksView : ScreenView
 			panel.Children.Add(button);
 		}
 
-		// The plain sheets first. The blue lattice is not offered, so that the rest make two rows; a deck that wears it keeps it.
+		// The plain sheets first.
 		foreach (var back in Enum.GetValues<CardBack>()
-			.Where(back => back != CardBack.Midnight)
 			.OrderBy(back => back switch { CardBack.Paper => 0, CardBack.Sheets => 1, _ => 2 }))
 		{
 			var picture = Art.Picture(Art.BackPicture(back), large ? 126 : 60, large ? 84 : 40);
@@ -477,6 +476,7 @@ internal sealed class DecksView : ScreenView
 			var name = back switch
 			{
 				CardBack.Midnight => Strings.BackMidnight,
+				CardBack.Emerald => Strings.BackEmerald,
 				CardBack.Chess => Strings.BackChess,
 				CardBack.Wheels => Strings.BackWheels,
 				CardBack.Rosette => Strings.BackRosette,

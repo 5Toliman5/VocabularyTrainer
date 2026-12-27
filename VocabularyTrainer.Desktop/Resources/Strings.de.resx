@@ -32,9 +32,10 @@
   <data name="BackDiamonds" xml:space="preserve"><value>Rote Rauten</value></data>
   <data name="BackRosette" xml:space="preserve"><value>Violette Rosette</value></data>
   <data name="BackWheels" xml:space="preserve"><value>Türkise Räder</value></data>
-  <data name="BackClassic" xml:space="preserve"><value>Rote Filigranarbeit</value></data>
+  <data name="BackClassic" xml:space="preserve"><value>Rotes Filigran</value></data>
   <data name="BackHeading" xml:space="preserve"><value>Kartenrückseite</value></data>
   <data name="BackMidnight" xml:space="preserve"><value>Blaues Gitter</value></data>
+  <data name="BackEmerald" xml:space="preserve"><value>Grüne Fächer</value></data>
   <data name="BackToSignIn" xml:space="preserve"><value>Zurück zur Anmeldung</value></data>
   <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="CannotDeleteLastDictionary" xml:space="preserve"><value>Der letzte Stapel kann nicht gelöscht werden.</value></data>
@@ -48,7 +49,7 @@
   <data name="ColorButton" xml:space="preserve"><value>Farbe: {0}</value></data>
   <data name="ConfirmAction" xml:space="preserve"><value>Bestätigen</value></data>
   <data name="ConfirmPassword" xml:space="preserve"><value>Passwort wiederholen</value></data>
-  <data name="ConfirmWordDeletion" xml:space="preserve"><value>Löschen bestätigen</value></data>
+  <data name="ConfirmWordDeletion" xml:space="preserve"><value>Vor dem Löschen fragen</value></data>
   <data name="CreateAccount" xml:space="preserve"><value>Registrieren</value></data>
   <data name="CreateDeckFirst" xml:space="preserve"><value>Erstellen Sie einen Stapel, um Karten hinzuzufügen</value></data>
   <data name="CurrentPassword" xml:space="preserve"><value>Aktuelles Passwort</value></data>
@@ -94,17 +95,17 @@
   <data name="EntryText" xml:space="preserve"><value>Text</value></data>
   <data name="ExplanationLabel" xml:space="preserve"><value>Erklärung</value></data>
   <data name="FaceBlueprint" xml:space="preserve"><value>Blaupause</value></data>
-  <data name="FaceBlueprintHint" xml:space="preserve"><value>Zeichenpapier mit weißem Raster.</value></data>
+  <data name="FaceBlueprintHint" xml:space="preserve"><value>Grau ist alle Theorie.</value></data>
   <data name="FaceHeading" xml:space="preserve"><value>Kartenvorderseite</value></data>
   <data name="FaceMedallions" xml:space="preserve"><value>Klubmedaillons</value></data>
-  <data name="FaceMedallionsHint" xml:space="preserve"><value>Elfenbein mit goldenen Linien und den vier Farben.</value></data>
-  <data name="FaceNightNote" xml:space="preserve"><value>Am Nachttisch sind die Karten immer graphitgrau.</value></data>
+  <data name="FaceMedallionsHint" xml:space="preserve"><value>Die erste Regel des Clubs…</value></data>
+  <data name="FaceNightNote" xml:space="preserve"><value>Am Tisch „Nacht“ sind die Karten immer graphitgrau.</value></data>
   <data name="FaceParchment" xml:space="preserve"><value>Pergament</value></data>
-  <data name="FaceParchmentHint" xml:space="preserve"><value>Gealtertes Papier wie bei alten Spielkarten.</value></data>
+  <data name="FaceParchmentHint" xml:space="preserve"><value>Manuskripte brennen nicht.</value></data>
   <data name="FaceRoyal" xml:space="preserve"><value>Königssamt</value></data>
   <data name="FaceRoyalHint" xml:space="preserve"><value>Bordeaux und violetter Samt mit Gold.</value></data>
   <data name="FaceSilver" xml:space="preserve"><value>Silber-Ass</value></data>
-  <data name="FaceSilverHint" xml:space="preserve"><value>Polierte Silberkarten mit dunkler Tinte.</value></data>
+  <data name="FaceSilverHint" xml:space="preserve"><value>Silber für Monster.</value></data>
   <data name="FilterByDeck" xml:space="preserve"><value>Nach Stapel filtern</value></data>
   <data name="FilterByLanguage" xml:space="preserve"><value>Nach Sprache filtern</value></data>
   <data name="FlipHint" xml:space="preserve"><value>links: umdrehen · rechts: gewusst</value></data>
@@ -131,7 +132,7 @@
   <data name="MnemonicLabel" xml:space="preserve"><value>Eselsbrücke</value></data>
   <data name="MyDecks" xml:space="preserve"><value>Stapel und Wörter</value></data>
   <data name="MyWordsDeckUnavailable" xml:space="preserve"><value>Der gewählte Stapel ist nicht mehr verfügbar. Alle Stapel werden angezeigt.</value></data>
-  <data name="MyWordsDetailsFailed" xml:space="preserve"><value>Wortdetails konnten nicht geladen werden. Klicken Sie auf „Details erneut laden“.</value></data>
+  <data name="MyWordsDetailsFailed" xml:space="preserve"><value>Wortdetails konnten nicht geladen werden. Klicken Sie auf „Erneut“.</value></data>
   <data name="MyWordsEmptyCollection" xml:space="preserve"><value>Ihre Sammlung ist leer. Wählen Sie „Wörter hinzufügen“, um zu beginnen.</value></data>
   <data name="MyWordsLoadingMore" xml:space="preserve"><value>Weitere Wörter werden geladen…</value></data>
   <data name="MyWordsLoadingWord" xml:space="preserve"><value>Wort wird geladen…</value></data>
@@ -200,16 +201,16 @@
   <data name="Sm2ScheduledMessage" xml:space="preserve"><value>SM-2 hat diese Karten für später eingeplant.</value></data>
   <data name="Sounds" xml:space="preserve"><value>Töne</value></data>
   <data name="StaleWord" xml:space="preserve"><value>Das Wort wurde anderswo geändert. Bitte erneut öffnen.</value></data>
-  <data name="StartDictionary" xml:space="preserve"><value>Lege auf der Seite „Wörter &amp; Stapel anlegen“ den ersten Stapel an und füge ein Wort hinzu.</value></data>
-  <data name="StartWords" xml:space="preserve"><value>Diese Auswahl ist leer. Füge auf der Seite „Wörter &amp; Stapel anlegen“ ein Wort hinzu.</value></data>
+  <data name="StartDictionary" xml:space="preserve"><value>Legen Sie auf der Seite „Wörter &amp; Stapel anlegen“ den ersten Stapel an und fügen Sie ein Wort hinzu.</value></data>
+  <data name="StartWords" xml:space="preserve"><value>Diese Auswahl ist leer. Fügen Sie auf der Seite „Wörter &amp; Stapel anlegen“ ein Wort hinzu.</value></data>
   <data name="TableCasino" xml:space="preserve"><value>Casinoclub</value></data>
-  <data name="TableCasinoHint" xml:space="preserve"><value>Grüner Samt und Jetons.</value></data>
+  <data name="TableCasinoHint" xml:space="preserve"><value>Bube, Dame, König, Wort.</value></data>
   <data name="TableChess" xml:space="preserve"><value>Schach</value></data>
   <data name="TableChessHint" xml:space="preserve"><value>Ein Brett mit Intarsien, gedrechselte Figuren und Lampenlicht.</value></data>
   <data name="TableDay" xml:space="preserve"><value>Sonniger Tag</value></data>
-  <data name="TableDayHint" xml:space="preserve"><value>Heller Holztisch am Fenster, Papierschilder.</value></data>
+  <data name="TableDayHint" xml:space="preserve"><value>Hier kommt die Sonne.</value></data>
   <data name="TableEvening" xml:space="preserve"><value>Abend</value></data>
-  <data name="TableEveningHint" xml:space="preserve"><value>Ein Tisch bei gedämpfter Lampe, ruhige Farben für jeden Tag.</value></data>
+  <data name="TableEveningHint" xml:space="preserve"><value>Ein Tisch bei gedämpfter Lampe, ruhige Farben.</value></data>
   <data name="TableHeading" xml:space="preserve"><value>Tisch</value></data>
   <data name="To" xml:space="preserve"><value>Bis</value></data>
   <data name="ToChip" xml:space="preserve"><value>Bis: {0:d}</value></data>
@@ -281,12 +282,12 @@ Gewusst: Das Gewicht sinkt, es erscheint seltener. „Weiß ich!“ und die Abla
   <data name="Pinned" xml:space="preserve"><value>Fixiert</value></data>
   <data name="CustomColor" xml:space="preserve"><value>Eigene Farbe</value></data>
   <data name="TableNight" xml:space="preserve"><value>Nacht</value></data>
-  <data name="TableNightHint" xml:space="preserve"><value>Schwarzer Tisch und graue Karten: so wenig Licht wie möglich.</value></data>
+  <data name="TableNightHint" xml:space="preserve"><value>Schwarzer Tisch und graue Karten.</value></data>
   <data name="UndoAnswerHint" xml:space="preserve"><value>Letzte Antwort zurücknehmen und zur Karte zurückkehren (← oder Strg+Z).</value></data>
   <data name="PracticeNowHint" xml:space="preserve"><value>Vor dem Termin üben. Richtige Antworten behalten den Plan bei; „Nochmal“ setzt ihn zurück.</value></data>
   <data name="AlgorithmHelpHint" xml:space="preserve"><value>Infos zu Algorithmus, Bewertungen und Bedienung.</value></data>
   <data name="RevealHint" xml:space="preserve"><value>Antwort zeigen, ohne eine Bewertung zu speichern.</value></data>
-  <data name="RememberedHint" xml:space="preserve"><value>Richtig erinnert. Ziehe die Karte auf die Ablage, um die höchste Bewertung zu vergeben.</value></data>
+  <data name="RememberedHint" xml:space="preserve"><value>Richtig erinnert. Ziehen Sie die Karte auf die Ablage, um die höchste Bewertung zu vergeben.</value></data>
   <data name="DeleteWordHint" xml:space="preserve"><value>Dieses Wort und seinen Lernverlauf endgültig löschen.</value></data>
   <data name="AgainHint" xml:space="preserve"><value>Ich habe das Wort nicht gewusst.</value></data>
   <data name="RecordGradeHint" xml:space="preserve"><value>Bewertung speichern und zur nächsten Karte gehen.</value></data>
@@ -330,19 +331,19 @@ Gewusst: Das Gewicht sinkt, es erscheint seltener. „Weiß ich!“ und die Abla
   <data name="ResetNewPasswordHint" xml:space="preserve"><value>Mindestens 8 Zeichen. Alle Geräte werden abgemeldet.</value></data>
   <data name="ResetConfirmationHint" xml:space="preserve"><value>Neues Passwort wiederholen, um Tippfehler zu vermeiden.</value></data>
   <data name="ResetPasswordHint" xml:space="preserve"><value>Neues Passwort festlegen und damit anmelden.</value></data>
-  <data name="MyWordsDraftFilters" xml:space="preserve"><value>Filter geändert: Drücke „Suchen“, um die Liste zu aktualisieren.</value></data>
+  <data name="MyWordsDraftFilters" xml:space="preserve"><value>Filter geändert: Klicken Sie auf „Suchen“, um die Liste zu aktualisieren.</value></data>
   <data name="MyWordsSearchHint" xml:space="preserve"><value>Die Suche umfasst alle Einträge. Wählen Sie ein Wort, um Treffer zu sehen.</value></data>
   <data name="MyWordsSavedMoved" xml:space="preserve"><value>Wort gespeichert. Es wurde verschoben oder passt nicht mehr zu den Filtern; finden Sie es über die Suche.</value></data>
   <data name="WordAccessibleName" xml:space="preserve"><value>Wort: {0}</value></data>
   <data name="AnswerAccessibleName" xml:space="preserve"><value>Antwort: {0}</value></data>
   <data name="FacePaperHint" xml:space="preserve"><value>Durch die Rückseite des Stapels festgelegt.</value></data>
   <data name="FacePaper" xml:space="preserve"><value>Weißes Papier</value></data>
-  <data name="FacePaperNote" xml:space="preserve"><value>Das sind Zettel, keine Karten: Es gibt keine Vorderseite zu bedrucken. Um eine Vorderseite zu wählen, nimm eine andere Rückseite weiter unten für den Stapel: {0}.</value></data>
+  <data name="FacePaperNote" xml:space="preserve"><value>Das sind Zettel, keine Karten: Es gibt keine Vorderseite zu bedrucken. Um eine Vorderseite zu wählen, nehmen Sie eine andere Rückseite weiter unten für den Stapel: {0}.</value></data>
   <data name="ServerAddressMissing" xml:space="preserve"><value>Die Serveradresse fehlt. Tragen Sie ApiBaseUrl in {0} ein oder starten Sie das Programm mit --api.</value></data>
   <data name="ServerUnavailableTitle" xml:space="preserve"><value>Keine Verbindung</value></data>
   <data name="TableTypewriter" xml:space="preserve"><value>Schreibmaschine</value></data>
-  <data name="TableTypewriterHint" xml:space="preserve"><value>Eine alte Büromaschine tippt das Wort.</value></data>
-  <data name="BackSheets" xml:space="preserve"><value>Karteikarten</value></data>
+  <data name="TableTypewriterHint" xml:space="preserve"><value>Spielstand speichern.</value></data>
+  <data name="BackSheets" xml:space="preserve"><value>Getippte Blätter</value></data>
   <data name="FaceSheet" xml:space="preserve"><value>Getipptes Blatt</value></data>
   <data name="FaceSheetNote" xml:space="preserve"><value>Das sind getippte Blätter mit eigener Vorderseite. Um eine Vorderseite zu wählen, nehmen Sie eine andere Rückseite weiter unten für den Stapel: {0}.</value></data>
 </root>

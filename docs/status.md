@@ -2,11 +2,12 @@
 
 Read this first when the task is "continue", "what's next" or anything that depends on earlier work. Keep it current and short: replace outdated lines instead of appending history. Reasons behind choices are in [decisions.md](decisions.md).
 
-**Updated:** 2026-12-26
+**Updated:** 2026-12-27
 
 ## Where we are
 
 - The WinForms client is finished at version 0.9.0 (git tag `v0.9.0`). It is kept as a stage of the product; no further feature work is planned for it.
+- Avalonia: en, ru, de, es ([spec](../specs/localization.md)).
 - Avalonia uses the API by default ([session](../specs/desktop-api-session.md)); tested against a stub only.
 - The API and database are deployed only on the owner's machine (local IIS, `http://localhost:8080`, SQL Server). Migrations up to 006 are applied there.
 - Version 1.0 is meant for other people, with the server hosted on the internet. Nothing of that is implemented yet.
@@ -27,8 +28,9 @@ Hosting and monthly budget, domain, email delivery service, whether Russia is a 
 
 ## Not verified
 
+- Spanish: no native-speaker or full screen check; the local API needs a redeploy.
 - Avalonia on a real server: restart, both algorithms, email codes (`LiveApiTests`).
-- Decks page: the owner has not seen it; the flight was checked only as headless frames, its smoothness not measured.
+- Decks page: unseen by the owner; flight smoothness not measured.
 - Avalonia client: typewriter table, top bar and keys unchecked in a real window; brightness of the evening and night tables on a real display; touch screen; 125–200 % scaling by hand; smoothness on a visible window. In the `--demo` run on 2026-12-26 with the GPU shared, the median frame equals the prototype's (25 ms), the worst is higher (about 125 ms against 70–100) in the first deal or flip.
 - WinForms 0.9.0: whether the tab-switching overlap is gone; layouts at 100% and 150% scaling; SM-2 deck settings and undo of an SM-2 answer by hand.
 - Moving the window between physical monitors with different DPI (see [technical-debt.md](technical-debt.md)).

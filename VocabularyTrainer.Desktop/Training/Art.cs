@@ -70,6 +70,7 @@ internal static class Art
 	public static string BackPicture(Settings.CardBack back) => Toned(back switch
 	{
 		Settings.CardBack.Midnight => "card-back-midnight",
+		Settings.CardBack.Emerald => "card-back-emerald",
 		Settings.CardBack.Chess => "card-back-chess",
 		Settings.CardBack.Wheels => "card-back-wheels",
 		Settings.CardBack.Rosette => "card-back-rosette",
