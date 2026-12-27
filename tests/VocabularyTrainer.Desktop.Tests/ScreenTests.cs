@@ -1,11 +1,11 @@
 using Avalonia;
 using Microsoft.Extensions.DependencyInjection;
-using VocabularyTrainer.Desktop.Fakes;
-using VocabularyTrainer.Desktop.Presentation;
-using VocabularyTrainer.Desktop.Settings;
-using VocabularyTrainer.Desktop.Styling;
-using VocabularyTrainer.Desktop.Training;
-using VocabularyTrainer.Desktop.Views;
+using VocabularyTrainer.SampleData;
+using VocabularyTrainer.Presentation;
+using VocabularyTrainer.Presentation.Settings;
+using VocabularyTrainer.Ui.Styling;
+using VocabularyTrainer.Ui.Training;
+using VocabularyTrainer.Ui.Views;
 
 namespace VocabularyTrainer.Desktop.Tests;
 

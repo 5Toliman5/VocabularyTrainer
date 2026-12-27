@@ -20,4 +20,4 @@ Training retains the desktop card-table metaphor, mouse and touch gestures, and 
 
 ## Verification
 
-Build WinApp in Release and inspect the resulting code paths. Manual checks require a signed-in account and running API: test both algorithms, mixed decks, reveal and flip back, each supported grade, discard before and after reveal, deletion and cancellation, errors, empty states, touch, keyboard, screen reader, long text and scaling. These interactive checks are not yet completed.
+Build WinForms in Release and inspect the resulting code paths. Manual checks require a signed-in account and running API: test both algorithms, mixed decks, reveal and flip back, each supported grade, discard before and after reveal, deletion and cancellation, errors, empty states, touch, keyboard, screen reader, long text and scaling. These interactive checks are not yet completed.

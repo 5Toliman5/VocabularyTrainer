@@ -7,10 +7,10 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using VocabularyTrainer.Client.Core.Models;
-using VocabularyTrainer.Desktop.Presentation;
-using VocabularyTrainer.Desktop.Resources;
-using VocabularyTrainer.Desktop.Training;
-using VocabularyTrainer.Desktop.Views;
+using VocabularyTrainer.Presentation;
+using VocabularyTrainer.Presentation.Resources;
+using VocabularyTrainer.Ui.Training;
+using VocabularyTrainer.Ui.Views;
 
 namespace VocabularyTrainer.Desktop.Tests;
 

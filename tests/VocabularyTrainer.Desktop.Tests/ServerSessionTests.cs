@@ -2,12 +2,12 @@ using Avalonia.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.Client.Core.Models;
-using VocabularyTrainer.Desktop.Presentation;
-using VocabularyTrainer.Desktop.Resources;
+using VocabularyTrainer.Presentation;
+using VocabularyTrainer.Presentation.Resources;
 using VocabularyTrainer.Desktop.Session;
-using VocabularyTrainer.Desktop.Settings;
-using VocabularyTrainer.Desktop.Training;
-using VocabularyTrainer.Desktop.Views;
+using VocabularyTrainer.Presentation.Settings;
+using VocabularyTrainer.Ui.Training;
+using VocabularyTrainer.Ui.Views;
 
 namespace VocabularyTrainer.Desktop.Tests;
 

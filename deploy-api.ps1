@@ -1,7 +1,7 @@
 #Requires -RunAsAdministrator
 <#
 .SYNOPSIS
-    Publishes VocabularyTrainer.Api and deploys it to a local IIS site.
+    Publishes src/server/VocabularyTrainer.Api and deploys it to a local IIS site.
 
 .DESCRIPTION
     - Stops the IIS site and pool, then waits until the pool is actually Stopped (AlwaysRunning
@@ -41,7 +41,7 @@ $AppPoolName = "VocabularyTrainerApi"
 $SiteName    = "VocabularyTrainerApi"
 $Port        = 8080
 $DeployPath  = "C:\inetpub\VocabularyTrainerApi"
-$ProjectPath = Join-Path $PSScriptRoot "VocabularyTrainer.Api\VocabularyTrainer.Api.csproj"
+$ProjectPath = Join-Path $PSScriptRoot "src\server\VocabularyTrainer.Api\VocabularyTrainer.Api.csproj"
 $AspNetCoreEnvironment = "Development"
 $StagingPath = Join-Path ([System.IO.Path]::GetTempPath()) "VocabularyTrainerApi_publish"
 $AppPoolStopTimeoutSec = 120
@@ -190,7 +190,7 @@ function Get-ApiUserSecrets {
 
     $secretsPath = Join-Path $env:APPDATA "Microsoft\UserSecrets\$userSecretsId\secrets.json"
     if (-not (Test-Path -LiteralPath $secretsPath)) {
-        throw "No user-secrets found at $secretsPath. Set them with 'dotnet user-secrets set <key> <value> --project VocabularyTrainer.Api'."
+        throw "No user-secrets found at $secretsPath. Set them with 'dotnet user-secrets set <key> <value> --project src/server/VocabularyTrainer.Api'."
     }
 
     $secrets = Get-Content -LiteralPath $secretsPath -Raw | ConvertFrom-Json

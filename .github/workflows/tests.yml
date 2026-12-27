@@ -45,8 +45,8 @@ jobs:
           name: coverage-desktop
           path: artifacts/test-results
 
-  winapp:
-    name: WinApp tests
+  winforms:
+    name: WinForms tests
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -54,10 +54,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - name: WinApp tests
-        run: dotnet test --project tests/VocabularyTrainer.WinApp.Tests -c Release --coverage --coverage-output-format cobertura --results-directory artifacts/test-results
+      - name: WinForms tests
+        run: dotnet test --project tests/VocabularyTrainer.WinForms.Tests -c Release --coverage --coverage-output-format cobertura --results-directory artifacts/test-results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: coverage-winapp
+          name: coverage-winforms
           path: artifacts/test-results

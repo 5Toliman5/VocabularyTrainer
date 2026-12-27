@@ -1,0 +1,136 @@
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+
+namespace VocabularyTrainer.UnitTests.Architecture;
+
+// The rules of docs/assistant/architecture.md that a build alone would let slip.
+public partial class ArchitectureTests
+{
+	private const string Exceptions = "docs/assistant/architecture-exceptions.md";
+
+	// A file longer than this usually does more than one thing.
+	private const int LongFile = 400;
+
+	private static readonly string Root = FindRoot();
+
+	/// <summary>Every project under src and the only projects it may reference.</summary>
+	private static readonly Dictionary<string, string[]> References = new()
+	{
+		["Common"] = [],
+		["VocabularyTrainer.Api.Contract"] = [],
+
+		["VocabularyTrainer.Domain"] = ["Common"],
+		["VocabularyTrainer.Application"] = ["Common", "VocabularyTrainer.Domain"],
+		["VocabularyTrainer.DataAccess"] = ["Common", "VocabularyTrainer.Domain"],
+		["VocabularyTrainer.Infrastructure"] = ["VocabularyTrainer.Domain"],
+		["VocabularyTrainer.Api"] = ["Common", "VocabularyTrainer.Api.Contract", "VocabularyTrainer.Domain", "VocabularyTrainer.Application",
+			"VocabularyTrainer.DataAccess", "VocabularyTrainer.Infrastructure"],
+
+		["VocabularyTrainer.Client.Core"] = ["Common"],
+		["VocabularyTrainer.ApiClient"] = ["Common", "VocabularyTrainer.Api.Contract", "VocabularyTrainer.Client.Core"],
+
+		["VocabularyTrainer.Presentation"] = ["Common", "VocabularyTrainer.Client.Core", "VocabularyTrainer.ApiClient"],
+		["VocabularyTrainer.Ui"] = ["VocabularyTrainer.Presentation"],
+		["VocabularyTrainer.SampleData"] = ["Common", "VocabularyTrainer.Client.Core", "VocabularyTrainer.ApiClient", "VocabularyTrainer.Presentation"],
+
+		["VocabularyTrainer.Desktop"] = ["Common", "VocabularyTrainer.Client.Core", "VocabularyTrainer.ApiClient", "VocabularyTrainer.Presentation",
+			"VocabularyTrainer.Ui", "VocabularyTrainer.SampleData"],
+		["VocabularyTrainer.WinForms"] = ["Common", "VocabularyTrainer.Client.Core", "VocabularyTrainer.ApiClient"],
+	};
+
+	[Fact]
+	public void Projects_ReferenceOnlyWhatTheirLayerAllows()
+	{
+		var projects = Directory.GetFiles(Path.Combine(Root, "src"), "*.csproj", SearchOption.AllDirectories);
+
+		Assert.Equal(References.Keys.Order(), projects.Select(project => Path.GetFileNameWithoutExtension(project)).Order());
+		Assert.All(projects, project =>
+		{
+			var name = Path.GetFileNameWithoutExtension(project);
+			var referenced = XDocument.Load(project).Descendants("ProjectReference")
+				.Select(reference => Path.GetFileNameWithoutExtension(reference.Attribute("Include")!.Value.Replace('\\', '/')));
+			var forbidden = referenced.Except(References[name]).ToList();
+
+			Assert.True(forbidden.Count == 0, $"{name} must not reference {string.Join(", ", forbidden)}");
+		});
+	}
+
+	// What is shared by platforms must not know one of them.
+	[Theory]
+	[InlineData("src/shared")]
+	[InlineData("src/server")]
+	[InlineData("src/clients/shared")]
+	[InlineData("src/clients/app/VocabularyTrainer.Presentation")]
+	[InlineData("src/clients/app/VocabularyTrainer.SampleData")]
+	public void CodeBelowTheInterface_DoesNotKnowTheUiToolkit(string folder) =>
+		AssertNowhere(folder, ToolkitPattern());
+
+	[Theory]
+	[InlineData("src/clients/shared")]
+	[InlineData("src/clients/app")]
+	public void SharedClientCode_UsesNothingOfOnePlatform(string folder) =>
+		AssertNowhere(folder, PlatformPattern());
+
+	// A theme is a descriptor; code that asks which one it is would have to be edited for every new theme.
+	[Fact]
+	public void OnlyTheThemeDescriptors_NameAThemeInCode() =>
+		AssertNowhere("src/clients/app", ThemePattern(), "Styling/Look.cs");
+
+	// The server declares how an algorithm behaves; a client only words it.
+	[Fact]
+	public void Clients_DoNotBranchOnAnAlgorithm() =>
+		Assert.All(new[] { "src/clients/shared", "src/clients/app/VocabularyTrainer.Ui", "src/clients/app/VocabularyTrainer.Presentation", "src/clients/windows/VocabularyTrainer.Desktop" },
+			folder => AssertNowhere(folder, AlgorithmPattern(), "AlgorithmPresentation.cs", "AlgorithmCodes.cs"));
+
+	[Fact]
+	public void LongFiles_HaveTheirReasonWrittenDown()
+	{
+		var register = File.ReadAllText(Path.Combine(Root, Exceptions));
+
+		var unexplained = Sources("src")
+			.Where(source => File.ReadLines(source).Count() > LongFile)
+			.Select(source => Path.GetFileName(source))
+			.Where(name => !register.Contains($"`{name}`"))
+			.ToList();
+
+		Assert.True(unexplained.Count == 0, $"Split these or give the reason in {Exceptions}: {string.Join(", ", unexplained)}");
+	}
+
+	private static void AssertNowhere(string folder, Regex pattern, params string[] allowed)
+	{
+		var sources = Sources(folder).ToList();
+		var found = sources
+			.Where(source => !allowed.Any(end => source.Replace('\\', '/').EndsWith(end, StringComparison.Ordinal)))
+			.Where(source => pattern.IsMatch(File.ReadAllText(source)))
+			.Select(source => Path.GetRelativePath(Root, source))
+			.ToList();
+
+		Assert.NotEmpty(sources);
+		Assert.True(found.Count == 0, $"'{pattern}' found in {string.Join(", ", found)}");
+	}
+
+	private static IEnumerable<string> Sources(string folder) =>
+		Directory.EnumerateFiles(Path.Combine(Root, folder), "*.cs", SearchOption.AllDirectories)
+			.Where(path => !Path.GetRelativePath(Root, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"));
+
+	private static string FindRoot()
+	{
+		var directory = new DirectoryInfo(AppContext.BaseDirectory);
+		while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "AGENTS.md")))
+			directory = directory.Parent;
+
+		return directory?.FullName ?? throw new InvalidOperationException("Repository root not found.");
+	}
+
+	[GeneratedRegex(@"\busing Avalonia\b|\bAvalonia\.\w|\bSystem\.Windows\.Forms\b")]
+	private static partial Regex ToolkitPattern();
+
+	[GeneratedRegex(@"\[DllImport|\[LibraryImport|\bProtectedData\b|\bMicrosoft\.Win32\b|\bSystem\.Windows\b")]
+	private static partial Regex PlatformPattern();
+
+	[GeneratedRegex(@"\bTableTheme\.\w")]
+	private static partial Regex ThemePattern();
+
+	[GeneratedRegex(@"==\s*AlgorithmCodes\.(Sm2|WeightBased)\b|!=\s*AlgorithmCodes\.(Sm2|WeightBased)\b|""Sm2""")]
+	private static partial Regex AlgorithmPattern();
+}

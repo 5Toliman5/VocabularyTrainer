@@ -8,19 +8,21 @@ Read this first when the task is "continue", "what's next" or anything that depe
 
 - The WinForms client is finished at version 0.9.0 (git tag `v0.9.0`). It is kept as a stage of the product; no further feature work is planned for it.
 - Avalonia: en, ru, de, es ([spec](../specs/localization.md)).
+- Code is under `src/`, split for other platforms ([architecture](assistant/architecture.md)), on `feature/client-architecture`.
 - Avalonia uses the API by default ([session](../specs/desktop-api-session.md)); tested against a stub only.
-- The API and database are deployed only on the owner's machine (local IIS, `http://localhost:8080`, SQL Server). Migrations up to 006 are applied there.
-- Version 1.0 is meant for other people, with the server hosted on the internet. Nothing of that is implemented yet.
+- The API and database are deployed only on the owner's machine (local IIS, `http://localhost:8080`, SQL Server). Migrations up to 007 are applied there; the current API was deployed on 2026-12-27.
+- Version 1.0 is meant for other people, hosted on the internet; not started.
 
 ## Next
 
-1. [Stage 1](../specs/flashcards-stage-one.md): text and pronunciation, then audio cards. [Parallel tasks](workstreams/parallel-flashcards.md): A (Avalonia on the API) is written; B (pronunciation backend) is separate. Then speaker/player; grading, targets and FSRS follow in iterations. Decks await the owner's eye ([spec](../specs/desktop-decks.md)).
-2. Server readiness for the public launch, independent of the client: stages 1–2 of [public-launch.md](../specs/public-launch.md) (production settings, account deletion). Not started.
-3. Installer, updates and version display belong to whichever client ships, so wait for item 1.
+1. [Stage 1](../specs/flashcards-stage-one.md): text and pronunciation, then audio cards. [Parallel tasks](workstreams/parallel-flashcards.md): A (Avalonia on the API) is written; B (pronunciation backend) is committed on `feature/pronunciation-backend`; merging needs the `src/` paths and its migration renumbered to 008. Then speaker/player; grading, targets and FSRS follow in iterations. Decks await the owner's eye ([spec](../specs/desktop-decks.md)).
+2. Server readiness for the launch: stages 1–2 of [public-launch.md](../specs/public-launch.md). Not started.
+3. Installer, updates and version display wait for item 1.
+4. [Local mode](../specs/offline-mode.md): planned, not started.
 
 The owner chooses the order; do not start a new item unasked.
 
-[Product direction](product.md): WeightBased remains basic; scheduled practice is optional. [Research](research/README.md) informs the work; no learner study yet. UI sounds are not pronunciation.
+[Product direction](product.md); [research](research/README.md), no learner study yet.
 
 ## Waiting for the owner
 
@@ -28,13 +30,14 @@ Hosting and monthly budget, domain, email delivery service, whether Russia is a 
 
 ## Not verified
 
-- Spanish: no native-speaker or full screen check; the local API needs a redeploy.
+- Spanish: no native-speaker or full screen check.
 - Avalonia on a real server: restart, both algorithms, email codes (`LiveApiTests`).
 - Decks page: unseen by the owner; flight smoothness not measured.
-- Avalonia client: typewriter table, top bar and keys unchecked in a real window; brightness of the evening and night tables on a real display; touch screen; 125–200 % scaling by hand; smoothness on a visible window. In the `--demo` run on 2026-12-26 with the GPU shared, the median frame equals the prototype's (25 ms), the worst is higher (about 125 ms against 70–100) in the first deal or flip.
-- WinForms 0.9.0: whether the tab-switching overlap is gone; layouts at 100% and 150% scaling; SM-2 deck settings and undo of an SM-2 answer by hand.
-- Moving the window between physical monitors with different DPI (see [technical-debt.md](technical-debt.md)).
+- My words catalogue: live window, real API, DPI, faces on every theme ([spec](../specs/desktop-words-catalog.md)).
+- Avalonia client: typewriter table, top bar and keys unchecked in a real window; brightness of the evening and night tables on a real display; touch screen; 125–200 % scaling by hand; smoothness on a visible window. `--demo`, 2026-12-26, GPU shared: median frame as the prototype's (25 ms), worst about 125 ms (70–100) in the first deal or flip.
+- WinForms 0.9.0: tab-switching overlap; 100% and 150% layouts; SM-2 deck settings and undo by hand.
+- WinForms across monitors of different DPI ([technical-debt.md](technical-debt.md)).
 
 ## Postponed
 
-Import and export of words; [offline mode](../specs/offline-mode.md).
+Import and export of words.

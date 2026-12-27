@@ -188,7 +188,7 @@ public class WordTrainerServiceTests
 	public async Task ForgottenScheduledCard_ComesBackInTheSameBatch()
 	{
 		_training.GetCandidatesAsync(Arg.Any<DictionaryScope>(), Arg.Any<int>())
-			.Returns([Card(1) with { AlgorithmCode = AlgorithmCodes.Sm2 }, Card(2)], new List<WordDto>());
+			.Returns([Card(1) with { RepeatGrades = [ReviewGrade.Again] }, Card(2)], new List<WordDto>());
 		await _service.GetNewWordAsync();
 
 		await _service.ReviewCurrentWordAsync(ReviewGrade.Again);
@@ -204,7 +204,7 @@ public class WordTrainerServiceTests
 	public async Task Undo_ReturnsTheAnsweredCardAsCurrent(ReviewGrade grade)
 	{
 		_training.GetCandidatesAsync(Arg.Any<DictionaryScope>(), Arg.Any<int>())
-			.Returns([Card(1) with { AlgorithmCode = AlgorithmCodes.Sm2 }, Card(2)], new List<WordDto>());
+			.Returns([Card(1) with { RepeatGrades = [ReviewGrade.Again] }, Card(2)], new List<WordDto>());
 		_training.UndoReviewAsync(default).ReturnsForAnyArgs(Result.Success());
 		await _service.GetNewWordAsync();
 		await _service.ReviewCurrentWordAsync(grade);

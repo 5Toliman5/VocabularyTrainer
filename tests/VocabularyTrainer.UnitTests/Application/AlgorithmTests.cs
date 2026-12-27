@@ -29,7 +29,7 @@ public class Sm2AlgorithmTests
 			NextDueAt = due ?? DateTime.UtcNow.AddDays(-1),
 		});
 
-	private Task ReviewAsync(ReviewGrade grade) => _algorithm.ApplyReviewAsync(new WordDto { Id = 1 }, grade);
+	private Task ReviewAsync(ReviewGrade grade) => _algorithm.ApplyReviewAsync(1, grade);
 
 	[Theory]
 	[InlineData(ReviewGrade.Hard, 2.36, 1, 1, 0)]
@@ -147,7 +147,7 @@ public class WeightBasedAlgorithmTests
 	{
 		_repository.GetAsync(1).Returns(new WordWeightBasedParams { WordId = 1, Weight = current });
 
-		await _algorithm.ApplyReviewAsync(new WordDto { Id = 1 }, grade);
+		await _algorithm.ApplyReviewAsync(1, grade);
 
 		await _repository.Received(1).UpsertAsync(1, expected);
 	}
@@ -155,7 +155,7 @@ public class WeightBasedAlgorithmTests
 	[Fact]
 	public async Task ApplyReview_NewCardStartsFromTheMiddle()
 	{
-		await _algorithm.ApplyReviewAsync(new WordDto { Id = 1 }, ReviewGrade.Good);
+		await _algorithm.ApplyReviewAsync(1, ReviewGrade.Good);
 
 		await _repository.Received(1).UpsertAsync(1, WeightBasedAlgorithm.NewCardWeight - 1);
 	}

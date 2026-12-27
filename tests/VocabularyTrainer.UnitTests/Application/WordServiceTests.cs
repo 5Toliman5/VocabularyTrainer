@@ -37,6 +37,15 @@ public class WordServiceTests
 		await _repository.Received(1).AddAsync(Arg.Any<AddWordRequest>(), normalized);
 	}
 
+	[Fact]
+	public async Task Add_TrimsTheWordAndItsEntries()
+	{
+		await _service.AddAsync(Add("  Cat  ", new WordTranslationDto("  кот ")));
+
+		await _repository.Received(1).AddAsync(
+			Arg.Is<AddWordRequest>(sent => sent.Value == "Cat" && sent.Translations[0].Text == "кот"), "cat");
+	}
+
 	[Theory]
 	[InlineData(null)]
 	[InlineData("")]

@@ -19,6 +19,9 @@ public class DictionaryServiceTests
 	public DictionaryServiceTests()
 	{
 		_registry.IsKnown("Sm2").Returns(true);
+		var sm2 = Substitute.For<IWordTrainingAlgorithm>();
+		sm2.Info.Returns(new AlgorithmInfo("Sm2", "SM-2", "", AlgorithmCost.Free, [ReviewGrade.Good]) { HasSchedule = true });
+		_registry.GetByCode("Sm2").Returns(sm2);
 		_algorithms.GetIdByCodeAsync("Sm2").Returns(7);
 		_service = new DictionaryService(_repository, _registry, _algorithms);
 	}
@@ -38,7 +41,7 @@ public class DictionaryServiceTests
 		var result = await _service.AddAsync(request);
 
 		Assert.True(result.Successful);
-		Assert.Equal(new DictionaryDto(11, "Deck", "de", "Sm2", 0, 0xFF), result.Value);
+		Assert.Equal(new DictionaryDto(11, "Deck", "de", "Sm2", 0, 0xFF) { HasSchedule = true }, result.Value);
 	}
 
 	public static TheoryData<string?, string?, int?> InvalidDetails => new()
@@ -147,8 +150,28 @@ public class DictionaryServiceTests
 		_repository.GetAllAsync(4).Returns([deck]);
 		_repository.GetByIdAsync(1, 4).Returns(deck);
 
-		Assert.Same(deck, Assert.Single(await _service.GetAllAsync(4)));
-		Assert.Same(deck, await _service.GetByIdAsync(1, 4));
+		var expected = deck with { HasSchedule = true };
+		Assert.Equal(expected, Assert.Single(await _service.GetAllAsync(4)));
+		Assert.Equal(expected, await _service.GetByIdAsync(1, 4));
+	}
+
+	[Fact]
+	public async Task Add_TrimsTheNameAndDropsABlankLanguage()
+	{
+		_repository.AddAsync(Arg.Any<AddDictionaryRequest>(), 7).Returns(11);
+
+		var result = await _service.AddAsync(Add(name: "  Deck ", language: "  "));
+
+		Assert.Equal(("Deck", (string?)null), (result.Value.Name, result.Value.LanguageCode));
+		await _repository.Received(1).AddAsync(Arg.Is<AddDictionaryRequest>(sent => sent.Name == "Deck" && sent.LanguageCode == null), 7);
+	}
+
+	[Fact]
+	public async Task Add_RejectsANegativeCardBack()
+	{
+		var result = await _service.AddAsync(Add() with { CardBack = -1 });
+
+		AssertFailure(result, ResultErrorKind.Validation, ErrorCodes.Dictionary.InvalidDetails);
 	}
 
 	private static void AssertFailure(IResult result, ResultErrorKind kind, string? code)

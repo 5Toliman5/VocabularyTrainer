@@ -3,11 +3,11 @@ using Avalonia.Controls;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
 using VocabularyTrainer.Client.Core.Models;
-using VocabularyTrainer.Desktop.Presentation;
-using VocabularyTrainer.Desktop.Settings;
-using VocabularyTrainer.Desktop.Styling;
-using VocabularyTrainer.Desktop.Training;
-using VocabularyTrainer.Desktop.Views;
+using VocabularyTrainer.Presentation;
+using VocabularyTrainer.Presentation.Settings;
+using VocabularyTrainer.Ui.Styling;
+using VocabularyTrainer.Ui.Training;
+using VocabularyTrainer.Ui.Views;
 
 namespace VocabularyTrainer.Desktop.Tests;
 
@@ -112,7 +112,7 @@ public sealed class DecksTests
 		List<Action<TimeSpan>> waiting = [];
 		var time = TimeSpan.Zero;
 		var animator = new Animator { FrameSource = waiting.Add };
-		var services = AppServices.Build(new Fakes.FakeBackend(), new UiSettings(null) { Language = AppLanguage.English, Theme = theme });
+		var services = AppServices.Build(new SampleData.FakeBackend(), new UiSettings(null) { Language = AppLanguage.English, Theme = theme });
 		var root = new AppRoot(services, animator);
 		var window = Headless.Show(root, 1360, 850);
 		await root.StartAsync();

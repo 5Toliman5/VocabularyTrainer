@@ -14,7 +14,7 @@ The first Translation entry supplies the primary translation. Creation and editi
 
 Each `Dictionary` references an `Algorithm` (FK `AlgorithmId → Algorithms.ID`) that selects a training algorithm at runtime via `ITrainingAlgorithmRegistry`. The algorithm-specific data lives in **satellite tables** (1:1 with `Words`), not on `Words` itself, so a word can carry parameters for multiple algorithms in parallel and switching algorithms doesn't destroy prior progress.
 
-The `Algorithms` table is a small lookup of `(ID, Code)` pairs. The string `Code` (e.g. `"WeightBased"`, `"Sm2"`) is the stable identifier exposed to all upper layers (Domain DTOs, API contracts, WinApp). The integer `Id` only exists inside `DataAccess`/SQL for proper normalisation. On the API host, **`DictionaryService`** resolves `Code → Id` for writes (via `IAlgorithmRepository.GetIdByCodeAsync` and `ITrainingAlgorithmRegistry`), passes the FK into `IDictionaryRepository`, and **`DictionaryRepository`** persists it; reads still map `Id → Code` via the `Algorithm` navigation property. The lookup table is **auto-seeded at API startup** by `AlgorithmsSeeder` (which iterates `ITrainingAlgorithmRegistry.All` and inserts any missing code), so a new algorithm needs no manual SQL for that table — see the steps below.
+The `Algorithms` table is a small lookup of `(ID, Code)` pairs. The string `Code` (e.g. `"WeightBased"`, `"Sm2"`) is the stable identifier exposed to all upper layers (Domain DTOs, API contracts, WinForms). The integer `Id` only exists inside `DataAccess`/SQL for proper normalisation. On the API host, **`DictionaryService`** resolves `Code → Id` for writes (via `IAlgorithmRepository.GetIdByCodeAsync` and `ITrainingAlgorithmRegistry`), passes the FK into `IDictionaryRepository`, and **`DictionaryRepository`** persists it; reads still map `Id → Code` via the `Algorithm` navigation property. The lookup table is **auto-seeded at API startup** by `AlgorithmsSeeder` (which iterates `ITrainingAlgorithmRegistry.All` and inserts any missing code), so a new algorithm needs no manual SQL for that table — see the steps below.
 
 Available algorithms:
 
@@ -25,7 +25,7 @@ SM-2 also supports explicit early practice. Candidate selection may include futu
 
 SM-2 introduces at most `Dictionaries.NewWordsPerDay` never-reviewed words per day. A word counts against the limit when its review since `dayStart` has `PreviousState = "none"`. Due cards come before new ones. The client sends its local midnight as `dayStart`; the default is the UTC day.
 
-A forgotten SM-2 card is scheduled for tomorrow, and the client adds it to the end of the current batch.
+A forgotten SM-2 card is scheduled for tomorrow, and the client adds it to the end of the current batch: the card carries `RepeatGrades` from the server.
 
 ### Undo
 
@@ -39,9 +39,9 @@ TrainingReviewRepository.ApplyOnceAsync checks ownership and locks the word (UPD
 
 ### Training scope: single dictionary vs. all dictionaries
 
-At the service / API / WinApp boundaries the "which dictionaries to pull from" choice is expressed as a `DictionaryScope` value type (`Domain/Models/DictionaryScope.cs`) — never as a nullable `int? dictionaryId`. The two cases are named (`DictionaryScope.All` vs `DictionaryScope.Single(id)`) so callers can't accidentally mean "all" when they meant "unset".
+At the service / API / WinForms boundaries the "which dictionaries to pull from" choice is expressed as a `DictionaryScope` value type (`Domain/Models/DictionaryScope.cs`) — never as a nullable `int? dictionaryId`. The two cases are named (`DictionaryScope.All` vs `DictionaryScope.Single(id)`) so callers can't accidentally mean "all" when they meant "unset".
 
-`DictionaryScope` implements `IParsable<T>`, so ASP.NET Core binds it directly from the query string with no custom binder: the wire format is `?scope=all` or `?scope=42`. `HttpTrainingClient` builds the same URL via `scope.ToString()`. When scope is omitted on the API the default is `DictionaryScope.All` (matches the WinApp's "All decks" selection default).
+`DictionaryScope` implements `IParsable<T>`, so ASP.NET Core binds it directly from the query string with no custom binder: the wire format is `?scope=all` or `?scope=42`. `HttpTrainingClient` builds the same URL via `scope.ToString()`. When scope is omitted on the API the default is `DictionaryScope.All` (matches the WinForms's "All decks" selection default).
 
 Algorithm and repository layers use int? dictionaryId internally. For DictionaryScope.All, TrainingService shuffles dictionaries before selecting candidate IDs sequentially because all algorithms share the request-scoped DbContext. The training limit and word page size are each 1–200.
 
@@ -52,4 +52,5 @@ When adding a new algorithm:
 3. Implement `IWordTrainingAlgorithm` under `Application/Services/Algorithms/`. Pick a unique `Code` constant; expose its `AlgorithmInfo` (display name, description, cost, supported `ReviewGrade`s). Implement `IScheduledTrainingAlgorithm` instead if it schedules due dates.
 4. Register both the repository (in `DataAccess.DependencyInjection`) and the algorithm (in `Application.DependencyInjection.AddTrainingAlgorithmsScoped`).
 5. The `Algorithms` row is created automatically on next API startup. Nothing extra in SQL.
-6. Add an `AlgorithmPresentation` entry in WinApp for its names, help text and grade labels.
+6. In `Info`, declare `HasSchedule` and `RepeatGrades`; clients follow them and never test the code.
+7. Add an `AlgorithmPresentation` entry in `VocabularyTrainer.Presentation` for its names, help text and grade labels.

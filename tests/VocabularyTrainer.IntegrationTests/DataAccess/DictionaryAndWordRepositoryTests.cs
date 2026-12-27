@@ -81,6 +81,20 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		}
 
 		[Fact]
+		public async Task CardBack_IsKeptAndSurvivesAnUpdateWithoutOne()
+		{
+			var userId = await db.CreateUserAsync();
+			var id = await db.CreateDictionaryAsync(userId);
+			var algorithmId = await db.AlgorithmIdAsync(AlgorithmCodes.WeightBased);
+			Assert.Null((await GetAsync(id, userId)).CardBack);
+
+			await UpdateAsync(new UpdateDictionaryRequest(id, userId, "Deck", "en", AlgorithmCodes.WeightBased, CardBack: 3), algorithmId);
+			await UpdateAsync(new UpdateDictionaryRequest(id, userId, "Deck", "en", AlgorithmCodes.WeightBased), algorithmId);
+
+			Assert.Equal(3, (await GetAsync(id, userId)).CardBack);
+		}
+
+		[Fact]
 		public async Task Update_OfAForeignDictionary_ChangesNothing()
 		{
 			var owner = await db.CreateUserAsync();

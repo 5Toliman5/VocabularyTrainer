@@ -7,12 +7,12 @@
 		<PackageReference Include="Testcontainers.MsSql" Version="4.17.0" />
 	</ItemGroup>
 	<ItemGroup>
-		<ProjectReference Include="..\..\VocabularyTrainer.Api\VocabularyTrainer.Api.csproj" />
-		<ProjectReference Include="..\..\VocabularyTrainer.DataAccess\VocabularyTrainer.DataAccess.csproj" />
-		<ProjectReference Include="..\..\VocabularyTrainer.ApiClient\VocabularyTrainer.ApiClient.csproj" />
+		<ProjectReference Include="..\..\src\server\VocabularyTrainer.Api\VocabularyTrainer.Api.csproj" />
+		<ProjectReference Include="..\..\src\server\VocabularyTrainer.DataAccess\VocabularyTrainer.DataAccess.csproj" />
+		<ProjectReference Include="..\..\src\clients\shared\VocabularyTrainer.ApiClient\VocabularyTrainer.ApiClient.csproj" />
 	</ItemGroup>
 	<ItemGroup>
-		<Content Include="..\..\VocabularyTrainer.Database\*.sql" LinkBase="Database" CopyToOutputDirectory="PreserveNewest" />
-		<Content Include="..\..\VocabularyTrainer.Database\Migrations\*.sql" LinkBase="Database\Migrations" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="..\..\src\server\VocabularyTrainer.Database\*.sql" LinkBase="Database" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="..\..\src\server\VocabularyTrainer.Database\Migrations\*.sql" LinkBase="Database\Migrations" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 </Project>

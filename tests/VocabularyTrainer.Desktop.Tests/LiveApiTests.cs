@@ -3,7 +3,7 @@ using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.Client.Core.Services;
 using VocabularyTrainer.Desktop.Session;
-using VocabularyTrainer.Desktop.Settings;
+using VocabularyTrainer.Presentation.Settings;
 
 namespace VocabularyTrainer.Desktop.Tests;
 

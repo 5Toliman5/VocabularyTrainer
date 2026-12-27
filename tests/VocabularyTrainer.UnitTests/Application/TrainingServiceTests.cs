@@ -251,9 +251,7 @@ public class TrainingServiceTests
 
 		Assert.True(result.Successful);
 		Assert.Equal([true], committed);
-		await _plain.Received(1).ApplyReviewAsync(
-			Arg.Is<WordDto>(card => card.Id == 5 && card.UserId == User && card.DictionaryId == 10),
-			ReviewGrade.Good);
+		await _plain.Received(1).ApplyReviewAsync(5, ReviewGrade.Good);
 	}
 
 	[Theory]

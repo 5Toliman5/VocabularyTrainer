@@ -120,7 +120,7 @@ Application services return Result or Result<T> to controllers. SQL repositories
 
 Set ErrorCode for specific business failures such as word.already_exists. BaseApiController maps ErrorKind to an HTTP status and ProblemDetails.code. ApiClient translates expected statuses into Result failures and preserves the code. Clients should branch on codes or ErrorKind and avoid parsing detail text. Unexpected exceptions reach GlobalExceptionHandlerMiddleware or the client presenter.
 
-### WinApp presenter
+### WinForms presenter
 
 All async presenter actions are wrapped in `ExecuteIfFreeAsync`, which sets an `_isBusy` guard and catches:
 
