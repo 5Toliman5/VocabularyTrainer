@@ -41,8 +41,10 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 	// Where the basket stands (casino.py renders its picture about this point) and where its middle is seen.
 	private static readonly Point BinStand = new(1185, 195);
 	private static readonly Point BinCentre = Projection.Table(new Point(1172, 222));
-	private static readonly Pose DeckPose = new(270, 420, -6, DeckScale, Spin: 180, Lift: 30);
-	private static readonly Point PileCentre = new(1170, 420);
+	// Level with the pile across the table.
+	private static Pose DeckPose => new(270, PileCentre.Y, -6, DeckScale, Spin: 180, Lift: 30);
+	// The typewriter's tray lies lower (casino.py), clear of the basket above it.
+	private static Point PileCentre => new(1170, Art.Typewriter ? 490 : 420);
 	private static readonly Point ScissorsCentre = new(720, 12);
 
 	private readonly TrainingViewModel _model;
@@ -431,9 +433,9 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		_rocking = false;
 	}
 
-	private static bool OverPile(Point point) => Projection.Table(point) is { X: > 1000, Y: > 200 and < 660 } && !(Art.Typewriter && OverScissors(point));
+	private static bool OverPile(Point point) => Projection.Table(point) is { X: > 1000 } at && at.Y > PileCentre.Y - 220 && at.Y < PileCentre.Y + 240 && !(Art.Typewriter && OverScissors(point));
 
-	private static bool OverDeck(Point point) => Projection.Table(point) is { X: < 460, Y: > 290 and < 620 };
+	private static bool OverDeck(Point point) => Projection.Table(point) is { X: < 460 } at && at.Y > DeckPose.Y - 130 && at.Y < DeckPose.Y + 200;
 
 	// Or over the basket, which takes their place beside the typewriter.
 	private static bool OverScissors(Point point) => Art.Typewriter
@@ -664,7 +666,7 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 			// Below the cards in the drawing order: the scissors lie on the cloth and cards pass over them.
 			_scissors,
 			.. Art.Typewriter ? [OnScreen(_bin, BinStand.X, BinStand.Y, 260, 260)] : Array.Empty<Control>(),
-			OnScreen(_deckCountPlate, DeckPose.X, DeckPose.Y + 135, 240, 32),
+			OnScreen(_deckCountPlate, DeckPose.X, DeckPose.Y + (Art.Typewriter ? 150 : 135), 240, 32),
 			OnScreen(_pileCountPlate, PileCentre.X, PileCentre.Y + 150, 240, 32),
 			_pileZone,
 			_deckZone,

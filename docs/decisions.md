@@ -4,6 +4,7 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-27 | Evening, chess and typewriter tables use one oiled walnut | Owner liked the new wood of the typewriter table and asked for it on the other two |
 | 2026-12-27 | Green fans and blue lattice card backs are offered again: 14 backs, two rows of seven | Owner wants them back |
 | 2026-12-27 | The language is chosen on the Appearance page and applies at once; Spanish is added to Avalonia and the server, not to WinForms | The owner asked to follow the WinForms one, which has it there; Avalonia can rebuild its screens, and WinForms is frozen |
 | 2026-12-26 | The Avalonia client runs on the server by default; sample data only with `--sample-data`, never as a fallback ([spec](../specs/desktop-api-session.md)) | Invented cards shown during an outage would pass for the user's own |

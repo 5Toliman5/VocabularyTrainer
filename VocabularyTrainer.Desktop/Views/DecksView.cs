@@ -459,7 +459,8 @@ internal sealed class DecksView : ScreenView
 			Ui.KeepPicturesSharp(button);
 			if (large)
 			{
-				button.Width = 154;
+				// Seven of these end where the six table and face tiles above them do.
+				button.Width = 164;
 				button.VerticalAlignment = VerticalAlignment.Top;
 			}
 			ToolTip.SetTip(button, name);
@@ -471,7 +472,7 @@ internal sealed class DecksView : ScreenView
 		foreach (var back in Enum.GetValues<CardBack>()
 			.OrderBy(back => back switch { CardBack.Paper => 0, CardBack.Sheets => 1, _ => 2 }))
 		{
-			var picture = Art.Picture(Art.BackPicture(back), large ? 126 : 60, large ? 84 : 40);
+			var picture = Art.Picture(Art.BackPicture(back), large ? 136 : 60, large ? 91 : 40);
 			Avalonia.Media.RenderOptions.SetBitmapInterpolationMode(picture, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
 			var name = back switch
 			{

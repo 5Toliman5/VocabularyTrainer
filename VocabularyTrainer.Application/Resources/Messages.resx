@@ -28,17 +28,17 @@
   <data name="AlreadyLinked" xml:space="preserve"><value>This {0} is already linked to an account.</value></data>
   <data name="IdentityNotFound" xml:space="preserve"><value>Sign-in method was not found.</value></data>
   <data name="LastIdentity" xml:space="preserve"><value>The last sign-in method cannot be removed.</value></data>
-  <data name="DictionaryExists" xml:space="preserve"><value>A dictionary with this name already exists.</value></data>
-  <data name="DictionaryNotFound" xml:space="preserve"><value>Dictionary not found.</value></data>
-  <data name="LastDictionary" xml:space="preserve"><value>Cannot delete the last dictionary.</value></data>
+  <data name="DictionaryExists" xml:space="preserve"><value>A deck with this name already exists.</value></data>
+  <data name="DictionaryNotFound" xml:space="preserve"><value>Deck not found.</value></data>
+  <data name="LastDictionary" xml:space="preserve"><value>Cannot delete the last deck.</value></data>
   <data name="InvalidDictionaryDetails" xml:space="preserve"><value>Provide a name of 1 to {0} characters, a language code of at most {1} characters and an RGB color between 0 and {2}.</value></data>
   <data name="UnknownAlgorithm" xml:space="preserve"><value>Unknown training algorithm '{0}'.</value></data>
   <data name="InvalidTrainingLimit" xml:space="preserve"><value>Training limit must be between 1 and {0}.</value></data>
   <data name="EmptyReviewId" xml:space="preserve"><value>ReviewId cannot be empty.</value></data>
   <data name="AlgorithmUnavailable" xml:space="preserve"><value>Training algorithm is unavailable for this word.</value></data>
-  <data name="UnsupportedGrade" xml:space="preserve"><value>This grade is not supported by the dictionary's algorithm.</value></data>
+  <data name="UnsupportedGrade" xml:space="preserve"><value>This grade is not supported by the deck's algorithm.</value></data>
   <data name="ReviewConflict" xml:space="preserve"><value>This review was already recorded with different data.</value></data>
-  <data name="WordExists" xml:space="preserve"><value>A word with this text already exists in this dictionary.</value></data>
+  <data name="WordExists" xml:space="preserve"><value>A word with this text already exists in this deck.</value></data>
   <data name="WordNotFound" xml:space="preserve"><value>Word not found.</value></data>
   <data name="WordStale" xml:space="preserve"><value>The word has changed. Reopen it to load the latest version.</value></data>
   <data name="VersionRequired" xml:space="preserve"><value>ExpectedDateModified is required.</value></data>

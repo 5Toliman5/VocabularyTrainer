@@ -546,7 +546,7 @@ def table_evening():
             ob.visible_glossy = False
             ob.visible_camera = False
 
-    sheet(-420, 1860, -520, 1350, -0.2, 0.1, grain('walnut', '2b180d', '55331b', 0.5, 14, 3.2, 0.25, 0.1))
+    sheet(-420, 1860, -520, 1350, -0.2, 0.1, walnut_boards('walnut'))
     sheet(50, 1390, 125, 930, -0.1, 0.06, leather('172745', '223458', 0.55), 0.03, 0.3)
     tool = material('brass', 'a8884c', 0.42, 1.0, bump=(34, 0.5, 0.006))
     thread = material('thread', '8d7a55', 0.8)
@@ -667,7 +667,7 @@ def table_chess():
             ob.visible_glossy = False
             ob.visible_camera = False
 
-    sheet(-420, 1860, -520, 1350, -0.2, 0.1, grain('walnut', '1c0d06', '3d2010', 0.36, 14, 3.0, coat=0.12))
+    sheet(-420, 1860, -520, 1350, -0.2, 0.1, walnut_boards('walnut'))
     size, left, top = 100, 320, 68
     sheet(left - 52, left + 8 * size + 52, top - 46, top + 8 * size + 46, -0.1, 0.05,
           grain('frame', '2a1408', '4e2a14', 0.3, 9, 4.0, coat=0.25), 0.025, 0.08)
@@ -1612,11 +1612,103 @@ def crumpled(x, y, z, radius, mat):
     ball.data.materials.append(mat)
 
 
+def walnut_boards(name):
+    """Oiled walnut close up: wavering growth lines, open pores, figure, fine wear and a sheen that varies."""
+    mat = material(name, '2b180d', 0.5, coat=0.08)
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    shader = nodes['Principled BSDF']
+    position = nodes.new('ShaderNodeNewGeometry').outputs['Position']
+
+    def noise(x, y, detail, distortion=0.0, shift=0.0):
+        mapping = nodes.new('ShaderNodeMapping')
+        mapping.inputs['Scale'].default_value = (x, y, y)
+        mapping.inputs['Location'].default_value = (shift, shift, 0)
+        node = nodes.new('ShaderNodeTexNoise')
+        node.inputs['Scale'].default_value = 1.0
+        node.inputs['Detail'].default_value = detail
+        node.inputs['Roughness'].default_value = 0.62
+        node.inputs['Distortion'].default_value = distortion
+        links.new(position, mapping.inputs['Vector'])
+        links.new(mapping.outputs['Vector'], node.inputs['Vector'])
+        return node.outputs['Fac']
+
+    def math_of(operation, a, b=None):
+        node = nodes.new('ShaderNodeMath')
+        node.operation = operation
+        for socket, value in zip(node.inputs, (a, b)):
+            if value is None:
+                continue
+            if isinstance(value, float):
+                socket.default_value = value
+            else:
+                links.new(value, socket)
+        return node.outputs[0]
+
+    def ramp(value, *stops):
+        node = nodes.new('ShaderNodeValToRGB')
+        elements = node.color_ramp.elements
+        while len(elements) < len(stops):
+            elements.new(0.5)
+        for element, (at_, colour) in zip(elements, stops):
+            element.position = at_
+            element.color = srgb(colour)
+        links.new(value, node.inputs['Fac'])
+        return node.outputs['Color']
+
+    def blend(mode, factor, a, b):
+        node = nodes.new('ShaderNodeMix')
+        node.data_type = 'RGBA'
+        node.blend_type = mode
+        if isinstance(factor, float):
+            node.inputs['Factor'].default_value = factor
+        else:
+            links.new(factor, node.inputs['Factor'])
+        for socket, value in ((node.inputs[6], a), (node.inputs[7], b)):
+            if isinstance(value, str):
+                socket.default_value = srgb(value)
+            else:
+                links.new(value, socket)
+        return node.outputs[2]
+
+    # Growth lines: bands across the board, pushed about by a slow noise so that they wander and pinch.
+    y = nodes.new('ShaderNodeSeparateXYZ')
+    links.new(position, y.inputs[0])
+    wander = math_of('ADD', math_of('MULTIPLY', y.outputs['Y'], 2.3), math_of('MULTIPLY', noise(0.07, 0.45, 2, 0.2), 6.0))
+    rings = math_of('FRACT', math_of('ADD', wander, math_of('MULTIPLY', noise(0.3, 3.2, 3), 0.45)))
+    colour = ramp(rings, (0.0, '33190b'), (0.45, '4c2b15'), (0.8, '5c361c'), (0.92, '361b0c'), (1.0, '33190b'))
+    # Broad figure, darker and lighter clouds.
+    colour = blend('MULTIPLY', 0.75, colour, ramp(noise(0.08, 0.7, 4, 0.6, 7.3), (0.34, '8a786c'), (0.66, 'ffffff')))
+    # Fibres, then the pores: short dark dashes along the grain.
+    fibres = noise(1.4, 38, 4, 0.2)
+    colour = blend('MULTIPLY', 0.5, colour, ramp(fibres, (0.36, '8a7a70'), (0.62, 'ffffff')))
+    pores = ramp(noise(7.0, 62, 2, 0.0, 3.1), (0.6, '000000'), (0.68, 'ffffff'))
+    colour = blend('MIX', math_of('MULTIPLY', pores, 0.55), colour, '140904')
+    # Years of use: a few pale scratches running much their own way.
+    scratch = ramp(noise(0.5, 90, 1, 2.5, 11.0), (0.71, '000000'), (0.75, 'ffffff'))
+    colour = blend('MIX', math_of('MULTIPLY', scratch, 0.22), colour, '8c6a4c')
+    links.new(colour, shader.inputs['Base Color'])
+
+    # Where the oil has worn off the wood is duller.
+    rough = math_of('ADD', math_of('MULTIPLY', noise(0.6, 1.3, 6, 0.8, 19.0), 0.3), 0.38)
+    links.new(math_of('ADD', rough, math_of('MULTIPLY', pores, 0.25)), shader.inputs['Roughness'])
+    shader.inputs['Coat Roughness'].default_value = 0.35
+
+    ridges = nodes.new('ShaderNodeBump')
+    ridges.inputs['Strength'].default_value = 0.35
+    ridges.inputs['Distance'].default_value = 0.012
+    links.new(math_of('SUBTRACT', fibres, math_of('MULTIPLY', pores, 0.6)), ridges.inputs['Height'])
+    links.new(ridges.outputs['Normal'], shader.inputs['Normal'])
+    return mat
+
+
 def typewriter_light():
-    world(0.3, 'f2e2c8', '140e0a')
-    sun(0.7, 42, -40, 20, 'ffe9c8')
-    area(260, 1.6, (-5.0, 2.6, 4.0), 'ffd9a0')
-    area(70, 3.0, (4.5, -2.5, 4.0), 'e8ecf6')
+    """One warm desk lamp close by on the left, a faint cool window opposite and a strip for the lacquer to mirror."""
+    world(0.3, 'e8d4b4', '140d08')
+    sun(0.45, 40, -42, 35, 'ffe4bf')
+    area(300, 2.6, (-4.4, 2.4, 3.8), 'ffc988')
+    area(70, 3.5, (-4.5, -2.8, 4.6), 'ffdcb0')
+    area(55, 4.0, (5.4, -1.2, 4.2), 'd3dcea')
+    area(40, 1.6, (1.0, 5.2, 2.6), 'ffe9cc')
     for ob in bpy.context.scene.collection.objects:
         if ob.type == 'LIGHT':
             ob.visible_camera = False
@@ -1667,7 +1759,7 @@ def table_typewriter():
     cream = material('cream', 'efe5cb', 0.6, bump=(70, 0.3, 0.004))
     felt = material('felt', '1f1a17', 0.95, bump=(40, 0.4, 0.01))
 
-    sheet(-500, 1940, -520, 1350, -0.25, 0.2, grain('walnut', '26150a', '4d2e18', 0.85, 14, 3.2, 0.25))
+    sheet(-500, 1940, -520, 1350, -0.25, 0.2, walnut_boards('walnut'))
     before = set(bpy.context.scene.collection.objects)
     # The machine, after an office typewriter of the 1920s: black lacquer, open type basket, keys on levers.
     lacquer = material('japan', '070707', 0.12, coat=1.0)
@@ -1789,12 +1881,12 @@ def table_typewriter():
     holder.location = pivot * (1 - MACHINE_SCALE)
 
     # The tray lies where the app throws the sheets that are remembered.
-    box(1025, 1315, 320, 520, -0.04, 0.03, black, 14, 0.01)
-    rim = [at(1025, 320)[:2], at(1315, 320)[:2], at(1315, 520)[:2], at(1025, 520)[:2]]
+    box(1025, 1315, 390, 590, -0.04, 0.03, black, 14, 0.01)
+    rim = [at(1025, 390)[:2], at(1315, 390)[:2], at(1315, 590)[:2], at(1025, 590)[:2]]
     for z in (0.0, 0.2):
         wire(rim, 0.022, steel, z, True)
     for i in range(13):
-        for y in (320, 520):
+        for y in (390, 590):
             wire_at([(1025 + i * 24.16, y, 0.0), (1025 + i * 24.16, y, 0.2)], 0.012, steel)
 
     render('table-typewriter', jpeg=True)

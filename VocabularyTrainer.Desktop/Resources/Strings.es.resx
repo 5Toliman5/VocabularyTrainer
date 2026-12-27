@@ -27,15 +27,15 @@
   <data name="BackCube" xml:space="preserve"><value>Cubo imposible</value></data>
   <data name="BackStairs" xml:space="preserve"><value>Escalera imposible</value></data>
   <data name="BackPaper" xml:space="preserve"><value>Papel recortado</value></data>
-  <data name="BackCrown" xml:space="preserve"><value>Corona real</value></data>
-  <data name="BackGold" xml:space="preserve"><value>Negro y oro</value></data>
-  <data name="BackDiamonds" xml:space="preserve"><value>Rombos rojos</value></data>
-  <data name="BackRosette" xml:space="preserve"><value>Rosetón violeta</value></data>
-  <data name="BackWheels" xml:space="preserve"><value>Ruedas turquesa</value></data>
+  <data name="BackCrown" xml:space="preserve"><value>Corona</value></data>
+  <data name="BackGold" xml:space="preserve"><value>Laureles</value></data>
+  <data name="BackDiamonds" xml:space="preserve"><value>Crupier</value></data>
+  <data name="BackRosette" xml:space="preserve"><value>Amatista</value></data>
+  <data name="BackWheels" xml:space="preserve"><value>Mecánica</value></data>
   <data name="BackClassic" xml:space="preserve"><value>Filigrana roja</value></data>
   <data name="BackHeading" xml:space="preserve"><value>Dorso de la tarjeta</value></data>
-  <data name="BackMidnight" xml:space="preserve"><value>Celosía azul</value></data>
-  <data name="BackEmerald" xml:space="preserve"><value>Abanicos verdes</value></data>
+  <data name="BackMidnight" xml:space="preserve"><value>Zafiro</value></data>
+  <data name="BackEmerald" xml:space="preserve"><value>Esmeralda</value></data>
   <data name="BackToSignIn" xml:space="preserve"><value>Volver al inicio de sesión</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
   <data name="CannotDeleteLastDictionary" xml:space="preserve"><value>No se puede eliminar el último mazo.</value></data>
@@ -97,7 +97,7 @@
   <data name="FaceBlueprint" xml:space="preserve"><value>Plano</value></data>
   <data name="FaceBlueprintHint" xml:space="preserve"><value>Papel de dibujo técnico con cuadrícula blanca.</value></data>
   <data name="FaceHeading" xml:space="preserve"><value>Cara de la tarjeta</value></data>
-  <data name="FaceMedallions" xml:space="preserve"><value>Medallones del club</value></data>
+  <data name="FaceMedallions" xml:space="preserve"><value>Club de póker</value></data>
   <data name="FaceMedallionsHint" xml:space="preserve"><value>La primera regla del club…</value></data>
   <data name="FaceNightNote" xml:space="preserve"><value>En la mesa «Noche» las tarjetas son siempre de grafito.</value></data>
   <data name="FaceParchment" xml:space="preserve"><value>Pergamino</value></data>
@@ -203,7 +203,7 @@
   <data name="StaleWord" xml:space="preserve"><value>La palabra se ha modificado en otro sitio. Ábrela de nuevo.</value></data>
   <data name="StartDictionary" xml:space="preserve"><value>Crea tu primer mazo y añade una palabra en la página Palabras y mazos.</value></data>
   <data name="StartWords" xml:space="preserve"><value>Esta selección está vacía. Añade una palabra en la página Palabras y mazos.</value></data>
-  <data name="TableCasino" xml:space="preserve"><value>Club de casino</value></data>
+  <data name="TableCasino" xml:space="preserve"><value>Casino</value></data>
   <data name="TableCasinoHint" xml:space="preserve"><value>Terciopelo verde y fichas.</value></data>
   <data name="TableChess" xml:space="preserve"><value>Ajedrez</value></data>
   <data name="TableChessHint" xml:space="preserve"><value>Un tablero de marquetería, piezas torneadas y luz de lámpara.</value></data>
@@ -229,7 +229,7 @@
   <data name="TrainingHelpControls" xml:space="preserve"><value>Un toque en la mitad izquierda de la tarjeta la gira y no registra nada. Un toque en la mitad derecha, o →, significa «la recuerdo» y registra la nota más alta; arrastrar la tarjeta a la pila hace lo mismo. Después de ver la respuesta elige una nota: Otra vez (1 o ↓), Difícil (2), Bien (3 o →), Fácil (4). Atrás (← o Ctrl+Z) deshace la última respuesta, igual que arrastrar la tarjeta al mazo. Supr o las tijeras eliminan la palabra tras preguntar.</value></data>
   <data name="TrainingHelpControlsTitle" xml:space="preserve"><value>Tarjetas y controles</value></data>
   <data name="TrainingHelpCurrentDeck" xml:space="preserve"><value>Mazo: {0}</value></data>
-  <data name="TrainingHelpMixed" xml:space="preserve"><value>Todos los mazos pueden combinar distintos algoritmos. La tarjeta actual usa el algoritmo y las notas de su propio mazo.</value></data>
+  <data name="TrainingHelpMixed" xml:space="preserve"><value>«Todos los mazos» puede combinar distintos algoritmos. La tarjeta actual usa el algoritmo y las notas de su propio mazo.</value></data>
   <data name="TrainingHelpSm2" xml:space="preserve"><value>Las tarjetas aparecen cuando llega el momento programado. Los repasos acertados avanzan el calendario; la nota influye en la facilidad usada para los próximos intervalos.
 
 Otra vez: has olvidado la palabra; se reinicia su calendario.
@@ -256,7 +256,7 @@ La recuerdo: reduce su peso, así aparece con menos probabilidad. «La recuerdo�
   <data name="UnexpectedError" xml:space="preserve"><value>Se ha producido un error inesperado: {0}</value></data>
   <data name="UnlinkIdentityConfirmation" xml:space="preserve"><value>¿Quitar este método de acceso? Ya no podrás iniciar sesión con él.</value></data>
   <data name="UnsupportedDeckGrade" xml:space="preserve"><value>El algoritmo del mazo no admite esta nota.</value></data>
-  <data name="WordAdded" xml:space="preserve"><value>«{0}» añadida a {1}.</value></data>
+  <data name="WordAdded" xml:space="preserve"><value>«{0}» añadida a «{1}».</value></data>
   <data name="WordColumn" xml:space="preserve"><value>Palabra</value></data>
   <data name="WordDetails" xml:space="preserve"><value>Detalles de la palabra</value></data>
   <data name="WordHint" xml:space="preserve"><value>Escribe hasta 200 caracteres.</value></data>

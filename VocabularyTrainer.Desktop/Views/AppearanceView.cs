@@ -25,7 +25,7 @@ internal sealed class AppearanceView : UserControl
 	{
 		var tables = new WrapPanel { ItemSpacing = 14, LineSpacing = 14 };
 		// The evening sits next to the night, wherever their saved numbers are.
-		foreach (var theme in new[] { TableTheme.Day, TableTheme.Evening, TableTheme.Night, TableTheme.Chess, TableTheme.Casino, TableTheme.Typewriter })
+		foreach (var theme in new[] { TableTheme.Day, TableTheme.Evening, TableTheme.Night, TableTheme.Chess, TableTheme.Typewriter, TableTheme.Casino })
 		{
 			var (name, hint) = theme switch
 			{
@@ -124,7 +124,7 @@ internal sealed class AppearanceView : UserControl
 
 	private static Control[] FaceChoices(ShellViewModel shell, TrainingViewModel training)
 	{
-		var faces = new WrapPanel { ItemSpacing = 16, LineSpacing = 16 };
+		var faces = new WrapPanel { ItemSpacing = 14, LineSpacing = 14 };
 		var marks = new Dictionary<CardFace, Action<bool>>();
 		// Some decks bring their own face with their back: cut paper and typed sheets.
 		(IReadOnlyList<string> Decks, string Picture, string Name, string Note)[] fixedFaces =
@@ -143,7 +143,6 @@ internal sealed class AppearanceView : UserControl
 
 		if (locked)
 		{
-			faces.ItemSpacing = 12;
 			foreach (var fixedFace in inUse)
 			{
 				var (tile, _) = Choice(FacePreview(fixedFace.Picture), fixedFace.Name, Strings.FacePaperHint, true, () => { });

@@ -23,19 +23,19 @@
   <data name="Appearance" xml:space="preserve"><value>Appearance</value></data>
   <data name="AppVersion" xml:space="preserve"><value>Version {0}</value></data>
   <data name="BackChess" xml:space="preserve"><value>Chess</value></data>
-  <data name="BackCompass" xml:space="preserve"><value>Compass rose</value></data>
+  <data name="BackCompass" xml:space="preserve"><value>Wind rose</value></data>
   <data name="BackCube" xml:space="preserve"><value>Impossible cube</value></data>
   <data name="BackStairs" xml:space="preserve"><value>Impossible stairs</value></data>
   <data name="BackPaper" xml:space="preserve"><value>Cut paper</value></data>
-  <data name="BackCrown" xml:space="preserve"><value>Royal crown</value></data>
-  <data name="BackGold" xml:space="preserve"><value>Black and gold</value></data>
-  <data name="BackDiamonds" xml:space="preserve"><value>Red diamonds</value></data>
-  <data name="BackRosette" xml:space="preserve"><value>Violet rosette</value></data>
-  <data name="BackWheels" xml:space="preserve"><value>Teal wheels</value></data>
+  <data name="BackCrown" xml:space="preserve"><value>Crown</value></data>
+  <data name="BackGold" xml:space="preserve"><value>Laurels</value></data>
+  <data name="BackDiamonds" xml:space="preserve"><value>Croupier</value></data>
+  <data name="BackRosette" xml:space="preserve"><value>Amethyst</value></data>
+  <data name="BackWheels" xml:space="preserve"><value>Clockwork</value></data>
   <data name="BackClassic" xml:space="preserve"><value>Red filigree</value></data>
   <data name="BackHeading" xml:space="preserve"><value>Card back</value></data>
-  <data name="BackMidnight" xml:space="preserve"><value>Blue lattice</value></data>
-  <data name="BackEmerald" xml:space="preserve"><value>Green fans</value></data>
+  <data name="BackMidnight" xml:space="preserve"><value>Sapphire</value></data>
+  <data name="BackEmerald" xml:space="preserve"><value>Emerald</value></data>
   <data name="BackToSignIn" xml:space="preserve"><value>Back to sign in</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="CannotDeleteLastDictionary" xml:space="preserve"><value>Cannot delete the last deck.</value></data>
@@ -97,7 +97,7 @@
   <data name="FaceBlueprint" xml:space="preserve"><value>Blueprint</value></data>
   <data name="FaceBlueprintHint" xml:space="preserve"><value>Drafting paper with a white grid.</value></data>
   <data name="FaceHeading" xml:space="preserve"><value>Card face</value></data>
-  <data name="FaceMedallions" xml:space="preserve"><value>Club medallions</value></data>
+  <data name="FaceMedallions" xml:space="preserve"><value>Poker club</value></data>
   <data name="FaceMedallionsHint" xml:space="preserve"><value>The first rule of the club…</value></data>
   <data name="FaceNightNote" xml:space="preserve"><value>At the night table the cards are always graphite.</value></data>
   <data name="FaceParchment" xml:space="preserve"><value>Parchment</value></data>
@@ -115,7 +115,7 @@
   <data name="GoodGrade" xml:space="preserve"><value>Good</value></data>
   <data name="HardGrade" xml:space="preserve"><value>Hard</value></data>
   <data name="InDeck" xml:space="preserve"><value>{0} in the deck</value></data>
-  <data name="InPile" xml:space="preserve"><value>{0} in pile</value></data>
+  <data name="InPile" xml:space="preserve"><value>{0} in the pile</value></data>
   <data name="InvalidDates" xml:space="preserve"><value>The start date must be on or before the end date.</value></data>
   <data name="InvalidEmail" xml:space="preserve"><value>Enter a valid email.</value></data>
   <data name="IRemember" xml:space="preserve"><value>I remember!</value></data>
@@ -203,7 +203,7 @@
   <data name="StaleWord" xml:space="preserve"><value>The word was changed elsewhere. Open it again.</value></data>
   <data name="StartDictionary" xml:space="preserve"><value>Create your first deck and add a word on the Add Words &amp; Decks page.</value></data>
   <data name="StartWords" xml:space="preserve"><value>This selection is empty. Add a word on the Add Words &amp; Decks page.</value></data>
-  <data name="TableCasino" xml:space="preserve"><value>Casino club</value></data>
+  <data name="TableCasino" xml:space="preserve"><value>Casino</value></data>
   <data name="TableCasinoHint" xml:space="preserve"><value>Lock, stock and two smoking words.</value></data>
   <data name="TableChess" xml:space="preserve"><value>Chess</value></data>
   <data name="TableChessHint" xml:space="preserve"><value>An inlaid board, turned pieces and lamp light.</value></data>
@@ -235,7 +235,7 @@
 Again: forgot the word; reset its repetition schedule.
 Hard: remembered with difficulty.
 Good: remembered correctly.
-Easy: remembered easily. I remember and Discard use Easy.
+Easy: remembered easily. “I remember!” and the pile record Easy.
 
 Practice now allows early review. A successful early answer keeps the existing schedule; Again resets it. The deck limits how many new words appear per day; a forgotten card comes back in the same batch.</value></data>
   <data name="TrainingHelpSm2Title" xml:space="preserve"><value>SM-2 · spaced repetition</value></data>
@@ -244,7 +244,7 @@ Practice now allows early review. A successful early answer keeps the existing s
   <data name="TrainingHelpWeight" xml:space="preserve"><value>Words you find difficult are more likely to appear; there is no fixed date for the next appearance.
 
 Don&apos;t remember: increase the word&apos;s weight, so it is more likely to appear.
-Remember: decrease its weight, so it is less likely to appear. I remember and Discard use Remember.</value></data>
+Remember: decrease its weight, so it is less likely to appear. “I remember!” and the pile record Remember.</value></data>
   <data name="TrainingHelpWeightTitle" xml:space="preserve"><value>Weight-based</value></data>
   <data name="TrainingPage" xml:space="preserve"><value>Training</value></data>
   <data name="Translation" xml:space="preserve"><value>Translation</value></data>
@@ -277,7 +277,7 @@ Remember: decrease its weight, so it is less likely to appear. I remember and Di
   <data name="DeckLanguageHint" xml:space="preserve"><value>Language of the words in this deck.</value></data>
   <data name="DeckAlgorithmHint" xml:space="preserve"><value>How words are picked for training. Switching keeps the progress of the other algorithm.</value></data>
   <data name="NewWordsPerDayHint" xml:space="preserve">
-    <value>How many words you have never reviewed SM-2 introduces each day.</value>
+    <value>How many never-reviewed words SM-2 introduces each day.</value>
   </data>
   <data name="Pinned" xml:space="preserve"><value>Pinned</value></data>
   <data name="CustomColor" xml:space="preserve"><value>Custom color</value></data>

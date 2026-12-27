@@ -27,15 +27,15 @@
   <data name="BackCube" xml:space="preserve"><value>Unmöglicher Würfel</value></data>
   <data name="BackStairs" xml:space="preserve"><value>Unmögliche Treppe</value></data>
   <data name="BackPaper" xml:space="preserve"><value>Zugeschnittenes Papier</value></data>
-  <data name="BackCrown" xml:space="preserve"><value>Königskrone</value></data>
-  <data name="BackGold" xml:space="preserve"><value>Schwarz und Gold</value></data>
-  <data name="BackDiamonds" xml:space="preserve"><value>Rote Rauten</value></data>
-  <data name="BackRosette" xml:space="preserve"><value>Violette Rosette</value></data>
-  <data name="BackWheels" xml:space="preserve"><value>Türkise Räder</value></data>
+  <data name="BackCrown" xml:space="preserve"><value>Krone</value></data>
+  <data name="BackGold" xml:space="preserve"><value>Lorbeer</value></data>
+  <data name="BackDiamonds" xml:space="preserve"><value>Croupier</value></data>
+  <data name="BackRosette" xml:space="preserve"><value>Amethyst</value></data>
+  <data name="BackWheels" xml:space="preserve"><value>Mechanik</value></data>
   <data name="BackClassic" xml:space="preserve"><value>Rotes Filigran</value></data>
   <data name="BackHeading" xml:space="preserve"><value>Kartenrückseite</value></data>
-  <data name="BackMidnight" xml:space="preserve"><value>Blaues Gitter</value></data>
-  <data name="BackEmerald" xml:space="preserve"><value>Grüne Fächer</value></data>
+  <data name="BackMidnight" xml:space="preserve"><value>Saphir</value></data>
+  <data name="BackEmerald" xml:space="preserve"><value>Smaragd</value></data>
   <data name="BackToSignIn" xml:space="preserve"><value>Zurück zur Anmeldung</value></data>
   <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="CannotDeleteLastDictionary" xml:space="preserve"><value>Der letzte Stapel kann nicht gelöscht werden.</value></data>
@@ -54,7 +54,7 @@
   <data name="CreateDeckFirst" xml:space="preserve"><value>Erstellen Sie einen Stapel, um Karten hinzuzufügen</value></data>
   <data name="CurrentPassword" xml:space="preserve"><value>Aktuelles Passwort</value></data>
   <data name="CurrentPasswordWrong" xml:space="preserve"><value>Bitte das aktuelle Passwort eingeben.</value></data>
-  <data name="CustomDates" xml:space="preserve"><value>Eigene Daten</value></data>
+  <data name="CustomDates" xml:space="preserve"><value>Eigener Zeitraum</value></data>
   <data name="DeckChip" xml:space="preserve"><value>Stapel: {0}</value></data>
   <data name="DeckColor" xml:space="preserve"><value>Stapelfarbe</value></data>
   <data name="DeckLabel" xml:space="preserve"><value>Stapel</value></data>
@@ -97,7 +97,7 @@
   <data name="FaceBlueprint" xml:space="preserve"><value>Blaupause</value></data>
   <data name="FaceBlueprintHint" xml:space="preserve"><value>Grau ist alle Theorie.</value></data>
   <data name="FaceHeading" xml:space="preserve"><value>Kartenvorderseite</value></data>
-  <data name="FaceMedallions" xml:space="preserve"><value>Klubmedaillons</value></data>
+  <data name="FaceMedallions" xml:space="preserve"><value>Pokerclub</value></data>
   <data name="FaceMedallionsHint" xml:space="preserve"><value>Die erste Regel des Clubs…</value></data>
   <data name="FaceNightNote" xml:space="preserve"><value>Am Tisch „Nacht“ sind die Karten immer graphitgrau.</value></data>
   <data name="FaceParchment" xml:space="preserve"><value>Pergament</value></data>
@@ -203,7 +203,7 @@
   <data name="StaleWord" xml:space="preserve"><value>Das Wort wurde anderswo geändert. Bitte erneut öffnen.</value></data>
   <data name="StartDictionary" xml:space="preserve"><value>Legen Sie auf der Seite „Wörter &amp; Stapel anlegen“ den ersten Stapel an und fügen Sie ein Wort hinzu.</value></data>
   <data name="StartWords" xml:space="preserve"><value>Diese Auswahl ist leer. Fügen Sie auf der Seite „Wörter &amp; Stapel anlegen“ ein Wort hinzu.</value></data>
-  <data name="TableCasino" xml:space="preserve"><value>Casinoclub</value></data>
+  <data name="TableCasino" xml:space="preserve"><value>Casino</value></data>
   <data name="TableCasinoHint" xml:space="preserve"><value>Bube, Dame, König, Wort.</value></data>
   <data name="TableChess" xml:space="preserve"><value>Schach</value></data>
   <data name="TableChessHint" xml:space="preserve"><value>Ein Brett mit Intarsien, gedrechselte Figuren und Lampenlicht.</value></data>
@@ -256,7 +256,7 @@ Gewusst: Das Gewicht sinkt, es erscheint seltener. „Weiß ich!“ und die Abla
   <data name="UnexpectedError" xml:space="preserve"><value>Ein unerwarteter Fehler ist aufgetreten: {0}</value></data>
   <data name="UnlinkIdentityConfirmation" xml:space="preserve"><value>Diese Anmeldemethode entfernen? Sie können sich dann nicht mehr damit anmelden.</value></data>
   <data name="UnsupportedDeckGrade" xml:space="preserve"><value>Der Algorithmus des Stapels unterstützt diese Bewertung nicht.</value></data>
-  <data name="WordAdded" xml:space="preserve"><value>„{0}“ wurde zu {1} hinzugefügt.</value></data>
+  <data name="WordAdded" xml:space="preserve"><value>„{0}“ wurde zu „{1}“ hinzugefügt.</value></data>
   <data name="WordColumn" xml:space="preserve"><value>Wort</value></data>
   <data name="WordDetails" xml:space="preserve"><value>Wortdetails</value></data>
   <data name="WordHint" xml:space="preserve"><value>Höchstens 200 Zeichen.</value></data>

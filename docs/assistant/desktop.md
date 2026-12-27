@@ -39,6 +39,7 @@ dotnet test --project tests/VocabularyTrainer.Desktop.Tests
 - Dragging the card: onto the pile is "remembered" (as is a tap on the right half; the left half flips), onto the scissors deletes, onto the deck is Back (only with a pile; the card turns face down over the deck).
 - The scissors lie at the top middle, below the card layer (the owner saw them float over the card); `ZIndex` lifts them only while cutting.
 - The cloth is velvet: grain and brushed nap sit in the base colour, because the denoiser smooths bump-only detail.
+- The evening, chess and typewriter tables share one wood, `walnut_boards` in `casino.py`; each keeps its own light. On the typewriter table the deck and the pile lie lower than elsewhere (`PileCentre`), clear of the basket, and the tray in `table_typewriter` must stay under the pile.
 - Chip and scissors shadows are separate pictures (`*-shadow.png`, made from their outlines): the object moves or lifts, the shadow stays on the cloth. The owner rejected baked and barely visible shadows.
 - Restarting a finished deck gathers the pile, riffle shuffles and bridges it; `BentCard.cs` bends a card from strips for the bridge.
 - `Training/Animator.cs`: own tweening on the compositor frame callback, so frames can be measured and tests can switch motion off (`Instant`).
