@@ -18,7 +18,7 @@
 
 - **API:** совместимость существующих клиентов, `/api/v1` и прежних маршрутов, контракты, ошибки, авторизация и обновление OpenAPI согласно `tools/README.md`.
 - **Данные:** схема SQL Server, миграция и порядок её применения; существующие данные, транзакции и конкурирующие операции, если они затронуты.
-- **Клиенты:** поведение при ожидаемых ошибках, состояние сеанса и изменения WinApp или других клиентов, если они входят в задачу.
+- **Клиенты:** поведение при ожидаемых ошибках, состояние сеанса и изменения WinForms или других клиентов, если они входят в задачу.
 - **Проверка:** собирайте соответствующие проекты отдельно; решение целиком через `dotnet build` не собирается из-за SQL-проекта. Тесты перечислены в `AGENTS.md`; указывайте реальные проверки и ограничения.
 - **Секреты:** не помещайте учётные данные, токены или реальные значения секретов в спецификации и примеры.
 
@@ -32,20 +32,23 @@
 | --- | --- | --- |
 | [flashcards-product.md](flashcards-product.md) | Карточный модуль: текст и произношение, затем аудиокарточки | Последовательность этапов принята |
 | [flashcards-stage-one.md](flashcards-stage-one.md) | Оставшиеся работы: реальный API, текстовый путь, оценки/цели, произношение, FSRS и приёмка | План; реализация и приёмка не выполнены |
+| [client-architecture.md](client-architecture.md) | Папки, общие библиотеки клиентов, SOLID и его проверка | Реализовано |
+| [server-owned-rules.md](server-owned-rules.md) | Что решает сервер, а не клиент | Реализовано |
 | [desktop-client.md](desktop-client.md) | Новый клиент для Windows на Avalonia: дизайн, технологии, этапы | В работе |
 | [desktop-api-session.md](desktop-api-session.md) | Новый клиент: настоящий API, сессия, повтор при отказах | В работе: проверка на настоящем сервере не выполнена |
 | [desktop-parity.md](desktop-parity.md) | Новый клиент: все функции WinForms без сервера, этапы | В работе |
 | [desktop-decks.md](desktop-decks.md) | Новый клиент: вкладка колод и добавления слов как в WinForms | В работе |
+| [desktop-words-catalog.md](desktop-words-catalog.md) | Avalonia: картотека слов и адаптивные подробности | Реализовано; проверка в живом окне и на реальном API не выполнена |
 | [desktop-typewriter-theme.md](desktop-typewriter-theme.md) | Новый клиент: стол «Печатная машинка» | Реализовано; в живом окне не проверено |
 | [public-launch.md](public-launch.md) | Запуск 1.0 с сервером в интернете | Черновик |
-| [offline-mode.md](offline-mode.md) | WinApp без сервера | Отложено |
+| [offline-mode.md](offline-mode.md) | Локальный режим на SQLite: Avalonia и WinForms | План записан; реализация не начата |
 | [v1-readiness.md](v1-readiness.md) | «Назад», счётчики на сегодня, лимит новых слов, дизайн | Реализовано, часть проверок не выполнена |
 | [my-words-redesign.md](my-words-redesign.md) (большой) | Экран «Мои слова» | Реализовано; статус в файле не обновлён |
 | [my-decks-workspace.md](my-decks-workspace.md) (большой) | Добавление слов и управление колодами | Реализовано |
 | [localization.md](localization.md) | ru, en-US, de, es | Реализовано, часть проверок не выполнена |
 | [sm2-early-practice.md](sm2-early-practice.md) | Досрочная практика SM-2 | Реализовано |
 | [training-answer-grades.md](training-answer-grades.md) | Раскрытие ответа и оценки | Реализовано |
-| [train-yourself-interactions.md](train-yourself-interactions.md) | Жесты и анимации стола | Реализовано; клавиши — в `docs/assistant/winapp.md` |
+| [train-yourself-interactions.md](train-yourself-interactions.md) | Жесты и анимации стола | Реализовано; клавиши — в `docs/assistant/winforms.md` |
 | [card-themes.md](card-themes.md) | Темы карточек и приложения | Реализовано |
 | [winforms-modern-design.md](winforms-modern-design.md) (большой) | Общий стиль WinForms | Реализовано; «только английский» отменено локализацией |
 | [api-winforms-baseline.md](api-winforms-baseline.md) (большой) | Приёмочные критерии API и WinForms | Исторический, приёмка 2026-12-21 |

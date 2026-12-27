@@ -8,11 +8,11 @@ using Avalonia.Headless;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
-using VocabularyTrainer.Desktop.Presentation;
-using VocabularyTrainer.Desktop.Resources;
-using VocabularyTrainer.Desktop.Settings;
-using VocabularyTrainer.Desktop.Training;
-using VocabularyTrainer.Desktop.Views;
+using VocabularyTrainer.Presentation;
+using VocabularyTrainer.Presentation.Resources;
+using VocabularyTrainer.Presentation.Settings;
+using VocabularyTrainer.Ui.Training;
+using VocabularyTrainer.Ui.Views;
 
 namespace VocabularyTrainer.Desktop.Tests;
 
@@ -24,7 +24,7 @@ public partial class LanguageTests
 	[InlineData("es")]
 	public void Translation_HasTheSameKeysAndPlaceholders(string culture)
 	{
-		var manager = new ResourceManager("VocabularyTrainer.Desktop.Resources.Strings", typeof(AppRoot).Assembly);
+		var manager = new ResourceManager("VocabularyTrainer.Presentation.Resources.Strings", typeof(Strings).Assembly);
 		var english = Read(manager, CultureInfo.InvariantCulture);
 		var translated = Read(manager, CultureInfo.GetCultureInfo(culture));
 
@@ -74,11 +74,11 @@ public partial class LanguageTests
 	[Fact]
 	public Task ATextCutShort_ShowsItselfWholeOnHover() => Headless.Run(async () =>
 	{
-		var cut = Ui.Text("Настройки колоды и ещё много слов", 15);
-		var whole = Ui.Text("OK", 15);
-		var button = Ui.Tip(Ui.Button(cut, () => { }, ButtonKind.Secondary, "cut"), "Hint of the button");
+		var cut = Widgets.Text("Настройки колоды и ещё много слов", 15);
+		var whole = Widgets.Text("OK", 15);
+		var button = Widgets.Tip(Widgets.Button(cut, () => { }, ButtonKind.Secondary, "cut"), "Hint of the button");
 		button.Width = 120;
-		var window = Headless.Show(Ui.Column(10, button, whole), 400, 200);
+		var window = Headless.Show(Widgets.Column(10, button, whole), 400, 200);
 		await Headless.SettleAsync();
 
 		window.MouseMove(Middle(cut, window));
@@ -108,7 +108,7 @@ public partial class LanguageTests
 	[InlineData(AppLanguage.Spanish)]
 	public Task EveryCutText_OnEveryPage_CanBeReadOnHover(AppLanguage language) => Headless.Run(async () =>
 	{
-		var services = AppServices.Build(new Fakes.FakeBackend(), new UiSettings(null) { Language = language, Theme = TableTheme.Day });
+		var services = AppServices.Build(new SampleData.FakeBackend(), new UiSettings(null) { Language = language, Theme = TableTheme.Day });
 		var root = new AppRoot(services, new Animator { Instant = true });
 		var window = Headless.Show(root, 1024, 660);
 		await root.StartAsync();
@@ -150,7 +150,7 @@ public partial class LanguageTests
 	[InlineData(AppLanguage.Spanish)]
 	public Task TheTilesOfAppearance_AreOfOneHeight_AndHoldTheirText(AppLanguage language) => Headless.Run(async () =>
 	{
-		var services = AppServices.Build(new Fakes.FakeBackend(), new UiSettings(null) { Language = language });
+		var services = AppServices.Build(new SampleData.FakeBackend(), new UiSettings(null) { Language = language });
 		var root = new AppRoot(services, new Animator { Instant = true });
 		var window = Headless.Show(root, 1024, 660);
 		await root.StartAsync();

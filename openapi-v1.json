@@ -4062,6 +4062,11 @@
             "type": "integer",
             "format": "int32",
             "nullable": true
+          },
+          "cardBack": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -4144,6 +4149,9 @@
             "items": {
               "$ref": "#/components/schemas/ReviewGrade"
             }
+          },
+          "hasSchedule": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -4249,6 +4257,14 @@
           "newWordsPerDay": {
             "type": "integer",
             "format": "int32"
+          },
+          "cardBack": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "hasSchedule": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -4551,6 +4567,11 @@
             "type": "integer",
             "format": "int32",
             "nullable": true
+          },
+          "cardBack": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -4786,6 +4807,13 @@
             "nullable": true
           },
           "supportedGrades": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewGrade"
+            },
+            "nullable": true
+          },
+          "repeatGrades": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ReviewGrade"

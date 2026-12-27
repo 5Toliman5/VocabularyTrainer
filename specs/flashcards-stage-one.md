@@ -19,13 +19,13 @@
 | Участок | Подтверждённое состояние | Оставшаяся работа |
 | --- | --- | --- |
 | Клиентские экраны | Колоды, добавление, поиск, правка, удаление, тренировка и аккаунт перенесены в Avalonia; [desktop-parity](desktop-parity.md), [desktop-decks](desktop-decks.md) | Закрыть реальные расхождения и непроверенные сценарии; не писать CRUD заново |
-| Запуск и данные | [Program.CreateWindow](../VocabularyTrainer.Desktop/Program.cs) создаёт FakeBackend; [AppServices](../VocabularyTrainer.Desktop/AppServices.cs) регистрирует fake-клиенты | Подключить реальный API как обычный режим; демо оставить явно отдельным |
-| Сохранение | [UiSettings](../VocabularyTrainer.Desktop/Settings/UiSettings.cs) сохраняет только настройки; данные fake сбрасываются | Доказать сохранность настоящих карточек и прогресса после перезапуска |
-| Вход | [AppRoot](../VocabularyTrainer.Desktop/Views/AppRoot.cs) восстанавливает fake-аккаунт через root provider; настоящий [AddApiClient](../VocabularyTrainer.ApiClient/DependencyInjection.cs) регистрирует AccountClient scoped | Реализовать store refresh token и правильный жизненный цикл настоящей сессии; это больше, чем заменить одну регистрацию |
+| Запуск и данные | [Program.CreateWindow](../src/clients/windows/VocabularyTrainer.Desktop/Program.cs) создаёт FakeBackend; [AppServices](../src/clients/windows/VocabularyTrainer.Desktop/AppServices.cs) регистрирует fake-клиенты | Подключить реальный API как обычный режим; демо оставить явно отдельным |
+| Сохранение | [UiSettings](../src/clients/app/VocabularyTrainer.Presentation/Settings/UiSettings.cs) сохраняет только настройки; данные fake сбрасываются | Доказать сохранность настоящих карточек и прогресса после перезапуска |
+| Вход | [AppRoot](../src/clients/app/VocabularyTrainer.Ui/Views/AppRoot.cs) восстанавливает fake-аккаунт через root provider; настоящий [AddApiClient](../src/clients/shared/VocabularyTrainer.ApiClient/DependencyInjection.cs) регистрирует AccountClient scoped | Реализовать store refresh token и правильный жизненный цикл настоящей сессии; это больше, чем заменить одну регистрацию |
 | Алгоритмы | Серверные WeightBased/SM-2, history/undo и early practice существуют; [training.md](../docs/assistant/training.md) | Проверить обе ветки через новый клиент; затем добавлять FSRS отдельной итерацией |
-| Жесты | [TrainingViewModel](../VocabularyTrainer.Desktop/Presentation/TrainingViewModel.cs) и тесты закрепляют максимальную оценку до раскрытия/при сбросе | Спроектировать и изменить поведение отдельной спецификацией, сохранив понятные быстрые действия |
-| Доучивание | [WordTrainerService](../VocabularyTrainer.Client.Core/Services/WordTrainerService.cs) возвращает Again для SM-2 в хвост текущей пачки, сервер сохраняет завтрашний срок | Проверить конец пачки, отмену, прерывание; отдельный устойчивый короткий relearning не считать уже реализованным |
-| Модель памяти | Алгоритмы и review привязаны к WordId; [TrainingReview](../VocabularyTrainer.Domain/Entities/TrainingReview.cs) не описывает условия упражнения | Постепенно добавить учебную цель и осмысленные наблюдения без потери старой истории |
+| Жесты | [TrainingViewModel](../src/clients/app/VocabularyTrainer.Presentation/TrainingViewModel.cs) и тесты закрепляют максимальную оценку до раскрытия/при сбросе | Спроектировать и изменить поведение отдельной спецификацией, сохранив понятные быстрые действия |
+| Доучивание | [WordTrainerService](../src/clients/shared/VocabularyTrainer.Client.Core/Services/WordTrainerService.cs) возвращает Again для SM-2 в хвост текущей пачки, сервер сохраняет завтрашний срок | Проверить конец пачки, отмену, прерывание; отдельный устойчивый короткий relearning не считать уже реализованным |
+| Модель памяти | Алгоритмы и review привязаны к WordId; [TrainingReview](../src/server/VocabularyTrainer.Domain/Entities/TrainingReview.cs) не описывает условия упражнения | Постепенно добавить учебную цель и осмысленные наблюдения без потери старой истории |
 | Произношение | В изученных Desktop/Client.Core/Application/Infrastructure нет сервиса произношения, player и маршрута озвучки | Выбрать источник и языки, реализовать получение/повторное использование и проигрывание |
 | Доступность и звук | `CasinoTable.Announce` передаёт текст screen reader; настройка Sounds относится к звукам интерфейса | Не принимать live-region или звуки стола за готовое учебное произношение |
 
@@ -40,7 +40,7 @@
 Что сделать:
 
 - Добавить обычную конфигурацию адреса API и регистрацию существующего ApiClient. FakeBackend оставить для явного demo/test-режима, без незаметного возврата к демоданным при ошибке сервера.
-- Реализовать защищённое хранение refresh token для Windows. Переиспользовать подход WinForms, не создавать зависимость Desktop от WinApp. Правила в [authentication.md](../docs/assistant/authentication.md).
+- Реализовать защищённое хранение refresh token для Windows. Переиспользовать подход WinForms, не создавать зависимость Desktop от WinForms. Правила в [authentication.md](../docs/assistant/authentication.md).
 - Исправить создание scope для восстановления, входа, рабочего сеанса и выхода. Не разрешать настоящий scoped AccountClient из root как fake singleton; не переносить токен между пользователями и не терять только что созданную сессию при построении экрана.
 - Убрать демоподсказку кода из настоящего входа. Убедиться, что ошибки/неподдержанные функции аккаунта объясняются, а не имитируют успех.
 
@@ -146,7 +146,7 @@
 
 ## Что проверять автоматически и вручную
 
-- После реализации C#: `dotnet build VocabularyTrainer.Api`, если затронут сервер; `dotnet build VocabularyTrainer.Desktop -c Release`; сборка решения целиком не используется. WinForms не развивается; при изменениях в нём действуют отдельные правила Release.
+- После реализации C#: `dotnet build src/server/VocabularyTrainer.Api`, если затронут сервер; `dotnet build src/clients/windows/VocabularyTrainer.Desktop -c Release`; сборка решения целиком не используется. WinForms не развивается; при изменениях в нём действуют отдельные правила Release.
 - UnitTests: клиентская сессия/очередь, алгоритмы, интерпретация ответа и evaluator-наблюдения. Desktop.Tests: модели экранов, состояния аудио и управления; GUI-тесты — для значимых переходов, не для каждого косметического изменения.
 - IntegrationTests: SQL-транзакции, миграция, history/undo, idempotency, изоляция; SQL Server только в Testcontainers с Docker. Новые SQL-скрипты добавить в списки fixture и MigrationTests.
 - Ручной проход нового клиента с настоящим API, восстановлением после перезапуска и настоящим аудио; UI-check на физическом экране не заменяется headless-снимками. Не менять часы ОС ради проверки перерывов.

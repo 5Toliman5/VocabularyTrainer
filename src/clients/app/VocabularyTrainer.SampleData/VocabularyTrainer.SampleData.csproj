@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Version>0.9.0</Version>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\VocabularyTrainer.Presentation\VocabularyTrainer.Presentation.csproj" />
+		<ProjectReference Include="..\..\shared\VocabularyTrainer.Client.Core\VocabularyTrainer.Client.Core.csproj" />
+		<ProjectReference Include="..\..\shared\VocabularyTrainer.ApiClient\VocabularyTrainer.ApiClient.csproj" />
+		<ProjectReference Include="..\..\..\shared\Common\Common.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="VocabularyTrainer.Desktop.Tests" />
+	</ItemGroup>
+</Project>

@@ -14,7 +14,7 @@ Explain an empty training queue separately from a truly empty deck. For SM-2, sh
 
 ## WinForms status-panel plan
 - Route status messages separately from card translations and keep the panel within the training table on resize and DPI changes.
-- WinForms tests cover the message-to-card transition, long text, resizing and existing early-practice actions. `dotnet test --project tests/VocabularyTrainer.WinApp.Tests` passed (135 tests), and `dotnet build VocabularyTrainer.WinApp -c Release` succeeded. An off-screen snapshot checked the supplied message at the current DPI; other sizes and DPI remain visually unverified.
+- WinForms tests cover the message-to-card transition, long text, resizing and existing early-practice actions. `dotnet test --project tests/VocabularyTrainer.WinForms.Tests` passed (135 tests), and `dotnet build src/clients/windows/VocabularyTrainer.WinForms -c Release` succeeded. An off-screen snapshot checked the supplied message at the current DPI; other sizes and DPI remain visually unverified.
 
 ## Verification
-Build API and WinApp Release and update OpenAPI. A temporary harness checked successful early reviews, early Again, on-time Good, pagination across 450 cards, finite practice and return to normal mode. Interactive API/database and WinForms checks, including ownership, empty and mixed scopes, and error handling, require running services and remain unverified.
+Build API and WinForms Release and update OpenAPI. A temporary harness checked successful early reviews, early Again, on-time Good, pagination across 450 cards, finite practice and return to normal mode. Interactive API/database and WinForms checks, including ownership, empty and mixed scopes, and error handling, require running services and remain unverified.

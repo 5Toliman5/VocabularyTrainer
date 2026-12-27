@@ -1,4 +1,5 @@
-using VocabularyTrainer.Desktop.Resources;
+using VocabularyTrainer.Ui;
+using VocabularyTrainer.Presentation.Resources;
 using System.Runtime.InteropServices;
 using Avalonia.Headless;
 using Avalonia;
@@ -10,11 +11,11 @@ using Avalonia.Threading;
 using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
-using VocabularyTrainer.Desktop.Presentation;
-using VocabularyTrainer.Desktop.Settings;
-using VocabularyTrainer.Desktop.Styling;
-using VocabularyTrainer.Desktop.Training;
-using VocabularyTrainer.Desktop.Views;
+using VocabularyTrainer.Presentation;
+using VocabularyTrainer.Presentation.Settings;
+using VocabularyTrainer.Ui.Styling;
+using VocabularyTrainer.Ui.Training;
+using VocabularyTrainer.Ui.Views;
 
 namespace VocabularyTrainer.Desktop.Tests;
 
@@ -55,7 +56,7 @@ public sealed class LookTests
 		{
 			var size = Art.Load(Look.Of(theme).Table).PixelSize;
 			// Four bytes a pixel and a third more for the mipmaps; a change of theme holds the old table and the new one.
-			Assert.True(size.Width * size.Height * 4L * 4 / 3 * 3 < Program.GpuCacheBytes);
+			Assert.True(size.Width * size.Height * 4L * 4 / 3 * 3 < App.GpuCacheBytes);
 		}
 
 		return Task.CompletedTask;

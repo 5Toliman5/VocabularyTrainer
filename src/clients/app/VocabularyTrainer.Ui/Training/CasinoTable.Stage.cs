@@ -1,0 +1,328 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+using VocabularyTrainer.Client.Core.Models;
+
+namespace VocabularyTrainer.Ui.Training;
+
+// The movements of the cards.
+public sealed partial class CasinoTable
+{
+	private const int ShuffleCards = 18;
+	private const double ShuffleScale = 0.62;
+
+	// The shuffle happens in the middle of the cloth, where it can be seen.
+	private static readonly Pose ShuffleSpot = new(720, 450, 0, ShuffleScale, Spin: 180, Lift: 4);
+
+	// The thrown card is still in the air while the next one is dealt.
+	private Task _landing = Task.CompletedTask;
+
+	public async Task DealAsync(WordDto card)
+	{
+		Settled();
+		_card.Show(card, false);
+		_card.Pose = DeckPose;
+		_card.IsVisible = true;
+		var typing = Blank();
+		await _animator.FlyAsync(_card, DeckPose, Centre, 620, 100, Animator.Settle);
+		Type(typing);
+	}
+
+	public async Task FlipAsync()
+	{
+		Settled();
+		var origin = _card.Pose;
+		var turned = false;
+		int? typing = null;
+		await _animator.RunAsync(580, t =>
+		{
+			var eased = Animator.EaseInOut(t);
+			var arc = Math.Sin(Math.PI * eased);
+			var pose = Pose.Between(origin, Centre, eased);
+			pose = pose with
+			{
+				Lift = pose.Lift + 110 * arc,
+				Scale = pose.Scale + 0.06 * arc,
+			};
+
+			// The words change while the card stands edge-on to the viewer.
+			var angle = eased * 180;
+			if (!turned && angle >= CardControl.EdgeAngle(pose))
+			{
+				turned = true;
+				_card.Show(_model.Current!, _model.AnswerSide);
+				typing = Blank();
+			}
+
+			// Half a turn apart, the two sides lie in the same plane.
+			_card.Pose = pose with
+			{
+				Diagonal = turned
+					? angle - 180
+					: angle,
+			};
+		});
+		Type(typing);
+	}
+
+	public async Task DiscardAsync(WordDto card)
+	{
+		Settled();
+		var origin = _card.Pose;
+		var target = NextThrow();
+		var thrown = new CardControl { IsHitTestVisible = false, Pose = origin };
+		thrown.Show(card, _card.ShowsAnswer);
+		_flying.Children.Add(thrown);
+		_card.IsVisible = false;
+		_throws.Add((target, thrown.Back, thrown.Piece));
+
+		_landing = LandAsync(thrown, origin, target);
+		await _animator.RunAsync(150, _ => { });
+	}
+
+	private async Task LandAsync(CardControl thrown, Pose origin, Pose target)
+	{
+		await _animator.FlyAsync(thrown, origin, target, 520, 80, Animator.EaseOut);
+		// The table may have been cleared while the card was in the air.
+		if (_flying.Children.Remove(thrown))
+			ShowPile();
+	}
+
+	public async Task RecycleAsync()
+	{
+		await _landing;
+		if (_pile.Children.Count == 0)
+			return;
+
+		await GatherAsync();
+		await ShuffleAsync();
+		await PutDeckBackAsync();
+	}
+
+	// Takes the letters off the sheet, to be typed once it lies still; null where nothing is typed.
+	private int? Blank()
+	{
+		if (!_scene.TypesWords || _animator.Instant)
+			return null;
+
+		_card.Type(0);
+		return _card.Shown;
+	}
+
+	// Nothing waits for the typing: the next action may come at once.
+	private void Type(int? sheet)
+	{
+		if (sheet is null)
+			return;
+
+		var letters = _card.Letters;
+		var lasting = Math.Min(0.9, letters * 0.05);
+		var elapsed = 0.0;
+		_animator.Loop(seconds =>
+		{
+			if (_card.Shown != sheet)
+				return false;
+
+			elapsed += seconds;
+			_card.Type(elapsed >= lasting ? letters : (int)(letters * elapsed / lasting));
+			return elapsed < lasting;
+		});
+	}
+
+	public async Task DestroyAsync(WordDto card)
+	{
+		Settled();
+		await _eraser.DestroyAsync(_card, card, _flying);
+	}
+
+	public async Task TakeBackAsync(WordDto? current, WordDto returning)
+	{
+		Settled();
+		await _landing;
+		var origin = _card.Pose;
+		var thrown = _throws.Count > _model.PileCount;
+		var start = thrown ? _throws[^1].Pose : DeckPose;
+		if (thrown)
+			_throws.RemoveAt(_throws.Count - 1);
+		ShowPile();
+
+		CardControl? leaving = null;
+		if (current is not null)
+		{
+			leaving = new CardControl { IsHitTestVisible = false, Pose = origin };
+			leaving.Show(current, _card.ShowsAnswer);
+			_flying.Children.Add(leaving);
+		}
+
+		_card.Show(returning, false);
+		_card.Pose = start;
+		_card.IsVisible = true;
+		var withdrawn = Task.CompletedTask;
+		if (leaving is not null)
+		{
+			withdrawn = _animator.FlyAsync(leaving, origin, DeckPose, 440, 30, Animator.EaseInOut);
+			await _animator.RunAsync(170, _ => { });
+		}
+
+		await _animator.FlyAsync(_card, start, Centre, 560, 110, Animator.Settle);
+		await withdrawn;
+		if (leaving is not null)
+			_flying.Children.Remove(leaving);
+	}
+
+	public void Clear()
+	{
+		Settled();
+		_throws.Clear();
+		_pile.Children.Clear();
+		_flying.Children.Clear();
+		_card.IsVisible = false;
+	}
+
+	// The pile leaves top card first, each a moment after the one before, and stacks up in the middle.
+	private async Task GatherAsync()
+	{
+		var flights = new List<Task>();
+		while (_pile.Children.Count > 0)
+		{
+			var card = (CardControl)_pile.Children[^1];
+			_pile.Children.RemoveAt(_pile.Children.Count - 1);
+			var place = ShuffleSpot with { Lift = 4 + flights.Count * 2 };
+			card.CastsShadow = flights.Count == 0;
+			_flying.Children.Add(card);
+			flights.Add(_animator.FlyAsync(card, card.Pose, place, 440, 110, Animator.EaseInOut));
+			await _animator.RunAsync(Math.Max(20, 420 / _throws.Count), _ => { });
+		}
+
+		await Task.WhenAll(flights);
+	}
+
+	// A riffle shuffle: cut, lift the inner edges, let the halves interleave, then bridge them into one stack.
+	private async Task ShuffleAsync()
+	{
+		_flying.Children.Clear();
+		// The shuffled stack shows the backs of the cards that were gathered.
+		var backs = _throws.Select(thrown => (thrown.Back, thrown.Piece)).ToList();
+		_throws.Clear();
+		// Cards are added in their final order, so the drawing order is right once they interleave.
+		var cards = Enumerable.Range(0, ShuffleCards)
+			// Only the lowest card of each half casts a shadow.
+			.Select(i => new CardControl { IsHitTestVisible = false, CastsShadow = i < 2, Pose = ShuffleSpot with { Lift = 4 + i * 2 } })
+			.ToList();
+		for (var i = 0; i < cards.Count; i++)
+			cards[i].Wear(backs[i % backs.Count].Back, backs[i % backs.Count].Piece);
+		_flying.Children.AddRange(cards);
+
+		static int Side(int i) => i % 2 == 0 ? -1 : 1;
+
+		// Cut into two halves and raise the edges that face each other.
+		var cut = cards.Select((_, i) => ShuffleSpot with { X = ShuffleSpot.X + Side(i) * 185, Lift = 6 + i / 2 * 4 }).ToList();
+		await MoveAllAsync(cards, cut, 320);
+		var raised = cut.Select((pose, i) => pose with
+		{
+			X = ShuffleSpot.X + Side(i) * 158,
+			TiltY = -Side(i) * 27,
+			Lift = pose.Lift + 62,
+		}).ToList();
+		await MoveAllAsync(cards, raised, 240);
+
+		// The lowest card of either half falls first, alternately.
+		var woven = cards.Select((_, i) => ShuffleSpot with { X = ShuffleSpot.X + Side(i) * 62, Lift = 4 + i * 2 }).ToList();
+		await _animator.RunAsync(900, t =>
+		{
+			for (var i = 0; i < cards.Count; i++)
+			{
+				var own = Math.Clamp((t * 900 - i * 38) / 200, 0, 1);
+				cards[i].Pose = Pose.Between(raised[i], woven[i], own * own);
+			}
+		});
+
+		var squared = cards.Select((_, i) => ShuffleSpot with { Lift = 4 + i * 2 }).ToList();
+		await MoveAllAsync(cards, squared, 200);
+		await BridgeAsync(cards);
+	}
+
+	private async Task BridgeAsync(List<CardControl> cards)
+	{
+		const double Bend = 105;
+		var arches = cards.Select(card => new BentCard(card.Back) { IsHitTestVisible = false }).ToList();
+
+		void Place(int i, double bend) => arches[i].Arch(ShuffleSpot.X, ShuffleSpot.Y, 4 + i * 2, ShuffleScale, bend);
+
+		for (var i = 0; i < arches.Count; i++)
+			Place(i, 0);
+
+		var shadow = Art.At(Art.Picture("shadow", 640, 470), 0, 0, 640, 470);
+		shadow.RenderTransform = new MatrixTransform(Projection.Flat(ShuffleSpot.X + 10, ShuffleSpot.Y + 14, 0, 0, ShuffleScale * 1.05));
+		shadow.Opacity = 0.7;
+
+		_flying.Children.Clear();
+		_flying.Children.Add(shadow);
+		_flying.Children.AddRange(arches);
+		await _animator.RunAsync(340, t =>
+		{
+			for (var i = 0; i < arches.Count; i++)
+				Place(i, Bend * Animator.EaseInOut(t));
+		});
+		await _animator.RunAsync(160, _ => { });
+
+		// The cascade: the bottom card springs flat first and the rest follow it down.
+		await _animator.RunAsync(760, t =>
+		{
+			for (var i = 0; i < arches.Count; i++)
+			{
+				var own = Math.Clamp((t * 760 - i * 32) / 180, 0, 1);
+				Place(i, Bend * (1 - own * own));
+			}
+		});
+
+		_flying.Children.Clear();
+		_flying.Children.AddRange(cards);
+	}
+
+	private Task MoveAllAsync(List<CardControl> cards, List<Pose> targets, int milliseconds)
+	{
+		var start = cards.Select(card => card.Pose).ToList();
+		return _animator.RunAsync(milliseconds, t =>
+		{
+			for (var i = 0; i < cards.Count; i++)
+				cards[i].Pose = Pose.Between(start[i], targets[i], Animator.EaseInOut(t));
+		});
+	}
+
+	// The squared deck goes back to its place.
+	private async Task PutDeckBackAsync()
+	{
+		var cards = _flying.Children.OfType<CardControl>().ToList();
+		await MoveAllAsync(cards, cards.Select((_, i) => DeckPose with { Lift = 4 + i * 1.5 }).ToList(), 380);
+		_flying.Children.Clear();
+	}
+
+	private Task ReturnAsync() => _animator.FlyAsync(_card, _card.Pose, Centre, 420, 30, Animator.Settle);
+
+	private Pose NextThrow() => new(
+		PileCentre.X + (_random.NextDouble() - 0.5) * _scene.PileSpread.X,
+		PileCentre.Y + (_random.NextDouble() - 0.5) * _scene.PileSpread.Y,
+		(_random.NextDouble() - 0.5) * _scene.PileSpread.Angle,
+		PileScale,
+		Spin: 180,
+		Lift: 3);
+
+	// An empty pile draws nothing at all. Only the top cards are drawn.
+	private void ShowPile()
+	{
+		var shown = Math.Min(_throws.Count, 9);
+		var first = _throws.Count - shown;
+		var cards = _pile.Children.Cast<CardControl>().ToList();
+		if (cards.Count == shown && cards.Select(card => (card.Pose, card.Back, card.Piece)).SequenceEqual(_throws.Skip(first)))
+			return;
+
+		_pile.Children.Clear();
+		foreach (var (pose, back, piece) in _throws.Skip(first))
+		{
+			var card = new CardControl { IsHitTestVisible = false, Pose = pose };
+			card.Wear(back, piece);
+			_pile.Children.Add(card);
+		}
+	}
+}

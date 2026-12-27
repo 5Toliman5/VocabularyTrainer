@@ -1,5 +1,5 @@
 using System.Runtime.CompilerServices;
-using VocabularyTrainer.Desktop.Settings;
+using VocabularyTrainer.Presentation.Settings;
 
 namespace VocabularyTrainer.Desktop.Tests;
 
@@ -7,12 +7,12 @@ public sealed class CompositionTests
 {
 	// The server arrives by replacing one registration, so no screen may know the fakes.
 	[Theory]
-	[InlineData("Presentation")]
-	[InlineData("Views")]
-	[InlineData("Training")]
+	[InlineData("VocabularyTrainer.Presentation")]
+	[InlineData("VocabularyTrainer.Ui")]
 	public void Screens_DoNotReferenceTheFakes(string folder)
 	{
-		var sources = Directory.GetFiles(Path.Combine(Root(), "VocabularyTrainer.Desktop", folder), "*.cs");
+		var sources = Directory.GetFiles(Path.Combine(Root(), "src/clients/app", folder), "*.cs", SearchOption.AllDirectories)
+			.Where(source => !source.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")).ToArray();
 
 		Assert.NotEmpty(sources);
 		Assert.All(sources, source => Assert.DoesNotContain("Fake", File.ReadAllText(source)));

@@ -155,9 +155,9 @@ public sealed class StubApi : IDisposable
 			: [ReviewGrade.Again, ReviewGrade.Good];
 
 		if (path == "/api/v1/dictionaries")
-			return (200, new[] { new DictionaryResponse(deck, $"Deck {account}", "en", Algorithm, word is null ? 0 : 1) });
+			return (200, new[] { new DictionaryResponse(deck, $"Deck {account}", "en", Algorithm, word is null ? 0 : 1, HasSchedule: Algorithm == "Sm2") });
 		if (path == "/api/v1/training/candidates")
-			return (200, word is null ? [] : new[] { word with { AlgorithmCode = Algorithm, SupportedGrades = grades } });
+			return (200, word is null ? [] : new[] { word with { AlgorithmCode = Algorithm, SupportedGrades = grades, RepeatGrades = Algorithm == "Sm2" ? [ReviewGrade.Again] : [] } });
 		if (path == "/api/v1/training/status")
 			return (200, new TrainingStatusResponse(null));
 		if (path.StartsWith("/api/v1/training/review/", StringComparison.Ordinal))

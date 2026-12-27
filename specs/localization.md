@@ -10,7 +10,7 @@
 
 ## Границы и решения
 
-- Входит: все тексты WinApp (включая подсказки, диалоги и доступные имена), сообщения ApiClient, ожидаемые ошибки API и письмо с кодом.
+- Входит: все тексты WinForms (включая подсказки, диалоги и доступные имена), сообщения ApiClient, ожидаемые ошибки API и письмо с кодом.
 - Не входит: пользовательские данные (слова, названия колод), логи, Swagger, технические исключения конфигурации, кнопки системных диалогов Windows.
 - Язык по умолчанию берётся из Windows (ru/de), иначе en-US. Выбор на вкладке Appearance сохраняется на устройстве и применяется после перезапуска.
 - Ресурсы `.resx`; нейтральный язык — en-US. Коды ошибок и wire-контракт не меняются.
@@ -24,7 +24,7 @@
 
 ## Клиент Avalonia и испанский
 
-Выбор языка — на странице Appearance, как в WinApp, но применяется сразу, без перезапуска. Добавлен испанский (es-ES) в клиент Avalonia и в сообщения Application и ApiClient; WinApp заморожен и остаётся с тремя языками. Испанские тексты переведены с английского и носителем языка не проверены.
+Выбор языка — на странице Appearance, как в WinForms, но применяется сразу, без перезапуска. Добавлен испанский (es-ES) в клиент Avalonia и в сообщения Application и ApiClient; WinForms заморожен и остаётся с тремя языками. Испанские тексты переведены с английского и носителем языка не проверены.
 
 - [x] Выбранный в списке язык применяется сразу и держится после обработчика (`LanguageTests`, headless).
 - [x] Во всех языках клиента и сервера одинаковые ключи и подстановки (`LanguageTests`, `ResourceTests`).
@@ -34,7 +34,7 @@
 
 ## План реализации
 
-- WinApp: `Shared/Constants.cs` читает `Resources/Strings*.resx`; `Preferences/LanguagePreference.cs`; выбор в `AppearancePage`.
+- WinForms: `Shared/Constants.cs` читает `Resources/Strings*.resx`; `Preferences/LanguagePreference.cs`; выбор в `AppearancePage`.
 - Application, ApiClient: собственные `Resources/Messages*.resx`.
 - Api: request localization только по `Accept-Language` (меняется только UI-культура).
 - ApiClient: отправляет `Accept-Language` из `CurrentUICulture`.

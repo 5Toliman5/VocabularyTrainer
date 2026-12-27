@@ -8,6 +8,6 @@
 		<PackageReference Include="Avalonia.Skia" Version="12.2.2" />
 	</ItemGroup>
 	<ItemGroup>
-		<ProjectReference Include="..\..\VocabularyTrainer.Desktop\VocabularyTrainer.Desktop.csproj" />
+		<ProjectReference Include="..\..\src\clients\windows\VocabularyTrainer.Desktop\VocabularyTrainer.Desktop.csproj" />
 	</ItemGroup>
 </Project>

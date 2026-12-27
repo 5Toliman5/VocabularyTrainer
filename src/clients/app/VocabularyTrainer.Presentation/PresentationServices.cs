@@ -1,0 +1,22 @@
+using Microsoft.Extensions.DependencyInjection;
+
+namespace VocabularyTrainer.Presentation;
+
+public static class PresentationServices
+{
+	/// <summary>The view models. The interface must add <see cref="IDialogs"/> and the data clients.</summary>
+	public static void AddPresentation(this IServiceCollection services)
+	{
+		services.AddScoped<ShellViewModel>();
+		services.AddScoped<INavigation>(sp => sp.GetRequiredService<ShellViewModel>());
+		services.AddScoped<ActionRunner>();
+		services.AddScoped<DeckCatalog>();
+		services.AddScoped<DeckBacks>();
+		services.AddScoped<BackChoice>();
+		services.AddScoped<TrainingViewModel>(sp => ActivatorUtilities.CreateInstance<TrainingViewModel>(sp));
+		services.AddScoped<IDeckChanges>(sp => sp.GetRequiredService<TrainingViewModel>());
+		services.AddScoped<DecksViewModel>();
+		services.AddScoped<WordsViewModel>();
+		services.AddScoped<AccountViewModel>();
+	}
+}

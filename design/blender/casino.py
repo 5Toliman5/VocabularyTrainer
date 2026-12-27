@@ -18,7 +18,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'VocabularyTrainer.Desktop', 'Assets'))
+OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'src/clients/app/VocabularyTrainer.Ui', 'Assets'))
 FONTS = 'C:/Windows/Fonts/'
 SCALE = 2
 PI = math.pi

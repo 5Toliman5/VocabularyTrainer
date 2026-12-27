@@ -1,11 +1,11 @@
 # Avalonia client
 
-`VocabularyTrainer.Desktop`, the second Windows client; design in [desktop-client.md](../../specs/desktop-client.md), current scope in [desktop-parity.md](../../specs/desktop-parity.md). It has the WinForms functions and works against the API ([desktop-api-session.md](../../specs/desktop-api-session.md)); data in memory only with `--sample-data`.
+The app is `Presentation`, `Ui` and `SampleData` under `src/clients/app`; `src/clients/windows/VocabularyTrainer.Desktop` is its Windows head ([architecture.md](architecture.md)). Design in [desktop-client.md](../../specs/desktop-client.md), current scope in [desktop-parity.md](../../specs/desktop-parity.md). It has the WinForms functions and works against the API ([desktop-api-session.md](../../specs/desktop-api-session.md)); data in memory only with `--sample-data`.
 
 ## Run, test, measure
 
 ```powershell
-dotnet run --project VocabularyTrainer.Desktop -c Release
+dotnet run --project src/clients/windows/VocabularyTrainer.Desktop -c Release
 ```
 
 - The server is `ApiBaseUrl` in `appsettings.json` next to the program (default `http://localhost:8080`); `--api <url>` overrides it. There is no fallback to sample data.
@@ -22,18 +22,18 @@ dotnet test --project tests/VocabularyTrainer.Desktop.Tests
 
 ## How it is built
 
-- `AppServices.cs` is the only place that knows where the data lives: `BuildForServer` registers `ApiClient` and a token store, `Build` registers `Fakes/`; screens and models are the same (a test forbids them to mention the fakes).
-- One account is one DI scope (`Views/AppRoot.cs`), from restoring or signing in until signing out, because `AccountClient` holds the tokens per scope. Signing out replaces the scope; nothing else may.
+- `AppServices.cs` in the head is the only place that knows where the data lives: `BuildForServer` registers `ApiClient` and a token store, `Build` registers `SampleData`; screens and models are the same (a test forbids them to mention the fakes).
+- One account is one DI scope (`Ui/Views/AppRoot.cs`), from restoring or signing in until signing out, because `AccountClient` holds the tokens per scope. Signing out replaces the scope; nothing else may.
 - `Session/DpapiTokenStore` keeps the refresh token in a file per server address, apart from the WinForms one ([authentication.md](authentication.md)).
 - A saved session the server cannot check stays saved and the sign-in screen offers Retry. Without a connection the table and "My words" say so and can be retried.
 - The server compares the date filter as moments: `DateTo` is the last tick of the chosen day.
-- `Presentation/`: view models without Avalonia. `TrainingViewModel` drives the real `WordTrainerService` and asks the table for movements through `ITrainingStage`. `ActionRunner` lets one action run at a time and turns a lost server or session into messages.
-- `Views/`: screens built in code; `Ui.cs` holds the club's controls. `ShellView` keeps one cached page per section under a bar of glass at the top, in the manner of macOS: no theme colours it, only light on the Day table and dim at night. Pages leave `ShellView.BarSpace` free for it; the table takes it off its surface, so that the cloth still runs under the bar.
-- Theme, card back and language apply at once by building the views again. `Styling/Look.cs` holds each theme's colours and also dresses the standard controls.
-- A table picture is 31 MB decoded, more than Avalonia's whole video memory cache by default (28 MB), so it was sent to the video card on every frame and the pages stuttered; `Program.GpuCacheBytes` raises the limit. A table shown small is decoded small (`Art.Thumbnail`). The headless tests draw in software and cannot see this.
-- Texts come from `Resources/Strings*.resx` (en, ru, de, es) through `Strings.cs`. The language is chosen on the Appearance page and applies at once ([spec](../../specs/localization.md)); a new one also goes to `AppLanguage` (stored as a number), `ShellViewModel`, the list in `AppearanceView`, the API's `RequestLanguage` and the `Messages*.resx` of Application and ApiClient.
+- `Presentation`: view models without Avalonia. `TrainingViewModel` drives the real `WordTrainerService` and asks the table for movements through `ITrainingStage`. `ActionRunner` lets one action run at a time and turns a lost server or session into messages.
+- `Ui/Views/`: screens built in code; `Widgets.cs` holds the club's controls, `Pages.cs` describes every page. `ShellView` keeps one cached page per section under a bar of glass at the top, in the manner of macOS: no theme colours it, only light on the Day table and dim at night. Pages leave `ShellView.BarSpace` free for it; the table takes it off its surface, so that the cloth still runs under the bar.
+- Theme, card back and language apply at once by building the views again. `Ui/Styling/Look.cs` describes each theme (colours, hint, picture tone, kind of table) and dresses the standard controls.
+- A table picture is 31 MB decoded, more than Avalonia's whole video memory cache by default (28 MB), so it was sent to the video card on every frame and the pages stuttered; `App.GpuCacheBytes` raises the limit. A table shown small is decoded small (`Art.Thumbnail`). The headless tests draw in software and cannot see this.
+- Texts come from `Presentation/Resources/Strings*.resx` (en, ru, de, es) through `Strings.cs`. The language is chosen on the Appearance page and applies at once ([spec](../../specs/localization.md)); a new one also goes to `AppLanguage` (stored as a number), `ShellViewModel`, the list in `AppearanceView`, the API's `RequestLanguage` and the `Messages*.resx` of Application and ApiClient.
 - Interface settings are in `%LOCALAPPDATA%\VocabularyTrainer.Desktop\settings.json` (`settings.sample.json` with sample data, whose deck numbers mean other decks).
-- `Training/CasinoTable.cs`: the scene on a 1440×900 canvas inside a `Viewbox`; `CasinoTable.Stage.cs`: its movements.
+- `Ui/Training/CasinoTable.cs`: the scene on a 1440×900 canvas inside a `Viewbox`; `CasinoTable.Stage.cs`: its movements. What differs between tables is in `TableScene.cs`, the two ways of deleting (scissors, basket) in `Eraser.cs`.
 - `Training/Projection.cs`: the camera of a person seated at the table. Cards and scissors live in table coordinates and are mapped to the screen by a perspective matrix; the pointer is mapped back. The card being read is raised towards the viewer (`CardControl.ReadingTilt`); the cloth runs past every edge, without rails (the owner disliked them). The translation side is the same ivory a shade deeper (the owner rejected a different hue). A flip turns the card about its diagonal and swaps sides at `CardControl.EdgeAngle`, where it is edge-on to the viewer (not at 90°).
 - `Training/CardControl.cs`: a card placed by a `Pose` (position, turn, flip, tilt, height), with its shadow on the cloth and a moving sheen. `ScissorsControl.cs`: two halves turning about the screw.
 - Dragging the card: onto the pile is "remembered" (as is a tap on the right half; the left half flips), onto the scissors deletes, onto the deck is Back (only with a pile; the card turns face down over the deck).
@@ -47,23 +47,24 @@ dotnet test --project tests/VocabularyTrainer.Desktop.Tests
 - Writing on the table lies on plates (`Look.Plate`): on bare cloth or wood it was hard to read.
 - The button row does not move while a card is in the air, and "Back" keeps its place, disabled, when there is nothing to take back.
 - A change of theme or language builds the screens anew, so nothing visual may be a field that outlives `ShellView.Build`. A change of card face or back rebuilds only the table: rebuilding the open page made it flicker.
-- The typewriter table ([spec](../../specs/desktop-typewriter-theme.md)): the machine, tray and basket are in the table picture; the card is the sheet, placed above the platen; `Art.Typewriter` switches the card font, the basket (a picture of its own, `wastebasket`, lit and rocked under the pointer) in place of the scissors, and typing letter by letter (nothing waits for it). Its picture and `casino.py` share the places of the basket, tray and platen.
+- The typewriter table ([spec](../../specs/desktop-typewriter-theme.md)): the machine, tray and basket are in the table picture; the card is the sheet, placed above the platen; the typewriter `TableScene` switches the card font, the basket (a picture of its own, `wastebasket`, lit and rocked under the pointer) in place of the scissors, and typing letter by letter (nothing waits for it). Its picture and `casino.py` share the places of the basket, tray and platen.
 - Card backs that bring their own face (`CardBack.Paper`, `CardBack.Sheets`) are told apart in `CardControl` by the picture name, whatever face is chosen; the Appearance page locks the faces while such a deck is in scope, and changes a deck's back too (`DecksView.Backs`, shared with the deck settings). Toned copies of the sheets: `casino.py -- sheets-toned`.
-- Decks page (`Views/DecksView.cs`, [spec](../../specs/desktop-decks.md)): `DeckArt` draws a stack with a band tinted in the deck colour, `PaperCard` cuts the chosen face in nine to fill any size (the editor is one standard size and grows downwards, never sideways, only when the lines do not fit (owner)), the band is a flat ribbon so that it is as thin on a full deck as on a single card (owner), `CardFlight` plays the saved card on `Animator` frames. The line limits of a new card are in `WordDraft`; the dialog that edits a saved word has none. The fields on the card take its ink through local resources.
+- Decks page (`Ui/Views/DecksView.cs`, [spec](../../specs/desktop-decks.md)): `DeckArt` draws a stack with a band tinted in the deck colour, `PaperCard` cuts the chosen face in nine to fill any size (the editor is one standard size and grows downwards, never sideways, only when the lines do not fit (owner)), the band is a flat ribbon so that it is as thin on a full deck as on a single card (owner), `CardFlight` plays the saved card on `Animator` frames. The line limits of a new card are in `WordDraft`; the dialog that edits a saved word has none. The fields on the card take its ink through local resources.
+- My words ([spec](../../specs/desktop-words-catalog.md)): paper slips retain the sortable columns; details use `PaperCard` and the selected face's ink. Below 1050 logical pixels a button switches between the list and details without clearing the selection.
 - A back belongs to a card (`Art.BackOfDeck`), so mixed decks show mixed backs; the stack shows the next card's (`IWordTrainerService.PeekNextWord`).
 - Cut paper (`CardBack.Paper`) is drawn, not rendered: `PaperScrap` builds the outline from the word id over `paper-sheet.png`, so each card has its own size; it covers both sides, and the face chosen for the app does not apply.
-- The face (`Art.CardFace`) is chosen in Appearance and brings its own ink (`Art.Writing`): the ivory one with medallions, the default, and the four card themes of the WinForms client. The back is chosen only in a deck's settings; a new deck starts as white paper, a deck never set shows red. While a deck in training is paper, Appearance shows paper as the chosen face, locks the others and names the decks. The server has no field for it, so `UiSettings` keeps it on this machine by deck id.
+- The face (`Art.CardFace`) is chosen in Appearance and brings its own ink (`Art.Writing`): the ivory one with medallions, the default, and the four card themes of the WinForms client. The back is chosen only in a deck's settings; a new deck starts as white paper, a deck never set shows red. While a deck in training is paper, Appearance shows paper as the chosen face, locks the others and names the decks. The server stores it; `DeckBacks` also keeps it in `UiSettings`, so that choices made earlier are not lost.
 - Two dark tables. Night is for the least light: its `Look` is grey and `Art.Night` swaps in graphite faces (whatever was chosen) and the `-night` pictures. Evening is the everyday dark one: a lamp from the far right, the chosen face and every colour, only muted (`-evening` pictures). Both sets are copies made by the `night` and `evening` assets of `casino.py`: render both again after changing a face, back, leather button, scissors or the rail.
 - Unexpected failures go to `%LOCALAPPDATA%\VocabularyTrainer.Desktop\logs` (`Presentation/ErrorLog.cs`); the window reports them and stays open.
-- Every control keeps a hover hint (`Ui.Tip`) true to what it does. A text that does not fit shows itself whole on hover (`Views/TrimmedText.cs`), so a long translation needs no shortening. German and the other languages address the user formally, except Spanish (tú); a deck is Stapel / mazo / колода also in server messages. The table tells a screen reader the word and the answer through an unseen live-region text.
-- The app icon is `Assets/icon.ico`, drawn by the `icon` asset of `casino.py` (a plainer drawing up to 32 px).
-- A button carrying a picture rises without a transition and by whole screen pixels (`Ui.KeepPicturesSharp`), or fine lines crawl.
+- Every control keeps a hover hint (`Widgets.Tip`) true to what it does. A text that does not fit shows itself whole on hover (`Views/TrimmedText.cs`), so a long translation needs no shortening. German and the other languages address the user formally, except Spanish (tú); a deck is Stapel / mazo / колода also in server messages. The table tells a screen reader the word and the answer through an unseen live-region text.
+- The app icon is `Ui/Assets/icon.ico`, drawn by the `icon` asset of `casino.py` (a plainer drawing up to 32 px).
+- A button carrying a picture rises without a transition and by whole screen pixels (`Widgets.KeepPicturesSharp`), or fine lines crawl.
 - Motion is off when Windows animation effects are off.
 - Not yet there: sounds.
 
 ## Textures
 
-Rendered with Cycles by `design/blender/casino.py` into `Assets/`:
+Rendered with Cycles by `design/blender/casino.py` into `src/clients/app/VocabularyTrainer.Ui/Assets/`:
 
 ```powershell
 & "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup --python design/blender/casino.py -- table chips keys tags   # typewriter: table-typewriter typekeys typed-sheet index-cards paper-ball wastebasket

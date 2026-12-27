@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using VocabularyTrainer.Client.Core.Models;
-using VocabularyTrainer.Desktop.Fakes;
-using VocabularyTrainer.Desktop.Presentation;
+using VocabularyTrainer.SampleData;
+using VocabularyTrainer.Presentation;
 
 namespace VocabularyTrainer.Desktop.Tests;
 

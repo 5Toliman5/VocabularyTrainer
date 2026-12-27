@@ -4,7 +4,7 @@
 
 Secrets are **never** stored in `appsettings.json` or anywhere in the repository. The API reads them from configuration keys that come from:
 
-- **Development:** .NET user-secrets of `VocabularyTrainer.Api` (`UserSecretsId` in the `.csproj`; loaded automatically when `ASPNETCORE_ENVIRONMENT=Development`, which `launchSettings.json` sets).
+- **Development:** .NET user-secrets of `src/server/VocabularyTrainer.Api` (`UserSecretsId` in the `.csproj`; loaded automatically when `ASPNETCORE_ENVIRONMENT=Development`, which `launchSettings.json` sets).
 - **IIS / servers:** environment variables (`Section__Key`). `deploy-api.ps1` copies every user-secret of the deploying Windows user into environment variables of the IIS application pool (stored in `applicationHost.config`, readable only by Administrators/SYSTEM); the app pool identity cannot read the developer's user-secrets itself.
 
 | Key | Required | Purpose |
@@ -14,8 +14,8 @@ Secrets are **never** stored in `appsettings.json` or anywhere in the repository
 | `Smtp:UserName`, `Smtp:Password` | for a real SMTP relay | not needed for Mailpit |
 
 ```bash
-dotnet user-secrets set "ConnectionStrings:Default" "Server=...;Database=VocabularyTrainer;..." --project VocabularyTrainer.Api
-dotnet user-secrets list --project VocabularyTrainer.Api
+dotnet user-secrets set "ConnectionStrings:Default" "Server=...;Database=VocabularyTrainer;..." --project src/server/VocabularyTrainer.Api
+dotnet user-secrets list --project src/server/VocabularyTrainer.Api
 ```
 
 The API fails fast at startup with an explicit message when a required secret is missing. Changing `Jwt:SigningKey` invalidates issued access tokens only; clients renew them transparently with their refresh tokens.

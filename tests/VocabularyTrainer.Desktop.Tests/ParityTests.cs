@@ -3,11 +3,11 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
-using VocabularyTrainer.Desktop.Presentation;
-using VocabularyTrainer.Desktop.Resources;
-using VocabularyTrainer.Desktop.Settings;
-using VocabularyTrainer.Desktop.Training;
-using VocabularyTrainer.Desktop.Views;
+using VocabularyTrainer.Presentation;
+using VocabularyTrainer.Presentation.Resources;
+using VocabularyTrainer.Presentation.Settings;
+using VocabularyTrainer.Ui.Training;
+using VocabularyTrainer.Ui.Views;
 using Xunit;
 
 namespace VocabularyTrainer.Desktop.Tests;
@@ -23,6 +23,27 @@ public sealed class ParityTests
 		await Headless.SettleAsync();
 		await test(window, root, root.Session.GetRequiredService<ShellViewModel>());
 		window.Close();
+	});
+
+	[Fact]
+	public Task MyWords_CompactWindowCanSwitchBetweenListAndDetails() => OnApp(async (window, root, shell) =>
+	{
+		window.Width = 1024;
+		shell.GoTo(AppPage.Words);
+		await Headless.SettleAsync();
+		var model = root.Session.GetRequiredService<WordsViewModel>();
+		await model.SelectAsync(model.Items[0]);
+		await Headless.SettleAsync();
+
+		Button Toggle(string name) => window.GetVisualDescendants().OfType<Button>()
+			.Single(button => button.IsEffectivelyVisible && AutomationProperties.GetName(button) == name);
+		Toggle(Strings.WordDetails).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+		await Headless.SettleAsync();
+		Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), text => text.IsEffectivelyVisible && text.Text == model.Details!.Value);
+
+		Toggle(Strings.WordsList).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+		await Headless.SettleAsync();
+		Assert.Contains(window.GetVisualDescendants().OfType<ListBox>(), list => list.IsEffectivelyVisible && ReferenceEquals(list.SelectedItem, model.Selected));
 	});
 
 	[Fact]

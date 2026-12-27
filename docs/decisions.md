@@ -4,6 +4,9 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-27 | A local mode on SQLite reuses the `Application` services through `Client.Local`; Avalonia keeps the server mode too, WinForms becomes local only ([spec](../specs/offline-mode.md)) | Owner wants work without a server with the same rules; one implementation serves both clients |
+| 2026-12-27 | Local mode has no sign-in; one database per Windows user, shared by both clients, not tied to the SID; server words are not moved over | The Windows profile already separates users, and a backup must open on another computer |
+| 2026-12-27 | SQLite schema is versioned by EF Core migrations, apart from the app and API versions; nothing is added for synchronisation yet | A newer database is refused, older ones are backed up and migrated; sync identifiers can be backfilled when Avalonia sync is designed |
 | 2026-12-27 | Evening, chess and typewriter tables use one oiled walnut | Owner liked the new wood of the typewriter table and asked for it on the other two |
 | 2026-12-27 | Green fans and blue lattice card backs are offered again: 14 backs, two rows of seven | Owner wants them back |
 | 2026-12-27 | The language is chosen on the Appearance page and applies at once; Spanish is added to Avalonia and the server, not to WinForms | The owner asked to follow the WinForms one, which has it there; Avalonia can rebuild its screens, and WinForms is frozen |
@@ -15,13 +18,13 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 | 2026-11 | One account with many sign-in identities; own JWT and rotating refresh tokens ([authentication](assistant/authentication.md)) | The same account must work from WinForms, a Telegram bot and future mobile and web clients |
 | 2026-11 | Audience is Ukraine and the EU, possibly Russia; email codes first, phone codes later through Telegram or Viber | Vendors differ by region, so none is hard-wired. A stub SMS sender was rejected |
 | 2026-12 | API owns validation, scheduling and persistence; clients only present | A new client must not need server assemblies |
-| 2026-12-25 | 1.0 is for other people and uses a hosted server, not the offline mode | Accounts and API already exist; other clients and devices need a server |
+| 2026-12-25; revised 2026-12-27 | 1.0 is for other people and uses a hosted server; the local mode is developed meanwhile and does not replace it | Accounts and API already exist; other clients and devices need a server. Release is far off |
 | 2026-12-25 | Import and export are postponed | Owner's priority |
 | 2026-12-25; direction revised 2026-12-26 | Current single-click/discard still records the highest grade with Back as the safety net; owner now plans a gradual grading-gesture redesign, exact replacement pending a focused spec | Original intent mirrored touch swipes. Owner adopted the research direction; the old behavior stays documented until the replacement is defined and implemented |
 | 2026-12-25 | Undo is done on the server, only for the latest answer of a word | The answer and the previous algorithm state are stored in one transaction, so history stays consistent |
 | 2026-12-25 | Arrow keys drive training (↑ flip, → remembered, ↓ forgotten, ← back) | The earlier Space, arrow and Backspace mix was too spread out on the keyboard |
 | 2026-12-25 | The "Algorithm" button and the section names stay as they are | Owner's choice after a proposal to change them |
-| 2026-12-25 | WinForms is frozen at 0.9.0; 1.0 is reserved for the public launch | GDI+ draws on the CPU and has no animation system, so it cannot reach the wanted visual level |
+| 2026-12-25; revised 2026-12-27 | WinForms gets no new features, except the move to the local mode (0.10.0); 1.0 is reserved for the public launch | GDI+ draws on the CPU and has no animation system, so it cannot reach the wanted visual level; the local mode is cheap there |
 | 2026-12-25 | The next client is planned in Avalonia, starting with a one-screen prototype | GPU rendering and animations on the same .NET, with a path to iOS and Android |
 | 2026-12-25 | API versioning: additive changes stay in `/api/v1`, breaking ones go to `/api/v2` beside it; no minor versions | Old clients ignore new fields; see [compatibility](../tools/README.md) |
 | 2026-12-26 | WinForms functions are ported to the new client first without a backend, against the existing client interfaces with in-memory fakes | Owner asked for no backend yet; the server is then a change of registrations |
@@ -34,6 +37,10 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 | 2026-12-26 | The table is seen at 32° by a seated person; Blender and the app share one camera, flat things get a perspective matrix | Owner asked for perspective; moving cards stay correct anywhere without pre-rendered frames |
 | 2026-12-26 | Textures are Blender renders; the card back is an original design in the manner of a classic poker deck | Owner asked for realism and a Bicycle-like back; the brand artwork is not ours to copy |
 | 2026-12-26 | The card flips about its diagonal; both sides are one ivory, the translation a shade deeper; dragging onto the deck is Back; restarting the deck gathers the pile and shuffles | Owner's requests after trying the prototype |
+| 2026-12-27 | Sources are under `src/` by server, shared and client; the app is split into Presentation, Ui, SampleData and a thin Windows head | Android, iOS and Web should add a head, not copy screens ([spec](../specs/client-architecture.md)) |
+| 2026-12-27 | The server owns trimming, repeat grades, the scheduled flag, the card back and UTC dates | A second client would otherwise repeat these rules ([spec](../specs/server-owned-rules.md)) |
+| 2026-12-27 | Deliberate departures from SOLID are listed, not hidden | Owner asked; the list is [here](assistant/architecture-exceptions.md) |
+| 2026-12-27 | Pictures stay rendered at twice the 1440×900 surface; other screen sizes get copies made from them | Already above 1440p; 3× would cost about 2.25 times the memory |
 | 2026-12-26 | The new client is navigated by a macOS-like bar at the top, always visible and the same on every table | Owner found the leather rail on the left out of place |
 | 2026-12-26 | A typewriter table: the word is typed on a sheet above a machine modelled on a photograph of an office one, without its maker's name | Owner's idea; the first, toy-like model was rejected |
 | 2026-12-26 | The typewriter table keeps the chosen card face and backs; its typed sheets are a separate card back that fixes the face, as cut paper does | Owner: consistency between tables |
