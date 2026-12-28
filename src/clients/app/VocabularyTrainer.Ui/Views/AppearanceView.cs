@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.Presentation;
 using VocabularyTrainer.Presentation.Resources;
 using VocabularyTrainer.Presentation.Settings;
@@ -13,7 +14,7 @@ using VocabularyTrainer.Ui.Training;
 
 namespace VocabularyTrainer.Ui.Views;
 
-/// <summary>The language, the table and the card face, chosen apart. A card back belongs to a deck, which is picked first. A choice is applied at once.</summary>
+/// <summary>The language, the table and the cards. What a deck's cards are is chosen for the deck picked first; a choice is applied at once.</summary>
 internal sealed class AppearanceView : UserControl
 {
 	// Wide enough for the names and notes in every language; six tables still make one row in a 1360 window.
@@ -36,17 +37,11 @@ internal sealed class AppearanceView : UserControl
 			tables.Children.Add(tile);
 		}
 
-		var faceColumn = Widgets.Column(12);
-		faceColumn.Children.Add(Widgets.Heading(Strings.FaceHeading, 20));
-		faceColumn.Children.AddRange(FaceChoices(shell));
-
 		var page = Widgets.Column(16,
 			Widgets.Heading(Strings.Appearance),
 			Widgets.Panel(Widgets.Column(12, Widgets.Heading(Strings.LanguageHeading, 20), Language(shell)), 18),
 			Widgets.Panel(Widgets.Column(12, Widgets.Heading(Strings.TableHeading, 20), tables), 18),
-			Widgets.Panel(faceColumn, 18));
-		if (training.Decks.Count > 0)
-			page.Children.Add(Widgets.Panel(Widgets.Column(12, Widgets.Heading(Strings.BackHeading, 20), BackChoices(training, backs)), 18));
+			Widgets.Panel(Cards(shell, training, backs), 18));
 		page.Margin = new Thickness(28, 24);
 		page.MaxWidth = 1280;
 		Content = new ScrollViewer { Content = page };
@@ -79,45 +74,62 @@ internal sealed class AppearanceView : UserControl
 		return language;
 	}
 
-	// The back is kept per deck, so the deck is picked first.
-	private static Control BackChoices(TrainingViewModel training, BackChoice backs)
+	// The kind of card and the back are kept per deck, so the deck is picked first. The face is one for all playing cards.
+	private static Control Cards(ShellViewModel shell, TrainingViewModel training, BackChoice backs)
 	{
 		var decks = training.Decks;
+		var preview = new CardPreview();
+		var samples = new Dictionary<int, WordDto>();
+		var deck = 0;
+		void Refresh() => preview.Show(samples.GetValueOrDefault(deck) ?? CardPreview.Sample(deck));
+
+		var faces = Widgets.Column(8, [Widgets.Text(Strings.FaceForPlayingCards, 17, serif: true), .. FaceChoices(shell, Refresh)]);
+		var column = Widgets.Column(12, Widgets.Heading(Strings.CardsHeading, 20));
+		if (decks.Count == 0)
+		{
+			Refresh();
+			column.Children.AddRange([preview, faces]);
+			return column;
+		}
+
 		var shown = training.SelectedDeckId ?? training.TopDeckId;
 		var choice = new ComboBox
 		{
-			ItemsSource = decks.Select(deck => deck.Name).ToList(),
-			SelectedIndex = Math.Max(0, decks.ToList().FindIndex(deck => deck.Id == shown)),
+			ItemsSource = decks.Select(item => item.Name).ToList(),
+			SelectedIndex = Math.Max(0, decks.ToList().FindIndex(item => item.Id == shown)),
 			MinWidth = 260,
 		};
 		Avalonia.Automation.AutomationProperties.SetName(choice, Strings.ChooseDeck);
 		var holder = new ContentControl();
-		var note = Widgets.Text(Strings.SpecialBackFaceNote, 14, Look.Current.Accent, wrap: true);
-		note.MaxWidth = 560;
-		note.VerticalAlignment = VerticalAlignment.Center;
-		void ShowNote(int deck)
+
+		async Task ShowDeckAsync()
 		{
-			note.IsVisible = backs.Of(deck) is CardBack.Paper or CardBack.Sheets;
+			var picked = deck = decks[Math.Max(0, choice.SelectedIndex)].Id;
+			faces.IsVisible = CardStyleChoice.IsPlaying(backs.Of(picked));
+			(holder.Content as CardStyleChoice)?.Release(preview);
+			holder.Content = new CardStyleChoice(() => backs.Of(picked), back =>
+			{
+				_ = backs.ChooseAsync(picked, back);
+				faces.IsVisible = CardStyleChoice.IsPlaying(back);
+				Refresh();
+			}, large: true, preview);
+			Refresh();
+			if (!samples.ContainsKey(picked) && await backs.SampleAsync(picked) is { } word)
+			{
+				samples[picked] = word;
+				Refresh();
+			}
 		}
 
-		void Show()
-		{
-			var deck = decks[Math.Max(0, choice.SelectedIndex)].Id;
-			ShowNote(deck);
-			holder.Content = DecksView.Backs(() => backs.Of(deck), back =>
-			{
-				_ = backs.ChooseAsync(deck, back);
-				ShowNote(deck);
-			}, large: true);
-		}
-		choice.SelectionChanged += (_, _) => Show();
-		Show();
+		choice.SelectionChanged += (_, _) => _ = ShowDeckAsync();
 		var label = Widgets.Text($"{Strings.DeckLabel}:", 15);
 		label.VerticalAlignment = VerticalAlignment.Center;
-		return Widgets.Column(12, Widgets.Wrap(10, label, choice, note), holder);
+		column.Children.AddRange([Widgets.Wrap(10, label, choice), holder, faces]);
+		_ = ShowDeckAsync();
+		return column;
 	}
 
-	private static Control[] FaceChoices(ShellViewModel shell)
+	private static Control[] FaceChoices(ShellViewModel shell, Action chosen)
 	{
 		var faces = new WrapPanel { ItemSpacing = 14, LineSpacing = 14 };
 		var marks = new Dictionary<CardFace, Action<bool>>();
@@ -144,6 +156,7 @@ internal sealed class AppearanceView : UserControl
 				shell.SetFace(face);
 				foreach (var (other, select) in marks)
 					select(other == face);
+				chosen();
 			});
 			marks[face] = mark;
 			button.Width = TileWidth;

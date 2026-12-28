@@ -26,7 +26,6 @@
   <data name="BackCompass" xml:space="preserve"><value>Wind rose</value></data>
   <data name="BackCube" xml:space="preserve"><value>Impossible cube</value></data>
   <data name="BackStairs" xml:space="preserve"><value>Impossible stairs</value></data>
-  <data name="BackPaper" xml:space="preserve"><value>Cut paper</value></data>
   <data name="BackCrown" xml:space="preserve"><value>Crown</value></data>
   <data name="BackGold" xml:space="preserve"><value>Laurels</value></data>
   <data name="BackDiamonds" xml:space="preserve"><value>Croupier</value></data>
@@ -336,16 +335,10 @@ Remember: decrease its weight, so it is less likely to appear. “I remember!”
   <data name="MyWordsSavedMoved" xml:space="preserve"><value>Word saved. It moved or no longer matches the current filters; search to find it.</value></data>
   <data name="WordAccessibleName" xml:space="preserve"><value>Word: {0}</value></data>
   <data name="AnswerAccessibleName" xml:space="preserve"><value>Answer: {0}</value></data>
-  <data name="FacePaperHint" xml:space="preserve"><value>Set by the back of the deck.</value></data>
-  <data name="FacePaper" xml:space="preserve"><value>White paper</value></data>
-  <data name="FacePaperNote" xml:space="preserve"><value>These decks use their own paper slips: {0}. The chosen face applies to other decks.</value></data>
   <data name="ServerAddressMissing" xml:space="preserve"><value>The server address is not set. Set ApiBaseUrl in {0} or start the program with --api.</value></data>
   <data name="ServerUnavailableTitle" xml:space="preserve"><value>No connection</value></data>
   <data name="TableTypewriter" xml:space="preserve"><value>Typewriter</value></data>
   <data name="TableTypewriterHint" xml:space="preserve"><value>Save your progress.</value></data>
-  <data name="BackSheets" xml:space="preserve"><value>Typed sheets</value></data>
-  <data name="FaceSheet" xml:space="preserve"><value>Typed sheet</value></data>
-  <data name="FaceSheetNote" xml:space="preserve"><value>These decks use their own ruled cards: {0}. The chosen face applies to other decks.</value></data>
   <data name="PronunciationPlay" xml:space="preserve"><value>Play pronunciation</value></data>
   <data name="PronunciationStop" xml:space="preserve"><value>Stop</value></data>
   <data name="PronunciationLoading" xml:space="preserve"><value>Loading pronunciation…</value></data>
@@ -357,5 +350,16 @@ Remember: decrease its weight, so it is less likely to appear. “I remember!”
   <data name="PronunciationReplay" xml:space="preserve"><value>Play again from the beginning</value></data>
   <data name="DefaultDeckLanguage" xml:space="preserve"><value>Default language for new decks</value></data>
   <data name="DefaultDeckLanguageHint" xml:space="preserve"><value>Optional; saved on this device. Clear the field for no default.</value></data>
-  <data name="SpecialBackFaceNote" xml:space="preserve"><value>This deck has a paper back, so its face is paper too. The common card face does not apply to it.</value></data>
+  <data name="CardsHeading" xml:space="preserve"><value>Cards</value></data>
+  <data name="CardKindHeading" xml:space="preserve"><value>Card style</value></data>
+  <data name="KindPlaying" xml:space="preserve"><value>Playing cards</value></data>
+  <data name="KindSlips" xml:space="preserve"><value>Paper slips</value></data>
+  <data name="KindSheets" xml:space="preserve"><value>Typed sheets</value></data>
+  <data name="DeckBackHeading" xml:space="preserve"><value>Back of this deck's cards</value></data>
+  <data name="FaceForPlayingCards" xml:space="preserve"><value>Face — the same for all decks with playing cards</value></data>
+  <data name="PreviewBack" xml:space="preserve"><value>Back</value></data>
+  <data name="PreviewWord" xml:space="preserve"><value>Word</value></data>
+  <data name="PreviewSampleWord" xml:space="preserve"><value>serendipity</value></data>
+  <data name="PreviewSampleTranslation" xml:space="preserve"><value>a happy accident</value></data>
+  <data name="FaceInAppearance" xml:space="preserve"><value>The face of playing cards is chosen in Appearance.</value></data>
 </root>

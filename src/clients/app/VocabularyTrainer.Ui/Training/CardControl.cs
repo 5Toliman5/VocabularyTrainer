@@ -66,6 +66,8 @@ public sealed class CardControl : Panel
 	// What can be typed out on the side shown, in reading order.
 	private readonly List<(TextBlock Block, string Text)> _written = [];
 	private Pose _pose;
+	// Set for a card shown straight on; true for its back.
+	private bool? _flatBack;
 
 	public CardControl()
 	{
@@ -174,6 +176,14 @@ public sealed class CardControl : Panel
 
 	private bool OnSheet => Back.StartsWith("card-back-index", StringComparison.Ordinal);
 
+	/// <summary>One side seen straight on, without table, shadow or the hint of what a click does: a preview.</summary>
+	public void LieFlat(bool backUp)
+	{
+		_flatBack = backUp;
+		_hint.IsVisible = _shadow.IsVisible = _sheen.IsVisible = false;
+		Pose = _pose;
+	}
+
 	/// <summary>The size of the card against a printed one; only cut paper differs.</summary>
 	public Size Proportions => OnScrap ? PaperScrap.SizeOf(Piece) : new Size(1, 1);
 
@@ -265,6 +275,14 @@ public sealed class CardControl : Panel
 		set
 		{
 			_pose = value;
+			if (_flatBack is { } backUp)
+			{
+				_face.IsVisible = !backUp;
+				_reverse.IsVisible = backUp;
+				_body.RenderTransform = null;
+				return;
+			}
+
 			var turned = Math.Cos(value.Spin * Math.PI / 180) < 0;
 			_face.IsVisible = !turned;
 			_reverse.IsVisible = turned;

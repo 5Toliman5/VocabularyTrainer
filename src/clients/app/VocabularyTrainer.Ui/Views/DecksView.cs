@@ -463,8 +463,9 @@ internal sealed class DecksView : ScreenView
 			Widgets.Field(Strings.LanguageLabel, language),
 			Widgets.Field(Strings.AlgorithmLabel, algorithm),
 			scheduled,
+			Widgets.Field(Strings.CardKindHeading, new CardStyleChoice(() => draft.Back, back => draft.Back = back, large: false)),
+			Widgets.Muted(Strings.FaceInAppearance, wrap: true),
 			Widgets.Field(Strings.DeckColor, Colours(draft)),
-			Widgets.Field(Strings.BackHeading, Backs(() => draft.Back, back => draft.Back = back)),
 			error);
 		return Widgets.Column(18,
 			Widgets.Heading(draft.Id is null ? Strings.AddDictionaryDialogTitle : Strings.DeckSettings, 24),
@@ -484,79 +485,6 @@ internal sealed class DecksView : ScreenView
 		};
 		input.ValueChanged += (_, _) => draft.NewWordsPerDay = (int)(input.Value ?? 0);
 		return input;
-	}
-
-	/// <summary>Every card back as a picture to press, the chosen one ringed.</summary>
-	/// <param name="large">Tiles the size of the table ones, each with its name under it.</param>
-	internal static Control Backs(Func<CardBack> current, Action<CardBack> choose, bool large = false)
-	{
-		var spacing = large ? 14 : 8;
-		var panel = new WrapPanel { ItemSpacing = spacing, LineSpacing = spacing };
-		var rings = new List<(CardBack Back, Button Button)>();
-		void Mark()
-		{
-			foreach (var (back, button) in rings)
-			{
-				var chosen = back == current();
-				button.BorderBrush = Look.Brush(chosen ? Look.Current.Accent : Look.Current.Edge);
-				button.BorderThickness = new Thickness(chosen ? 3 : 1);
-				button.Padding = new Thickness(chosen ? 4 : 6);
-			}
-		}
-
-		void Add(CardBack back, Control content, string name)
-		{
-			var button = Widgets.Button(content, () => { choose(back); Mark(); }, ButtonKind.Secondary, name);
-			Widgets.KeepPicturesSharp(button);
-			if (large)
-			{
-				// Seven of these end where the six table and face tiles above them do.
-				button.Width = 164;
-				// Room for a name of two lines, so that every tile is as tall as the next.
-				button.Height = 148;
-				button.VerticalContentAlignment = VerticalAlignment.Top;
-			}
-			ToolTip.SetTip(button, name);
-			rings.Add((back, button));
-			panel.Children.Add(button);
-		}
-
-		// The plain sheets first.
-		foreach (var back in Enum.GetValues<CardBack>()
-			.OrderBy(back => back switch { CardBack.Paper => 0, CardBack.Sheets => 1, _ => 2 }))
-		{
-			var picture = Art.Picture(Art.BackPicture(back), large ? 136 : 60, large ? 91 : 40);
-			Avalonia.Media.RenderOptions.SetBitmapInterpolationMode(picture, Avalonia.Media.Imaging.BitmapInterpolationMode.HighQuality);
-			var name = back switch
-			{
-				CardBack.Midnight => Strings.BackMidnight,
-				CardBack.Emerald => Strings.BackEmerald,
-				CardBack.Chess => Strings.BackChess,
-				CardBack.Wheels => Strings.BackWheels,
-				CardBack.Rosette => Strings.BackRosette,
-				CardBack.Diamonds => Strings.BackDiamonds,
-				CardBack.Gold => Strings.BackGold,
-				CardBack.Crown => Strings.BackCrown,
-				CardBack.Compass => Strings.BackCompass,
-				CardBack.Cube => Strings.BackCube,
-				CardBack.Stairs => Strings.BackStairs,
-				CardBack.Paper => Strings.BackPaper,
-				CardBack.Sheets => Strings.BackSheets,
-				_ => Strings.BackClassic,
-			};
-			Control content = picture;
-			if (large)
-			{
-				var title = Widgets.Text(name, 14, serif: true);
-				title.TextWrapping = TextWrapping.Wrap;
-				title.TextAlignment = TextAlignment.Center;
-				content = Widgets.Column(8, picture, title);
-			}
-			Add(back, content, name);
-		}
-
-		Mark();
-		return panel;
 	}
 
 	private static Control Colours(DeckDraft draft)

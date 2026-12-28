@@ -26,7 +26,6 @@
   <data name="BackCompass" xml:space="preserve"><value>Rosa de los vientos</value></data>
   <data name="BackCube" xml:space="preserve"><value>Cubo imposible</value></data>
   <data name="BackStairs" xml:space="preserve"><value>Escalera imposible</value></data>
-  <data name="BackPaper" xml:space="preserve"><value>Papel recortado</value></data>
   <data name="BackCrown" xml:space="preserve"><value>Corona</value></data>
   <data name="BackGold" xml:space="preserve"><value>Laureles</value></data>
   <data name="BackDiamonds" xml:space="preserve"><value>Crupier</value></data>
@@ -336,16 +335,10 @@ La recuerdo: reduce su peso, así aparece con menos probabilidad. «La recuerdo�
   <data name="MyWordsSavedMoved" xml:space="preserve"><value>Palabra guardada. Ha cambiado de sitio o ya no cumple los filtros; búscala para encontrarla.</value></data>
   <data name="WordAccessibleName" xml:space="preserve"><value>Palabra: {0}</value></data>
   <data name="AnswerAccessibleName" xml:space="preserve"><value>Respuesta: {0}</value></data>
-  <data name="FacePaperHint" xml:space="preserve"><value>La determina el dorso del mazo.</value></data>
-  <data name="FacePaper" xml:space="preserve"><value>Papel blanco</value></data>
-  <data name="FacePaperNote" xml:space="preserve"><value>Estos mazos usan sus propios papelitos: {0}. La cara elegida se aplica a los demás mazos.</value></data>
   <data name="ServerAddressMissing" xml:space="preserve"><value>No se ha indicado la dirección del servidor. Define ApiBaseUrl en {0} o inicia el programa con --api.</value></data>
   <data name="ServerUnavailableTitle" xml:space="preserve"><value>Sin conexión</value></data>
   <data name="TableTypewriter" xml:space="preserve"><value>Máquina de escribir</value></data>
   <data name="TableTypewriterHint" xml:space="preserve"><value>Guarda tu progreso.</value></data>
-  <data name="BackSheets" xml:space="preserve"><value>Hojas mecanografiadas</value></data>
-  <data name="FaceSheet" xml:space="preserve"><value>Hoja mecanografiada</value></data>
-  <data name="FaceSheetNote" xml:space="preserve"><value>Estos mazos usan sus propias tarjetas rayadas: {0}. La cara elegida se aplica a los demás mazos.</value></data>
   <data name="PronunciationPlay" xml:space="preserve"><value>Escuchar pronunciación</value></data>
   <data name="PronunciationStop" xml:space="preserve"><value>Detener</value></data>
   <data name="PronunciationLoading" xml:space="preserve"><value>Cargando pronunciación…</value></data>
@@ -357,5 +350,16 @@ La recuerdo: reduce su peso, así aparece con menos probabilidad. «La recuerdo�
   <data name="PronunciationReplay" xml:space="preserve"><value>Escuchar desde el principio</value></data>
   <data name="DefaultDeckLanguage" xml:space="preserve"><value>Idioma predeterminado para mazos nuevos</value></data>
   <data name="DefaultDeckLanguageHint" xml:space="preserve"><value>Opcional; se guarda en este dispositivo. Vacía el campo para no establecer un idioma.</value></data>
-  <data name="SpecialBackFaceNote" xml:space="preserve"><value>Este mazo tiene un dorso de papel, por lo que su cara también es de papel. La cara general no se aplica a este mazo.</value></data>
+  <data name="CardsHeading" xml:space="preserve"><value>Cartas</value></data>
+  <data name="CardKindHeading" xml:space="preserve"><value>Tipo de tarjetas</value></data>
+  <data name="KindPlaying" xml:space="preserve"><value>Naipes</value></data>
+  <data name="KindSlips" xml:space="preserve"><value>Papelitos</value></data>
+  <data name="KindSheets" xml:space="preserve"><value>Hojas mecanografiadas</value></data>
+  <data name="DeckBackHeading" xml:space="preserve"><value>Dorso de este mazo</value></data>
+  <data name="FaceForPlayingCards" xml:space="preserve"><value>Cara: la misma para todos los mazos de naipes</value></data>
+  <data name="PreviewBack" xml:space="preserve"><value>Dorso</value></data>
+  <data name="PreviewWord" xml:space="preserve"><value>Palabra</value></data>
+  <data name="PreviewSampleWord" xml:space="preserve"><value>serendipity</value></data>
+  <data name="PreviewSampleTranslation" xml:space="preserve"><value>feliz casualidad</value></data>
+  <data name="FaceInAppearance" xml:space="preserve"><value>La cara de los naipes se elige en «Apariencia».</value></data>
 </root>
