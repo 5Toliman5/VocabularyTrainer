@@ -1,3 +1,4 @@
+using VocabularyTrainer.Client.Core.Services;
 using System.Reflection;
 using Common.Wrappers;
 using Microsoft.Extensions.Logging.Abstractions;

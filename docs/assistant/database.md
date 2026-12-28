@@ -17,6 +17,13 @@ dotnet tool restore
 dotnet dotnet-ef migrations add <Name> --project src/server/VocabularyTrainer.DataAccess.Sqlite
 ```
 
+`Client.Local` owns the file:
+
+- `vocabulary.db` in the data folder, marked with `PRAGMA application_id`; a foreign, damaged or newer file is refused and left as it is.
+- `vocabulary.lock` beside it is held shared by every running client and alone to upgrade or restore.
+- Before an upgrade a copy `vocabulary.db.<last applied migration>.bak` is made (three are kept); a restore keeps `vocabulary.db.before-restore.bak`, or `.damaged-<time>` of a file that could not be read.
+- Copies are made with the backup API of SQLite, never by copying a live file.
+
 Migrations already in `develop` are never edited. A rule about text or order belongs in both `TextRulesTests` (local and integration): the two databases must answer alike.
 
 ### Key tables and relationships

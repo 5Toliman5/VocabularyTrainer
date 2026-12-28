@@ -1,3 +1,4 @@
+using VocabularyTrainer.Client.Core.Services;
 using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.WinForms.Features.Shell;
 using VocabularyTrainer.WinForms.Shared;

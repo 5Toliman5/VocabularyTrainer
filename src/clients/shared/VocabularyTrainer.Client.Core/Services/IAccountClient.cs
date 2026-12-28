@@ -1,7 +1,7 @@
 using Common.Wrappers;
 using VocabularyTrainer.Client.Core.Models;
 
-namespace VocabularyTrainer.ApiClient.Auth
+namespace VocabularyTrainer.Client.Core.Services
 {
 	public interface IAccountClient
 	{

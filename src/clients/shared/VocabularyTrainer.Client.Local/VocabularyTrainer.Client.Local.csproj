@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="VocabularyTrainer.LocalTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\shared\Common\Common.csproj" />
+    <ProjectReference Include="..\..\..\server\VocabularyTrainer.Application\VocabularyTrainer.Application.csproj" />
+    <ProjectReference Include="..\..\..\server\VocabularyTrainer.DataAccess.Sqlite\VocabularyTrainer.DataAccess.Sqlite.csproj" />
+    <ProjectReference Include="..\..\..\server\VocabularyTrainer.Domain\VocabularyTrainer.Domain.csproj" />
+    <ProjectReference Include="..\VocabularyTrainer.Client.Core\VocabularyTrainer.Client.Core.csproj" />
+  </ItemGroup>
+
+</Project>

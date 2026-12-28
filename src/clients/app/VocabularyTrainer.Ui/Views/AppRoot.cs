@@ -1,3 +1,4 @@
+using VocabularyTrainer.Client.Core.Services;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
