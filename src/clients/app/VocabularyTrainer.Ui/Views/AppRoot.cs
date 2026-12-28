@@ -55,12 +55,30 @@ public sealed class AppRoot : Panel
 			if (account.RestoreUnavailable)
 				model.OfferRestore(Strings.ServerUnavailable);
 		}
+		catch (LocalDataException ex)
+		{
+			ErrorLog.Write(ex);
+			Children.Clear();
+			Children.AddRange([Cloth(), new LocalFailureView(services.GetRequiredService<DataViewModel>(), LocalDataMessages.Of(ex)), services.GetRequiredService<DialogHost>()]);
+		}
 		catch (Exception ex)
 		{
 			// Something else answers at the address, or the saved session cannot be used now.
 			ErrorLog.Write(ex);
 			ShowSignIn(services).OfferRestore(string.Format(Strings.UnexpectedError, ex.Message));
 		}
+	}
+
+	/// <summary>Ends the session for good, when the application starts anew over other data.</summary>
+	public void Close()
+	{
+		if (_scope is null)
+			return;
+
+		_scope.ServiceProvider.GetRequiredService<DialogHost>().Dismiss();
+		Children.Clear();
+		_scope.Dispose();
+		_scope = null;
 	}
 
 	private void ShowSession(IServiceProvider services)

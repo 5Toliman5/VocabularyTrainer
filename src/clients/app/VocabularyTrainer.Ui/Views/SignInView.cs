@@ -19,6 +19,7 @@ internal sealed class SignInView : ScreenView
 	private readonly TextBlock _info = Widgets.Text("", 14, Look.Current.Accent, wrap: true);
 	private readonly StackPanel _body;
 	private readonly Button _restore;
+	private readonly Button _local;
 	private SignInStep? _shown;
 
 	public SignInViewModel Model => _model;
@@ -33,6 +34,10 @@ internal sealed class SignInView : ScreenView
 		_restore = Widgets.Button(Strings.Retry, () => _ = model.RestoreAsync(), ButtonKind.Primary);
 		_restore.HorizontalAlignment = HorizontalAlignment.Center;
 		_body = Widgets.Column(14, title, _form, _info, _error, _restore);
+		_local = Widgets.Tip(Widgets.Button(Strings.UseWithoutAccount, model.WorkLocally), Strings.UseWithoutAccountHint);
+		_local.HorizontalAlignment = HorizontalAlignment.Stretch;
+		if (model.CanWorkLocally)
+			_body.Children.Add(_local);
 		if (model.DemoHint is { } hint)
 			_body.Children.Add(Widgets.Muted(hint, wrap: true));
 
@@ -61,7 +66,7 @@ internal sealed class SignInView : ScreenView
 		_info.Text = _model.Info;
 		_info.IsVisible = _model.Info.Length > 0;
 		_restore.IsVisible = _model.CanRestore;
-		_form.IsEnabled = _restore.IsEnabled = !_model.IsBusy;
+		_form.IsEnabled = _restore.IsEnabled = _local.IsEnabled = !_model.IsBusy;
 	}
 
 	private void ShowStep()

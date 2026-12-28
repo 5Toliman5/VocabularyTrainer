@@ -4,7 +4,7 @@ namespace VocabularyTrainer.Presentation;
 
 public static class PresentationServices
 {
-	/// <summary>The view models. The interface must add <see cref="IDialogs"/> and the data clients.</summary>
+	/// <summary>The view models. The interface must add <see cref="IDialogs"/> and the data clients; the data page also <see cref="IFilePicker"/> and <see cref="IDataSource"/>.</summary>
 	public static void AddPresentation(this IServiceCollection services)
 	{
 		services.AddScoped<ShellViewModel>();
@@ -18,5 +18,6 @@ public static class PresentationServices
 		services.AddScoped<DecksViewModel>();
 		services.AddScoped<WordsViewModel>();
 		services.AddScoped<AccountViewModel>();
+		services.AddScoped<DataViewModel>();
 	}
 }

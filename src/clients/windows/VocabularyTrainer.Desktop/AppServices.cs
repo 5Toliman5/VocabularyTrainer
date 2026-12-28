@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using VocabularyTrainer.ApiClient;
 using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.ApiClient.Pronunciation;
+using VocabularyTrainer.Client.Local;
 using VocabularyTrainer.Presentation;
 using VocabularyTrainer.SampleData;
 using VocabularyTrainer.Desktop.Session;
@@ -29,6 +30,17 @@ public static class AppServices
 			services.AddScoped<IPronunciationAudio, WindowsPronunciationAudio>();
 			services.AddScoped<PronunciationPlayer>();
 		}
+		services.AddScreens();
+		change?.Invoke(services);
+		return services.BuildServiceProvider();
+	}
+
+	/// <summary>The local mode: the server's services over the database in the folder, no network.</summary>
+	public static ServiceProvider BuildLocal(string dataFolder, UiSettings settings, Action<IServiceCollection>? change = null)
+	{
+		var services = new ServiceCollection();
+		services.AddSingleton(settings);
+		services.AddLocalClient(dataFolder);
 		services.AddScreens();
 		change?.Invoke(services);
 		return services.BuildServiceProvider();

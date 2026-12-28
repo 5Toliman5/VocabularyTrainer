@@ -105,7 +105,7 @@ internal sealed class ShellView : UserControl
 	private Border Bar()
 	{
 		var divider = new Border { Width = 1, Height = 18, Margin = new Thickness(4, 0), Background = Glass("#30000000", "#30ffffff", "#20ffffff") };
-		var tabs = Widgets.Row(2, [.. Pages.All.SelectMany(page => page.SetApart ? new Control[] { divider, Tab(page) } : [Tab(page)])]);
+		var tabs = Widgets.Row(2, [.. Pages.All.Where(page => page.Offered?.Invoke(_services) != false).SelectMany(page => page.SetApart ? new Control[] { divider, Tab(page) } : [Tab(page)])]);
 		divider.VerticalAlignment = VerticalAlignment.Center;
 		return new Border
 		{

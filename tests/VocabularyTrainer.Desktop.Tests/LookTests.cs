@@ -186,7 +186,7 @@ public sealed class LookTests
 		await Headless.SettleAsync();
 		Assert.Equal(pieces[^2], root.Table.CardPiece);
 		window.Close();
-		Look.Apply(Application.Current!, TableTheme.Casino);
+		Look.Apply(Avalonia.Application.Current!, TableTheme.Casino);
 	});
 
 	[Fact]
@@ -239,7 +239,7 @@ public sealed class LookTests
 		Assert.Equal(thrown.Select(Expected), root.Table!.PileBacks);
 		await Headless.SnapshotAsync(window, "table-chess");
 		window.Close();
-		Look.Apply(Application.Current!, TableTheme.Casino);
+		Look.Apply(Avalonia.Application.Current!, TableTheme.Casino);
 	});
 
 	[Fact]
@@ -569,7 +569,7 @@ public sealed class LookTests
 		}
 
 		window.Close();
-		Look.Apply(Application.Current!, TableTheme.Casino);
+		Look.Apply(Avalonia.Application.Current!, TableTheme.Casino);
 		Art.CardFace = "card-face-medallions";
 	});
 }

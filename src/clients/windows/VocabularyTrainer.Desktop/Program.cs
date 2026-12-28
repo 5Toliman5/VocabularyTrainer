@@ -38,6 +38,7 @@ internal sealed class DesktopApp : App
 	}
 
 	// "--sample-data" shows data in memory instead of the server; --signed-out, --slow and --offline go with it.
+	// "--data <folder>" keeps the database of the local mode elsewhere.
 	private static Window CreateWindow(string[] args)
 	{
 		var measuring = args is ["--demo", _];
@@ -59,35 +60,41 @@ internal sealed class DesktopApp : App
 			Background = Brush.Parse("#0d1a14"),
 		};
 
-		FakeBackend? backend = null;
-		ServiceProvider services;
-		if (sample)
+		var animator = new Animator { Instant = !measuring && !WindowsAnimations() };
+		if (!sample)
 		{
-			backend = new FakeBackend { Latency = TimeSpan.FromMilliseconds(args.Contains("--slow") ? 1500 : measuring ? 0 : 60) };
-			services = AppServices.Build(backend, settings);
-			if (args.Contains("--signed-out"))
-				services.GetRequiredService<FakeAccount>().Remembered = false;
-		}
-		else if (ClientConfig.ApiAddress(args, AppContext.BaseDirectory) is { } server)
-		{
-			services = AppServices.BuildForServer(server, settings);
-		}
-		else
-		{
-			window.Content = NoServerAddress(settings);
+			var server = ClientConfig.ApiAddress(args, AppContext.BaseDirectory);
+			if (server is null && !settings.LocalMode)
+			{
+				window.Content = NoServerAddress(settings);
+				return window;
+			}
+
+			var data = DataFolder(args);
+			var host = new ModeHost(settings, animator, server is not null, (local, source) => local
+				? AppServices.BuildLocal(data, settings, services => services.AddSingleton(source))
+				: AppServices.BuildForServer(server!, settings, services => services.AddSingleton(source)));
+			window.Content = host;
+			CatchTheUnexpected(() => host.Root);
+			window.Opened += async (_, _) => await host.StartAsync();
+			window.Closed += (_, _) => host.Close();
 			return window;
 		}
 
-		var animator = new Animator { Instant = !measuring && !WindowsAnimations() };
+		var backend = new FakeBackend { Latency = TimeSpan.FromMilliseconds(args.Contains("--slow") ? 1500 : measuring ? 0 : 60) };
+		var services = AppServices.Build(backend, settings);
+		if (args.Contains("--signed-out"))
+			services.GetRequiredService<FakeAccount>().Remembered = false;
+
 		var root = new AppRoot(services, animator);
 		window.Content = root;
 
-		CatchTheUnexpected(root);
+		CatchTheUnexpected(() => root);
 
 		window.Opened += async (_, _) =>
 		{
 			await root.StartAsync();
-			if (backend is not null && args.Contains("--offline"))
+			if (args.Contains("--offline"))
 				backend.Unreachable = true;
 		};
 
@@ -110,6 +117,12 @@ internal sealed class DesktopApp : App
 		return window;
 	}
 
+	private static string DataFolder(string[] args)
+	{
+		var at = Array.IndexOf(args, "--data");
+		return at >= 0 && at + 1 < args.Length ? args[at + 1] : Client.Local.DependencyInjection.DefaultDataFolder;
+	}
+
 	// Sample data must never stand in for a server that is not configured.
 	private static TextBlock NoServerAddress(UiSettings settings)
 	{
@@ -127,7 +140,7 @@ internal sealed class DesktopApp : App
 	}
 
 	// A failure nothing caught is written down and shown, and the window stays open.
-	private static void CatchTheUnexpected(AppRoot root)
+	private static void CatchTheUnexpected(Func<AppRoot> root)
 	{
 		AppDomain.CurrentDomain.UnhandledException += (_, e) =>
 		{
@@ -138,7 +151,7 @@ internal sealed class DesktopApp : App
 		Dispatcher.UIThread.UnhandledException += (_, e) =>
 		{
 			ErrorLog.Write(e.Exception);
-			root.Session.GetRequiredService<IDialogs>().ShowError(string.Format(Strings.UnexpectedError, e.Exception.Message));
+			root().Session.GetRequiredService<IDialogs>().ShowError(string.Format(Strings.UnexpectedError, e.Exception.Message));
 			e.Handled = true;
 		};
 	}

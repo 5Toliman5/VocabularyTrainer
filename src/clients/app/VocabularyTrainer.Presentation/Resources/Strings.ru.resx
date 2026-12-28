@@ -362,4 +362,33 @@
   <data name="PreviewSampleWord" xml:space="preserve"><value>serendipity</value></data>
   <data name="PreviewSampleTranslation" xml:space="preserve"><value>счастливая случайность</value></data>
   <data name="FaceInAppearance" xml:space="preserve"><value>Лицо игральных карт выбирается в «Оформлении».</value></data>
+  <data name="UseWithoutAccount" xml:space="preserve"><value>Без учётной записи, на этом компьютере</value></data>
+  <data name="UseWithoutAccountHint" xml:space="preserve"><value>Слова хранятся только на этом компьютере и доступны без сети</value></data>
+  <data name="DataPage" xml:space="preserve"><value>Данные</value></data>
+  <data name="CopyHeading" xml:space="preserve"><value>Копия ваших слов</value></data>
+  <data name="CopyDescription" xml:space="preserve"><value>Все слова лежат в одном файле на этом компьютере. Время от времени сохраняйте копию на другой диск или в другую папку.</value></data>
+  <data name="DatabaseFile" xml:space="preserve"><value>Файл: {0}</value></data>
+  <data name="SaveCopy" xml:space="preserve"><value>Сохранить копию…</value></data>
+  <data name="SaveCopyHint" xml:space="preserve"><value>Выберите, куда сохранить копию всех слов и прогресса</value></data>
+  <data name="CopySaved" xml:space="preserve"><value>Копия сохранена.</value></data>
+  <data name="CopyFileType" xml:space="preserve"><value>Копия словаря</value></data>
+  <data name="RestoreHeading" xml:space="preserve"><value>Восстановление</value></data>
+  <data name="RestoreDescription" xml:space="preserve"><value>Вернуть слова из сохранённой копии. То, что есть сейчас, останется рядом с базой.</value></data>
+  <data name="RestoreCopy" xml:space="preserve"><value>Восстановить из копии…</value></data>
+  <data name="RestoreCopyHint" xml:space="preserve"><value>Выберите копию, которая заменит слова на этом компьютере</value></data>
+  <data name="RestoreConfirmation" xml:space="preserve"><value>Заменить слова на этом компьютере словами из копии? Нынешние будут сохранены рядом с базой.</value></data>
+  <data name="RestoreAction" xml:space="preserve"><value>Восстановить</value></data>
+  <data name="CopyRestored" xml:space="preserve"><value>Слова восстановлены из копии.</value></data>
+  <data name="ServerAccountHeading" xml:space="preserve"><value>Учётная запись на сервере</value></data>
+  <data name="ServerAccountDescription" xml:space="preserve"><value>Войдите, чтобы работать со словами на сервере. Слова на этом компьютере останутся здесь и не переносятся.</value></data>
+  <data name="UseAccount" xml:space="preserve"><value>Войти в учётную запись</value></data>
+  <data name="UseAccountHint" xml:space="preserve"><value>Открыть экран входа; слова на этом компьютере не меняются</value></data>
+  <data name="LocalDataHeading" xml:space="preserve"><value>Не удаётся открыть слова</value></data>
+  <data name="LocalDataFailed" xml:space="preserve"><value>Слова на этом компьютере не читаются или не записываются.</value></data>
+  <data name="LocalDataBusy" xml:space="preserve"><value>Слова сейчас заняты. Повторите.</value></data>
+  <data name="LocalDataInUse" xml:space="preserve"><value>Закройте другое окно приложения и повторите.</value></data>
+  <data name="LocalDataDamaged" xml:space="preserve"><value>Файл повреждён.</value></data>
+  <data name="LocalDataNewer" xml:space="preserve"><value>Файл создан более новой версией. Обновите приложение.</value></data>
+  <data name="LocalDataForeign" xml:space="preserve"><value>Этот файл не словарь этого приложения.</value></data>
+  <data name="LocalDataNotFound" xml:space="preserve"><value>Файл не найден.</value></data>
 </root>

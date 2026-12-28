@@ -7,9 +7,14 @@ using VocabularyTrainer.Presentation.Resources;
 
 namespace VocabularyTrainer.Presentation;
 
-public sealed partial class AccountViewModel(IAccountClient account, IAccountSettingsClient settings, ActionRunner runner, IDialogs dialogs, INavigation navigation) : ObservableObject
+public sealed partial class AccountViewModel(IAccountClient account, IAccountSettingsClient settings, ActionRunner runner, IDialogs dialogs, INavigation navigation, IDataSource? source = null) : ObservableObject
 {
 	public ActionRunner Runner => runner;
+
+	public bool CanWorkLocally => source is not null;
+
+	/// <summary>Leaves the saved session as it is: coming back needs no password.</summary>
+	public void WorkLocally() => source?.Open(local: true);
 
 	[ObservableProperty]
 	private string _displayName = account.CurrentUser?.DisplayName ?? "";
@@ -113,9 +118,14 @@ public sealed partial class AccountViewModel(IAccountClient account, IAccountSet
 
 public enum SignInStep { SignIn, Register, Reset }
 
-public sealed partial class SignInViewModel(IAccountClient account, Action signedIn, IDemoHint? demo = null) : ObservableObject
+public sealed partial class SignInViewModel(IAccountClient account, Action signedIn, IDemoHint? demo = null, IDataSource? source = null) : ObservableObject
 {
 	public string? DemoHint => demo?.Text;
+
+	/// <summary>The words can also be kept on this computer, without an account.</summary>
+	public bool CanWorkLocally => source is not null;
+
+	public void WorkLocally() => source?.Open(local: true);
 
 	[ObservableProperty]
 	private SignInStep _step;

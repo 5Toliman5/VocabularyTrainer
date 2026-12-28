@@ -362,4 +362,33 @@ Remember: decrease its weight, so it is less likely to appear. “I remember!”
   <data name="PreviewSampleWord" xml:space="preserve"><value>serendipity</value></data>
   <data name="PreviewSampleTranslation" xml:space="preserve"><value>a happy accident</value></data>
   <data name="FaceInAppearance" xml:space="preserve"><value>The face of playing cards is chosen in Appearance.</value></data>
+  <data name="UseWithoutAccount" xml:space="preserve"><value>Without an account, on this computer</value></data>
+  <data name="UseWithoutAccountHint" xml:space="preserve"><value>Words are kept on this computer only and work without a network</value></data>
+  <data name="DataPage" xml:space="preserve"><value>Data</value></data>
+  <data name="CopyHeading" xml:space="preserve"><value>Copy of your words</value></data>
+  <data name="CopyDescription" xml:space="preserve"><value>Your words are kept in one file on this computer. Save a copy to another disk or folder now and then.</value></data>
+  <data name="DatabaseFile" xml:space="preserve"><value>File: {0}</value></data>
+  <data name="SaveCopy" xml:space="preserve"><value>Save a copy…</value></data>
+  <data name="SaveCopyHint" xml:space="preserve"><value>Choose where to save a copy of all words and progress</value></data>
+  <data name="CopySaved" xml:space="preserve"><value>The copy is saved.</value></data>
+  <data name="CopyFileType" xml:space="preserve"><value>Vocabulary copy</value></data>
+  <data name="RestoreHeading" xml:space="preserve"><value>Restore</value></data>
+  <data name="RestoreDescription" xml:space="preserve"><value>Bring back the words from a saved copy. What is there now is kept beside the database.</value></data>
+  <data name="RestoreCopy" xml:space="preserve"><value>Restore from a copy…</value></data>
+  <data name="RestoreCopyHint" xml:space="preserve"><value>Choose a saved copy to replace the words on this computer</value></data>
+  <data name="RestoreConfirmation" xml:space="preserve"><value>Replace the words on this computer with those from the copy? The current ones are saved beside the database.</value></data>
+  <data name="RestoreAction" xml:space="preserve"><value>Restore</value></data>
+  <data name="CopyRestored" xml:space="preserve"><value>The words are restored from the copy.</value></data>
+  <data name="ServerAccountHeading" xml:space="preserve"><value>Account on the server</value></data>
+  <data name="ServerAccountDescription" xml:space="preserve"><value>Sign in to use the words kept on the server. The words on this computer stay here and are not moved.</value></data>
+  <data name="UseAccount" xml:space="preserve"><value>Sign in with an account</value></data>
+  <data name="UseAccountHint" xml:space="preserve"><value>Open the sign-in screen; the words on this computer are not touched</value></data>
+  <data name="LocalDataHeading" xml:space="preserve"><value>The words cannot be opened</value></data>
+  <data name="LocalDataFailed" xml:space="preserve"><value>The words on this computer cannot be read or written.</value></data>
+  <data name="LocalDataBusy" xml:space="preserve"><value>The words are busy. Try again.</value></data>
+  <data name="LocalDataInUse" xml:space="preserve"><value>Close the other window of the application and try again.</value></data>
+  <data name="LocalDataDamaged" xml:space="preserve"><value>The file is damaged.</value></data>
+  <data name="LocalDataNewer" xml:space="preserve"><value>The file was made by a newer version. Update the application.</value></data>
+  <data name="LocalDataForeign" xml:space="preserve"><value>This file is not a vocabulary of this application.</value></data>
+  <data name="LocalDataNotFound" xml:space="preserve"><value>The file was not found.</value></data>
 </root>
