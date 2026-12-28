@@ -15,6 +15,7 @@
   <data name="AddEmail" xml:space="preserve"><value>Add email</value></data>
   <data name="AddEntry" xml:space="preserve"><value>Add entry</value></data>
   <data name="AddWords" xml:space="preserve"><value>Add words</value></data>
+  <data name="CatalogAddWords" xml:space="preserve"><value>Add words → Decks</value></data>
   <data name="AgainGrade" xml:space="preserve"><value>Again</value></data>
   <data name="AlgorithmLabel" xml:space="preserve"><value>Algorithm</value></data>
   <data name="AllDecks" xml:space="preserve"><value>All decks</value></data>
@@ -59,8 +60,8 @@
   <data name="DeckLabel" xml:space="preserve"><value>Deck</value></data>
   <data name="DeckNotFound" xml:space="preserve"><value>Deck not found.</value></data>
   <data name="DeckSettings" xml:space="preserve"><value>Deck settings</value></data>
-  <data name="DecksPage" xml:space="preserve"><value>Add Words &amp; Decks</value></data>
-  <data name="DecksSubtitle" xml:space="preserve"><value>Create cards and manage your decks</value></data>
+  <data name="DecksPage" xml:space="preserve"><value>Decks</value></data>
+  <data name="DecksSubtitle" xml:space="preserve"><value>Create and edit decks, and add words to them</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="DeleteCardTitle" xml:space="preserve"><value>Delete this card?</value></data>
   <data name="DeleteDeckTitle" xml:space="preserve"><value>Delete this deck?</value></data>
@@ -132,15 +133,15 @@
   <data name="MyDecks" xml:space="preserve"><value>Decks and words</value></data>
   <data name="MyWordsDeckUnavailable" xml:space="preserve"><value>The selected deck is no longer available. Showing all decks.</value></data>
   <data name="MyWordsDetailsFailed" xml:space="preserve"><value>Could not load word details. Use Retry to try again.</value></data>
-  <data name="MyWordsEmptyCollection" xml:space="preserve"><value>Your collection is empty. Choose Add words to get started.</value></data>
+  <data name="MyWordsEmptyCollection" xml:space="preserve"><value>Your collection is empty. Choose Add words → Decks to get started.</value></data>
   <data name="MyWordsLoadingMore" xml:space="preserve"><value>Loading more words…</value></data>
   <data name="MyWordsLoadingWord" xml:space="preserve"><value>Loading word…</value></data>
   <data name="MyWordsLoadMoreFailed" xml:space="preserve"><value>Could not load more words. Try again.</value></data>
   <data name="MyWordsNoMatches" xml:space="preserve"><value>No words match these filters. Choose Reset to see all words.</value></data>
   <data name="MyWordsSelectWord" xml:space="preserve"><value>Select a word to see details.</value></data>
   <data name="MyWordsStaleResults" xml:space="preserve"><value>Could not update results. Previous results shown; editing and deletion are unavailable. Retry or change filters.</value></data>
-  <data name="MyWordsSubtitle" xml:space="preserve"><value>Your vocabulary, ready to explore</value></data>
-  <data name="MyWordsTitle" xml:space="preserve"><value>My words</value></data>
+  <data name="MyWordsSubtitle" xml:space="preserve"><value>Find, view and edit saved words</value></data>
+  <data name="MyWordsTitle" xml:space="preserve"><value>Word catalog</value></data>
   <data name="MyWordsUnavailableWord" xml:space="preserve"><value>This word is no longer available. Refresh the list.</value></data>
   <data name="MyWordsUpdating" xml:space="preserve"><value>Updating results…</value></data>
   <data name="NameLabel" xml:space="preserve"><value>Name</value></data>
@@ -200,8 +201,8 @@
   <data name="Sm2ScheduledMessage" xml:space="preserve"><value>SM-2 has scheduled these cards for later.</value></data>
   <data name="Sounds" xml:space="preserve"><value>Sounds</value></data>
   <data name="StaleWord" xml:space="preserve"><value>The word was changed elsewhere. Open it again.</value></data>
-  <data name="StartDictionary" xml:space="preserve"><value>Create your first deck and add a word on the Add Words &amp; Decks page.</value></data>
-  <data name="StartWords" xml:space="preserve"><value>This selection is empty. Add a word on the Add Words &amp; Decks page.</value></data>
+  <data name="StartDictionary" xml:space="preserve"><value>Create your first deck and add a word on the Decks page.</value></data>
+  <data name="StartWords" xml:space="preserve"><value>This selection is empty. Add a word on the Decks page.</value></data>
   <data name="TableCasino" xml:space="preserve"><value>Casino</value></data>
   <data name="TableCasinoHint" xml:space="preserve"><value>Lock, stock and two smoking words.</value></data>
   <data name="TableChess" xml:space="preserve"><value>Chess</value></data>
@@ -267,7 +268,7 @@ Remember: decrease its weight, so it is less likely to appear. “I remember!”
   <data name="InputWordHint" xml:space="preserve"><value>The word or phrase you want to learn, in the deck's language.</value></data>
   <data name="AddRowHint" xml:space="preserve"><value>Add another row: one more translation, an explanation or a mnemonic.</value></data>
   <data name="AddDataHint" xml:space="preserve"><value>Save the word with its translations to the selected deck.</value></data>
-  <data name="DeckListHint" xml:space="preserve"><value>Your decks. Select one to edit or delete it.</value></data>
+  <data name="DeckListHint" xml:space="preserve"><value>Select a deck, or right-click to edit its settings.</value></data>
   <data name="NewDeckHint" xml:space="preserve"><value>Create a new deck.</value></data>
   <data name="RowTextHint" xml:space="preserve"><value>Translation, explanation or memory hook for the word, depending on the type on the right.</value></data>
   <data name="RowKindHint" xml:space="preserve"><value>Translation: shown in training. Explanation: meaning in other words. Mnemonic: a memory hook.</value></data>

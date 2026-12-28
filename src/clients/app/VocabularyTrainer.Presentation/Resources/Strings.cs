@@ -58,6 +58,7 @@ internal static class Strings
 	public static string AddEmail => Get(nameof(AddEmail));
 	public static string AddEntry => Get(nameof(AddEntry));
 	public static string AddWords => Get(nameof(AddWords));
+	public static string CatalogAddWords => Get(nameof(CatalogAddWords));
 	public static string AgainGrade => Get(nameof(AgainGrade));
 	public static string AlgorithmLabel => Get(nameof(AlgorithmLabel));
 	public static string AllDecks => Get(nameof(AllDecks));

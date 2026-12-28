@@ -15,6 +15,7 @@
   <data name="AddEmail" xml:space="preserve"><value>Добавить email</value></data>
   <data name="AddEntry" xml:space="preserve"><value>Добавить строку</value></data>
   <data name="AddWords" xml:space="preserve"><value>Добавить слова</value></data>
+  <data name="CatalogAddWords" xml:space="preserve"><value>Добавить слова → Колоды</value></data>
   <data name="AgainGrade" xml:space="preserve"><value>Снова</value></data>
   <data name="AlgorithmLabel" xml:space="preserve"><value>Алгоритм</value></data>
   <data name="AllDecks" xml:space="preserve"><value>Все колоды</value></data>
@@ -59,8 +60,8 @@
   <data name="DeckLabel" xml:space="preserve"><value>Колода</value></data>
   <data name="DeckNotFound" xml:space="preserve"><value>Колода не найдена.</value></data>
   <data name="DeckSettings" xml:space="preserve"><value>Настройки колоды</value></data>
-  <data name="DecksPage" xml:space="preserve"><value>Добавить слова и колоды</value></data>
-  <data name="DecksSubtitle" xml:space="preserve"><value>Создавайте карточки и управляйте колодами</value></data>
+  <data name="DecksPage" xml:space="preserve"><value>Колоды</value></data>
+  <data name="DecksSubtitle" xml:space="preserve"><value>Создавайте и редактируйте колоды, добавляйте в них слова</value></data>
   <data name="Delete" xml:space="preserve"><value>Удалить</value></data>
   <data name="DeleteCardTitle" xml:space="preserve"><value>Удалить эту карточку?</value></data>
   <data name="DeleteDeckTitle" xml:space="preserve"><value>Удалить колоду?</value></data>
@@ -132,15 +133,15 @@
   <data name="MyDecks" xml:space="preserve"><value>Колоды и слова</value></data>
   <data name="MyWordsDeckUnavailable" xml:space="preserve"><value>Выбранная колода больше недоступна. Показаны все колоды.</value></data>
   <data name="MyWordsDetailsFailed" xml:space="preserve"><value>Не удалось загрузить подробности. Нажмите «Повторить».</value></data>
-  <data name="MyWordsEmptyCollection" xml:space="preserve"><value>Коллекция пуста. Нажмите «Добавить слова», чтобы начать.</value></data>
+  <data name="MyWordsEmptyCollection" xml:space="preserve"><value>Коллекция пуста. Нажмите «Добавить слова → Колоды», чтобы начать.</value></data>
   <data name="MyWordsLoadingMore" xml:space="preserve"><value>Загрузка слов…</value></data>
   <data name="MyWordsLoadingWord" xml:space="preserve"><value>Загрузка слова…</value></data>
   <data name="MyWordsLoadMoreFailed" xml:space="preserve"><value>Не удалось загрузить ещё слова. Попробуйте снова.</value></data>
   <data name="MyWordsNoMatches" xml:space="preserve"><value>Под фильтры ничего не подходит. Нажмите «Сбросить», чтобы увидеть все слова.</value></data>
   <data name="MyWordsSelectWord" xml:space="preserve"><value>Выберите слово, чтобы увидеть подробности.</value></data>
   <data name="MyWordsStaleResults" xml:space="preserve"><value>Не удалось обновить список. Показаны прежние результаты; изменение и удаление недоступны. Повторите или измените фильтры.</value></data>
-  <data name="MyWordsSubtitle" xml:space="preserve"><value>Ваш словарный запас под рукой</value></data>
-  <data name="MyWordsTitle" xml:space="preserve"><value>Мои слова</value></data>
+  <data name="MyWordsSubtitle" xml:space="preserve"><value>Находите, просматривайте и изменяйте сохранённые слова</value></data>
+  <data name="MyWordsTitle" xml:space="preserve"><value>Картотека</value></data>
   <data name="MyWordsUnavailableWord" xml:space="preserve"><value>Это слово больше недоступно. Обновите список.</value></data>
   <data name="MyWordsUpdating" xml:space="preserve"><value>Обновление списка…</value></data>
   <data name="NameLabel" xml:space="preserve"><value>Название</value></data>
@@ -200,8 +201,8 @@
   <data name="Sm2ScheduledMessage" xml:space="preserve"><value>SM-2 запланировал эти карточки на потом.</value></data>
   <data name="Sounds" xml:space="preserve"><value>Звуки</value></data>
   <data name="StaleWord" xml:space="preserve"><value>Слово изменили в другом месте. Откройте его заново.</value></data>
-  <data name="StartDictionary" xml:space="preserve"><value>Создайте первую колоду и добавьте слово на странице «Добавить слова и колоды».</value></data>
-  <data name="StartWords" xml:space="preserve"><value>Эта подборка пуста. Добавьте слово на странице «Добавить слова и колоды».</value></data>
+  <data name="StartDictionary" xml:space="preserve"><value>Создайте первую колоду и добавьте слово на странице «Колоды».</value></data>
+  <data name="StartWords" xml:space="preserve"><value>Эта подборка пуста. Добавьте слово на странице «Колоды».</value></data>
   <data name="TableCasino" xml:space="preserve"><value>Казино</value></data>
   <data name="TableCasinoHint" xml:space="preserve"><value>Карты, деньги, два слова.</value></data>
   <data name="TableChess" xml:space="preserve"><value>Шахматы</value></data>
@@ -267,7 +268,7 @@
   <data name="InputWordHint" xml:space="preserve"><value>Слово или фраза, которую вы хотите выучить, на языке колоды.</value></data>
   <data name="AddRowHint" xml:space="preserve"><value>Добавить строку: ещё один перевод, объяснение или мнемонику.</value></data>
   <data name="AddDataHint" xml:space="preserve"><value>Сохранить слово с переводами в выбранную колоду.</value></data>
-  <data name="DeckListHint" xml:space="preserve"><value>Ваши колоды. Выберите, чтобы изменить или удалить.</value></data>
+  <data name="DeckListHint" xml:space="preserve"><value>Выберите колоду или нажмите правой кнопкой для настройки.</value></data>
   <data name="NewDeckHint" xml:space="preserve"><value>Создать новую колоду.</value></data>
   <data name="RowTextHint" xml:space="preserve"><value>Перевод, объяснение или мнемоника — в зависимости от типа справа.</value></data>
   <data name="RowKindHint" xml:space="preserve"><value>Перевод: показывается в тренировке. Объяснение: смысл другими словами. Мнемоника: зацепка для памяти.</value></data>

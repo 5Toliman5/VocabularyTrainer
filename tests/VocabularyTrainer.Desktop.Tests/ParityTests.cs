@@ -28,6 +28,32 @@ public sealed class ParityTests
 	});
 
 	[Fact]
+	public Task Catalog_AddButtonAlignsWithTheTableAndOpensDecks() => OnApp(async (window, root, shell) =>
+	{
+		shell.GoTo(AppPage.Words);
+		foreach (var width in new[] { 1920, 1024 })
+		{
+			window.Width = width;
+			await Headless.SettleAsync();
+			var page = window.GetVisualDescendants().OfType<WordsView>().Single(view => view.IsEffectivelyVisible);
+			var add = page.GetVisualDescendants().OfType<Button>().Single(button =>
+				button.Content is TextBlock text && text.Text == Strings.CatalogAddWords);
+			var list = page.GetVisualDescendants().OfType<ListBox>().Single(item => item.IsEffectivelyVisible);
+			var addPosition = add.TranslatePoint(default, window)!.Value;
+			var listPosition = list.TranslatePoint(default, window)!.Value;
+
+			Assert.InRange(Math.Abs(addPosition.X + add.Bounds.Width - (listPosition.X + list.Bounds.Width + 12)), 0, 3);
+			Assert.True(addPosition.Y + add.Bounds.Height <= listPosition.Y);
+			Assert.True(addPosition.X >= 0 && addPosition.X + add.Bounds.Width <= window.Width);
+		}
+
+		var button = window.GetVisualDescendants().OfType<Button>().Single(item =>
+			item.IsEffectivelyVisible && item.Content is TextBlock text && text.Text == Strings.CatalogAddWords);
+		button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+		Assert.Equal(AppPage.Decks, shell.Page);
+	});
+
+	[Fact]
 	public Task MyWords_SwitchesPaperWhenWordsBelongToDifferentDecks() => OnApp(async (window, root, shell) =>
 	{
 		shell.GoTo(AppPage.Words);
