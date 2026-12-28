@@ -46,7 +46,7 @@ public class WordTests
 	}
 
 	[Fact]
-	public async Task Dictionaries_KeepTheLastOneAndDeleteWordsWithTheOthers()
+	public async Task Dictionaries_CanDeleteTheLastOneAndDeleteWords()
 	{
 		await using var database = await LocalDatabase.CreateAsync();
 		var kept = await database.NewDictionaryAsync("Kept");
@@ -57,7 +57,7 @@ public class WordTests
 			database.Run<IApiDictionaryService, Result>(service => service.DeleteAsync(id, database.UserId));
 
 		Assert.True((await Delete(removed)).Successful);
-		Assert.Equal(ErrorCodes.Dictionary.LastRemaining, (await Delete(kept)).ErrorCode);
+		Assert.True((await Delete(kept)).Successful);
 		Assert.Null(await database.Run<IApiWordService, WordDto?>(service => service.GetByIdAsync(word, database.UserId)));
 	}
 

@@ -207,7 +207,7 @@ Leicht: mühelos erinnert. „Weiß ich!“ und die Ablage zählen als „Leicht
   <data name="DeckLanguageHint" xml:space="preserve"><value>Sprache der Wörter in diesem Stapel.</value></data>
   <data name="DeckAlgorithmHint" xml:space="preserve"><value>Wie Wörter zum Üben gewählt werden. Beim Wechsel bleibt der Fortschritt des anderen Algorithmus erhalten.</value></data>
   <data name="UpdateDeckHint" xml:space="preserve"><value>Name, Sprache und Algorithmus des Stapels speichern.</value></data>
-  <data name="DeleteDeckHint" xml:space="preserve"><value>Den Stapel samt Wörtern und Lernfortschritt löschen. Der letzte Stapel kann nicht gelöscht werden.</value></data>
+  <data name="DeleteDeckHint" xml:space="preserve"><value>Den Stapel samt Wörtern und Lernfortschritt löschen.</value></data>
   <data name="DeckSettings" xml:space="preserve"><value>Stapeleinstellungen</value></data>
   <data name="DeckColor" xml:space="preserve"><value>Stapelfarbe</value></data>
   <data name="DiscardDeckSettings" xml:space="preserve"><value>Nicht gespeicherte Stapeleinstellungen verwerfen?</value></data>

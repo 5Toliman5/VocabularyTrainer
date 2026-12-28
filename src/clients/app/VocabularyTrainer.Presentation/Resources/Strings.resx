@@ -67,7 +67,7 @@
   <data name="DeleteDictionaryConfirmation" xml:space="preserve"><value>Delete deck &apos;{0}&apos; and all its words ({1})? Their training progress is lost too. This cannot be undone.</value></data>
   <data name="DeleteKey" xml:space="preserve"><value>Del</value></data>
   <data name="DeleteSelected" xml:space="preserve"><value>Delete selected</value></data>
-  <data name="DeleteWordButton" xml:space="preserve"><value>Delete word…</value></data>
+  <data name="DeleteWordButton" xml:space="preserve"><value>Delete word</value></data>
   <data name="DeleteWordWarning" xml:space="preserve"><value>This word and its training history will be permanently deleted.</value></data>
   <data name="DemoHint" xml:space="preserve"><value>Demo mode: any sign-in works, the code from the email is {0}.</value></data>
   <data name="DictionaryNameRequired" xml:space="preserve"><value>Deck name cannot be empty.</value></data>

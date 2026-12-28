@@ -114,13 +114,13 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		}
 
 		[Fact]
-		public async Task Deleting_TheLastDeck_IsRefused()
+		public async Task Deleting_TheLastDeck_RequestsConfirmation()
 		{
 			await _context.Decks.RefreshAsync();
 
 			_view.DeleteDictionaryRequested += Raise.Event();
 
-			_context.Shell.Received().ShowError(Constants.CannotDeleteLastDictionary);
+			_context.Shell.Received().Confirm(Arg.Any<string>());
 			await _context.Dictionaries.DidNotReceive().DeleteAsync(Arg.Any<int>());
 		}
 

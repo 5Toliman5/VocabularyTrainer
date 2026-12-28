@@ -67,7 +67,7 @@
   <data name="DeleteDictionaryConfirmation" xml:space="preserve"><value>Stapel „{0}“ mit allen Wörtern ({1}) löschen? Auch der Lernfortschritt geht verloren. Dies kann nicht rückgängig gemacht werden.</value></data>
   <data name="DeleteKey" xml:space="preserve"><value>Entf</value></data>
   <data name="DeleteSelected" xml:space="preserve"><value>Auswahl löschen</value></data>
-  <data name="DeleteWordButton" xml:space="preserve"><value>Wort löschen…</value></data>
+  <data name="DeleteWordButton" xml:space="preserve"><value>Wort löschen</value></data>
   <data name="DeleteWordWarning" xml:space="preserve"><value>Dieses Wort und sein Lernverlauf werden endgültig gelöscht.</value></data>
   <data name="DemoHint" xml:space="preserve"><value>Demomodus: Jede Anmeldung funktioniert, der Code aus der E-Mail ist {0}.</value></data>
   <data name="DictionaryNameRequired" xml:space="preserve"><value>Der Stapelname darf nicht leer sein.</value></data>

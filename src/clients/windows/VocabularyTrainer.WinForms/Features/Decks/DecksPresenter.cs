@@ -128,12 +128,6 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 				var dictionaryId = _view.SelectedDeckId;
 				if (dictionaryId is null) return;
 
-				if (_decks.Decks.Count <= 1)
-				{
-					_shell.ShowError(Constants.CannotDeleteLastDictionary);
-					return;
-				}
-
 				var dictionary = _decks.Find(dictionaryId.Value);
 
 				if (dictionary is not null)

@@ -67,7 +67,7 @@
   <data name="DeleteDictionaryConfirmation" xml:space="preserve"><value>Удалить колоду «{0}» и все её слова ({1})? Прогресс их изучения тоже будет потерян. Это нельзя отменить.</value></data>
   <data name="DeleteKey" xml:space="preserve"><value>Del</value></data>
   <data name="DeleteSelected" xml:space="preserve"><value>Удалить слово</value></data>
-  <data name="DeleteWordButton" xml:space="preserve"><value>Удалить слово…</value></data>
+  <data name="DeleteWordButton" xml:space="preserve"><value>Удалить слово</value></data>
   <data name="DeleteWordWarning" xml:space="preserve"><value>Слово и история его изучения будут удалены безвозвратно.</value></data>
   <data name="DemoHint" xml:space="preserve"><value>Демо-режим: подходит любой вход, код из письма — {0}.</value></data>
   <data name="DictionaryNameRequired" xml:space="preserve"><value>Название колоды не может быть пустым.</value></data>

@@ -184,12 +184,6 @@ namespace VocabularyTrainer.WinForms.Features.Words
 				return;
 			}
 
-			if (!entries.Any(entry => entry.Kind == TranslationKind.Translation))
-			{
-				MessageBox.Show(this, Constants.TranslationRequired, Constants.ValidationCaption);
-				return;
-			}
-
 			EditedWord = new UpdateWordRequest(_original.Id, _value.Text.Trim(), entries, _original.DateModified);
 			DialogResult = DialogResult.OK;
 		}

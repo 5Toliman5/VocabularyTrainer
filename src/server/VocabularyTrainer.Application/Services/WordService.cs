@@ -92,21 +92,12 @@ namespace VocabularyTrainer.Application.Services
 				);
 			}
 
-			if (entries is not { Count: > 0 } || entries.Any(IsInvalid))
+			if (entries is null || entries.Any(IsInvalid))
 			{
 				return Result<string>.Failure(
 					string.Format(Messages.InvalidEntry, ValidationLimits.TranslationLength),
 					ResultErrorKind.Validation,
 					ErrorCodes.Word.InvalidTranslation
-				);
-			}
-
-			if (!entries.Any(entry => entry.Kind == TranslationKind.Translation))
-			{
-				return Result<string>.Failure(
-					Messages.TranslationRequired,
-					ResultErrorKind.Validation,
-					ErrorCodes.Word.TranslationRequired
 				);
 			}
 
