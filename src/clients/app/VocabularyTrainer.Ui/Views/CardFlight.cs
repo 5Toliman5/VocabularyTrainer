@@ -26,6 +26,7 @@ internal sealed class CardFlight : Canvas
 	private readonly Grid _fresh;
 	private readonly Line _word;
 	private readonly Line _translation;
+	private readonly bool _hasTranslation;
 	private readonly Image _pen = Art.Picture("pen", PenWidth, PenHeight);
 	private readonly Action _landed;
 	private readonly Action _done;
@@ -38,6 +39,7 @@ internal sealed class CardFlight : Canvas
 		(_from, _to, _landed, _done) = (from, to, landed, done);
 		_face = face;
 		_back = back;
+		_hasTranslation = !string.IsNullOrWhiteSpace(translation);
 		Background = Brushes.Transparent;
 
 		var (ink, second, _, _) = back switch
@@ -125,7 +127,7 @@ internal sealed class CardFlight : Canvas
 			return;
 
 		var writing = Span(p, 0.08, 0.34);
-		var translating = Span(p, 0.38, 0.52);
+		var translating = _hasTranslation ? Span(p, 0.38, 0.52) : 0;
 		_word.Reveal(writing);
 		_translation.Reveal(translating);
 		MovePen(p, writing, translating);
@@ -163,16 +165,18 @@ internal sealed class CardFlight : Canvas
 	{
 		var first = new Point(GetLeft(_word) + _from.X, GetTop(_word) + _from.Y + _word.LineHeight * 0.78);
 		var second = new Point(GetLeft(_translation) + _from.X, GetTop(_translation) + _from.Y + _translation.LineHeight * 0.78);
-		var tip = p < 0.34
+		var tip = p < 0.34 || !_hasTranslation
 			? first + new Vector(_word.Full * writing, 0)
 			: Between(first + new Vector(_word.Full, 0), second, Animator.EaseInOut(Span(p, 0.34, 0.38)));
-		if (p >= 0.38)
+		if (_hasTranslation && p >= 0.38)
 			tip = second + new Vector(_translation.Full * translating, 0);
 
 		// The hand moves while it writes, comes down before and lifts off after.
 		if (writing is > 0 and < 1 || translating is > 0 and < 1)
 			tip += new Vector(0, Math.Sin(p * Milliseconds / 38) * 3.5);
-		var away = 1 - Animator.EaseOut(Span(p, 0, 0.08)) + Animator.EaseInOut(Span(p, 0.53, 0.6));
+		var liftStart = _hasTranslation ? 0.53 : 0.34;
+		var liftEnd = _hasTranslation ? 0.6 : 0.41;
+		var away = 1 - Animator.EaseOut(Span(p, 0, 0.08)) + Animator.EaseInOut(Span(p, liftStart, liftEnd));
 		tip += new Vector(50 * away, -70 * away);
 
 		_pen.Opacity = Math.Clamp(1 - away, 0, 1) * (Art.Night ? 0.6 : 1);

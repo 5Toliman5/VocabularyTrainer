@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +16,59 @@ namespace VocabularyTrainer.Desktop.Tests;
 /// <summary>The decks page: the rules of a new card's lines and the flight of a saved one.</summary>
 public sealed class DecksTests
 {
+	[Fact]
+	public Task RightClick_OpensTheClickedDeckSettings() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		var model = root.Session.GetRequiredService<DecksViewModel>();
+		root.Session.GetRequiredService<ShellViewModel>().GoTo(AppPage.Decks);
+		await Headless.SettleAsync();
+		var target = model.Decks.First(deck => deck.Id != model.Selected!.Id);
+		var page = window.GetVisualDescendants().OfType<DecksView>().Single(view => view.IsEffectivelyVisible);
+		var button = page.GetVisualDescendants().OfType<Button>().Single(item =>
+			Avalonia.Automation.AutomationProperties.GetName(item) == $"{target.Name}, {DeckTiles.Cards(target.WordCount)}");
+		var point = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
+		window.MouseDown(point, MouseButton.Right);
+		window.MouseUp(point, MouseButton.Right);
+		await Headless.SettleAsync();
+
+		Assert.Equal(target.Id, model.Selected!.Id);
+		Assert.Equal(target.Id, model.Editing!.Id);
+		Assert.NotEmpty(page.GetVisualDescendants().OfType<Modal>());
+		window.Close();
+	});
+
+	[Theory]
+	[InlineData("", false)]
+	[InlineData("translation", true)]
+	public Task Pen_OnlyWritesASecondLineWhenThereIsATranslation(string translation, bool visible) => Headless.Run(async () =>
+	{
+		List<Action<TimeSpan>> frames = [];
+		var animator = new Animator { FrameSource = frames.Add };
+		var flight = new CardFlight(new Rect(0, 0, 520, 420), new Rect(0, 0, 160, 100),
+			"word", translation, "card-face-royal", CardBack.Classic, () => { }, () => { });
+		var window = Headless.Show(flight, 800, 600);
+		var animation = flight.RunAsync(animator);
+		for (var ms = 0; ms <= 1040; ms += 20)
+		{
+			var pending = frames.ToArray();
+			frames.Clear();
+			foreach (var frame in pending)
+			{
+				frame(TimeSpan.FromMilliseconds(ms));
+			}
+		}
+
+		var pen = Assert.Single(flight.Children.OfType<Image>());
+		Assert.Equal(visible, pen.Opacity > 0.1);
+		flight.Finish();
+		window.Close();
+		_ = animation;
+		await Task.CompletedTask;
+	});
+
 	[Fact]
 	public Task TheOrnamentedInputCard_KeepsFieldsInsideTheBorder() => Headless.Run(async () =>
 	{

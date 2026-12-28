@@ -49,6 +49,7 @@ internal sealed class WordsView : ScreenView
 	private readonly StackPanel _details = new() { Spacing = 10 };
 	private readonly Panel _overlay = new();
 	private readonly Grid _body = new();
+	private readonly Grid _filterRow = new() { ColumnSpacing = 16 };
 	private readonly Button _detailsToggle;
 	private Control _tablePanel = null!;
 	private Control _detailsPanel = null!;
@@ -160,9 +161,11 @@ internal sealed class WordsView : ScreenView
 		ArrangeBody();
 
 		var titles = Widgets.Column(2, Widgets.Heading(Strings.MyWordsTitle), Widgets.Muted(Strings.MyWordsSubtitle));
-		var add = Widgets.Button(Strings.AddWords, model.AddWords);
+		var add = Widgets.Button(Strings.CatalogAddWords, model.AddWords);
 		add.VerticalAlignment = VerticalAlignment.Center;
-		var top = Widgets.Column(10, Widgets.Columns("*,Auto", 12, titles, add), filters, _dates, _dateError, _filterHint, _chips);
+		_filterRow.Children.Add(Widgets.Columns("*,Auto", 12, filters, add));
+		ArrangeBody();
+		var top = Widgets.Column(10, titles, _filterRow, _dates, _dateError, _filterHint, _chips);
 		var page = Widgets.Rows("Auto,*", top, _body);
 		page.RowSpacing = 12;
 		page.Margin = new Thickness(28, 24);
@@ -330,6 +333,9 @@ internal sealed class WordsView : ScreenView
 		var compact = Bounds.Width > 0 && Bounds.Width < 1050;
 		var detailsWidth = Math.Min(650, 430 + Math.Max(0, Bounds.Width - 1360) * 0.32);
 		_body.ColumnDefinitions = compact
+			? ColumnDefinitions.Parse("*")
+			: new ColumnDefinitions { new ColumnDefinition(GridLength.Star), new ColumnDefinition(new GridLength(detailsWidth)) };
+		_filterRow.ColumnDefinitions = compact
 			? ColumnDefinitions.Parse("*")
 			: new ColumnDefinitions { new ColumnDefinition(GridLength.Star), new ColumnDefinition(new GridLength(detailsWidth)) };
 		Grid.SetColumn(_tablePanel, 0);

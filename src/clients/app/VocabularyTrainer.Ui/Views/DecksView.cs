@@ -111,6 +111,14 @@ internal sealed class DecksView : ScreenView
 		}, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 
 		_settings = Widgets.Button($"⚙  {Strings.DeckSettings}", model.EditDeck);
+		ToolTip.SetTip(_preview, Strings.DeckListHint);
+		_preview.AddHandler(PointerPressedEvent, (_, e) =>
+		{
+			if (!e.GetCurrentPoint(_preview).Properties.IsRightButtonPressed || _model.Selected is null) return;
+
+			e.Handled = true;
+			_model.EditDeck();
+		}, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 		_title.TextWrapping = TextWrapping.Wrap;
 		_title.TextAlignment = _count.TextAlignment = _details.TextAlignment = TextAlignment.Center;
 		var chosen = Widgets.Column(10, _preview, _title, _count, _details, _settings);
@@ -205,7 +213,15 @@ internal sealed class DecksView : ScreenView
 			button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
 			button.Padding = new Thickness(6);
 			button.BorderThickness = new Thickness(2);
-			ToolTip.SetTip(button, deck.Name);
+			ToolTip.SetTip(button, $"{deck.Name}\n{Strings.DeckListHint}");
+			button.AddHandler(PointerPressedEvent, (_, e) =>
+			{
+				if (!e.GetCurrentPoint(button).Properties.IsRightButtonPressed) return;
+
+				e.Handled = true;
+				_model.Select(deck.Id);
+				_model.EditDeck();
+			}, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 			if (_model.Selected?.Id == deck.Id)
 			{
 				button.BorderBrush = Look.Brush(Look.Current.Accent);
