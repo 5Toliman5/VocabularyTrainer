@@ -16,7 +16,7 @@ Read this first when the task is "continue", "what's next" or anything that depe
 
 ## Next
 
-1. [Local mode](../specs/offline-mode.md): stages 1–2 of 6 (data layer split, SQLite database) done; Claude is working on the remaining stages.
+1. [Local mode](../specs/offline-mode.md): stages 1–3 of 6 (data layer, SQLite database, `Client.Local`) done; next is stage 4, the mode choice and data tab in Desktop. No application offers the local mode yet.
 2. Server readiness for the launch: stages 1–2 of [public-launch.md](../specs/public-launch.md). Not started.
 3. Installer, updates and version display.
 

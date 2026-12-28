@@ -1,0 +1,160 @@
+using Common;
+using Common.Wrappers;
+using VocabularyTrainer.Client.Core.Models;
+using VocabularyTrainer.Client.Core.Services;
+
+namespace VocabularyTrainer.SharedScenarios;
+
+public sealed record Clients(IDictionariesClient Dictionaries, IWordsClient Words, ITrainingClient Training, IAlgorithmCatalog Algorithms);
+
+// What the screens may expect of the client interfaces, run against the local database
+// and against ApiClient with the real API: the two modes must not differ.
+public abstract class ClientScenarios
+{
+	// Clients of a user who has nothing yet.
+	protected abstract Task<Clients> NewUserAsync();
+
+	[Fact]
+	public async Task Dictionaries_AreKeptWithTheSameRules()
+	{
+		var clients = await NewUserAsync();
+		Assert.Empty(await clients.Dictionaries.GetAllAsync());
+
+		var english = Success(await clients.Dictionaries.AddAsync(new AddDictionaryRequest(" Français ", "fr", AlgorithmCodes.Sm2, 0x112233, 5, 2)));
+		Assert.Equal(("Français", "fr", 5, 2, true), (english.Name, english.LanguageCode, english.NewWordsPerDay, english.CardBack, english.HasSchedule));
+		Assert.Equal(english, await clients.Dictionaries.GetByIdAsync(english.Id));
+		Assert.Null(await clients.Dictionaries.GetByIdAsync(english.Id + 1000));
+
+		Failed(await clients.Dictionaries.AddAsync(new AddDictionaryRequest("FRANÇAIS", null)), ResultErrorKind.Conflict, ErrorCodes.Dictionary.AlreadyExists);
+		Failed(await clients.Dictionaries.AddAsync(new AddDictionaryRequest("Other", null, "Nothing")), ResultErrorKind.Validation, ErrorCodes.Dictionary.UnknownAlgorithm);
+		Failed(await clients.Dictionaries.UpdateAsync(new UpdateDictionaryRequest(english.Id + 1000, "Other", null, AlgorithmCodes.Sm2)), ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
+		Failed(await clients.Dictionaries.DeleteAsync(english.Id), ResultErrorKind.Conflict, ErrorCodes.Dictionary.LastRemaining);
+
+		var second = Success(await clients.Dictionaries.AddAsync(new AddDictionaryRequest("Second", null)));
+		Assert.False(second.HasSchedule);
+		Success(await clients.Dictionaries.UpdateAsync(new UpdateDictionaryRequest(second.Id, "Renamed", "de", second.AlgorithmCode)));
+		Assert.Contains(await clients.Dictionaries.GetAllAsync(), d => d.Name == "Renamed" && d.LanguageCode == "de");
+		Success(await clients.Dictionaries.DeleteAsync(second.Id));
+		Assert.Single(await clients.Dictionaries.GetAllAsync());
+	}
+
+	[Fact]
+	public async Task Words_AreAddedChangedAndRemoved()
+	{
+		var clients = await NewUserAsync();
+		var dictionary = await NewDictionaryAsync(clients, AlgorithmCodes.WeightBased);
+
+		var id = Success(await clients.Words.AddAsync(Word(dictionary, " Haus ", "дом")));
+		Failed(await clients.Words.AddAsync(Word(dictionary, "haus", "здание")), ResultErrorKind.Conflict, ErrorCodes.Word.AlreadyExists);
+		Failed(await clients.Words.AddAsync(Word(dictionary, "  ", "пусто")), ResultErrorKind.Validation, ErrorCodes.Word.InvalidValue);
+		Failed(await clients.Words.AddAsync(Word(dictionary + 1000, "Baum", "дерево")), ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
+
+		var word = (await clients.Words.GetByIdAsync(id))!;
+		Assert.Equal(("Haus", "дом", "Words"), (word.Value, word.PrimaryTranslation, word.DictionaryName));
+		Assert.Equal(DateTimeKind.Utc, word.DateModified.Kind);
+		Assert.Equal(DateTimeKind.Local, word.DateAdded.Kind);
+		Assert.InRange(word.DateAdded, DateTime.Now.AddMinutes(-5), DateTime.Now.AddMinutes(5));
+
+		IReadOnlyList<WordTranslationDto> entries = [new("здание"), new("ein Haus", TranslationKind.Mnemonic)];
+		var change = new UpdateWordRequest(id, "Gebäude", entries, word.DateModified);
+		Success(await clients.Words.UpdateAsync(change));
+		Failed(await clients.Words.UpdateAsync(change), ResultErrorKind.Conflict, ErrorCodes.Word.Stale);
+
+		var changed = Assert.Single(await clients.Words.GetAllAsync(dictionary));
+		Assert.Equal(entries, changed.Translations);
+
+		Success(await clients.Words.DeleteAsync(id));
+		Failed(await clients.Words.DeleteAsync(id), ResultErrorKind.NotFound, ErrorCodes.Word.NotFound);
+		Assert.Null(await clients.Words.GetByIdAsync(id));
+	}
+
+	[Fact]
+	public async Task Pages_SearchSortAndFilterWithoutRegardToCase()
+	{
+		var clients = await NewUserAsync();
+		var dictionary = await NewDictionaryAsync(clients, AlgorithmCodes.WeightBased);
+		Success(await clients.Words.AddAsync(Word(dictionary, "Zug", "поезд")));
+		Success(await clients.Words.AddAsync(Word(dictionary, "Apfel", "Яблоко")));
+		Success(await clients.Words.AddAsync(Word(dictionary, "Ärger", "яблоки")));
+
+		var sorted = await clients.Words.GetPagedAsync(new GetWordsPagedRequest { PageSize = 2, SortBy = WordSortBy.Value, SortDesc = false });
+		Assert.Equal((3, 1, 2, true), (sorted.TotalCount, sorted.Page, sorted.TotalPages, sorted.HasNextPage));
+		Assert.Equal(["Apfel", "Ärger"], sorted.Items.Select(w => w.Value));
+		Assert.Equal("Яблоко", Assert.Single(sorted.Items[0].Translations).Text);
+		Assert.Null(sorted.Items[0].SupportedGrades);
+
+		var found = await clients.Words.GetPagedAsync(new GetWordsPagedRequest
+		{
+			DictionaryId = dictionary, Search = "ЯБЛОК", Language = "de",
+			DateFrom = DateTime.Now.AddDays(-1), DateTo = DateTime.Now.AddDays(1),
+		});
+		Assert.Equal(2, found.TotalCount);
+
+		var later = await clients.Words.GetPagedAsync(new GetWordsPagedRequest { DateFrom = DateTime.Now.AddDays(1) });
+		Assert.Equal(0, later.TotalCount);
+	}
+
+	[Theory]
+	[InlineData(AlgorithmCodes.WeightBased)]
+	[InlineData(AlgorithmCodes.Sm2)]
+	public async Task Training_CountsAReviewOnceAndTakesItBack(string algorithm)
+	{
+		var clients = await NewUserAsync();
+		var dictionary = await NewDictionaryAsync(clients, algorithm);
+		var wordId = Success(await clients.Words.AddAsync(Word(dictionary, "Baum", "дерево")));
+		var scope = DictionaryScope.Single(dictionary);
+		var info = (await clients.Algorithms.GetAllAsync()).Single(a => a.Code == algorithm);
+
+		var card = Assert.Single(await clients.Training.GetCandidatesAsync(scope, 10));
+		Assert.Equal((wordId, algorithm), (card.Id, card.AlgorithmCode));
+		Assert.Equal(info.SupportedGrades, card.SupportedGrades);
+		Assert.NotNull(card.RepeatGrades);
+		Assert.Equal(info.SupportedGrades, await clients.Training.GetSupportedGradesAsync(dictionary));
+		var before = await clients.Training.GetStatusAsync(scope);
+
+		var review = new ReviewWordRequest(wordId, dictionary, ReviewGrade.Good, Guid.NewGuid());
+		Success(await clients.Training.ApplyReviewAsync(review));
+		Success(await clients.Training.ApplyReviewAsync(review));
+		var after = await clients.Training.GetStatusAsync(scope);
+		Assert.Equal(1, after.ReviewedToday);
+		Assert.Equal(info.HasSchedule, after.NextDueAt > DateTime.UtcNow);
+
+		Success(await clients.Training.UndoReviewAsync(review.ReviewId));
+		Assert.Equal(before, await clients.Training.GetStatusAsync(scope));
+
+		Failed(await clients.Training.UndoReviewAsync(Guid.NewGuid()), ResultErrorKind.NotFound, ErrorCodes.Training.ReviewNotFound);
+		Failed(await clients.Training.ApplyReviewAsync(review with { ReviewId = Guid.Empty }), ResultErrorKind.Validation, ErrorCodes.Training.InvalidReviewId);
+		Failed(await clients.Training.ApplyReviewAsync(review with { WordId = wordId + 1000, ReviewId = Guid.NewGuid() }), ResultErrorKind.NotFound, ErrorCodes.Word.NotFound);
+	}
+
+	[Fact]
+	public async Task Algorithms_AreDescribedAlike()
+	{
+		var algorithms = await (await NewUserAsync()).Algorithms.GetAllAsync();
+
+		Assert.Equal([AlgorithmCodes.Sm2, AlgorithmCodes.WeightBased], algorithms.Select(a => a.Code).Order(StringComparer.Ordinal));
+		Assert.All(algorithms, a => Assert.NotEmpty(a.SupportedGrades));
+	}
+
+	private static async Task<int> NewDictionaryAsync(Clients clients, string algorithm) =>
+		Success(await clients.Dictionaries.AddAsync(new AddDictionaryRequest("Words", "de", algorithm))).Id;
+
+	private static AddWordRequest Word(int dictionaryId, string value, string translation) =>
+		new(value, [new WordTranslationDto(translation)], dictionaryId);
+
+	private static void Success(Result result) => Assert.True(result.Successful, result.ErrorMessage);
+
+	private static T Success<T>(Result<T> result)
+	{
+		Assert.True(result.Successful, result.ErrorMessage);
+
+		return result.Value;
+	}
+
+	private static void Failed(IResult result, ResultErrorKind kind, string code)
+	{
+		Assert.False(result.Successful);
+		Assert.Equal((kind, code), (result.ErrorKind, result.ErrorCode));
+		Assert.NotEmpty(result.ErrorMessage);
+	}
+}

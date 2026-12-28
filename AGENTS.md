@@ -20,11 +20,11 @@ Open only what the task needs:
 | A feature's scope, criteria and check results | index in [specs/README.md](specs/README.md) |
 | API contract, SDK, compatibility | [tools/README.md](tools/README.md) |
 
-Search before reading, in tracked files only: `bin`, `obj` and `openapi-v1.json` are large and generated.
+Search tracked files before reading: `bin`, `obj` and `openapi-v1.json` are large and generated.
 
 ## Documentation is part of the work
 
-A later session knows only what is written down. Before finishing a change, update what it made outdated:
+A later session knows only what is written down. Update what your change made outdated:
 
 - how something works → the reference for that area in `docs/assistant/`;
 - a choice between alternatives → one row in `docs/decisions.md`;
@@ -59,7 +59,7 @@ dotnet run --project src/clients/windows/VocabularyTrainer.WinForms
 powershell -File deploy-api.ps1
 ```
 
-Always rebuild WinForms in the Release configuration after making WinForms changes, even if a Debug build has already succeeded.
+After WinForms changes, always rebuild it in Release, even if Debug succeeded.
 
 Tests use xUnit v3 on Microsoft.Testing.Platform (opted in by `global.json`) and live in `tests/`:
 
@@ -79,11 +79,11 @@ CI runs all five in `.github/workflows/tests.yml`. Add `--coverage` to collect c
 
 ## Architecture
 
-VocabularyTrainer is a modular monolith with a shared HTTP API. Every business operation must be available to clients without loading server assemblies. The API owns authorization, validation, normalization, review scheduling and persistence. Keep client presentation, session state and token storage separate.
+VocabularyTrainer is a modular monolith with a shared HTTP API. Clients reach every business operation without loading server assemblies (local mode excepted). The API owns authorization, validation, normalization, review scheduling and persistence. Keep client presentation, session state and token storage separate.
 
 ```
 src/server          Api → Application, DataAccess.SqlServer → DataAccess, Infrastructure → Domain → Common; Api → Api.Contract
-src/clients/shared  ApiClient → Client.Core → Common; ApiClient → Api.Contract
+src/clients/shared  ApiClient → Client.Core → Common; ApiClient → Api.Contract; Client.Local → Client.Core, Application, DataAccess.Sqlite
 src/clients/app     Ui → Presentation → ApiClient; SampleData → Presentation
 src/clients/windows Desktop → Ui; WinForms (frozen) → ApiClient
 ```
@@ -98,6 +98,7 @@ Follow SOLID: a new theme, tab or algorithm is a new entry, not an edit of what 
 - **Api.Contract** holds wire DTOs and stable numeric enum values. Preserve backward compatibility with older installations.
 - **Client.Core**: client models, client interfaces and the stateful WordTrainerService. No server projects.
 - **ApiClient**: HTTP clients. One session scope and ITokenStore per user; never share a refresh token across users.
+- **Client.Local**: the same interfaces over a local database.
 - **Presentation, Ui, SampleData** are the app on any platform; **Desktop** is its Windows head, one session scope per account. Details: [desktop.md](docs/assistant/desktop.md).
 - **WinForms** is frozen: compatibility fixes only. MVP, folders by feature. Never hardcode UI text. Details: [winforms.md](docs/assistant/winforms.md).
 - **Common**: Result types, ErrorCodes (part of the wire contract) and ValidationLimits for server and client.

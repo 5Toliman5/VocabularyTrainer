@@ -1,3 +1,4 @@
+using VocabularyTrainer.Client.Core.Services;
 using System.Drawing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;

@@ -7,7 +7,7 @@ Where code goes, and how to extend the system without editing what already works
 ```
 src/server/            Api, Application, Domain, DataAccess, DataAccess.SqlServer, DataAccess.Sqlite, Infrastructure, Database
 src/shared/            Common, Api.Contract            server and clients
-src/clients/shared/    Client.Core, ApiClient          every C# client
+src/clients/shared/    Client.Core, ApiClient, Client.Local   every C# client
 src/clients/app/       Presentation, Ui, SampleData    the app on any platform
 src/clients/windows/   Desktop (Avalonia head), WinForms (frozen)
 tests/  design/  docs/  specs/  tools/
@@ -21,6 +21,8 @@ The folders of `VocabularyTrainer.sln` repeat this (without `src/`), so give a n
 - **Presentation** owns screen state and wording: view models, texts, view settings and the ports the interface implements (`IDialogs`, `ITrainingStage`). No Avalonia.
 - **Ui** owns pictures, views, the table and styles. No platform APIs.
 - **A platform head** owns the window or activity, token storage, configuration and what only that system can do. Nothing reusable.
+
+- **Client.Local** runs the server's services in the client over SQLite, so the rules above stay in one place. It answers with the models ApiClient would (local `DateAdded`, list rows with the main translation only, an error code on every failed `Result`); `tests/Shared/ClientScenarios.cs` runs against both, so add to it what screens start to rely on.
 
 ## Extending
 

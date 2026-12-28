@@ -44,7 +44,7 @@
 | [desktop-typewriter-theme.md](desktop-typewriter-theme.md) | Новый клиент: стол «Печатная машинка» | Реализовано; в живом окне не проверено |
 | [desktop-card-appearance.md](desktop-card-appearance.md) | Новый клиент: вид карточек, рубашка, лицо и пример | В работе |
 | [public-launch.md](public-launch.md) | Запуск 1.0 с сервером в интернете | Черновик |
-| [offline-mode.md](offline-mode.md) | Локальный режим на SQLite: Avalonia и WinForms | Принята; этапы 1–2 из 6 сделаны |
+| [offline-mode.md](offline-mode.md) | Локальный режим на SQLite: Avalonia и WinForms | Принята; этапы 1–3 из 6 сделаны |
 | [v1-readiness.md](v1-readiness.md) | «Назад», счётчики на сегодня, лимит новых слов, дизайн | Реализовано, часть проверок не выполнена |
 | [my-words-redesign.md](my-words-redesign.md) (большой) | Экран «Мои слова» | Реализовано; статус в файле не обновлён |
 | [my-decks-workspace.md](my-decks-workspace.md) (большой) | Добавление слов и управление колодами | Реализовано |

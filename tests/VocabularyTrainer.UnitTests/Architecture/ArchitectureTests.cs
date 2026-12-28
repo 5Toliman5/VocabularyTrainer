@@ -30,6 +30,9 @@ public partial class ArchitectureTests
 
 		["VocabularyTrainer.Client.Core"] = ["Common"],
 		["VocabularyTrainer.ApiClient"] = ["Common", "VocabularyTrainer.Api.Contract", "VocabularyTrainer.Client.Core"],
+		// The one client project that may reach the server assemblies: the local mode runs their services.
+		["VocabularyTrainer.Client.Local"] = ["Common", "VocabularyTrainer.Client.Core", "VocabularyTrainer.Domain", "VocabularyTrainer.Application",
+			"VocabularyTrainer.DataAccess.Sqlite"],
 
 		["VocabularyTrainer.Presentation"] = ["Common", "VocabularyTrainer.Client.Core", "VocabularyTrainer.ApiClient"],
 		["VocabularyTrainer.Ui"] = ["VocabularyTrainer.Presentation"],
