@@ -42,6 +42,7 @@
 | [desktop-decks.md](desktop-decks.md) | Новый клиент: вкладка колод и добавления слов как в WinForms | В работе |
 | [desktop-words-catalog.md](desktop-words-catalog.md) | Avalonia: картотека слов и адаптивные подробности | Реализовано; проверка в живом окне и на реальном API не выполнена |
 | [desktop-typewriter-theme.md](desktop-typewriter-theme.md) | Новый клиент: стол «Печатная машинка» | Реализовано; в живом окне не проверено |
+| [desktop-card-appearance.md](desktop-card-appearance.md) | Новый клиент: вид карточек, рубашка, лицо и пример | В работе |
 | [public-launch.md](public-launch.md) | Запуск 1.0 с сервером в интернете | Черновик |
 | [offline-mode.md](offline-mode.md) | Локальный режим на SQLite: Avalonia и WinForms | Принята; этапы 1–2 из 6 сделаны |
 | [v1-readiness.md](v1-readiness.md) | «Назад», счётчики на сегодня, лимит новых слов, дизайн | Реализовано, часть проверок не выполнена |

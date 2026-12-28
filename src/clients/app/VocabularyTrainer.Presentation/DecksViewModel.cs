@@ -84,8 +84,8 @@ public sealed partial class DecksViewModel : ObservableObject
 		AddError = AddedNote = "";
 	}
 
-	// A new deck starts as slips of white paper.
-	public void NewDeck() => Editing = new DeckDraft(null, CardBack.Paper, _settings.DefaultDeckLanguage);
+	// A new deck starts as playing cards, so that the face chosen for the app shows on it.
+	public void NewDeck() => Editing = new DeckDraft(null, CardBack.Classic, _settings.DefaultDeckLanguage);
 
 	public void EditDeck()
 	{

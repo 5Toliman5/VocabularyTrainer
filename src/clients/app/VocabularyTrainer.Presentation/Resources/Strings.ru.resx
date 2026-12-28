@@ -26,7 +26,6 @@
   <data name="BackCompass" xml:space="preserve"><value>Роза ветров</value></data>
   <data name="BackCube" xml:space="preserve"><value>Невозможный куб</value></data>
   <data name="BackStairs" xml:space="preserve"><value>Невозможная лестница</value></data>
-  <data name="BackPaper" xml:space="preserve"><value>Нарезанная бумага</value></data>
   <data name="BackCrown" xml:space="preserve"><value>Корона</value></data>
   <data name="BackGold" xml:space="preserve"><value>Лавры</value></data>
   <data name="BackDiamonds" xml:space="preserve"><value>Крупье</value></data>
@@ -336,16 +335,10 @@
   <data name="MyWordsSavedMoved" xml:space="preserve"><value>Слово сохранено. Оно переместилось или не подходит под фильтры; найдите его поиском.</value></data>
   <data name="WordAccessibleName" xml:space="preserve"><value>Слово: {0}</value></data>
   <data name="AnswerAccessibleName" xml:space="preserve"><value>Ответ: {0}</value></data>
-  <data name="FacePaperHint" xml:space="preserve"><value>Задан рубашкой колоды.</value></data>
-  <data name="FacePaper" xml:space="preserve"><value>Белый листок</value></data>
-  <data name="FacePaperNote" xml:space="preserve"><value>Эти колоды используют собственные бумажные листочки: {0}. Общее лицо применяется к остальным колодам.</value></data>
   <data name="ServerAddressMissing" xml:space="preserve"><value>Не задан адрес сервера. Укажите ApiBaseUrl в {0} или запустите программу с параметром --api.</value></data>
   <data name="ServerUnavailableTitle" xml:space="preserve"><value>Нет связи с сервером</value></data>
   <data name="TableTypewriter" xml:space="preserve"><value>Печатная машинка</value></data>
   <data name="TableTypewriterHint" xml:space="preserve"><value>Сохрани свой прогресс.</value></data>
-  <data name="BackSheets" xml:space="preserve"><value>Машинописные листы</value></data>
-  <data name="FaceSheet" xml:space="preserve"><value>Машинописный лист</value></data>
-  <data name="FaceSheetNote" xml:space="preserve"><value>Эти колоды используют собственные разлинованные карточки: {0}. Общее лицо применяется к остальным колодам.</value></data>
   <data name="PronunciationPlay" xml:space="preserve"><value>Прослушать</value></data>
   <data name="PronunciationStop" xml:space="preserve"><value>Остановить</value></data>
   <data name="PronunciationLoading" xml:space="preserve"><value>Загрузка произношения…</value></data>
@@ -357,5 +350,16 @@
   <data name="PronunciationReplay" xml:space="preserve"><value>Прослушать заново</value></data>
   <data name="DefaultDeckLanguage" xml:space="preserve"><value>Язык новых колод по умолчанию</value></data>
   <data name="DefaultDeckLanguageHint" xml:space="preserve"><value>Необязательно; сохраняется на этом устройстве. Очистите поле, чтобы не задавать язык.</value></data>
-  <data name="SpecialBackFaceNote" xml:space="preserve"><value>Для этой колоды выбрана бумажная рубашка, поэтому лицевая сторона тоже будет бумажной. Общее лицо на неё не влияет.</value></data>
+  <data name="CardsHeading" xml:space="preserve"><value>Карты</value></data>
+  <data name="CardKindHeading" xml:space="preserve"><value>Вид карточек</value></data>
+  <data name="KindPlaying" xml:space="preserve"><value>Игральные</value></data>
+  <data name="KindSlips" xml:space="preserve"><value>Листочки</value></data>
+  <data name="KindSheets" xml:space="preserve"><value>Машинописные листы</value></data>
+  <data name="DeckBackHeading" xml:space="preserve"><value>Рубашка этой колоды</value></data>
+  <data name="FaceForPlayingCards" xml:space="preserve"><value>Лицо — общее для всех игральных колод</value></data>
+  <data name="PreviewBack" xml:space="preserve"><value>Рубашка</value></data>
+  <data name="PreviewWord" xml:space="preserve"><value>Слово</value></data>
+  <data name="PreviewSampleWord" xml:space="preserve"><value>serendipity</value></data>
+  <data name="PreviewSampleTranslation" xml:space="preserve"><value>счастливая случайность</value></data>
+  <data name="FaceInAppearance" xml:space="preserve"><value>Лицо игральных карт выбирается в «Оформлении».</value></data>
 </root>

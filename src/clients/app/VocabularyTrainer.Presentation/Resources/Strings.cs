@@ -17,7 +17,6 @@ internal static class Strings
 	public static string PronunciationReplay => Get(nameof(PronunciationReplay));
 
 	public static string Account => Get(nameof(Account));
-	public static string SpecialBackFaceNote => Get(nameof(SpecialBackFaceNote));
 	public static string DefaultDeckLanguage => Get(nameof(DefaultDeckLanguage));
 	public static string DefaultDeckLanguageHint => Get(nameof(DefaultDeckLanguageHint));
 	public static string Add => Get(nameof(Add));
@@ -41,7 +40,6 @@ internal static class Strings
 	public static string BackCompass => Get(nameof(BackCompass));
 	public static string BackCube => Get(nameof(BackCube));
 	public static string BackStairs => Get(nameof(BackStairs));
-	public static string BackPaper => Get(nameof(BackPaper));
 	public static string BackCrown => Get(nameof(BackCrown));
 	public static string BackGold => Get(nameof(BackGold));
 	public static string BackDiamonds => Get(nameof(BackDiamonds));
@@ -224,18 +222,12 @@ internal static class Strings
 	public static string TableChessHint => Get(nameof(TableChessHint));
 	public static string TableTypewriter => Get(nameof(TableTypewriter));
 	public static string TableTypewriterHint => Get(nameof(TableTypewriterHint));
-	public static string BackSheets => Get(nameof(BackSheets));
-	public static string FaceSheet => Get(nameof(FaceSheet));
-	public static string FaceSheetNote => Get(nameof(FaceSheetNote));
 	public static string TableDay => Get(nameof(TableDay));
 	public static string TableDayHint => Get(nameof(TableDayHint));
 	public static string TableEvening => Get(nameof(TableEvening));
 	public static string TableEveningHint => Get(nameof(TableEveningHint));
 	public static string TableHeading => Get(nameof(TableHeading));
 	public static string TableNight => Get(nameof(TableNight));
-	public static string FacePaper => Get(nameof(FacePaper));
-	public static string FacePaperHint => Get(nameof(FacePaperHint));
-	public static string FacePaperNote => Get(nameof(FacePaperNote));
 	public static string UndoAnswerHint => Get(nameof(UndoAnswerHint));
 	public static string PracticeNowHint => Get(nameof(PracticeNowHint));
 	public static string AlgorithmHelpHint => Get(nameof(AlgorithmHelpHint));
@@ -351,4 +343,16 @@ internal static class Strings
 	public static string ServerAddressMissing => Get(nameof(ServerAddressMissing));
 	public static string ServerUnavailableTitle => Get(nameof(ServerUnavailableTitle));
 	private static string Get(string key) => Manager.GetString(key) ?? key;
+	public static string CardsHeading => Get(nameof(CardsHeading));
+	public static string CardKindHeading => Get(nameof(CardKindHeading));
+	public static string KindPlaying => Get(nameof(KindPlaying));
+	public static string KindSlips => Get(nameof(KindSlips));
+	public static string KindSheets => Get(nameof(KindSheets));
+	public static string DeckBackHeading => Get(nameof(DeckBackHeading));
+	public static string FaceForPlayingCards => Get(nameof(FaceForPlayingCards));
+	public static string PreviewBack => Get(nameof(PreviewBack));
+	public static string PreviewWord => Get(nameof(PreviewWord));
+	public static string PreviewSampleWord => Get(nameof(PreviewSampleWord));
+	public static string PreviewSampleTranslation => Get(nameof(PreviewSampleTranslation));
+	public static string FaceInAppearance => Get(nameof(FaceInAppearance));
 }

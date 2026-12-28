@@ -257,19 +257,23 @@ public sealed class ParityTests
 		Button Face(string name) => window.GetVisualDescendants().OfType<Button>()
 			.Single(button => AutomationProperties.GetName(button) == name && button.IsEffectivelyVisible);
 
-		shell.GoTo(AppPage.Appearance);
-		await Headless.SettleAsync();
-		Assert.True(Face(Strings.FaceRoyal).IsEnabled);
+		async Task Pick(int index)
+		{
+			window.GetVisualDescendants().OfType<ComboBox>()
+				.Single(box => AutomationProperties.GetName(box) == Strings.ChooseDeck && box.IsEffectivelyVisible).SelectedIndex = index;
+			await Headless.SettleAsync();
+		}
+		bool Offered(string name) => window.GetVisualDescendants().OfType<Button>()
+			.Any(button => AutomationProperties.GetName(button) == name && button.IsEffectivelyVisible);
 
 		settings.SetDeckBack(deck.Id, CardBack.Paper);
-		shell.GoTo(AppPage.Training);
-		await Headless.SettleAsync();
 		shell.GoTo(AppPage.Appearance);
 		await Headless.SettleAsync();
 
-		Assert.True(Face(Strings.FaceRoyal).IsEnabled);
-		Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), button => AutomationProperties.GetName(button) is var name && (name == Strings.FacePaper || name == Strings.FaceSheet));
-		Assert.DoesNotContain(window.GetVisualDescendants().OfType<TextBlock>(), text => text.Text?.Contains($"«{deck.Name}»") == true);
+		// Slips have no face to choose; another deck of playing cards still offers it.
+		await Pick(1);
+		Assert.False(Offered(Strings.FaceRoyal));
+		await Pick(0);
 		Face(Strings.FaceRoyal).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
 		await Headless.SettleAsync();
 		Assert.Equal(CardFace.Royal, settings.Face);
@@ -298,14 +302,14 @@ public sealed class ParityTests
 	});
 
 	[Fact]
-	public Task ANewDeck_IsPaperUnlessChosenOtherwise() => OnApp((_, root, _) =>
+	public Task ANewDeck_IsPlayingCards() => OnApp((_, root, _) =>
 	{
 		var decks = root.Session.GetRequiredService<DecksViewModel>();
 		var settings = root.Session.GetRequiredService<UiSettings>();
 
 		decks.NewDeck();
 
-		Assert.Equal(CardBack.Paper, decks.Editing!.Back);
+		Assert.Equal(CardBack.Classic, decks.Editing!.Back);
 		Assert.Equal("", decks.Editing.Language);
 		settings.DefaultDeckLanguage = "de";
 		decks.NewDeck();

@@ -170,10 +170,11 @@ public partial class LanguageTests
 
 		// The card backs below: one height too, with the longest name inside.
 		var backs = root.GetVisualDescendants().OfType<Button>()
-			.Where(button => button.Content is StackPanel { Children: [Image, TextBlock] })
+			.Where(button => button.Content is StackPanel { Orientation: Avalonia.Layout.Orientation.Vertical, Children: [Image, TextBlock] })
 			.ToList();
 
-		Assert.Equal(Enum.GetValues<CardBack>().Length, backs.Count);
+		// Every back of playing cards; slips and sheets are kinds of card, offered above them.
+		Assert.Equal(Enum.GetValues<CardBack>().Length - 2, backs.Count);
 		Assert.Single(backs.Select(tile => tile.Bounds.Height).Distinct());
 		Assert.All(backs, tile => Assert.True(
 			((Control)tile.Content!).DesiredSize.Height + tile.Padding.Top + tile.Padding.Bottom + tile.BorderThickness.Top * 2 <= tile.Bounds.Height,

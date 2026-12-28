@@ -2,12 +2,13 @@
 
 Read this first when the task is "continue", "what's next" or anything that depends on earlier work. Keep it current and short: replace outdated lines instead of appending history. Reasons behind choices are in [decisions.md](decisions.md).
 
-**Updated:** 2026-12-27
+**Updated:** 2026-12-28
 
 ## Where we are
 
 - The WinForms client is finished at version 0.9.0 (git tag `v0.9.0`). It is kept as a stage of the product; no further feature work is planned for it.
 - Avalonia: en, ru, de, es ([spec](../specs/localization.md)).
+- Avalonia card appearance was reworked ([spec](../specs/desktop-card-appearance.md)) on branch `feature/card-appearance`, not committed.
 - Code is under `src/`, split for other platforms ([architecture](assistant/architecture.md)).
 - Avalonia uses the API by default ([session](../specs/desktop-api-session.md)); the owner confirms the real-server checks are complete.
 - The API and database are deployed only on the owner's machine (local IIS, `http://localhost:8080`, SQL Server). The owner applied migration 008; the pronunciation API and local models were deployed on 2026-12-27.
