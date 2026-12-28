@@ -207,7 +207,7 @@ Practice now allows early review. A successful early answer keeps the existing s
   <data name="DeckLanguageHint" xml:space="preserve"><value>Language of the words in this deck.</value></data>
   <data name="DeckAlgorithmHint" xml:space="preserve"><value>How words are picked for training. Switching keeps the progress of the other algorithm.</value></data>
   <data name="UpdateDeckHint" xml:space="preserve"><value>Save name, language and algorithm of the selected deck.</value></data>
-  <data name="DeleteDeckHint" xml:space="preserve"><value>Delete the selected deck together with all its words and their training progress. Your last deck cannot be deleted.</value></data>
+  <data name="DeleteDeckHint" xml:space="preserve"><value>Delete the selected deck together with all its words and their training progress.</value></data>
   <data name="DeckSettings" xml:space="preserve"><value>Deck settings</value></data>
   <data name="DeckColor" xml:space="preserve"><value>Deck color</value></data>
   <data name="DiscardDeckSettings" xml:space="preserve"><value>Discard unsaved deck settings?</value></data>

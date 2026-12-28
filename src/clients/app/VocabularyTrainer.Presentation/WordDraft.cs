@@ -58,9 +58,7 @@ public sealed partial class WordDraft : ObservableObject
 	{
 		if (string.IsNullOrWhiteSpace(Value))
 			return Strings.WordRequired;
-		return FilledTranslations().All(entry => entry.Kind != TranslationKind.Translation)
-			? Strings.TranslationRequired
-			: null;
+		return null;
 	}
 
 	public IReadOnlyList<WordTranslationDto> FilledTranslations() => [.. Translations().Where(entry => entry.Text.Length > 0)];
@@ -79,9 +77,7 @@ public sealed partial class WordDraft : ObservableObject
 			return Strings.WordRequired;
 		if (Entries.Any(entry => string.IsNullOrWhiteSpace(entry.Text)))
 			return Strings.EmptyEntry;
-		return Entries.All(entry => entry.Kind != TranslationKind.Translation)
-			? Strings.TranslationRequired
-			: null;
+		return null;
 	}
 
 	public IReadOnlyList<WordTranslationDto> Translations() => [.. Entries.Select(entry => new WordTranslationDto(entry.Text.Trim(), entry.Kind))];

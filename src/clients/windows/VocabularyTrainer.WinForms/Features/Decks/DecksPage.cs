@@ -613,21 +613,6 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 				return false;
 			}
 
-			var rows = _rows.GetTranslationRows();
-			var primaryRow = rows.FirstOrDefault(row => row.Kind == TranslationKind.Translation);
-
-			if (!InputTranslations.Any(entry => entry.Kind == TranslationKind.Translation))
-			{
-				var target = primaryRow?.TextBox ?? rows.FirstOrDefault()?.TextBox;
-
-				if (target is not null)
-				{
-					_errors.SetError(target, Constants.TranslationRequired);
-				}
-
-				return false;
-			}
-
 			return true;
 		}
 

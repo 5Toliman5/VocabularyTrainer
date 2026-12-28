@@ -67,7 +67,7 @@
   <data name="DeleteDictionaryConfirmation" xml:space="preserve"><value>¿Eliminar el mazo «{0}» y todas sus palabras ({1})? También se perderá su progreso. Esta acción no se puede deshacer.</value></data>
   <data name="DeleteKey" xml:space="preserve"><value>Supr</value></data>
   <data name="DeleteSelected" xml:space="preserve"><value>Eliminar selección</value></data>
-  <data name="DeleteWordButton" xml:space="preserve"><value>Eliminar palabra…</value></data>
+  <data name="DeleteWordButton" xml:space="preserve"><value>Eliminar palabra</value></data>
   <data name="DeleteWordWarning" xml:space="preserve"><value>Esta palabra y su historial de estudio se eliminarán para siempre.</value></data>
   <data name="DemoHint" xml:space="preserve"><value>Modo de demostración: cualquier acceso funciona; el código del correo es {0}.</value></data>
   <data name="DictionaryNameRequired" xml:space="preserve"><value>El nombre del mazo no puede estar vacío.</value></data>
