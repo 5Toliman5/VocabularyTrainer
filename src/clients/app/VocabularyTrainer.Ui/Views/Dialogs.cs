@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Transformation;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using VocabularyTrainer.Presentation;
 using VocabularyTrainer.Presentation.Resources;
@@ -61,8 +62,34 @@ internal sealed class Modal : Border
 }
 
 /// <summary>Questions and short messages over whatever screen is open.</summary>
-public sealed class DialogHost : Panel, IDialogs
+public sealed class DialogHost : Panel, IDialogs, IFilePicker
 {
+	public async Task<string?> SaveAsync(string title, string suggestedName)
+	{
+		if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage)
+			return null;
+
+		var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+		{
+			Title = title,
+			SuggestedFileName = suggestedName,
+			DefaultExtension = "db",
+			FileTypeChoices = [Copies()],
+		});
+		return file?.TryGetLocalPath();
+	}
+
+	public async Task<string?> OpenAsync(string title)
+	{
+		if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage)
+			return null;
+
+		var chosen = await storage.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title, FileTypeFilter = [Copies(), FilePickerFileTypes.All] });
+		return chosen.Count > 0 ? chosen[0].TryGetLocalPath() : null;
+	}
+
+	private static FilePickerFileType Copies() => new(Strings.CopyFileType) { Patterns = ["*.db", "*.bak"] };
+
 	private readonly StackPanel _toasts = new()
 	{
 		Spacing = 8,

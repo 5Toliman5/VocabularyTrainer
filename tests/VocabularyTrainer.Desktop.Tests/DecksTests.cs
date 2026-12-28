@@ -250,7 +250,7 @@ public sealed class DecksTests
 		Assert.Equal(before + 1, decks.Selected!.WordCount);
 		await Headless.SnapshotAsync(window, $"flight-{theme}-done".ToLowerInvariant());
 		window.Close();
-		Look.Apply(Application.Current!, TableTheme.Casino);
+		Look.Apply(Avalonia.Application.Current!, TableTheme.Casino);
 
 		// Frames of 20 ms, as many as the time asked for.
 		async Task PlayAsync(int milliseconds)

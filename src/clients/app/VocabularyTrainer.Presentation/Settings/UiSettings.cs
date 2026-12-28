@@ -47,20 +47,26 @@ public sealed class UiSettings
 	public CardFace Face { get => Known(_data.Face); set => Save(_data with { Face = value }); }
 	public string? DefaultDeckLanguage { get => _data.DefaultDeckLanguage; set => Save(_data with { DefaultDeckLanguage = string.IsNullOrWhiteSpace(value) ? null : value }); }
 
+	/// <summary>The words are kept on this computer, without an account.</summary>
+	public bool LocalMode { get => _data.LocalMode; set => Save(_data with { LocalMode = value }); }
+
 	/// <summary>The back a deck wears, red unless another was chosen. The server knows nothing of it yet.</summary>
-	public CardBack DeckBack(int? deck) => deck is { } id && _data.DeckBacks?.TryGetValue(id, out var back) == true ? Known(back) : CardBack.Classic;
+	public CardBack DeckBack(int? deck) => deck is { } id && Backs?.TryGetValue(id, out var back) == true ? Known(back) : CardBack.Classic;
+
+	// Deck numbers of this computer and of the server name different decks.
+	private Dictionary<int, CardBack>? Backs => LocalMode ? _data.LocalDeckBacks : _data.DeckBacks;
 
 	public void SetDeckBack(int deck, CardBack back)
 	{
 		if (DeckBack(deck) == back)
 			return;
 
-		var backs = new Dictionary<int, CardBack>(_data.DeckBacks ?? []);
+		var backs = new Dictionary<int, CardBack>(Backs ?? []);
 		if (back == CardBack.Classic)
 			backs.Remove(deck);
 		else
 			backs[deck] = back;
-		Save(_data with { DeckBacks = backs });
+		Save(LocalMode ? _data with { LocalDeckBacks = backs } : _data with { DeckBacks = backs });
 	}
 
 	public bool Sounds { get => _data.Sounds; set => Save(_data with { Sounds = value }); }
@@ -96,6 +102,8 @@ public sealed class UiSettings
 		public CardFace Face { get; init; }
 		public string? DefaultDeckLanguage { get; init; }
 		public Dictionary<int, CardBack>? DeckBacks { get; init; }
+		public bool LocalMode { get; init; }
+		public Dictionary<int, CardBack>? LocalDeckBacks { get; init; }
 		public bool Sounds { get; init; } = true;
 		public bool SkipDeleteConfirmation { get; init; }
 	}

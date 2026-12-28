@@ -362,4 +362,33 @@ Gewusst: Das Gewicht sinkt, es erscheint seltener. „Weiß ich!“ und die Abla
   <data name="PreviewSampleWord" xml:space="preserve"><value>serendipity</value></data>
   <data name="PreviewSampleTranslation" xml:space="preserve"><value>glücklicher Zufall</value></data>
   <data name="FaceInAppearance" xml:space="preserve"><value>Die Vorderseite der Spielkarten wählen Sie unter „Darstellung“.</value></data>
+  <data name="UseWithoutAccount" xml:space="preserve"><value>Ohne Konto, auf diesem Computer</value></data>
+  <data name="UseWithoutAccountHint" xml:space="preserve"><value>Die Wörter liegen nur auf diesem Computer und sind ohne Netz verfügbar</value></data>
+  <data name="DataPage" xml:space="preserve"><value>Daten</value></data>
+  <data name="CopyHeading" xml:space="preserve"><value>Kopie Ihrer Wörter</value></data>
+  <data name="CopyDescription" xml:space="preserve"><value>Alle Wörter liegen in einer Datei auf diesem Computer. Speichern Sie ab und zu eine Kopie auf einem anderen Laufwerk oder in einem anderen Ordner.</value></data>
+  <data name="DatabaseFile" xml:space="preserve"><value>Datei: {0}</value></data>
+  <data name="SaveCopy" xml:space="preserve"><value>Kopie speichern…</value></data>
+  <data name="SaveCopyHint" xml:space="preserve"><value>Wählen Sie, wo eine Kopie aller Wörter und des Fortschritts gespeichert wird</value></data>
+  <data name="CopySaved" xml:space="preserve"><value>Die Kopie ist gespeichert.</value></data>
+  <data name="CopyFileType" xml:space="preserve"><value>Wortschatz-Kopie</value></data>
+  <data name="RestoreHeading" xml:space="preserve"><value>Wiederherstellen</value></data>
+  <data name="RestoreDescription" xml:space="preserve"><value>Holen Sie die Wörter aus einer gespeicherten Kopie zurück. Der jetzige Stand bleibt neben der Datenbank erhalten.</value></data>
+  <data name="RestoreCopy" xml:space="preserve"><value>Aus Kopie wiederherstellen…</value></data>
+  <data name="RestoreCopyHint" xml:space="preserve"><value>Wählen Sie eine Kopie, die die Wörter auf diesem Computer ersetzt</value></data>
+  <data name="RestoreConfirmation" xml:space="preserve"><value>Die Wörter auf diesem Computer durch die aus der Kopie ersetzen? Die jetzigen werden neben der Datenbank gespeichert.</value></data>
+  <data name="RestoreAction" xml:space="preserve"><value>Wiederherstellen</value></data>
+  <data name="CopyRestored" xml:space="preserve"><value>Die Wörter sind aus der Kopie wiederhergestellt.</value></data>
+  <data name="ServerAccountHeading" xml:space="preserve"><value>Konto auf dem Server</value></data>
+  <data name="ServerAccountDescription" xml:space="preserve"><value>Melden Sie sich an, um mit den Wörtern auf dem Server zu arbeiten. Die Wörter auf diesem Computer bleiben hier und werden nicht übertragen.</value></data>
+  <data name="UseAccount" xml:space="preserve"><value>Mit Konto anmelden</value></data>
+  <data name="UseAccountHint" xml:space="preserve"><value>Die Anmeldung öffnen; die Wörter auf diesem Computer bleiben unberührt</value></data>
+  <data name="LocalDataHeading" xml:space="preserve"><value>Die Wörter lassen sich nicht öffnen</value></data>
+  <data name="LocalDataFailed" xml:space="preserve"><value>Die Wörter auf diesem Computer können nicht gelesen oder geschrieben werden.</value></data>
+  <data name="LocalDataBusy" xml:space="preserve"><value>Die Wörter sind gerade belegt. Versuchen Sie es erneut.</value></data>
+  <data name="LocalDataInUse" xml:space="preserve"><value>Schließen Sie das andere Fenster der Anwendung und versuchen Sie es erneut.</value></data>
+  <data name="LocalDataDamaged" xml:space="preserve"><value>Die Datei ist beschädigt.</value></data>
+  <data name="LocalDataNewer" xml:space="preserve"><value>Die Datei stammt von einer neueren Version. Aktualisieren Sie die Anwendung.</value></data>
+  <data name="LocalDataForeign" xml:space="preserve"><value>Diese Datei ist kein Wortschatz dieser Anwendung.</value></data>
+  <data name="LocalDataNotFound" xml:space="preserve"><value>Die Datei wurde nicht gefunden.</value></data>
 </root>

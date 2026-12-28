@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Microsoft.Extensions.DependencyInjection;
+using VocabularyTrainer.Client.Core.Services;
 using VocabularyTrainer.Presentation;
 using VocabularyTrainer.Presentation.Resources;
 using VocabularyTrainer.Ui.Training;
@@ -23,6 +24,9 @@ internal sealed record PageDescriptor(AppPage Page, Func<string> Title, string I
 
 	/// <summary>What it offers depends on other pages, so it is built anew for every visit.</summary>
 	public bool Fresh { get; init; }
+
+	/// <summary>Which sessions have it; null means every one.</summary>
+	public Func<IServiceProvider, bool>? Offered { get; init; }
 }
 
 internal static class Pages
@@ -59,7 +63,10 @@ internal static class Pages
 		{
 			var model = services.GetRequiredService<AccountViewModel>();
 			return new OpenPage(new AccountView(model, services.GetRequiredService<ShellViewModel>()), model.EnterAsync);
-		}) { SetApart = true },
+		}) { SetApart = true, Offered = services => services.GetService<ILocalData>() is null },
+		new(AppPage.Data, () => Strings.DataPage, "M4 6 C4 2 20 2 20 6 C20 10 4 10 4 6 V18 C4 22 20 22 20 18 V6 M4 12 C4 16 20 16 20 12", (services, _) =>
+			new OpenPage(new DataView(services.GetRequiredService<DataViewModel>(), services.GetRequiredService<ShellViewModel>())))
+		{ SetApart = true, Offered = services => services.GetService<ILocalData>() is not null },
 	];
 
 	public static PageDescriptor Of(AppPage page) => All.First(descriptor => descriptor.Page == page);

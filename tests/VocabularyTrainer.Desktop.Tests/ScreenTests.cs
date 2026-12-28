@@ -36,7 +36,7 @@ public sealed class ScreenTests
 		}
 
 		window.Close();
-		Look.Apply(Application.Current!, TableTheme.Casino);
+		Look.Apply(Avalonia.Application.Current!, TableTheme.Casino);
 	});
 
 	[Fact]

@@ -12,5 +12,6 @@ public static class UiServices
 		services.AddPresentation();
 		services.AddScoped<DialogHost>();
 		services.AddScoped<IDialogs>(sp => sp.GetRequiredService<DialogHost>());
+		services.AddScoped<IFilePicker>(sp => sp.GetRequiredService<DialogHost>());
 	}
 }

@@ -10,6 +10,7 @@ dotnet run --project src/clients/windows/VocabularyTrainer.Desktop -c Release
 
 - The server is `ApiBaseUrl` in `appsettings.json` next to the program (default `http://localhost:8080`); `--api <url>` overrides it. There is no fallback to sample data.
 - The Windows window starts maximized; the `--demo` measurement keeps its fixed normal size.
+- The local mode is chosen on the sign-in screen or the Account page and remembered in the settings; its database is `%LOCALAPPDATA%\VocabularyTrainer\vocabulary.db`, or the folder of `--data <folder>` ([spec](../../specs/offline-mode.md)).
 - `--sample-data` runs without a server; `--signed-out`, `--slow` and `--offline` work only with it, and the code "from the letter" is `123456`.
 
 ```powershell
@@ -23,9 +24,10 @@ dotnet test --project tests/VocabularyTrainer.Desktop.Tests
 
 ## How it is built
 
-- `AppServices.cs` in the head is the only place that knows where the data lives: `BuildForServer` registers `ApiClient` and a token store, `Build` registers `SampleData`; screens and models are the same (a test forbids them to mention the fakes).
+- `AppServices.cs` in the head is the only place that knows where the data lives: `BuildForServer` registers `ApiClient` and a token store, `BuildLocal` registers `Client.Local`, `Build` registers `SampleData`; screens and models are the same (a test forbids them to mention the fakes).
 - One account is one DI scope (`Ui/Views/AppRoot.cs`), from restoring or signing in until signing out, because `AccountClient` holds the tokens per scope. Signing out replaces the scope; nothing else may.
 - `Session/DpapiTokenStore` keeps the refresh token in a file per server address, apart from the WinForms one ([authentication.md](authentication.md)).
+- `ModeHost.cs` changes the mode by disposing the provider and building a new one with its own `AppRoot`; screens ask through `IDataSource`, which only a head with a choice registers. The local session has the Data page in place of Account (`Pages.Offered`), and a database that cannot be opened gets `LocalFailureView`. Card backs are remembered apart for each mode.
 - A saved session the server cannot check stays saved and the sign-in screen offers Retry. Without a connection the table and "My words" say so and can be retried.
 - The server compares the date filter as moments: `DateTo` is the last tick of the chosen day.
 - `Presentation`: view models without Avalonia. `TrainingViewModel` drives the real `WordTrainerService` and asks the table for movements through `ITrainingStage`. `ActionRunner` lets one action run at a time and turns a lost server or session into messages.

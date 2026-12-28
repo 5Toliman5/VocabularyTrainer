@@ -362,4 +362,33 @@ La recuerdo: reduce su peso, así aparece con menos probabilidad. «La recuerdo�
   <data name="PreviewSampleWord" xml:space="preserve"><value>serendipity</value></data>
   <data name="PreviewSampleTranslation" xml:space="preserve"><value>feliz casualidad</value></data>
   <data name="FaceInAppearance" xml:space="preserve"><value>La cara de los naipes se elige en «Apariencia».</value></data>
+  <data name="UseWithoutAccount" xml:space="preserve"><value>Sin cuenta, en este ordenador</value></data>
+  <data name="UseWithoutAccountHint" xml:space="preserve"><value>Las palabras se guardan solo en este ordenador y funcionan sin red</value></data>
+  <data name="DataPage" xml:space="preserve"><value>Datos</value></data>
+  <data name="CopyHeading" xml:space="preserve"><value>Copia de tus palabras</value></data>
+  <data name="CopyDescription" xml:space="preserve"><value>Todas las palabras están en un archivo de este ordenador. Guarda de vez en cuando una copia en otro disco o carpeta.</value></data>
+  <data name="DatabaseFile" xml:space="preserve"><value>Archivo: {0}</value></data>
+  <data name="SaveCopy" xml:space="preserve"><value>Guardar una copia…</value></data>
+  <data name="SaveCopyHint" xml:space="preserve"><value>Elige dónde guardar una copia de todas las palabras y del progreso</value></data>
+  <data name="CopySaved" xml:space="preserve"><value>La copia está guardada.</value></data>
+  <data name="CopyFileType" xml:space="preserve"><value>Copia del vocabulario</value></data>
+  <data name="RestoreHeading" xml:space="preserve"><value>Restaurar</value></data>
+  <data name="RestoreDescription" xml:space="preserve"><value>Recupera las palabras de una copia guardada. Lo que hay ahora se conserva junto a la base de datos.</value></data>
+  <data name="RestoreCopy" xml:space="preserve"><value>Restaurar desde una copia…</value></data>
+  <data name="RestoreCopyHint" xml:space="preserve"><value>Elige la copia que sustituirá las palabras de este ordenador</value></data>
+  <data name="RestoreConfirmation" xml:space="preserve"><value>¿Sustituir las palabras de este ordenador por las de la copia? Las actuales se guardan junto a la base de datos.</value></data>
+  <data name="RestoreAction" xml:space="preserve"><value>Restaurar</value></data>
+  <data name="CopyRestored" xml:space="preserve"><value>Las palabras se han restaurado desde la copia.</value></data>
+  <data name="ServerAccountHeading" xml:space="preserve"><value>Cuenta en el servidor</value></data>
+  <data name="ServerAccountDescription" xml:space="preserve"><value>Inicia sesión para usar las palabras del servidor. Las de este ordenador se quedan aquí y no se trasladan.</value></data>
+  <data name="UseAccount" xml:space="preserve"><value>Entrar con una cuenta</value></data>
+  <data name="UseAccountHint" xml:space="preserve"><value>Abrir la pantalla de entrada; las palabras de este ordenador no cambian</value></data>
+  <data name="LocalDataHeading" xml:space="preserve"><value>No se pueden abrir las palabras</value></data>
+  <data name="LocalDataFailed" xml:space="preserve"><value>No se pueden leer o guardar las palabras de este ordenador.</value></data>
+  <data name="LocalDataBusy" xml:space="preserve"><value>Las palabras están ocupadas. Inténtalo de nuevo.</value></data>
+  <data name="LocalDataInUse" xml:space="preserve"><value>Cierra la otra ventana de la aplicación e inténtalo de nuevo.</value></data>
+  <data name="LocalDataDamaged" xml:space="preserve"><value>El archivo está dañado.</value></data>
+  <data name="LocalDataNewer" xml:space="preserve"><value>El archivo es de una versión más reciente. Actualiza la aplicación.</value></data>
+  <data name="LocalDataForeign" xml:space="preserve"><value>Este archivo no es un vocabulario de esta aplicación.</value></data>
+  <data name="LocalDataNotFound" xml:space="preserve"><value>No se ha encontrado el archivo.</value></data>
 </root>

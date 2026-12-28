@@ -49,6 +49,11 @@ public sealed partial class ActionRunner(IDialogs dialogs, INavigation navigatio
 		{
 			await action();
 		}
+		catch (LocalDataException ex)
+		{
+			ErrorLog.Write(ex);
+			dialogs.ShowError(LocalDataMessages.Of(ex));
+		}
 		catch (SessionExpiredException)
 		{
 			navigation.SignedOut(Strings.SessionExpired);

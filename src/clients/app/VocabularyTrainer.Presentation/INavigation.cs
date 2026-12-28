@@ -1,6 +1,6 @@
 namespace VocabularyTrainer.Presentation;
 
-public enum AppPage { Training, Decks, Words, Appearance, Account }
+public enum AppPage { Training, Decks, Words, Appearance, Account, Data }
 
 public interface INavigation
 {
