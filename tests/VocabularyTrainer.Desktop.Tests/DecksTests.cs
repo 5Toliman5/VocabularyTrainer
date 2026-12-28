@@ -113,12 +113,12 @@ public sealed class DecksTests
 	}
 
 	[Fact]
-	public void EmptyLines_AreLeftOut_ButATranslationIsNeeded()
+	public void EmptyLines_AreLeftOut_AndTranslationIsOptional()
 	{
 		var draft = new WordDraft { Value = "bank" };
 		draft.AddEntry(TranslationKind.Explanation);
 		draft.Entries[1].Text = "of a river";
-		Assert.NotNull(draft.CardProblem());
+		Assert.Null(draft.CardProblem());
 
 		draft.AddEntry();
 		draft.Entries[2].Text = " берег ";

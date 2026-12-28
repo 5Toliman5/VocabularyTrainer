@@ -78,12 +78,12 @@ public class WordServiceTests
 	}
 
 	[Fact]
-	public async Task Add_RejectsMissingEntries()
+	public async Task Add_AllowsEmptyEntriesButRejectsNull()
 	{
 		var none = await _service.AddAsync(new AddWordRequest("word", [], 1, 2));
 		var nothing = await _service.AddAsync(new AddWordRequest("word", null!, 1, 2));
 
-		AssertFailure(none, ResultErrorKind.Validation, ErrorCodes.Word.InvalidTranslation);
+		Assert.True(none.Successful);
 		AssertFailure(nothing, ResultErrorKind.Validation, ErrorCodes.Word.InvalidTranslation);
 	}
 
@@ -106,11 +106,11 @@ public class WordServiceTests
 	}
 
 	[Fact]
-	public async Task Add_RequiresAtLeastOneTranslation()
+	public async Task Add_AllowsExplanationWithoutTranslation()
 	{
 		var result = await _service.AddAsync(Add("word", new WordTranslationDto("hint", TranslationKind.Explanation)));
 
-		AssertFailure(result, ResultErrorKind.Validation, ErrorCodes.Word.TranslationRequired);
+		Assert.True(result.Successful);
 	}
 
 	public static TheoryData<Exception, ResultErrorKind, string?> AddFailures => new()

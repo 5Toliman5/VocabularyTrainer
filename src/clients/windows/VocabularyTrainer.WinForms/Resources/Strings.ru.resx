@@ -207,7 +207,7 @@
   <data name="DeckLanguageHint" xml:space="preserve"><value>Язык слов в этой колоде.</value></data>
   <data name="DeckAlgorithmHint" xml:space="preserve"><value>Как выбираются слова для тренировки. При смене прогресс другого алгоритма сохраняется.</value></data>
   <data name="UpdateDeckHint" xml:space="preserve"><value>Сохранить название, язык и алгоритм выбранной колоды.</value></data>
-  <data name="DeleteDeckHint" xml:space="preserve"><value>Удалить колоду вместе со всеми словами и прогрессом. Последнюю колоду удалить нельзя.</value></data>
+  <data name="DeleteDeckHint" xml:space="preserve"><value>Удалить колоду вместе со всеми словами и прогрессом.</value></data>
   <data name="DeckSettings" xml:space="preserve"><value>Настройки колоды</value></data>
   <data name="DeckColor" xml:space="preserve"><value>Цвет колоды</value></data>
   <data name="DiscardDeckSettings" xml:space="preserve"><value>Отменить несохранённые настройки колоды?</value></data>

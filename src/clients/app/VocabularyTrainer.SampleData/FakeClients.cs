@@ -68,8 +68,6 @@ public sealed class FakeDictionariesClient(FakeBackend backend) : IDictionariesC
 		await backend.CallAsync();
 		if (backend.Deck(dictionaryId) is not { } deck)
 			return Result.Failure(Strings.DeckNotFound, ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
-		if (backend.Decks.Count == 1)
-			return Result.Failure(Strings.CannotDeleteLastDictionary, ResultErrorKind.Conflict, ErrorCodes.Dictionary.LastRemaining);
 
 		backend.Decks.Remove(deck);
 		foreach (var word in backend.Words.Where(word => word.DeckId == dictionaryId).ToList())
@@ -193,9 +191,7 @@ public sealed class FakeWordsClient(FakeBackend backend) : IWordsClient
 			return Result.Failure(Strings.WordRequired, ResultErrorKind.Validation, ErrorCodes.Word.InvalidValue);
 		if (translations.Any(entry => string.IsNullOrWhiteSpace(entry.Text) || entry.Text.Length > ValidationLimits.TranslationLength))
 			return Result.Failure(Strings.EmptyEntry, ResultErrorKind.Validation, ErrorCodes.Word.InvalidTranslation);
-		return translations.All(entry => entry.Kind != TranslationKind.Translation)
-			? Result.Failure(Strings.TranslationRequired, ResultErrorKind.Validation, ErrorCodes.Word.TranslationRequired)
-			: null;
+		return null;
 	}
 }
 

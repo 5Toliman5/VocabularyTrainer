@@ -8,7 +8,7 @@
 
 Use GET /api/v1/words/{wordId} before editing. A paged list contains only the primary translation. PUT /api/v1/words/{wordId} replaces the value and complete entry list in place. Pass the original dateModified unchanged as expectedDateModified. A stale write returns 409 with word.stale. Re-read before resolving a conflict. Never delete and recreate the word during editing because doing so removes progress and history.
 
-The first Translation entry supplies the primary translation. Creation and editing require at least one Translation. Changing dictionary language updates its existing words in the same transaction. The server rejects deletion of the last dictionary with dictionary.last_remaining.
+The first Translation entry supplies the primary translation. Words may have no translations or only other entry kinds. Changing dictionary language updates its existing words in the same transaction. The last dictionary can be deleted after confirmation.
 
 ## Core Domain Concept: Pluggable Training Algorithms
 

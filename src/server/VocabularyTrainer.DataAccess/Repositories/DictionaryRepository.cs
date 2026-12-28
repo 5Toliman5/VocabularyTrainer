@@ -122,23 +122,9 @@ namespace VocabularyTrainer.DataAccess.Repositories
 		{
 			try
 			{
-				await using var transaction = await dbContext.Database.BeginTransactionAsync();
-
-				// Serialize deletions for this user before counting the remaining dictionaries.
-				await dialect.LockUserAsync(dbContext, userId);
-
-				var owned = dbContext.Dictionaries.Where(item => item.UserId == userId);
-
-				if (!await owned.AnyAsync(item => item.Id == dictionaryId)) return false;
-
-				if (!await owned.AnyAsync(item => item.Id != dictionaryId))
-				{
-					throw new DomainValidationException("Cannot delete the last dictionary.");
-				}
-
-				var rows = await owned.Where(item => item.Id == dictionaryId).ExecuteDeleteAsync();
-
-				await transaction.CommitAsync();
+				var rows = await dbContext.Dictionaries
+					.Where(item => item.UserId == userId && item.Id == dictionaryId)
+					.ExecuteDeleteAsync();
 
 				return rows > 0;
 			}

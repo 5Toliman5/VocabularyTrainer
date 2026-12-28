@@ -142,7 +142,7 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 			}
 
 			using var last = await client.DeleteAsync($"api/v1/dictionaries/{created.Id}");
-			Assert.Equal(ErrorCodes.Dictionary.LastRemaining, await CodeOfAsync(last));
+			Assert.Equal(HttpStatusCode.NoContent, last.StatusCode);
 		}
 
 		[Fact]

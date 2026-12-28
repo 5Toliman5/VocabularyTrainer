@@ -151,12 +151,6 @@ public sealed partial class DecksViewModel : ObservableObject
 		if (Editing?.Id is not { } id || _decks.Find(id) is not { } deck)
 			return;
 
-		if (_decks.Decks.Count <= 1)
-		{
-			Editing.Error = Strings.CannotDeleteLastDictionary;
-			return;
-		}
-
 		var message = string.Format(Strings.DeleteDictionaryConfirmation, deck.Name, deck.WordCount);
 		if (!await _dialogs.ConfirmAsync(Strings.DeleteDeckTitle, message, Strings.Delete))
 			return;
@@ -196,7 +190,7 @@ public sealed partial class DecksViewModel : ObservableObject
 			return;
 		}
 
-		CardSaved?.Invoke(value, translations.First(entry => entry.Kind == TranslationKind.Translation).Text);
+		CardSaved?.Invoke(value, translations.FirstOrDefault(entry => entry.Kind == TranslationKind.Translation)?.Text ?? "");
 		if (PinEntries)
 			NewWord.ClearTexts();
 		else

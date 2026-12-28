@@ -28,7 +28,6 @@ public abstract class ClientScenarios
 		Failed(await clients.Dictionaries.AddAsync(new AddDictionaryRequest("FRANÇAIS", null)), ResultErrorKind.Conflict, ErrorCodes.Dictionary.AlreadyExists);
 		Failed(await clients.Dictionaries.AddAsync(new AddDictionaryRequest("Other", null, "Nothing")), ResultErrorKind.Validation, ErrorCodes.Dictionary.UnknownAlgorithm);
 		Failed(await clients.Dictionaries.UpdateAsync(new UpdateDictionaryRequest(english.Id + 1000, "Other", null, AlgorithmCodes.Sm2)), ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
-		Failed(await clients.Dictionaries.DeleteAsync(english.Id), ResultErrorKind.Conflict, ErrorCodes.Dictionary.LastRemaining);
 
 		var second = Success(await clients.Dictionaries.AddAsync(new AddDictionaryRequest("Second", null)));
 		Assert.False(second.HasSchedule);
@@ -36,6 +35,8 @@ public abstract class ClientScenarios
 		Assert.Contains(await clients.Dictionaries.GetAllAsync(), d => d.Name == "Renamed" && d.LanguageCode == "de");
 		Success(await clients.Dictionaries.DeleteAsync(second.Id));
 		Assert.Single(await clients.Dictionaries.GetAllAsync());
+		Success(await clients.Dictionaries.DeleteAsync(english.Id));
+		Assert.Empty(await clients.Dictionaries.GetAllAsync());
 	}
 
 	[Fact]
@@ -48,6 +49,13 @@ public abstract class ClientScenarios
 		Failed(await clients.Words.AddAsync(Word(dictionary, "haus", "здание")), ResultErrorKind.Conflict, ErrorCodes.Word.AlreadyExists);
 		Failed(await clients.Words.AddAsync(Word(dictionary, "  ", "пусто")), ResultErrorKind.Validation, ErrorCodes.Word.InvalidValue);
 		Failed(await clients.Words.AddAsync(Word(dictionary + 1000, "Baum", "дерево")), ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
+
+		var emptyId = Success(await clients.Words.AddAsync(new AddWordRequest("empty", [], dictionary)));
+		var empty = (await clients.Words.GetByIdAsync(emptyId))!;
+		Assert.Empty(empty.Translations);
+		Success(await clients.Words.UpdateAsync(new UpdateWordRequest(emptyId, "empty", [new("hint", TranslationKind.Explanation)], empty.DateModified)));
+		Assert.Equal(TranslationKind.Explanation, Assert.Single((await clients.Words.GetByIdAsync(emptyId))!.Translations).Kind);
+		Success(await clients.Words.DeleteAsync(emptyId));
 
 		var word = (await clients.Words.GetByIdAsync(id))!;
 		Assert.Equal(("Haus", "дом", "Words"), (word.Value, word.PrimaryTranslation, word.DictionaryName));

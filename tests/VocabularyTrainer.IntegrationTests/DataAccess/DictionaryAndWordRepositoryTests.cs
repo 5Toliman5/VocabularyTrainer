@@ -119,26 +119,25 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		}
 
 		[Fact]
-		public async Task Delete_OfTheLastDictionary_IsRefused()
+		public async Task Delete_OfTheLastDictionary_Succeeds()
 		{
 			var userId = await db.CreateUserAsync();
 			var only = await db.CreateDictionaryAsync(userId);
 
-			await Assert.ThrowsAsync<DomainValidationException>(() => DeleteAsync(only, userId));
-			Assert.NotNull(await GetAsync(only, userId));
+			Assert.True(await DeleteAsync(only, userId));
+			Assert.Null(await GetAsync(only, userId));
 		}
 
 		[Fact]
-		public async Task Delete_RunConcurrently_LeavesOneDictionary()
+		public async Task Delete_RunConcurrently_DeletesBothDictionaries()
 		{
 			var userId = await db.CreateUserAsync();
 			var first = await db.CreateDictionaryAsync(userId);
 			var second = await db.CreateDictionaryAsync(userId);
 
-			await Assert.ThrowsAsync<DomainValidationException>(() =>
-				Task.WhenAll(DeleteAsync(first, userId), DeleteAsync(second, userId)));
+			await Task.WhenAll(DeleteAsync(first, userId), DeleteAsync(second, userId));
 
-			Assert.Single(await AllAsync(userId));
+			Assert.Empty(await AllAsync(userId));
 		}
 
 		[Fact]
