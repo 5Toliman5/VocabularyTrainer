@@ -253,13 +253,13 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		}
 
 		[Fact]
-		public void AnOfflineServer_IsReported()
+		public void ABusyDatabase_IsReported()
 		{
-			_trainer.GetNewWordAsync().ThrowsAsync(PresenterContext.Unreachable());
+			_trainer.GetNewWordAsync().ThrowsAsync(PresenterContext.Busy());
 
 			Enter();
 
-			_context.Shell.Received().ShowError(Constants.ServerUnavailable);
+			_context.Shell.Received().ShowError(Constants.LocalDataBusy);
 		}
 
 		private void Enter() => _view.TrainingPageEntered += Raise.Event();

@@ -1,11 +1,15 @@
 # WinForms client
 
-`src/clients/windows/VocabularyTrainer.WinForms`, frozen at 0.9.0 (see [status](../status.md)). Do not resume development unless the owner asks.
+`src/clients/windows/VocabularyTrainer.WinForms`, 1.0.0: the owner has declared this the final WinForms feature state. It is local-only ([spec](../../specs/offline-mode.md)), with no server or sign-in; do not resume development unless the owner asks. This decision does not imply that the remaining acceptance checks have passed ([status](../status.md)). The server client is under tag `v0.9.0`.
 
 ## Layout
 
-- `Program.cs`: applies the language before any text is read, builds DI, signs in (`IStartupSignIn`: stored DPAPI session or `LoginForm`), runs `MainForm`.
-- `AppStart/`: DI, config, token store. `appsettings.json` holds `ApiBaseUrl` and `LogsDirectory`.
+- `Program.cs`: applies the language before any text is read, builds DI, opens the database (`LocalStartup`: retry, restore from a copy or close when it cannot be opened), runs `MainForm`.
+- `IAccountClient` is a shared client interface; its local implementation opens the database and provides the local user without signing in.
+- `AppStart/`: DI (`AddLocalClient`), the data folder, startup. `--data <folder>` keeps the database and `logs` elsewhere than `%LOCALAPPDATA%\VocabularyTrainer`; preferences stay there. An incomplete `--data` stops startup instead of selecting the default database. If the log directory is unavailable, startup continues without file logging so database errors can reach the recovery prompt.
+- `Features/Data`: copy and restore of the database, the deletion preference, the version. A restore restarts the application.
+- The local client brings the `VocabularyTrainer.Application` namespace, which hides `System.Windows.Forms.Application`: alias it inside the namespace.
+- `LocalDataException` is worded in one place, `Shared/LocalDataMessages`.
 - `Features/<name>/`: one tab with its view interface, presenter and dialogs. `Features/Shell` is the window: navigation, shared deck colours, busy state, hotkey routing.
 - `Styling/`, `Shared/`, `Preferences/`: cross-cutting. User preferences are files in `%LOCALAPPDATA%\VocabularyTrainer\preferences`.
 
@@ -27,7 +31,7 @@ Never hardcode UI text: add a property to `Shared/Constants.cs` and a value to a
 - The stationary discard pile is cached between changes; recycling draws its cards separately while they move. It retains all reviewed card colors for undo but draws only the top nine.
 - Undo order matters: withdraw the current card, clear, take the card off the pile, then show it, so that the draw comes from the pile. Its return follows the discard trajectory in reverse.
 
-Gestures: double click on the left half flips; a single click on the right half or a drag to the pile records the highest grade without reveal (intentional, see [decisions](../decisions.md)); a drag to the scissors deletes after confirmation.
+Gestures: a visible hint below the table describes the double click on the left half (flip) and single click on the right half (highest grade, Easy for SM-2); a drag to the pile also records the highest grade, including after reveal (intentional, see [decisions](../decisions.md)). A drag to the scissors deletes after confirmation.
 
 | Key | Action |
 | --- | --- |
@@ -43,8 +47,9 @@ Keys go `MainForm.ProcessCmdKey` → `TrainingPage.HandleShortcut`; auto-repeat 
 
 ## Build and check
 
+- The x64 per-user installer is built with `./tools/winforms-installer/build.ps1`; Inno Setup 6 or 7 is needed (or pass `-InnoCompiler`). It publishes self-contained files and outputs the installer under `artifacts/installers`; database and preferences are not included. Acceptance limits and license are in [the specification](../../specs/winforms-installer.md).
 - Build in Release after any change: the owner's desktop shortcut starts `bin/Release/net10.0-windows/VocabularyTrainer.WinForms.exe`. A running app locks it; close it first.
 - Tests: `dotnet test --project tests/VocabularyTrainer.WinForms.Tests` (opens windows off screen).
-- To see a screen without a server, write a throwaway console project outside the repository with `AssemblyName` `VocabularyTrainer.WinForms.Tests` (grants access to internals), reference WinForms, feed `MainForm` views with fake data and save `Form.DrawToBitmap` to PNG.
-- The running app talks to the owner's real data: answering a card records a review.
-- The version is `<Version>` in the `.csproj`, shown at the bottom of the Account tab.
+- To see a screen without real words, write a throwaway console project outside the repository with `AssemblyName` `VocabularyTrainer.WinForms.Tests` (grants access to internals), reference WinForms, feed `MainForm` views with fake data and save `Form.DrawToBitmap` to PNG; or run the app with `--data <folder>`.
+- Without `--data` the running app opens the owner's real words: answering a card records a review.
+- The version is `<Version>` in the `.csproj`, shown at the bottom of the Data tab. WinForms versions are independent; use `winforms-v1.0.0` for its first release tag after acceptance.

@@ -141,63 +141,10 @@ Leicht: mühelos erinnert. „Weiß ich!“ und die Ablage zählen als „Leicht
   <data name="PracticeNowExplanation" xml:space="preserve"><value>Jetzt üben: Richtige Antworten behalten den Plan bei; „Nochmal“ setzt ihn zurück.</value></data>
   <data name="TrainingTitle" xml:space="preserve"><value>Trainieren</value></data>
   <data name="MyWordsTitle" xml:space="preserve"><value>Meine Wörter</value></data>
-  <data name="AccountTitle" xml:space="preserve"><value>Konto</value></data>
   <data name="ErrorCaption" xml:space="preserve"><value>Fehler</value></data>
-  <data name="LoginDialogTitle" xml:space="preserve"><value>Vocabulary Trainer – Anmelden</value></data>
-  <data name="RetryRestore" xml:space="preserve"><value>Die gespeicherte Sitzung konnte nicht wiederhergestellt werden. Stellen Sie die Verbindung her und versuchen Sie es erneut oder wählen Sie „Abbrechen“, um sich manuell anzumelden.</value></data>
-  <data name="SessionExpired" xml:space="preserve"><value>Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.</value></data>
-  <data name="ServerUnavailable" xml:space="preserve"><value>Der Server ist nicht erreichbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.</value></data>
-  <data name="LoginAndPasswordRequired" xml:space="preserve"><value>Bitte E-Mail und Passwort eingeben.</value></data>
-  <data name="EmailRequired" xml:space="preserve"><value>Bitte E-Mail eingeben.</value></data>
-  <data name="RegistrationFieldsRequired" xml:space="preserve"><value>Bitte Name, E-Mail, Code und Passwort ausfüllen.</value></data>
-  <data name="ResetFieldsRequired" xml:space="preserve"><value>Bitte E-Mail, Code und neues Passwort ausfüllen.</value></data>
-  <data name="PasswordsDoNotMatch" xml:space="preserve"><value>Die Passwörter stimmen nicht überein.</value></data>
-  <data name="CodeSent" xml:space="preserve"><value>Ein Code wurde an {0} gesendet. Die Gültigkeit steht in der E-Mail.</value></data>
-  <data name="PasswordResetDone" xml:space="preserve"><value>Passwort geändert. Bitte melden Sie sich mit dem neuen Passwort an.</value></data>
   <data name="InfoCaption" xml:space="preserve"><value>Vocabulary Trainer</value></data>
   <data name="ConfirmCaption" xml:space="preserve"><value>Bitte bestätigen</value></data>
-  <data name="DisplayNameRequired" xml:space="preserve"><value>Bitte geben Sie einen Namen ein.</value></data>
-  <data name="DisplayNameSaved" xml:space="preserve"><value>Name gespeichert.</value></data>
-  <data name="NewPasswordRequired" xml:space="preserve"><value>Bitte geben Sie ein neues Passwort ein.</value></data>
-  <data name="PasswordChanged" xml:space="preserve"><value>Passwort geändert. Hier bleiben Sie angemeldet; andere Geräte wurden abgemeldet.</value></data>
-  <data name="LinkEmailFieldsRequired" xml:space="preserve"><value>Bitte E-Mail und den Code daraus eingeben.</value></data>
-  <data name="EmailLinked" xml:space="preserve"><value>E-Mail hinzugefügt. Sie können sich nun damit anmelden.</value></data>
-  <data name="SelectSignInMethod" xml:space="preserve"><value>Bitte wählen Sie eine Anmeldemethode in der Liste.</value></data>
-  <data name="UnlinkIdentityConfirmation" xml:space="preserve"><value>Diese Anmeldemethode entfernen? Sie können sich dann nicht mehr damit anmelden.</value></data>
-  <data name="SignOutEverywhereConfirmation" xml:space="preserve"><value>Auf allen Geräten abmelden, auch auf diesem?</value></data>
-  <data name="SignedInAs" xml:space="preserve"><value>Angemeldet als</value></data>
   <data name="NameLabel" xml:space="preserve"><value>Name</value></data>
-  <data name="SaveName" xml:space="preserve"><value>Name speichern</value></data>
-  <data name="SaveNameHint" xml:space="preserve"><value>Den neuen Namen für dieses Konto auf allen Geräten speichern.</value></data>
-  <data name="ProfileGroup" xml:space="preserve"><value>Profil</value></data>
-  <data name="CurrentPassword" xml:space="preserve"><value>Aktuelles Passwort</value></data>
-  <data name="CurrentPasswordHint" xml:space="preserve"><value>Ihr aktuelles Passwort. Nur leer lassen, wenn das Konto nie eines hatte (z. B. über Telegram erstellt).</value></data>
-  <data name="NewPassword" xml:space="preserve"><value>Neues Passwort</value></data>
-  <data name="PasswordRuleHint" xml:space="preserve"><value>Mindestens 8 Zeichen.</value></data>
-  <data name="RepeatNewPassword" xml:space="preserve"><value>Neues Passwort wiederholen</value></data>
-  <data name="RepeatNewPasswordHint" xml:space="preserve"><value>Neues Passwort erneut eingeben, um Tippfehler zu vermeiden.</value></data>
-  <data name="ChangePassword" xml:space="preserve"><value>Passwort ändern</value></data>
-  <data name="ChangePasswordHint" xml:space="preserve"><value>Neues Passwort festlegen. Dieses Gerät bleibt angemeldet; alle anderen werden abgemeldet.</value></data>
-  <data name="PasswordGroup" xml:space="preserve"><value>Passwort</value></data>
-  <data name="PasswordLabel" xml:space="preserve"><value>Passwort</value></data>
-  <data name="IdentitiesHint" xml:space="preserve"><value>Möglichkeiten zur Anmeldung. Jede öffnet auf allen Geräten dieselben Wörter und Stapel.</value></data>
-  <data name="RemoveSelected" xml:space="preserve"><value>Auswahl entfernen</value></data>
-  <data name="RemoveSelectedHint" xml:space="preserve"><value>Die gewählte Methode nicht mehr zur Anmeldung verwenden. Die letzte kann nicht entfernt werden.</value></data>
-  <data name="AddEmail" xml:space="preserve"><value>E-Mail hinzufügen</value></data>
-  <data name="AddEmailHint" xml:space="preserve"><value>Eine weitere E-Mail-Adresse zur Anmeldung. Sie darf keinem anderen Konto gehören.</value></data>
-  <data name="SendCode" xml:space="preserve"><value>Code senden</value></data>
-  <data name="SendCodeHint" xml:space="preserve"><value>Einen 6-stelligen Bestätigungscode an die obige Adresse senden.</value></data>
-  <data name="CodeFromEmail" xml:space="preserve"><value>Code aus der E-Mail</value></data>
-  <data name="CodeFromEmailHint" xml:space="preserve"><value>Der 6-stellige Code aus der E-Mail. Er läuft bald ab; die E-Mail nennt den Zeitpunkt.</value></data>
-  <data name="LinkEmailHint" xml:space="preserve"><value>Code bestätigen und die E-Mail als Anmeldemethode hinzufügen.</value></data>
-  <data name="SignInMethodsGroup" xml:space="preserve"><value>Anmeldemethoden</value></data>
-  <data name="SignOut" xml:space="preserve"><value>Abmelden</value></data>
-  <data name="SignOutHint" xml:space="preserve"><value>Auf diesem Computer abmelden. Ihre Daten bleiben im Konto.</value></data>
-  <data name="SignOutEverywhere" xml:space="preserve"><value>Überall abmelden</value></data>
-  <data name="SignOutEverywhereHint" xml:space="preserve"><value>Auf allen Geräten abmelden, auch auf diesem. Nutzen Sie dies, wenn jemand anderes Zugriff haben könnte.</value></data>
-  <data name="SessionsGroup" xml:space="preserve"><value>Sitzungen</value></data>
-  <data name="EmailLabel" xml:space="preserve"><value>E-Mail</value></data>
-  <data name="PhoneLabel" xml:space="preserve"><value>Telefon</value></data>
   <data name="AddWordFailed" xml:space="preserve"><value>Das Wort konnte nicht hinzugefügt werden.</value></data>
   <data name="LanguageLabel" xml:space="preserve"><value>Sprache</value></data>
   <data name="AlgorithmLabel" xml:space="preserve"><value>Algorithmus</value></data>
@@ -244,23 +191,6 @@ Leicht: mühelos erinnert. „Weiß ich!“ und die Ablage zählen als „Leicht
   <data name="RowTextHint" xml:space="preserve"><value>Übersetzung, Erklärung oder Eselsbrücke – je nach Art rechts.</value></data>
   <data name="RowKindHint" xml:space="preserve"><value>Übersetzung: wird im Training gezeigt. Erklärung: Bedeutung in anderen Worten. Eselsbrücke: Merkhilfe.</value></data>
   <data name="RemoveRowHint" xml:space="preserve"><value>Diese Zeile entfernen.</value></data>
-  <data name="SignIn" xml:space="preserve"><value>Anmelden</value></data>
-  <data name="CreateAccount" xml:space="preserve"><value>Registrieren</value></data>
-  <data name="RepeatPassword" xml:space="preserve"><value>Passwort wiederholen</value></data>
-  <data name="ForgotPassword" xml:space="preserve"><value>Passwort vergessen</value></data>
-  <data name="ResetPassword" xml:space="preserve"><value>Passwort zurücksetzen</value></data>
-  <data name="SignInLoginHint" xml:space="preserve"><value>Die E-Mail Ihrer Registrierung (oder eine dem Konto hinzugefügte).</value></data>
-  <data name="SignInPasswordHint" xml:space="preserve"><value>Das Passwort Ihres Kontos.</value></data>
-  <data name="SignInHint" xml:space="preserve"><value>Anmelden. Sie bleiben auf diesem Computer angemeldet, bis Sie sich abmelden.</value></data>
-  <data name="RegisterNameHint" xml:space="preserve"><value>Wie die App Sie nennen soll. Später unter „Konto“ änderbar.</value></data>
-  <data name="RegisterEmailHint" xml:space="preserve"><value>Ihre E-Mail. Für die Anmeldung und zur Passwortwiederherstellung.</value></data>
-  <data name="RepeatPasswordHint" xml:space="preserve"><value>Passwort erneut eingeben, um Tippfehler zu vermeiden.</value></data>
-  <data name="RegisterHint" xml:space="preserve"><value>Konto erstellen und anmelden.</value></data>
-  <data name="ResetEmailHint" xml:space="preserve"><value>Die E-Mail Ihres Kontos.</value></data>
-  <data name="ResetSendCodeHint" xml:space="preserve"><value>Einen 6-stelligen Code zum Zurücksetzen senden.</value></data>
-  <data name="ResetNewPasswordHint" xml:space="preserve"><value>Mindestens 8 Zeichen. Alle Geräte werden abgemeldet.</value></data>
-  <data name="ResetConfirmationHint" xml:space="preserve"><value>Neues Passwort wiederholen, um Tippfehler zu vermeiden.</value></data>
-  <data name="ResetPasswordHint" xml:space="preserve"><value>Neues Passwort festlegen und damit anmelden.</value></data>
   <data name="DeleteWordButton" xml:space="preserve"><value>Wort löschen…</value></data>
   <data name="ChooseTrainingDeck" xml:space="preserve"><value>Trainingsstapel wählen</value></data>
   <data name="TrainingProgress" xml:space="preserve"><value>Trainingsfortschritt</value></data>
@@ -273,6 +203,7 @@ Leicht: mühelos erinnert. „Weiß ich!“ und die Ablage zählen als „Leicht
   <data name="DeleteWordHint" xml:space="preserve"><value>Dieses Wort und seinen Lernverlauf endgültig löschen.</value></data>
   <data name="AgainHint" xml:space="preserve"><value>Ich habe das Wort nicht gewusst.</value></data>
   <data name="HighestGradeHint" xml:space="preserve"><value>Höchste Bewertung speichern, ohne die Antwort aufzudecken.</value></data>
+  <data name="CardGestureHint" xml:space="preserve"><value>Doppelklick links: umdrehen · Klick rechts: höchste Bewertung (SM-2: leicht)</value></data>
   <data name="RecordGradeHint" xml:space="preserve"><value>Bewertung speichern und zur nächsten Karte gehen.</value></data>
   <data name="RefreshHint" xml:space="preserve"><value>Abgelegte Karten zurücklegen und nach verfügbaren Wörtern suchen.</value></data>
   <data name="CheckWordsHint" xml:space="preserve"><value>Nach verfügbaren Wörtern suchen.</value></data>
@@ -330,7 +261,6 @@ Leicht: mühelos erinnert. „Weiß ich!“ und die Ablage zählen als „Leicht
   <data name="AddedColumn" xml:space="preserve"><value>Datum</value></data>
   <data name="WordsList" xml:space="preserve"><value>Wortliste</value></data>
   <data name="GridKeyboardHint" xml:space="preserve"><value>Strg und 1 bis 5 sortiert nach Wort, Übersetzung, Stapel, Sprache oder Datum. Erneutes Drücken kehrt um.</value></data>
-  <data name="DisplayNameHint" xml:space="preserve"><value>So begrüßt Sie die App. Nur für Sie sichtbar; 1–{0} Zeichen.</value></data>
   <data name="ColorButton" xml:space="preserve"><value>Farbe: {0}</value></data>
   <data name="WordRequired" xml:space="preserve"><value>Bitte geben Sie das zu lernende Wort ein.</value></data>
   <data name="TableDescription" xml:space="preserve"><value>{0}. Verbleibende Karten in dieser Runde: {1}. Enter drücken, um einen Stapel zu wählen.</value></data>
@@ -363,13 +293,13 @@ Hinzugefügt: {4:d}</value></data>
   <data name="LanguageHint" xml:space="preserve"><value>Sprache der App. Wird nach einem Neustart wirksam.</value></data>
   <data name="LanguageNotSaved" xml:space="preserve"><value>Die Sprache konnte nicht für den nächsten Start gespeichert werden.</value></data>
   <data name="StartupErrorCaption" xml:space="preserve"><value>Startfehler</value></data>
+  <data name="DataFolderRequired" xml:space="preserve"><value>Geben Sie nach --data einen Ordner an.</value></data>
   <data name="StartupError" xml:space="preserve"><value>Die Anwendung konnte nicht gestartet werden.
 
 Details: {0}</value></data>
   <data name="ApplicationErrorCaption" xml:space="preserve"><value>Anwendungsfehler</value></data>
   <data name="GlobalError" xml:space="preserve"><value>Ein unerwarteter Fehler ist aufgetreten. Bitte starten Sie die Anwendung neu.</value></data>
   <data name="ErrorDetails" xml:space="preserve"><value>Details: {0}</value></data>
-  <data name="PersonNameLabel" xml:space="preserve"><value>Name</value></data>
   <data name="UndoAnswer" xml:space="preserve">
     <value>Zurück</value>
   </data>
@@ -394,16 +324,34 @@ Details: {0}</value></data>
   <data name="NewWordsPerDayHint" xml:space="preserve">
     <value>Wie viele noch nie wiederholte Wörter SM-2 pro Tag einführt.</value>
   </data>
-  <data name="NewEmail" xml:space="preserve">
-    <value>Neue E-Mail</value>
-  </data>
-  <data name="PasswordDescription" xml:space="preserve">
-    <value>Das Passwort für die Anmeldung per E-Mail.</value>
-  </data>
   <data name="DeleteKey" xml:space="preserve">
     <value>Entf</value>
   </data>
   <data name="AppVersion" xml:space="preserve">
     <value>Version {0}</value>
   </data>
+  <data name="DataPage" xml:space="preserve"><value>Daten</value></data>
+  <data name="CopyHeading" xml:space="preserve"><value>Kopie Ihrer Wörter</value></data>
+  <data name="CopyDescription" xml:space="preserve"><value>Alle Wörter liegen in einer Datei auf diesem Computer. Speichern Sie ab und zu eine Kopie auf einem anderen Laufwerk oder in einem anderen Ordner.</value></data>
+  <data name="DatabaseFile" xml:space="preserve"><value>Datei: {0}</value></data>
+  <data name="SaveCopy" xml:space="preserve"><value>Kopie speichern…</value></data>
+  <data name="SaveCopyHint" xml:space="preserve"><value>Wählen Sie, wo eine Kopie aller Wörter und des Fortschritts gespeichert wird</value></data>
+  <data name="CopySaved" xml:space="preserve"><value>Die Kopie ist gespeichert.</value></data>
+  <data name="RestoreHeading" xml:space="preserve"><value>Wiederherstellen</value></data>
+  <data name="RestoreDescription" xml:space="preserve"><value>Holen Sie die Wörter aus einer gespeicherten Kopie zurück. Der jetzige Stand bleibt neben der Datenbank erhalten.</value></data>
+  <data name="RestoreCopy" xml:space="preserve"><value>Aus Kopie wiederherstellen…</value></data>
+  <data name="RestoreCopyHint" xml:space="preserve"><value>Wählen Sie eine Kopie, die die Wörter auf diesem Computer ersetzt</value></data>
+  <data name="RestoreConfirmation" xml:space="preserve"><value>Die Wörter auf diesem Computer durch die aus der Kopie ersetzen? Die jetzigen werden neben der Datenbank gespeichert.</value></data>
+  <data name="RestoreAction" xml:space="preserve"><value>Wiederherstellen</value></data>
+  <data name="CopyRestored" xml:space="preserve"><value>Die Wörter sind aus der Kopie wiederhergestellt.</value></data>
+  <data name="LocalDataHeading" xml:space="preserve"><value>Die Wörter lassen sich nicht öffnen</value></data>
+  <data name="LocalDataFailed" xml:space="preserve"><value>Die Wörter auf diesem Computer können nicht gelesen oder geschrieben werden.</value></data>
+  <data name="LocalDataBusy" xml:space="preserve"><value>Die Wörter sind gerade belegt. Versuchen Sie es erneut.</value></data>
+  <data name="LocalDataInUse" xml:space="preserve"><value>Schließen Sie das andere Fenster der Anwendung und versuchen Sie es erneut.</value></data>
+  <data name="LocalDataDamaged" xml:space="preserve"><value>Die Datei ist beschädigt.</value></data>
+  <data name="LocalDataNewer" xml:space="preserve"><value>Die Datei stammt von einer neueren Version. Aktualisieren Sie die Anwendung.</value></data>
+  <data name="LocalDataForeign" xml:space="preserve"><value>Diese Datei ist kein Wortschatz dieser Anwendung.</value></data>
+  <data name="LocalDataNotFound" xml:space="preserve"><value>Die Datei wurde nicht gefunden.</value></data>
+  <data name="CloseApplication" xml:space="preserve"><value>Schließen</value></data>
+  <data name="CopyFileFilter" xml:space="preserve"><value>Kopie der Wörter (*.db)|*.db|Alle Dateien (*.*)|*.*</value></data>
 </root>

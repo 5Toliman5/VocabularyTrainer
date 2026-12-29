@@ -1,8 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
-using VocabularyTrainer.WinForms.Features.Account;
+using VocabularyTrainer.WinForms.Features.Data;
 using VocabularyTrainer.WinForms.Features.Decks;
 using VocabularyTrainer.WinForms.Features.Decks.NewDeck;
-using VocabularyTrainer.WinForms.Features.Login;
 using VocabularyTrainer.WinForms.Features.Shell;
 using VocabularyTrainer.WinForms.Features.Training;
 using VocabularyTrainer.WinForms.Features.Words;
@@ -11,12 +10,11 @@ namespace VocabularyTrainer.WinForms.AppStart
 {
 	internal static class DependencyResolver
 	{
-		public static IServiceCollection ConstructServices()
+		public static IServiceCollection ConstructServices(string dataFolder)
 		{
-			var config = ConfigLoader.Load();
 			var services = new ServiceCollection();
 
-			services.AddVocabularyTrainerServices(config);
+			services.AddVocabularyTrainerServices(dataFolder);
 
 			AddViews(services);
 			AddPresenters(services);
@@ -32,12 +30,11 @@ namespace VocabularyTrainer.WinForms.AppStart
 			services.AddScoped(sp => sp.GetRequiredService<MainForm>().DecksView);
 			services.AddScoped(sp => sp.GetRequiredService<MainForm>().AddCardView);
 			services.AddScoped(sp => sp.GetRequiredService<MainForm>().MyWordsView);
-			services.AddScoped(sp => sp.GetRequiredService<MainForm>().AccountView);
+			services.AddScoped(sp => sp.GetRequiredService<MainForm>().DataView);
 		}
 
 		private static void AddPresenters(IServiceCollection services)
 		{
-			services.AddScoped<LoginFormPresenter>();
 			services.AddScoped<IAddDictionaryPrompt, AddDictionaryFormPresenter>();
 			services.AddScoped<ViewActionRunner>();
 			services.AddScoped<DeckCatalog>();
@@ -45,7 +42,7 @@ namespace VocabularyTrainer.WinForms.AppStart
 			services.AddScoped<DecksPresenter>();
 			services.AddScoped<AddCardPresenter>();
 			services.AddScoped<MyWordsPresenter>();
-			services.AddScoped<AccountPresenter>();
+			services.AddScoped<DataPresenter>();
 			services.AddScoped<MainFormPresenter>();
 		}
 	}

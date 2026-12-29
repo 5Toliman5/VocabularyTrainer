@@ -2,7 +2,6 @@ using Common;
 using Common.Wrappers;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute.ExceptionExtensions;
-using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.Client.Core.Services;
 using VocabularyTrainer.WinForms.Features.Words;
@@ -150,7 +149,7 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		[Fact]
 		public async Task AFailedAppend_IsRetriedAsAnAppend()
 		{
-			_words.GetPagedAsync(Arg.Any<GetWordsPagedRequest>()).ThrowsAsync(PresenterContext.Unreachable());
+			_words.GetPagedAsync(Arg.Any<GetWordsPagedRequest>()).ThrowsAsync(PresenterContext.Busy());
 			_view.NextWordPageRequested += Raise.Event();
 			_view.Received().ShowMyWordsStatus(Constants.MyWordsLoadMoreFailed, true);
 
@@ -164,12 +163,12 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		[Fact]
 		public void AFailedDeckRefresh_MarksTheResultsStale()
 		{
-			_context.Dictionaries.GetAllAsync().ThrowsAsync(PresenterContext.Unreachable());
+			_context.Dictionaries.GetAllAsync().ThrowsAsync(PresenterContext.Busy());
 
 			_view.MyWordsPageEntered += Raise.Event();
 
 			_view.Received().ShowMyWordsStatus(Constants.MyWordsStaleResults, true, true);
-			_context.Shell.Received().ShowError(Constants.ServerUnavailable);
+			_context.Shell.Received().ShowError(Constants.LocalDataBusy);
 		}
 
 		[Fact]
@@ -208,22 +207,11 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		public void Selection_ThatFailsToLoad_OffersARetry()
 		{
 			Select();
-			_words.GetByIdAsync(5).ThrowsAsync(PresenterContext.Unreachable());
+			_words.GetByIdAsync(5).ThrowsAsync(PresenterContext.Busy());
 
 			_view.MyWordsSelectionChanged += Raise.Event();
 
 			_view.Received().ShowMyWordDetails(null, Constants.MyWordsDetailsFailed, true);
-		}
-
-		[Fact]
-		public void Selection_WithAnExpiredSession_Restarts()
-		{
-			Select();
-			_words.GetByIdAsync(5).ThrowsAsync(new SessionExpiredException());
-
-			_view.MyWordsSelectionChanged += Raise.Event();
-
-			_context.Shell.Received().RestartApplication();
 		}
 
 		[Fact]

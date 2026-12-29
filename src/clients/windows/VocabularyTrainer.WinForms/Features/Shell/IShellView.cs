@@ -11,8 +11,9 @@ namespace VocabularyTrainer.WinForms.Features.Shell
 		void SetBusy(bool busy);
 		void LoadDictionaries(IReadOnlyList<DictionaryDto> dictionaries);
 		void SetCurrentUser(UserModel user);
+		void ShowDatabasePath(string path);
 
-		// Restarting the process sends the user back through the startup sign-in flow.
+		// Everything is read anew, for example after the database was replaced.
 		void RestartApplication();
 	}
 }

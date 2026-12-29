@@ -9,7 +9,7 @@ namespace VocabularyTrainer.WinForms.Styling
 
 		public void Reset() => _assigned.Clear();
 
-		public void SetServerColor(int id, int rgb)
+		public void SetColor(int id, int rgb)
 		{
 			_assigned[id] = Color.FromArgb(255, (rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255);
 		}

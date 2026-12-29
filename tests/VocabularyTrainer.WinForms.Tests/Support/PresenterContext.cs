@@ -1,4 +1,3 @@
-using System.Net.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.Client.Core.Services;
@@ -23,6 +22,6 @@ namespace VocabularyTrainer.WinForms.Tests.Support
 
 		public void HasDecks(params DictionaryDto[] decks) => Dictionaries.GetAllAsync().Returns(decks.ToList());
 
-		public static HttpRequestException Unreachable() => new("offline");
+		public static LocalDataException Busy() => new(LocalDataError.Busy);
 	}
 }

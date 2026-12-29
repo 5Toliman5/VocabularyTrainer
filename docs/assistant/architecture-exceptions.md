@@ -4,11 +4,11 @@ Every deliberate departure from SOLID or from [architecture.md](architecture.md)
 
 ## Frozen WinForms client
 
-The client is frozen at 0.9.0: only compatibility fixes and moves. Splitting it would be work on code that will not grow.
+The client is frozen at 1.0.0: only compatibility fixes and moves. Splitting it would be work on code that will not grow.
 
 | File | What is wrong |
 | --- | --- |
-| `MyWordsPage.cs`, `FlashcardDeck.cs`, `TrainingPage.cs`, `DecksPage.cs`, `UiTheme.cs`, `AccountPage.cs`, `TranslationRowsEditor.cs` | one class draws, lays out and reacts |
+| `MyWordsPage.cs`, `FlashcardDeck.cs`, `TrainingPage.cs`, `DecksPage.cs`, `UiTheme.cs`, `TranslationRowsEditor.cs` | one class draws, lays out and reacts |
 | `Shared/AlgorithmPresentation.cs`, `Resources/*.resx` | its own copy of what the Avalonia client has; it derives behaviour from algorithm codes |
 
 ## Long files that are still to be split

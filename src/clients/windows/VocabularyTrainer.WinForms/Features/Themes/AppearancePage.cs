@@ -5,6 +5,9 @@ using VocabularyTrainer.WinForms.Styling;
 
 namespace VocabularyTrainer.WinForms.Features.Themes
 {
+	// Inside the namespace: VocabularyTrainer.Application, which the local client brings, would win otherwise.
+	using Application = System.Windows.Forms.Application;
+
 	internal sealed class AppearancePage : PageControl
 	{
 		public event EventHandler? CardThemeChanged;

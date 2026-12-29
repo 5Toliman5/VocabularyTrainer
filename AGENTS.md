@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Shared instructions for AI coding assistants. VocabularyTrainer is a vocabulary flashcard app: REST API, SQL Server, WinForms client.
+Shared instructions for AI coding assistants. VocabularyTrainer is a vocabulary flashcard app: REST API, SQL Server, Windows clients.
 
 ## Where to look
 
@@ -85,7 +85,7 @@ VocabularyTrainer is a modular monolith with a shared HTTP API. Clients reach ev
 src/server          Api → Application, DataAccess.SqlServer → DataAccess, Infrastructure → Domain → Common; Api → Api.Contract
 src/clients/shared  ApiClient → Client.Core → Common; ApiClient → Api.Contract; Client.Local → Client.Core, Application, DataAccess.Sqlite
 src/clients/app     Ui → Presentation → ApiClient; SampleData → Presentation
-src/clients/windows Desktop → Ui; WinForms (frozen) → ApiClient
+src/clients/windows Desktop → Ui; WinForms (frozen) → Client.Local
 ```
 
 Follow SOLID: a new theme, tab or algorithm is a new entry, not an edit of what uses it. A deliberate departure goes to [architecture-exceptions.md](docs/assistant/architecture-exceptions.md) in the same change; architecture tests check references, platform independence and long files.
@@ -100,7 +100,7 @@ Follow SOLID: a new theme, tab or algorithm is a new entry, not an edit of what 
 - **ApiClient**: HTTP clients. One session scope and ITokenStore per user; never share a refresh token across users.
 - **Client.Local**: the same interfaces over a local database.
 - **Presentation, Ui, SampleData** are the app on any platform; **Desktop** is its Windows head, one session scope per account. Details: [desktop.md](docs/assistant/desktop.md).
-- **WinForms** is frozen: compatibility fixes only. MVP, folders by feature. Never hardcode UI text. Details: [winforms.md](docs/assistant/winforms.md).
+- **WinForms** is frozen, local only. MVP, folders by feature. Never hardcode UI text. Details: [winforms.md](docs/assistant/winforms.md).
 - **Common**: Result types, ErrorCodes (part of the wire contract) and ValidationLimits for server and client.
 - **Database** is SSDT. Add numbered scripts in src/server/VocabularyTrainer.Database/Migrations and apply them before deploying the API.
 

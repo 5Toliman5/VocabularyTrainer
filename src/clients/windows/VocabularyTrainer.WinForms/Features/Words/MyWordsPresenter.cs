@@ -1,6 +1,5 @@
 using Common;
 using Microsoft.Extensions.Logging;
-using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.Client.Core.Services;
 using VocabularyTrainer.WinForms.Features.Shell;
@@ -116,10 +115,6 @@ namespace VocabularyTrainer.WinForms.Features.Words
 				if (version != _myWordsSelectionVersion) return;
 
 				_view.ShowMyWordDetails(word, Constants.MyWordsUnavailableWord);
-			}
-			catch (SessionExpiredException)
-			{
-				_runner.EndExpiredSession();
 			}
 			catch (Exception ex)
 			{
@@ -348,10 +343,6 @@ namespace VocabularyTrainer.WinForms.Features.Words
 				_view.ShowMyWordsStatus(message, false);
 				if (!append && result.TotalCount == 0) _view.ShowMyWordDetails(null, Constants.MyWordsNoDetails);
 				return true;
-			}
-			catch (SessionExpiredException)
-			{
-				throw;
 			}
 			catch (Exception ex)
 			{

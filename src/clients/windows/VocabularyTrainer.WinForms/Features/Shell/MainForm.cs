@@ -1,5 +1,5 @@
 using VocabularyTrainer.Client.Core.Models;
-using VocabularyTrainer.WinForms.Features.Account;
+using VocabularyTrainer.WinForms.Features.Data;
 using VocabularyTrainer.WinForms.Features.Decks;
 using VocabularyTrainer.WinForms.Features.Themes;
 using VocabularyTrainer.WinForms.Features.Training;
@@ -10,6 +10,9 @@ using VocabularyTrainer.WinForms.Styling;
 
 namespace VocabularyTrainer.WinForms.Features.Shell
 {
+	// Inside the namespace: VocabularyTrainer.Application, which the local client brings, would win otherwise.
+	using Application = System.Windows.Forms.Application;
+
 	// The window shell: navigation between the pages and what concerns all of them.
 	public partial class MainForm : Form, IShellView
 	{
@@ -19,7 +22,7 @@ namespace VocabularyTrainer.WinForms.Features.Shell
 		private readonly DecksPage _decks;
 		private readonly MyWordsPage _myWords;
 		private readonly AppearancePage _appearance;
-		private readonly AccountPage _account;
+		private readonly DataPage _data;
 		private readonly PageControl[] _pages;
 		private NavigationButton[] _navigationButtons;
 		private bool _workspaceShown;
@@ -35,9 +38,9 @@ namespace VocabularyTrainer.WinForms.Features.Shell
 			_decks = new DecksPage(_deckColors);
 			_myWords = new MyWordsPage(_wordDeletionPreference);
 			_appearance = new AppearancePage();
-			_account = new AccountPage(_wordDeletionPreference);
+			_data = new DataPage(_wordDeletionPreference);
 			// In the order of the tabs and of the navigation buttons.
-			_pages = [_training, _decks, _myWords, _appearance, _account];
+			_pages = [_training, _decks, _myWords, _appearance, _data];
 
 			InitializeWorkspace();
 			_decks.InitializeRows();
@@ -62,7 +65,7 @@ namespace VocabularyTrainer.WinForms.Features.Shell
 		public IDecksView DecksView => _decks;
 		public IAddCardView AddCardView => _decks;
 		public IMyWordsView MyWordsView => _myWords;
-		public IAccountView AccountView => _account;
+		public IDataView DataView => _data;
 
 		public void ShowError(string message) => Messages.ShowError(message);
 
@@ -76,10 +79,12 @@ namespace VocabularyTrainer.WinForms.Features.Shell
 
 		public void RestartApplication() => Application.Restart();
 
+		public void ShowDatabasePath(string path) => _data.ShowDatabasePath(path);
+
 		public void SetCurrentUser(UserModel user)
 		{
 			_wordDeletionPreference.Load(user.Id);
-			_account.SetCurrentUser(user);
+			_data.ShowWordDeletionPreference();
 		}
 
 		public void LoadDictionaries(IReadOnlyList<DictionaryDto> dictionaries)
@@ -87,7 +92,7 @@ namespace VocabularyTrainer.WinForms.Features.Shell
 			_deckColors.Reset();
 			foreach (var dictionary in dictionaries)
 			{
-				if (dictionary.ColorRgb.HasValue) _deckColors.SetServerColor(dictionary.Id, dictionary.ColorRgb.Value);
+				if (dictionary.ColorRgb.HasValue) _deckColors.SetColor(dictionary.Id, dictionary.ColorRgb.Value);
 			}
 
 			_training.LoadDictionaries(dictionaries);
@@ -122,7 +127,7 @@ namespace VocabularyTrainer.WinForms.Features.Shell
 			_decks.BuildLayout();
 			_myWords.BuildLayout();
 			_appearance.BuildLayout();
-			_account.BuildLayout();
+			_data.BuildLayout();
 
 			var shell = PageControl.Grid(2, 1);
 			shell.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 260));
@@ -205,7 +210,7 @@ namespace VocabularyTrainer.WinForms.Features.Shell
 				new RowStyle(SizeType.Percent, 100)
 			);
 
-			string[] glyphs = ["\uE8EC", "\uE8F1", "\uE8FD", "\uE790", "\uE77B"];
+			string[] glyphs = ["\uE8EC", "\uE8F1", "\uE8FD", "\uE790", "\uE74E"];
 			_navigationButtons = _pages
 				.Select((page, index) => new NavigationButton(page.Parent.Text, glyphs[index]))
 				.ToArray();
@@ -217,8 +222,8 @@ namespace VocabularyTrainer.WinForms.Features.Shell
 				button.Click += (_, _) => Navigate(target);
 				button.TabIndex = index;
 
-				// The account sits apart, at the bottom.
-				if (target != _account)
+				// The data page sits apart, at the bottom.
+				if (target != _data)
 				{
 					PageControl.Put(menu, button, 0, index, new Padding(0, 2, 0, 2));
 				}

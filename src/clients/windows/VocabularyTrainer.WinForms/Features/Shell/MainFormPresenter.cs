@@ -1,6 +1,5 @@
 using VocabularyTrainer.Client.Core.Services;
-using VocabularyTrainer.ApiClient.Auth;
-using VocabularyTrainer.WinForms.Features.Account;
+using VocabularyTrainer.WinForms.Features.Data;
 using VocabularyTrainer.WinForms.Features.Decks;
 using VocabularyTrainer.WinForms.Features.Training;
 using VocabularyTrainer.WinForms.Features.Words;
@@ -13,15 +12,17 @@ namespace VocabularyTrainer.WinForms.Features.Shell
 		public MainFormPresenter(
 			IShellView shell,
 			IAccountClient accountClient,
+			ILocalData localData,
 			TrainingPresenter training,
 			DecksPresenter decks,
 			AddCardPresenter addCard,
 			MyWordsPresenter myWords,
-			AccountPresenter account)
+			DataPresenter data)
 		{
-			// The presenter is only created after the startup sign-in succeeded.
-			var user = accountClient.CurrentUser ?? throw new InvalidOperationException("No user is signed in.");
+			// The presenter is only created after the database was opened.
+			var user = accountClient.CurrentUser ?? throw new InvalidOperationException("The database is not open.");
 			shell.SetCurrentUser(user);
+			shell.ShowDatabasePath(localData.DatabasePath);
 		}
 	}
 }

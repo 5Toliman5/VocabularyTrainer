@@ -87,7 +87,7 @@ namespace VocabularyTrainer.WinForms.Tests.AppTests
 		}
 
 		[Fact]
-		public void DeletionConfirmation_CannotBeChangedBeforeSignIn()
+		public void DeletionConfirmation_CannotBeChangedBeforeUserIsLoaded()
 		{
 			Assert.False(new WordDeletionPreference(_directory).SetSkip(true));
 		}

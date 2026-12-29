@@ -141,63 +141,10 @@ Practice now allows early review. A successful early answer keeps the existing s
   <data name="PracticeNowExplanation" xml:space="preserve"><value>Practice now: remembered keeps the schedule; Again resets it.</value></data>
   <data name="TrainingTitle" xml:space="preserve"><value>Train yourself</value></data>
   <data name="MyWordsTitle" xml:space="preserve"><value>My words</value></data>
-  <data name="AccountTitle" xml:space="preserve"><value>Account</value></data>
   <data name="ErrorCaption" xml:space="preserve"><value>Error</value></data>
-  <data name="LoginDialogTitle" xml:space="preserve"><value>Vocabulary Trainer — Sign in</value></data>
-  <data name="RetryRestore" xml:space="preserve"><value>Could not restore your saved session. Retry after reconnecting, or choose Cancel to sign in manually.</value></data>
-  <data name="SessionExpired" xml:space="preserve"><value>Your session has expired. Please sign in again.</value></data>
-  <data name="ServerUnavailable" xml:space="preserve"><value>Cannot reach the server. Please check your connection and try again.</value></data>
-  <data name="LoginAndPasswordRequired" xml:space="preserve"><value>Please enter your email and password.</value></data>
-  <data name="EmailRequired" xml:space="preserve"><value>Please enter your email.</value></data>
-  <data name="RegistrationFieldsRequired" xml:space="preserve"><value>Please fill in name, email, code and password.</value></data>
-  <data name="ResetFieldsRequired" xml:space="preserve"><value>Please fill in email, code and new password.</value></data>
-  <data name="PasswordsDoNotMatch" xml:space="preserve"><value>Passwords do not match.</value></data>
-  <data name="CodeSent" xml:space="preserve"><value>A code has been sent to {0}. The email says how long it is valid.</value></data>
-  <data name="PasswordResetDone" xml:space="preserve"><value>Password changed. Please sign in with the new password.</value></data>
   <data name="InfoCaption" xml:space="preserve"><value>Vocabulary Trainer</value></data>
   <data name="ConfirmCaption" xml:space="preserve"><value>Please confirm</value></data>
-  <data name="DisplayNameRequired" xml:space="preserve"><value>Please enter a name.</value></data>
-  <data name="DisplayNameSaved" xml:space="preserve"><value>Name saved.</value></data>
-  <data name="NewPasswordRequired" xml:space="preserve"><value>Please enter a new password.</value></data>
-  <data name="PasswordChanged" xml:space="preserve"><value>Password changed. You stay signed in here; other devices were signed out.</value></data>
-  <data name="LinkEmailFieldsRequired" xml:space="preserve"><value>Please enter the email and the code from it.</value></data>
-  <data name="EmailLinked" xml:space="preserve"><value>Email added. You can now sign in with it.</value></data>
-  <data name="SelectSignInMethod" xml:space="preserve"><value>Please select a sign-in method in the list.</value></data>
-  <data name="UnlinkIdentityConfirmation" xml:space="preserve"><value>Remove this sign-in method? You will no longer be able to sign in with it.</value></data>
-  <data name="SignOutEverywhereConfirmation" xml:space="preserve"><value>Sign out on all devices, including this one?</value></data>
-  <data name="SignedInAs" xml:space="preserve"><value>Signed in as</value></data>
   <data name="NameLabel" xml:space="preserve"><value>Name</value></data>
-  <data name="SaveName" xml:space="preserve"><value>Save name</value></data>
-  <data name="SaveNameHint" xml:space="preserve"><value>Save the new name for this account on all devices.</value></data>
-  <data name="ProfileGroup" xml:space="preserve"><value>Profile</value></data>
-  <data name="CurrentPassword" xml:space="preserve"><value>Current password</value></data>
-  <data name="CurrentPasswordHint" xml:space="preserve"><value>Your current password. Leave empty only if the account never had one (e.g. created via Telegram).</value></data>
-  <data name="NewPassword" xml:space="preserve"><value>New password</value></data>
-  <data name="PasswordRuleHint" xml:space="preserve"><value>At least 8 characters.</value></data>
-  <data name="RepeatNewPassword" xml:space="preserve"><value>Repeat new password</value></data>
-  <data name="RepeatNewPasswordHint" xml:space="preserve"><value>Type the new password again to avoid typos.</value></data>
-  <data name="ChangePassword" xml:space="preserve"><value>Change password</value></data>
-  <data name="ChangePasswordHint" xml:space="preserve"><value>Set the new password. This device stays signed in; all other devices are signed out.</value></data>
-  <data name="PasswordGroup" xml:space="preserve"><value>Password</value></data>
-  <data name="PasswordLabel" xml:space="preserve"><value>Password</value></data>
-  <data name="IdentitiesHint" xml:space="preserve"><value>Ways you can sign in to this account. Any of them opens the same words and decks on every device.</value></data>
-  <data name="RemoveSelected" xml:space="preserve"><value>Remove selected</value></data>
-  <data name="RemoveSelectedHint" xml:space="preserve"><value>Stop using the selected method to sign in. The last remaining method cannot be removed.</value></data>
-  <data name="AddEmail" xml:space="preserve"><value>Add email</value></data>
-  <data name="AddEmailHint" xml:space="preserve"><value>Another email address you want to sign in with. It must not belong to a different account.</value></data>
-  <data name="SendCode" xml:space="preserve"><value>Send code</value></data>
-  <data name="SendCodeHint" xml:space="preserve"><value>Email a 6-digit confirmation code to the address above.</value></data>
-  <data name="CodeFromEmail" xml:space="preserve"><value>Code from email</value></data>
-  <data name="CodeFromEmailHint" xml:space="preserve"><value>The 6-digit code from the email. It expires after a short time; the email says when.</value></data>
-  <data name="LinkEmailHint" xml:space="preserve"><value>Confirm the code and add the email as a sign-in method.</value></data>
-  <data name="SignInMethodsGroup" xml:space="preserve"><value>Sign-in methods</value></data>
-  <data name="SignOut" xml:space="preserve"><value>Sign out</value></data>
-  <data name="SignOutHint" xml:space="preserve"><value>Sign out on this computer. Your data stays in your account.</value></data>
-  <data name="SignOutEverywhere" xml:space="preserve"><value>Sign out everywhere</value></data>
-  <data name="SignOutEverywhereHint" xml:space="preserve"><value>Sign out on all devices, including this one. Use it if you think someone else has access.</value></data>
-  <data name="SessionsGroup" xml:space="preserve"><value>Sessions</value></data>
-  <data name="EmailLabel" xml:space="preserve"><value>Email</value></data>
-  <data name="PhoneLabel" xml:space="preserve"><value>Phone</value></data>
   <data name="AddWordFailed" xml:space="preserve"><value>Failed to add the word.</value></data>
   <data name="LanguageLabel" xml:space="preserve"><value>Language</value></data>
   <data name="AlgorithmLabel" xml:space="preserve"><value>Algorithm</value></data>
@@ -244,23 +191,6 @@ Practice now allows early review. A successful early answer keeps the existing s
   <data name="RowTextHint" xml:space="preserve"><value>Translation, explanation or memory hook for the word, depending on the type on the right.</value></data>
   <data name="RowKindHint" xml:space="preserve"><value>Translation: shown in training. Explanation: meaning in other words. Mnemonic: a memory hook.</value></data>
   <data name="RemoveRowHint" xml:space="preserve"><value>Remove this row.</value></data>
-  <data name="SignIn" xml:space="preserve"><value>Sign in</value></data>
-  <data name="CreateAccount" xml:space="preserve"><value>Create account</value></data>
-  <data name="RepeatPassword" xml:space="preserve"><value>Repeat password</value></data>
-  <data name="ForgotPassword" xml:space="preserve"><value>Forgot password</value></data>
-  <data name="ResetPassword" xml:space="preserve"><value>Reset password</value></data>
-  <data name="SignInLoginHint" xml:space="preserve"><value>The email you registered with (or any email added to your account).</value></data>
-  <data name="SignInPasswordHint" xml:space="preserve"><value>Your account password.</value></data>
-  <data name="SignInHint" xml:space="preserve"><value>Sign in. You stay signed in on this computer until you sign out.</value></data>
-  <data name="RegisterNameHint" xml:space="preserve"><value>How the app should call you. You can change it later on the Account tab.</value></data>
-  <data name="RegisterEmailHint" xml:space="preserve"><value>Your email. It is used to sign in and to recover the password.</value></data>
-  <data name="RepeatPasswordHint" xml:space="preserve"><value>Type the password again to avoid typos.</value></data>
-  <data name="RegisterHint" xml:space="preserve"><value>Create the account and sign in.</value></data>
-  <data name="ResetEmailHint" xml:space="preserve"><value>The email of your account.</value></data>
-  <data name="ResetSendCodeHint" xml:space="preserve"><value>Email a 6-digit code to reset the password.</value></data>
-  <data name="ResetNewPasswordHint" xml:space="preserve"><value>At least 8 characters. All devices will be signed out.</value></data>
-  <data name="ResetConfirmationHint" xml:space="preserve"><value>Repeat the new password to avoid typos.</value></data>
-  <data name="ResetPasswordHint" xml:space="preserve"><value>Set the new password, then sign in with it.</value></data>
   <data name="DeleteWordButton" xml:space="preserve"><value>Delete word…</value></data>
   <data name="ChooseTrainingDeck" xml:space="preserve"><value>Choose training deck</value></data>
   <data name="TrainingProgress" xml:space="preserve"><value>Training progress</value></data>
@@ -273,6 +203,7 @@ Practice now allows early review. A successful early answer keeps the existing s
   <data name="DeleteWordHint" xml:space="preserve"><value>Permanently delete this word and its training history.</value></data>
   <data name="AgainHint" xml:space="preserve"><value>I did not remember this word.</value></data>
   <data name="HighestGradeHint" xml:space="preserve"><value>Record the highest available grade without revealing the answer.</value></data>
+  <data name="CardGestureHint" xml:space="preserve"><value>Double-click left: flip · Click right: highest grade (SM-2: Easy)</value></data>
   <data name="RecordGradeHint" xml:space="preserve"><value>Record this grade and continue to the next card.</value></data>
   <data name="RefreshHint" xml:space="preserve"><value>Return discarded cards to the deck and check for available words.</value></data>
   <data name="CheckWordsHint" xml:space="preserve"><value>Check for available words.</value></data>
@@ -330,7 +261,6 @@ Practice now allows early review. A successful early answer keeps the existing s
   <data name="AddedColumn" xml:space="preserve"><value>Added</value></data>
   <data name="WordsList" xml:space="preserve"><value>Words list</value></data>
   <data name="GridKeyboardHint" xml:space="preserve"><value>Press Control and 1 through 5 to sort by word, translation, deck, language or date. Press again to reverse the order.</value></data>
-  <data name="DisplayNameHint" xml:space="preserve"><value>How the app greets you. Visible only to you; 1–{0} characters.</value></data>
   <data name="ColorButton" xml:space="preserve"><value>Color: {0}</value></data>
   <data name="WordRequired" xml:space="preserve"><value>Please enter the word to learn.</value></data>
   <data name="TableDescription" xml:space="preserve"><value>{0}. Cards left in the current batch: {1}. Press Enter to choose a deck.</value></data>
@@ -363,13 +293,13 @@ Added: {4:d}</value></data>
   <data name="LanguageHint" xml:space="preserve"><value>Language of the app. Takes effect after a restart.</value></data>
   <data name="LanguageNotSaved" xml:space="preserve"><value>The language could not be saved for the next start.</value></data>
   <data name="StartupErrorCaption" xml:space="preserve"><value>Startup Error</value></data>
+  <data name="DataFolderRequired" xml:space="preserve"><value>Specify a folder after --data.</value></data>
   <data name="StartupError" xml:space="preserve"><value>Failed to start the application.
 
 Details: {0}</value></data>
   <data name="ApplicationErrorCaption" xml:space="preserve"><value>Application Error</value></data>
   <data name="GlobalError" xml:space="preserve"><value>An unexpected error occurred. Please try reloading the application.</value></data>
   <data name="ErrorDetails" xml:space="preserve"><value>Details: {0}</value></data>
-  <data name="PersonNameLabel" xml:space="preserve"><value>Name</value></data>
   <data name="UndoAnswer" xml:space="preserve">
     <value>Back</value>
   </data>
@@ -394,16 +324,34 @@ Details: {0}</value></data>
   <data name="NewWordsPerDayHint" xml:space="preserve">
     <value>How many words you have never reviewed SM-2 introduces each day.</value>
   </data>
-  <data name="NewEmail" xml:space="preserve">
-    <value>New email</value>
-  </data>
-  <data name="PasswordDescription" xml:space="preserve">
-    <value>The password you use to sign in with your email.</value>
-  </data>
   <data name="DeleteKey" xml:space="preserve">
     <value>Del</value>
   </data>
   <data name="AppVersion" xml:space="preserve">
     <value>Version {0}</value>
   </data>
+  <data name="DataPage" xml:space="preserve"><value>Data</value></data>
+  <data name="CopyHeading" xml:space="preserve"><value>Copy of your words</value></data>
+  <data name="CopyDescription" xml:space="preserve"><value>Your words are kept in one file on this computer. Save a copy to another disk or folder now and then.</value></data>
+  <data name="DatabaseFile" xml:space="preserve"><value>File: {0}</value></data>
+  <data name="SaveCopy" xml:space="preserve"><value>Save a copy…</value></data>
+  <data name="SaveCopyHint" xml:space="preserve"><value>Choose where to save a copy of all words and progress</value></data>
+  <data name="CopySaved" xml:space="preserve"><value>The copy is saved.</value></data>
+  <data name="RestoreHeading" xml:space="preserve"><value>Restore</value></data>
+  <data name="RestoreDescription" xml:space="preserve"><value>Bring back the words from a saved copy. What is there now is kept beside the database.</value></data>
+  <data name="RestoreCopy" xml:space="preserve"><value>Restore from a copy…</value></data>
+  <data name="RestoreCopyHint" xml:space="preserve"><value>Choose a saved copy to replace the words on this computer</value></data>
+  <data name="RestoreConfirmation" xml:space="preserve"><value>Replace the words on this computer with those from the copy? The current ones are saved beside the database.</value></data>
+  <data name="RestoreAction" xml:space="preserve"><value>Restore</value></data>
+  <data name="CopyRestored" xml:space="preserve"><value>The words are restored from the copy.</value></data>
+  <data name="LocalDataHeading" xml:space="preserve"><value>The words cannot be opened</value></data>
+  <data name="LocalDataFailed" xml:space="preserve"><value>The words on this computer cannot be read or written.</value></data>
+  <data name="LocalDataBusy" xml:space="preserve"><value>The words are busy. Try again.</value></data>
+  <data name="LocalDataInUse" xml:space="preserve"><value>Close the other window of the application and try again.</value></data>
+  <data name="LocalDataDamaged" xml:space="preserve"><value>The file is damaged.</value></data>
+  <data name="LocalDataNewer" xml:space="preserve"><value>The file was made by a newer version. Update the application.</value></data>
+  <data name="LocalDataForeign" xml:space="preserve"><value>This file is not a vocabulary of this application.</value></data>
+  <data name="LocalDataNotFound" xml:space="preserve"><value>The file was not found.</value></data>
+  <data name="CloseApplication" xml:space="preserve"><value>Close</value></data>
+  <data name="CopyFileFilter" xml:space="preserve"><value>Copy of the words (*.db)|*.db|All files (*.*)|*.*</value></data>
 </root>
