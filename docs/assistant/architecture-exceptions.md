@@ -20,6 +20,7 @@ The client is frozen at 1.0.0: only compatibility fixes and moves. Splitting it 
 | `WordsView.cs`, `WordsViewModel.cs` | filtering, paging, editing and deleting of one list | a second screen needs a part of it |
 | `TrainingViewModel.cs` | one state machine of a sitting; cutting it would share its fields between classes | a second training mode |
 | `AuthService.cs` | every sign-in path ends in one token issue; eight dependencies | a second external provider: registration and password reset move out |
+| `Strings.cs` | one accessor per interface text, no logic; it grows with the screens | the accessors are generated from the resx or grouped by screen |
 
 ## Design departures
 

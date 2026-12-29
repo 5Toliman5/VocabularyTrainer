@@ -35,6 +35,8 @@
 | [pronunciation-backend.md](pronunciation-backend.md) | Серверное произношение и общее хранилище аудио | Реализовано; права на голоса для публичного запуска не решены |
 | [flashcards-stage-one.md](flashcards-stage-one.md) | Оставшиеся работы: реальный API, текстовый путь, оценки/цели, произношение, FSRS и приёмка | Подключение, текст и произношение готовы; оценки жестов изменены, цели и FSRS не начаты |
 | [learning-targets-history.md](learning-targets-history.md) | Учебная цель и расширенная история ответов | Реализовано |
+| [desktop-algorithm-choice.md](desktop-algorithm-choice.md) | Desktop: выбор алгоритма колоды с пояснениями | Реализовано |
+| [fsrs.md](fsrs.md) | FSRS как третий алгоритм | Реализовано |
 | [client-architecture.md](client-architecture.md) | Папки, общие библиотеки клиентов, SOLID и его проверка | Реализовано |
 | [server-owned-rules.md](server-owned-rules.md) | Что решает сервер, а не клиент | Реализовано |
 | [desktop-client.md](desktop-client.md) | Новый клиент для Windows на Avalonia: дизайн, технологии, этапы | Реализовано, кроме звуков, установщика и обновлений |

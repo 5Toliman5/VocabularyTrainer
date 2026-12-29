@@ -105,6 +105,7 @@ public abstract class ClientScenarios
 	[Theory]
 	[InlineData(AlgorithmCodes.WeightBased)]
 	[InlineData(AlgorithmCodes.Sm2)]
+	[InlineData(AlgorithmCodes.Fsrs)]
 	public async Task Training_CountsAReviewOnceAndTakesItBack(string algorithm)
 	{
 		var clients = await NewUserAsync();
@@ -140,7 +141,7 @@ public abstract class ClientScenarios
 	{
 		var algorithms = await (await NewUserAsync()).Algorithms.GetAllAsync();
 
-		Assert.Equal([AlgorithmCodes.Sm2, AlgorithmCodes.WeightBased], algorithms.Select(a => a.Code).Order(StringComparer.Ordinal));
+		Assert.Equal([AlgorithmCodes.Fsrs, AlgorithmCodes.Sm2, AlgorithmCodes.WeightBased], algorithms.Select(a => a.Code).Order(StringComparer.Ordinal));
 		Assert.All(algorithms, a => Assert.NotEmpty(a.SupportedGrades));
 	}
 

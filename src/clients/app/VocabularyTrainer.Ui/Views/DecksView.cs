@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -432,25 +431,17 @@ internal sealed class DecksView : ScreenView
 			.FirstOrDefault(choice => string.Equals(choice.Name, language.Text, StringComparison.CurrentCultureIgnoreCase))?.Code ?? "";
 
 		var scheduled = Widgets.Field(Strings.NewWordsPerDay, NewWords(draft));
-		var algorithm = new ComboBox
+		var algorithm = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
+		void ShowAlgorithm()
 		{
-			ItemsSource = _model.Algorithms,
-			ItemTemplate = new FuncDataTemplate<AlgorithmInfo>((item, _) =>
-				Widgets.Text(item is null ? "" : AlgorithmPresentation.Find(item.Code)?.Name() ?? item.DisplayName)),
-			SelectedItem = _model.Algorithms.FirstOrDefault(item => item.Code == draft.Algorithm),
-			HorizontalAlignment = HorizontalAlignment.Stretch,
-			MinHeight = 38,
-		};
+			algorithm.Content = AlgorithmChoice(_model.Algorithms.FirstOrDefault(item => item.Code == draft.Algorithm), false, () => PickAlgorithm(draft, ShowAlgorithm));
+			scheduled.IsVisible = _model.Algorithms.FirstOrDefault(item => item.Code == draft.Algorithm)?.HasSchedule == true;
+		}
+
 		ToolTip.SetTip(language, Strings.DeckLanguageHint);
 		ToolTip.SetTip(algorithm, Strings.DeckAlgorithmHint);
 		ToolTip.SetTip(scheduled, Strings.NewWordsPerDayHint);
-		algorithm.SelectionChanged += (_, _) =>
-		{
-			if (algorithm.SelectedItem is AlgorithmInfo item)
-				draft.Algorithm = item.Code;
-			scheduled.IsVisible = _model.Algorithms.FirstOrDefault(item => item.Code == draft.Algorithm)?.HasSchedule == true;
-		};
-		scheduled.IsVisible = _model.Algorithms.FirstOrDefault(item => item.Code == draft.Algorithm)?.HasSchedule == true;
+		ShowAlgorithm();
 
 		var error = Widgets.Text("", 14, Look.Current.Danger, wrap: true);
 		var save = Widgets.Button(draft.Id is null ? Strings.Add : Strings.Save, () => _ = _model.SaveDeckAsync(), ButtonKind.Primary);
@@ -487,6 +478,43 @@ internal sealed class DecksView : ScreenView
 			Widgets.Heading(draft.Id is null ? Strings.AddDictionaryDialogTitle : Strings.DeckSettings, 24),
 			new ScrollViewer { Content = body, MaxHeight = 540, Padding = new Thickness(0, 0, 8, 0) },
 			footer);
+	}
+
+	// Lies over the editor; closing it leaves the rest of the draft as it was.
+	private void PickAlgorithm(DeckDraft draft, Action chosen)
+	{
+		Modal? picker = null;
+		void Close() => _overlay.Children.Remove(picker!);
+
+		var choices = Widgets.Column(10, [.. _model.Algorithms.Select(item => AlgorithmChoice(item, item.Code == draft.Algorithm, () =>
+		{
+			draft.Algorithm = item.Code;
+			Close();
+			chosen();
+		}))]);
+		var cancel = Widgets.Button(Strings.Cancel, Close);
+		cancel.HorizontalAlignment = HorizontalAlignment.Right;
+		picker = new Modal(Widgets.Column(18,
+			Widgets.Heading(Strings.AlgorithmPickTitle, 24),
+			new ScrollViewer { Content = choices, MaxHeight = 480 },
+			cancel), 520, Close);
+		_overlay.Children.Add(picker);
+	}
+
+	/// <summary>An algorithm with what it does, as one button.</summary>
+	private static Button AlgorithmChoice(AlgorithmInfo? item, bool selected, Action click)
+	{
+		var wording = AlgorithmPresentation.Find(item?.Code);
+		var name = wording?.Name() ?? item?.DisplayName ?? "";
+		var kind = selected ? ButtonKind.Primary : ButtonKind.Secondary;
+		var ink = Widgets.Foreground(kind);
+		var button = Widgets.Button(Widgets.Column(4,
+			Widgets.Text(name, 16, ink, serif: true),
+			Widgets.Text(wording?.Summary() ?? item?.Description ?? "", 13, ink, wrap: true)), click, kind, name);
+		button.HorizontalAlignment = HorizontalAlignment.Stretch;
+		button.HorizontalContentAlignment = HorizontalAlignment.Left;
+		button.Padding = new Thickness(16, 12);
+		return button;
 	}
 
 	private static NumericUpDown NewWords(DeckDraft draft)

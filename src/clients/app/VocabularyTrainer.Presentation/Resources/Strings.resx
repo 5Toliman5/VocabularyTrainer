@@ -235,7 +235,7 @@
 Again: forgot the word; reset its repetition schedule.
 Hard: remembered with difficulty.
 Good: remembered correctly.
-Easy: remembered easily. “I remember!” and the pile record Easy.
+Easy: remembered easily. Only by its button or key 4; “I remember!” and the pile record Good.
 
 Practice now allows early review. A successful early answer keeps the existing schedule; Again resets it. The deck limits how many new words appear per day; a forgotten card comes back in the same batch.</value></data>
   <data name="TrainingHelpSm2Title" xml:space="preserve"><value>SM-2 · spaced repetition</value></data>
@@ -400,4 +400,18 @@ Remember: decrease its weight, so it is less likely to appear. “I remember!”
   <data name="DeletionNeedsConfirmation" xml:space="preserve"><value>Enter your password or the code from the email.</value></data>
   <data name="AccountDeleted" xml:space="preserve"><value>The account has been deleted.</value></data>
   <data name="UpdateReady" xml:space="preserve"><value>A new version has been downloaded. It will be installed when you close the app.</value></data>
+  <data name="AlgorithmPickTitle" xml:space="preserve"><value>Choose an algorithm</value></data>
+  <data name="AlgorithmSummaryWeight" xml:space="preserve"><value>No schedule: study whenever you like. Words you find difficult simply come up more often. Two answers: remember or not.</value></data>
+  <data name="AlgorithmSummarySm2" xml:space="preserve"><value>Spaced repetition: each word gets a date and comes back less often the better you know it. Four grades and a daily limit of new words.</value></data>
+  <data name="AlgorithmSummaryFsrs" xml:space="preserve"><value>Newer spaced repetition: estimates how well you remember each word and brings it back just before you are likely to forget it. Four grades and a daily limit of new words.</value></data>
+  <data name="TrainingAlgorithmFsrs" xml:space="preserve"><value>FSRS</value></data>
+  <data name="TrainingHelpFsrsTitle" xml:space="preserve"><value>FSRS · spaced repetition</value></data>
+  <data name="TrainingHelpFsrs" xml:space="preserve"><value>Each word has a date. The algorithm estimates how hard the word is for you and how long you will remember it, and schedules it for the day when your chance of recalling it drops to 90%.
+
+Again: the word was forgotten; it returns soon and stays in this sitting.
+Hard: recalled with effort; the interval grows a little.
+Good: recalled. “I remember!” and the pile record Good.
+Easy: recalled without effort; only by its button or key 4.
+
+“Practise now” lets you study ahead of time without moving the dates, unless you answer Again. A deck moved from SM-2 keeps its dates.</value></data>
 </root>

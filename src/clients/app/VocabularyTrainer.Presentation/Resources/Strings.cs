@@ -115,6 +115,13 @@ internal static class Strings
 	public static string DeleteWordWarning => Get(nameof(DeleteWordWarning));
 	public static string DemoHint => Get(nameof(DemoHint));
 	public static string UpdateReady => Get(nameof(UpdateReady));
+	public static string AlgorithmPickTitle => Get(nameof(AlgorithmPickTitle));
+	public static string AlgorithmSummaryFsrs => Get(nameof(AlgorithmSummaryFsrs));
+	public static string TrainingAlgorithmFsrs => Get(nameof(TrainingAlgorithmFsrs));
+	public static string TrainingHelpFsrsTitle => Get(nameof(TrainingHelpFsrsTitle));
+	public static string TrainingHelpFsrs => Get(nameof(TrainingHelpFsrs));
+	public static string AlgorithmSummaryWeight => Get(nameof(AlgorithmSummaryWeight));
+	public static string AlgorithmSummarySm2 => Get(nameof(AlgorithmSummarySm2));
 	public static string DeleteAccount => Get(nameof(DeleteAccount));
 	public static string DeleteAccountDescription => Get(nameof(DeleteAccountDescription));
 	public static string DeleteAccountConfirmation => Get(nameof(DeleteAccountConfirmation));
