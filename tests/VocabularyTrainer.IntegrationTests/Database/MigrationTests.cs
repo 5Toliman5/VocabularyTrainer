@@ -31,6 +31,7 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 			"008_pronunciation.sql",
 			"009_review_history.sql",
 			"010_fsrs.sql",
+			"011_listening_targets.sql",
 		];
 
 		[Fact]
@@ -49,7 +50,7 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 			var user = await provider.GetRequiredService<IUserRepository>().GetByIdAsync(1);
 			var dictionary = Assert.Single(await provider.GetRequiredService<IDictionaryRepository>().GetAllAsync(1));
 			var word = Assert.Single(await provider.GetRequiredService<IWordRepository>().GetAllAsync(1));
-			var weight = await provider.GetRequiredService<IWordWeightBasedParamsRepository>().GetAsync(word.Id);
+			var weight = await provider.GetRequiredService<IWordWeightBasedParamsRepository>().GetAsync(word.Id, TargetKind.Recognition);
 
 			Assert.Equal("Old user", user.DisplayName);
 			Assert.Equal(AlgorithmCodes.WeightBased, dictionary.AlgorithmCode);

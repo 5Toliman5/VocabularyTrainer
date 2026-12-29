@@ -61,4 +61,6 @@
   <data name="DeletionNeedsConfirmation" xml:space="preserve"><value>Introduce tu contraseña o el código del correo.</value></data>
   <data name="NoEmailForCode" xml:space="preserve"><value>Esta cuenta no tiene un correo al que enviar el código.</value></data>
   <data name="EmailDeleteAccount" xml:space="preserve"><value>Introdúcelo para eliminar tu cuenta y todas sus palabras. No se puede deshacer.</value></data>
+  <data name="UnknownTarget" xml:space="preserve"><value>Este tipo de práctica no es compatible.</value></data>
+  <data name="TargetUnavailable" xml:space="preserve"><value>Esta palabra todavía no se puede practicar de oído.</value></data>
 </root>

@@ -9,14 +9,14 @@ namespace VocabularyTrainer.Domain.Services
 		AlgorithmInfo Info { get; }
 
 		// dayStartUtc is the start of the user's current day, for daily limits.
-		Task<List<int>> GetCandidateIdsAsync(int userId, int dictionaryId, int limit, DateTime dayStartUtc);
+		Task<List<int>> GetCandidateIdsAsync(int userId, int dictionaryId, int limit, DateTime dayStartUtc, TargetKind target);
 
 		// Applies the user's grade to the card and persists updated parameters.
-		Task ApplyReviewAsync(int wordId, ReviewGrade grade);
+		Task ApplyReviewAsync(int wordId, ReviewGrade grade, TargetKind target);
 
 		// A snapshot of the card's parameters that RestoreStateAsync accepts.
-		Task<string> CaptureStateAsync(int wordId);
+		Task<string> CaptureStateAsync(int wordId, TargetKind target);
 
-		Task RestoreStateAsync(int wordId, string state);
+		Task RestoreStateAsync(int wordId, string state, TargetKind target);
 	}
 }

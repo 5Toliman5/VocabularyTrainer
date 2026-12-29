@@ -41,3 +41,4 @@ Migrations already in `develop` are never edited. A rule about text or order bel
 - `WordWeightBasedParams` (PK/FK `WordId → Words ON DELETE CASCADE`, `Weight`).
 - `WordSm2Params` (PK/FK `WordId → Words ON DELETE CASCADE`, SM-2 fields).
 - `WordFsrsParams` (PK/FK `WordId → Words ON DELETE CASCADE`, FSRS state). Requires migration 010.
+- The three state tables are keyed by (`WordId`, `TargetKind`): 0 recognition, 1 listening. Requires migration 011.

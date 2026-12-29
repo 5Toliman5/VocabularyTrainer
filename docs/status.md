@@ -20,8 +20,8 @@ All non-AI features first, AI afterwards ([plan and list](product.md)). Deployme
 
 - [Desktop local mode](../specs/offline-mode.md): stages 1–5 done; finish acceptance on the current machine (clean Windows waived).
 - [Desktop offline installer](../specs/desktop-offline-installer.md): interactive setup and closing a running app for an update passed on the current machine; replacement of changed app files remains unchecked.
-- [Public launch](../specs/public-launch.md): stages 1–2 are done (local IIS not redeployed, deletion passed against a real local server without a visible window). Stage 3: own setup and updates done; Store packaging waits for the launch. Next is stage 4, the server (needs hosting and a domain).
-- [Cards](../specs/flashcards-stage-one.md): [review history](../specs/learning-targets-history.md) and [FSRS](../specs/fsrs.md) done (apply SQL migrations 009 and 010 before running the new API); audio cards not started.
+- [Public launch](../specs/public-launch.md): stages 1–2 are done (deletion passed against a real local server without a visible window). Stage 3: own setup and updates done; Store packaging waits for the launch. Next is stage 4, the server (needs hosting and a domain).
+- [Cards](../specs/flashcards-stage-one.md): stage accepted by the owner. [Audio cards](../specs/audio-cards.md): server done (apply SQL migration 011 before running the new API), Desktop next.
 - Other platforms: no specification yet.
 
 ## Waiting for the owner

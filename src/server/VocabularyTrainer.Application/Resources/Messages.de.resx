@@ -61,4 +61,6 @@
   <data name="DeletionNeedsConfirmation" xml:space="preserve"><value>Geben Sie Ihr Passwort oder den Code aus der E-Mail ein.</value></data>
   <data name="NoEmailForCode" xml:space="preserve"><value>Dieses Konto hat keine E-Mail-Adresse für einen Code.</value></data>
   <data name="EmailDeleteAccount" xml:space="preserve"><value>Geben Sie ihn ein, um Ihr Konto und alle Wörter darin zu löschen. Das lässt sich nicht rückgängig machen.</value></data>
+  <data name="UnknownTarget" xml:space="preserve"><value>Diese Art des Übens wird nicht unterstützt.</value></data>
+  <data name="TargetUnavailable" xml:space="preserve"><value>Dieses Wort kann noch nicht nach Gehör geübt werden.</value></data>
 </root>

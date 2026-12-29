@@ -46,19 +46,19 @@ namespace VocabularyTrainer.DataAccess.Configurations
 			       .HasForeignKey(t => t.WordId)
 			       .OnDelete(DeleteBehavior.Cascade);
 
-			builder.HasOne(w => w.WeightBasedParams)
+			builder.HasMany(w => w.WeightBasedParams)
 			       .WithOne(p => p.Word)
-			       .HasForeignKey<WordWeightBasedParams>(p => p.WordId)
+			       .HasForeignKey(p => p.WordId)
 			       .OnDelete(DeleteBehavior.Cascade);
 
-			builder.HasOne(w => w.Sm2Params)
+			builder.HasMany(w => w.Sm2Params)
 			       .WithOne(p => p.Word)
-			       .HasForeignKey<WordSm2Params>(p => p.WordId)
+			       .HasForeignKey(p => p.WordId)
 			       .OnDelete(DeleteBehavior.Cascade);
 
-			builder.HasOne(w => w.FsrsParams)
+			builder.HasMany(w => w.FsrsParams)
 			       .WithOne(p => p.Word)
-			       .HasForeignKey<WordFsrsParams>(p => p.WordId)
+			       .HasForeignKey(p => p.WordId)
 			       .OnDelete(DeleteBehavior.Cascade);
 		}
 	}

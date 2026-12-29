@@ -9,8 +9,9 @@ namespace VocabularyTrainer.DataAccess.Configurations
 		public void Configure(EntityTypeBuilder<WordWeightBasedParams> builder)
 		{
 			builder.ToTable("WordWeightBasedParams");
-			builder.HasKey(p => p.WordId);
+			builder.HasKey(p => new { p.WordId, p.TargetKind });
 			builder.Property(p => p.WordId).ValueGeneratedNever();
+			builder.Property(p => p.TargetKind).ValueGeneratedNever();
 
 			builder.Property(p => p.Weight).IsRequired().HasDefaultValue(0);
 		}

@@ -44,6 +44,8 @@ namespace VocabularyTrainer.Application.Resources
 		public static string EmptyReviewId => Get();
 		public static string AlgorithmUnavailable => Get();
 		public static string UnsupportedGrade => Get();
+		public static string UnknownTarget => Get();
+		public static string TargetUnavailable => Get();
 		public static string ReviewConflict => Get();
 		public static string ReviewNotFound => Get();
 		public static string UndoUnavailable => Get();

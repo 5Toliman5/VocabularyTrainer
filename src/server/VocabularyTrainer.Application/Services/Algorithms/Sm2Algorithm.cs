@@ -38,15 +38,15 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			RepeatGrades = [ReviewGrade.Again],
 		};
 
-		public Task<List<int>> GetCandidateIdsAsync(int userId, int dictionaryId, int limit, DateTime dayStartUtc)
-			=> sm2Repository.GetDueIdsAsync(userId, dictionaryId, limit, dayStartUtc);
+		public Task<List<int>> GetCandidateIdsAsync(int userId, int dictionaryId, int limit, DateTime dayStartUtc, TargetKind target)
+			=> sm2Repository.GetDueIdsAsync(userId, dictionaryId, limit, dayStartUtc, target);
 
-		public Task<(int Due, int New)> GetQueueCountsAsync(int userId, int dictionaryId, DateTime dayStartUtc)
-			=> sm2Repository.GetQueueCountsAsync(userId, dictionaryId, dayStartUtc);
+		public Task<(int Due, int New)> GetQueueCountsAsync(int userId, int dictionaryId, DateTime dayStartUtc, TargetKind target)
+			=> sm2Repository.GetQueueCountsAsync(userId, dictionaryId, dayStartUtc, target);
 
-		public async Task<string> CaptureStateAsync(int wordId)
+		public async Task<string> CaptureStateAsync(int wordId, TargetKind target)
 		{
-			var current = await sm2Repository.GetAsync(wordId);
+			var current = await sm2Repository.GetAsync(wordId, target);
 
 			if (current is null) return AlgorithmStates.None;
 
@@ -62,15 +62,16 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			return JsonSerializer.Serialize(snapshot);
 		}
 
-		public Task RestoreStateAsync(int wordId, string state)
+		public Task RestoreStateAsync(int wordId, string state, TargetKind target)
 		{
-			if (state == AlgorithmStates.None) return sm2Repository.DeleteAsync(wordId);
+			if (state == AlgorithmStates.None) return sm2Repository.DeleteAsync(wordId, target);
 
 			var snapshot = JsonSerializer.Deserialize<Snapshot>(state)!;
 
 			return sm2Repository.UpsertAsync(new WordSm2Params
 			{
 				WordId = wordId,
+				TargetKind = target,
 				Repetitions = snapshot.Repetitions,
 				IntervalDays = snapshot.IntervalDays,
 				EaseFactor = snapshot.EaseFactor,
@@ -88,16 +89,16 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			DateTime? LastReviewedAt,
 			DateTime? NextDueAt);
 
-		public Task<List<int>> GetEarlyCandidateIdsAsync(int userId, int dictionaryId, int limit, int afterWordId)
-			=> sm2Repository.GetEarlyIdsAsync(userId, dictionaryId, limit, afterWordId);
+		public Task<List<int>> GetEarlyCandidateIdsAsync(int userId, int dictionaryId, int limit, int afterWordId, TargetKind target)
+			=> sm2Repository.GetEarlyIdsAsync(userId, dictionaryId, limit, afterWordId, target);
 
-		public Task<DateTime?> GetNextDueAtAsync(int userId, int dictionaryId)
-			=> sm2Repository.GetNextDueAtAsync(userId, dictionaryId);
+		public Task<DateTime?> GetNextDueAtAsync(int userId, int dictionaryId, TargetKind target)
+			=> sm2Repository.GetNextDueAtAsync(userId, dictionaryId, target);
 
-		public async Task ApplyReviewAsync(int wordId, ReviewGrade grade)
+		public async Task ApplyReviewAsync(int wordId, ReviewGrade grade, TargetKind target)
 		{
 			var responseQuality = MapToResponseQuality(grade);
-			var priorParams = await sm2Repository.GetAsync(wordId);
+			var priorParams = await sm2Repository.GetAsync(wordId, target);
 			var nowUtc = DateTime.UtcNow;
 
 			if (priorParams?.NextDueAt > nowUtc && grade != ReviewGrade.Again) return;
@@ -137,6 +138,7 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			await sm2Repository.UpsertAsync(new WordSm2Params
 			{
 				WordId = wordId,
+				TargetKind = target,
 				Repetitions = repetitions,
 				IntervalDays = intervalDays,
 				EaseFactor = easeFactor,

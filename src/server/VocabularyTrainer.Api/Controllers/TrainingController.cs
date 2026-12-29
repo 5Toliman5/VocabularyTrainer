@@ -8,6 +8,8 @@ using ReviewGrade = VocabularyTrainer.Api.Contract.Words.ReviewGrade;
 using WordResponse = VocabularyTrainer.Api.Contract.Words.WordResponse;
 using DomainReviewGrade = VocabularyTrainer.Domain.Models.ReviewGrade;
 using VocabularyTrainer.Application.Abstractions;
+using TargetKind = VocabularyTrainer.Api.Contract.Words.TargetKind;
+using DomainTargetKind = VocabularyTrainer.Domain.Models.TargetKind;
 
 namespace VocabularyTrainer.Api.Controllers
 {
@@ -22,9 +24,10 @@ namespace VocabularyTrainer.Api.Controllers
 			[FromQuery, Range(1, ValidationLimits.MaxCandidateLimit)] int limit = WordConstants.DefaultCandidateBatchSize,
 			[FromQuery] bool includeEarly = false,
 			[FromQuery, Range(0, int.MaxValue)] int afterWordId = 0,
-			[FromQuery] DateTimeOffset? dayStart = null)
+			[FromQuery] DateTimeOffset? dayStart = null,
+			[FromQuery] TargetKind target = TargetKind.Recognition)
 		{
-			var result = await service.GetCandidatesAsync(CurrentUserId, scope, limit, includeEarly, afterWordId, dayStart?.UtcDateTime);
+			var result = await service.GetCandidatesAsync(CurrentUserId, scope, limit, includeEarly, afterWordId, dayStart?.UtcDateTime, (DomainTargetKind)target);
 
 			if (!result.Successful) return ResolveFailure(result);
 
@@ -33,9 +36,9 @@ namespace VocabularyTrainer.Api.Controllers
 
 		[HttpGet("status")]
 		[ProducesResponseType(200, Type = typeof(VocabularyTrainer.Api.Contract.Words.TrainingStatusResponse))]
-		public async Task<IActionResult> GetStatus([FromQuery] DictionaryScope scope, [FromQuery] DateTimeOffset? dayStart = null)
+		public async Task<IActionResult> GetStatus([FromQuery] DictionaryScope scope, [FromQuery] DateTimeOffset? dayStart = null, [FromQuery] TargetKind target = TargetKind.Recognition)
 		{
-			var result = await service.GetStatusAsync(CurrentUserId, scope, dayStart?.UtcDateTime);
+			var result = await service.GetStatusAsync(CurrentUserId, scope, dayStart?.UtcDateTime, (DomainTargetKind)target);
 			if (!result.Successful) return ResolveFailure(result);
 
 			var status = result.Value;
@@ -74,7 +77,8 @@ namespace VocabularyTrainer.Api.Controllers
 				(DomainReviewGrade)request.Grade,
 				request.ReviewId,
 				request.AnswerShown,
-				(VocabularyTrainer.Domain.Models.GradeSource?)request.GradeSource
+				(VocabularyTrainer.Domain.Models.GradeSource?)request.GradeSource,
+				(DomainTargetKind)(request.Target ?? TargetKind.Recognition)
 			);
 
 			var result = await service.ApplyReviewAsync(domainRequest);

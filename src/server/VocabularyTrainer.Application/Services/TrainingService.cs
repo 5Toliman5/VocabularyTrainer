@@ -16,7 +16,7 @@ namespace VocabularyTrainer.Application.Services
 		ITrainingReviewRepository reviews)
 		: IApiTrainingService
 	{
-		public async Task<Result<List<WordDto>>> GetCandidatesAsync(int userId, DictionaryScope scope, int limit, bool includeEarly = false, int afterWordId = 0, DateTime? dayStartUtc = null)
+		public async Task<Result<List<WordDto>>> GetCandidatesAsync(int userId, DictionaryScope scope, int limit, bool includeEarly = false, int afterWordId = 0, DateTime? dayStartUtc = null, TargetKind target = TargetKind.Recognition)
 		{
 			if (limit is < 1 or > ValidationLimits.MaxCandidateLimit)
 			{
@@ -26,6 +26,8 @@ namespace VocabularyTrainer.Application.Services
 					ErrorCodes.Training.InvalidLimit
 				);
 			}
+
+			if (!Enum.IsDefined(target)) return Result<List<WordDto>>.Failure(UnknownTarget());
 
 			Dictionary<int, IWordTrainingAlgorithm> algorithms = [];
 
@@ -53,7 +55,7 @@ namespace VocabularyTrainer.Application.Services
 				algorithms.Add(id, resolved.Value);
 			}
 
-			var ids = await SelectIdsAsync(userId, algorithms, limit, includeEarly, afterWordId, ResolveDayStart(dayStartUtc));
+			var ids = await SelectIdsAsync(userId, algorithms, limit, includeEarly, afterWordId, ResolveDayStart(dayStartUtc), target);
 			var loaded = await words.GetByIdsAsync(userId, ids);
 			var byId = loaded.ToDictionary(word => word.Id);
 
@@ -81,7 +83,8 @@ namespace VocabularyTrainer.Application.Services
 			int limit,
 			bool includeEarly,
 			int afterWordId,
-			DateTime dayStartUtc)
+			DateTime dayStartUtc,
+			TargetKind target)
 		{
 			if (includeEarly)
 			{
@@ -90,7 +93,7 @@ namespace VocabularyTrainer.Application.Services
 				{
 					if (algorithm is not IScheduledTrainingAlgorithm scheduled) continue;
 
-					var ids = await scheduled.GetEarlyCandidateIdsAsync(userId, dictionaryId, limit, afterWordId);
+					var ids = await scheduled.GetEarlyCandidateIdsAsync(userId, dictionaryId, limit, afterWordId, target);
 					earlyIds.AddRange(ids);
 				}
 
@@ -102,7 +105,7 @@ namespace VocabularyTrainer.Application.Services
 			// Algorithms share a scoped DbContext and must run sequentially.
 			foreach (var (dictionaryId, algorithm) in algorithms)
 			{
-				var ids = await algorithm.GetCandidateIdsAsync(userId, dictionaryId, limit, dayStartUtc);
+				var ids = await algorithm.GetCandidateIdsAsync(userId, dictionaryId, limit, dayStartUtc, target);
 
 				if (ids.Count == 0) continue;
 
@@ -123,8 +126,10 @@ namespace VocabularyTrainer.Application.Services
 			return selected;
 		}
 
-		public async Task<Result<TrainingStatus>> GetStatusAsync(int userId, DictionaryScope scope, DateTime? dayStartUtc = null)
+		public async Task<Result<TrainingStatus>> GetStatusAsync(int userId, DictionaryScope scope, DateTime? dayStartUtc = null, TargetKind target = TargetKind.Recognition)
 		{
+			if (!Enum.IsDefined(target)) return Result<TrainingStatus>.Failure(UnknownTarget());
+
 			var available = await dictionaries.GetAllAsync(userId);
 			if (!scope.IsAll && !available.Any(dictionary => dictionary.Id == scope.DictionaryId))
 			{
@@ -142,15 +147,15 @@ namespace VocabularyTrainer.Application.Services
 				if (!registry.IsKnown(dictionary.AlgorithmCode)) continue;
 				if (registry.GetByCode(dictionary.AlgorithmCode) is not IScheduledTrainingAlgorithm scheduled) continue;
 
-				var due = await scheduled.GetNextDueAtAsync(userId, dictionary.Id);
+				var due = await scheduled.GetNextDueAtAsync(userId, dictionary.Id, target);
 				if (due.HasValue && (!next.HasValue || due < next)) next = due;
 
-				var counts = await scheduled.GetQueueCountsAsync(userId, dictionary.Id, dayStart);
+				var counts = await scheduled.GetQueueCountsAsync(userId, dictionary.Id, dayStart, target);
 				dueCount += counts.Due;
 				newCount += counts.New;
 			}
 
-			var reviewed = await reviews.CountSinceAsync(userId, scope.DictionaryId, dayStart);
+			var reviewed = await reviews.CountSinceAsync(userId, scope.DictionaryId, dayStart, target);
 
 			return Result<TrainingStatus>.Success(new TrainingStatus(next, dueCount, newCount, reviewed));
 		}
@@ -166,10 +171,15 @@ namespace VocabularyTrainer.Application.Services
 				_ => Result.Failure(Messages.UndoUnavailable, ResultErrorKind.Conflict, ErrorCodes.Training.UndoUnavailable)
 			};
 
-			Task RestoreAsync(string algorithmCode, int wordId, string state)
+			Task RestoreAsync(string algorithmCode, int wordId, string state, TargetKind target)
 			{
-				return registry.GetByCode(algorithmCode).RestoreStateAsync(wordId, state);
+				return registry.GetByCode(algorithmCode).RestoreStateAsync(wordId, state, target);
 			}
+		}
+
+		private static Result UnknownTarget()
+		{
+			return Result.Failure(Messages.UnknownTarget, ResultErrorKind.Validation, ErrorCodes.Training.InvalidTarget);
 		}
 
 		private static DateTime ResolveDayStart(DateTime? dayStartUtc)
@@ -183,6 +193,8 @@ namespace VocabularyTrainer.Application.Services
 			{
 				return Result.Failure(Messages.EmptyReviewId, ResultErrorKind.Validation, ErrorCodes.Training.InvalidReviewId);
 			}
+
+			if (!Enum.IsDefined(request.Target)) return Result.Failure(UnknownTarget());
 
 			var outcome = Result.Success();
 
@@ -227,8 +239,19 @@ namespace VocabularyTrainer.Application.Services
 					return null;
 				}
 
-				var previous = await algorithm.CaptureStateAsync(request.WordId);
-				await algorithm.ApplyReviewAsync(request.WordId, request.Grade);
+				if (request.Target != TargetKind.Recognition && !await reviews.IsAvailableAsync(request.WordId, request.Target))
+				{
+					outcome = Result.Failure(
+						Messages.TargetUnavailable,
+						ResultErrorKind.Validation,
+						ErrorCodes.Training.TargetUnavailable
+					);
+
+					return null;
+				}
+
+				var previous = await algorithm.CaptureStateAsync(request.WordId, request.Target);
+				await algorithm.ApplyReviewAsync(request.WordId, request.Grade, request.Target);
 
 				return previous;
 			}
