@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace VocabularyTrainer.Desktop.Session;
 
-/// <summary>Where the server is: "--api" wins over appsettings.json next to the program.</summary>
+/// <summary>appsettings.json next to the program; "--api" wins over the server address in it.</summary>
 public static class ClientConfig
 {
 	public const string FileName = "appsettings.json";
@@ -12,7 +12,7 @@ public static class ClientConfig
 	{
 		var option = Array.IndexOf(args, "--api");
 		var text = option < 0
-			? FromFile(Path.Combine(folder, FileName))
+			? FromFile(Path.Combine(folder, FileName), "ApiBaseUrl")
 			: args.ElementAtOrDefault(option + 1);
 
 		if (!Uri.TryCreate(text, UriKind.Absolute, out var address) || (address.Scheme != Uri.UriSchemeHttp && address.Scheme != Uri.UriSchemeHttps))
@@ -24,12 +24,15 @@ public static class ClientConfig
 			: new Uri(address.AbsoluteUri + "/");
 	}
 
-	private static string? FromFile(string path)
+	/// <summary>Where new versions are published; null switches the check off.</summary>
+	public static string? UpdateSource(string folder) => FromFile(Path.Combine(folder, FileName), "UpdateSource");
+
+	private static string? FromFile(string path, string property)
 	{
 		try
 		{
 			using var document = JsonDocument.Parse(File.ReadAllText(path));
-			return document.RootElement.TryGetProperty("ApiBaseUrl", out var value) && value.ValueKind == JsonValueKind.String
+			return document.RootElement.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String
 				? value.GetString()
 				: null;
 		}

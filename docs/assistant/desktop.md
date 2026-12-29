@@ -88,3 +88,13 @@ Rendered with Cycles by `design/blender/casino.py` into `src/clients/app/Vocabul
 - A headless window does not tick animation frames while nothing changes: tests set `Animator.FrameSource` and feed them.
 - Stacked cards must not all cast shadows (`CardControl.CastsShadow`), or the stack sits in a black blot.
 - Headless tests share one `HeadlessUnitTestSession`: a second one in the process hangs the run.
+
+## Setup and updates
+
+```powershell
+powershell -File tools/desktop-installer/build.ps1 -ApiUrl https://the-public-address
+```
+
+`artifacts/desktop-installer` gets `VocabularyClub-win-Setup.exe` and the update files; keep the earlier files there so that a delta is built. `-Version` overrides the project version. The setup is unsigned, so Windows warns. The pack id is `VocabularyClub`: the program lives in `%LOCALAPPDATA%\VocabularyClub`, which uninstalling deletes, so user data must never go there.
+
+An installed copy checks `UpdateSource` of `appsettings.json` at start ([AppUpdates.cs](../../src/clients/windows/VocabularyTrainer.Desktop/AppUpdates.cs)); a build run from source never does. A release is published to GitHub with `dotnet vpk upload github --repoUrl <repo> --outputDir artifacts/desktop-installer --token <token> --publish` (not tried yet). The `Velopack` package and the `vpk` tool in `dotnet-tools.json` must stay at one version.

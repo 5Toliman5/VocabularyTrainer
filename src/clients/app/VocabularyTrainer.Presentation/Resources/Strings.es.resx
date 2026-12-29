@@ -399,4 +399,5 @@ La recuerdo: reduce su peso, así aparece con menos probabilidad. «La recuerdo�
   <data name="DeletionCodeSent" xml:space="preserve"><value>Se ha enviado un código a tu correo.</value></data>
   <data name="DeletionNeedsConfirmation" xml:space="preserve"><value>Introduce tu contraseña o el código del correo.</value></data>
   <data name="AccountDeleted" xml:space="preserve"><value>La cuenta se ha eliminado.</value></data>
+  <data name="UpdateReady" xml:space="preserve"><value>Se ha descargado una versión nueva. Se instalará cuando cierres la aplicación.</value></data>
 </root>

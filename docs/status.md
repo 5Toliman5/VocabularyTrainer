@@ -19,7 +19,7 @@ Read this first when the task is "continue", "what's next" or anything that depe
 All non-AI features first, AI afterwards ([plan and list](product.md)). Deployment and other platforms: in sequence or in parallel, undecided. The owner chooses the order; do not start a new item unasked.
 
 - [Desktop local mode](../specs/offline-mode.md): stages 1–5 done; finish acceptance on the current machine (clean Windows waived).
-- [Public launch](../specs/public-launch.md): stages 1–2 are done (local IIS not redeployed, deletion not tried in a live window). Stage 3 is the client installer and updates.
+- [Public launch](../specs/public-launch.md): stages 1–2 are done (local IIS not redeployed, deletion passed against a real local server without a visible window). Stage 3: own setup and updates done; Store packaging waits for the launch. Next is stage 4, the server (needs hosting and a domain).
 - [Cards](../specs/flashcards-stage-one.md): grading gestures, learning targets, FSRS, audio cards. Not started.
 - Other platforms: no specification yet.
 

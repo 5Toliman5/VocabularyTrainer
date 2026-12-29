@@ -43,7 +43,7 @@
 | [desktop-words-catalog.md](desktop-words-catalog.md) | Avalonia: картотека слов и адаптивные подробности | Реализовано; проверки подтверждены владельцем |
 | [desktop-typewriter-theme.md](desktop-typewriter-theme.md) | Новый клиент: стол «Печатная машинка» | Реализовано; в живом окне не проверено |
 | [desktop-card-appearance.md](desktop-card-appearance.md) | Новый клиент: вид карточек, рубашка, лицо и пример | Реализовано |
-| [public-launch.md](public-launch.md) | Запуск 1.0 с сервером в интернете | Черновик; этапы 1 и 2 сделаны |
+| [public-launch.md](public-launch.md) | Запуск 1.0 с сервером в интернете | Черновик; этапы 1–3 сделаны |
 | [winforms-installer.md](winforms-installer.md) | Установщик локального WinForms для Windows x64 | Собран; приёмка на чистой Windows не выполнена |
 | [offline-mode.md](offline-mode.md) | Локальный режим на SQLite: Avalonia и WinForms | Принята; этапы 1–5 из 6 сделаны |
 | [v1-readiness.md](v1-readiness.md) | «Назад», счётчики на сегодня, лимит новых слов, дизайн | Реализовано, часть проверок не выполнена |
