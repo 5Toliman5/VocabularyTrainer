@@ -235,7 +235,7 @@
 Nochmal: Wort vergessen; der Wiederholungsplan beginnt neu.
 Schwer: nur mit Mühe erinnert.
 Gut: richtig erinnert.
-Leicht: mühelos erinnert. „Weiß ich!“ und die Ablage zählen als „Leicht“.
+Leicht: mühelos erinnert. Nur per Schaltfläche oder Taste 4; „Weiß ich!“ und die Ablage zählen als „Gut“.
 
 „Jetzt üben“ erlaubt vorzeitiges Wiederholen. Eine richtige vorzeitige Antwort behält den Plan bei; „Nochmal“ setzt ihn zurück. Der Stapel begrenzt neue Wörter pro Tag; eine vergessene Karte kommt in derselben Runde wieder.</value></data>
   <data name="TrainingHelpSm2Title" xml:space="preserve"><value>SM-2 · verteilte Wiederholung</value></data>
@@ -400,4 +400,18 @@ Gewusst: Das Gewicht sinkt, es erscheint seltener. „Weiß ich!“ und die Abla
   <data name="DeletionNeedsConfirmation" xml:space="preserve"><value>Geben Sie Ihr Passwort oder den Code aus der E-Mail ein.</value></data>
   <data name="AccountDeleted" xml:space="preserve"><value>Das Konto wurde gelöscht.</value></data>
   <data name="UpdateReady" xml:space="preserve"><value>Eine neue Version wurde heruntergeladen. Sie wird beim Schließen der App installiert.</value></data>
+  <data name="AlgorithmPickTitle" xml:space="preserve"><value>Algorithmus wählen</value></data>
+  <data name="AlgorithmSummaryWeight" xml:space="preserve"><value>Ohne Zeitplan: Lernen Sie, wann Sie möchten; schwierige Wörter erscheinen einfach öfter. Zwei Antworten: gewusst oder nicht.</value></data>
+  <data name="AlgorithmSummarySm2" xml:space="preserve"><value>Verteiltes Wiederholen: Jedes Wort bekommt einen Termin und kommt umso seltener, je besser Sie es kennen. Vier Bewertungen und ein Tageslimit für neue Wörter.</value></data>
+  <data name="AlgorithmSummaryFsrs" xml:space="preserve"><value>Neueres verteiltes Wiederholen: schätzt, wie gut Sie jedes Wort behalten, und zeigt es kurz bevor Sie es vergessen würden. Vier Bewertungen und ein Tageslimit für neue Wörter.</value></data>
+  <data name="TrainingAlgorithmFsrs" xml:space="preserve"><value>FSRS</value></data>
+  <data name="TrainingHelpFsrsTitle" xml:space="preserve"><value>FSRS · verteiltes Wiederholen</value></data>
+  <data name="TrainingHelpFsrs" xml:space="preserve"><value>Jedes Wort hat einen Termin. Der Algorithmus schätzt, wie schwer Ihnen das Wort fällt und wie lange Sie es behalten, und plant es für den Tag, an dem die Chance, sich zu erinnern, auf 90 % sinkt.
+
+Nochmal: vergessen; das Wort kommt bald wieder und bleibt in dieser Runde.
+Schwer: mit Mühe erinnert; der Abstand wächst wenig.
+Gut: gewusst. „Weiß ich!“ und die Ablage zählen als „Gut“.
+Leicht: mühelos erinnert; nur per Schaltfläche oder Taste 4.
+
+Mit „Jetzt üben“ lernen Sie vorab, ohne die Termine zu verschieben, außer bei „Nochmal“. Ein von SM-2 umgestellter Stapel behält seine Termine.</value></data>
 </root>

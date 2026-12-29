@@ -4,6 +4,7 @@ namespace VocabularyTrainer.Domain.Models
 	{
 		public const string WeightBased = "WeightBased";
 		public const string Sm2 = "Sm2";
+		public const string Fsrs = "Fsrs";
 
 		public const string Default = WeightBased;
 	}

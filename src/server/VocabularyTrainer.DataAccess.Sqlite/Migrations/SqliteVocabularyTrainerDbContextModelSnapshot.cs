@@ -368,6 +368,34 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                     b.ToTable("Words", (string)null);
                 });
 
+            modelBuilder.Entity("VocabularyTrainer.Domain.Entities.WordFsrsParams", b =>
+                {
+                    b.Property<int>("WordId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("Difficulty")
+                        .HasColumnType("REAL");
+
+                    b.Property<int>("Lapses")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("LastReviewedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("NextDueAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("Stability")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("WordId");
+
+                    b.HasIndex("NextDueAt")
+                        .HasDatabaseName("IX_WordFsrsParams_NextDueAt");
+
+                    b.ToTable("WordFsrsParams", (string)null);
+                });
+
             modelBuilder.Entity("VocabularyTrainer.Domain.Entities.WordSm2Params", b =>
                 {
                     b.Property<int>("WordId")
@@ -528,6 +556,17 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("VocabularyTrainer.Domain.Entities.WordFsrsParams", b =>
+                {
+                    b.HasOne("VocabularyTrainer.Domain.Entities.Word", "Word")
+                        .WithOne("FsrsParams")
+                        .HasForeignKey("VocabularyTrainer.Domain.Entities.WordFsrsParams", "WordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Word");
+                });
+
             modelBuilder.Entity("VocabularyTrainer.Domain.Entities.WordSm2Params", b =>
                 {
                     b.HasOne("VocabularyTrainer.Domain.Entities.Word", "Word")
@@ -582,6 +621,8 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
 
             modelBuilder.Entity("VocabularyTrainer.Domain.Entities.Word", b =>
                 {
+                    b.Navigation("FsrsParams");
+
                     b.Navigation("Sm2Params");
 
                     b.Navigation("Translations");

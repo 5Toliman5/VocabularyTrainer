@@ -29,5 +29,6 @@ namespace VocabularyTrainer.Domain.Entities
 		public ICollection<WordTranslation> Translations { get; set; } = [];
 		public WordWeightBasedParams? WeightBasedParams { get; set; }
 		public WordSm2Params? Sm2Params { get; set; }
+		public WordFsrsParams? FsrsParams { get; set; }
 	}
 }

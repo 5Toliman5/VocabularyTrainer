@@ -19,7 +19,7 @@ public class DependencyInjectionTests
 		Type[] external =
 		[
 			typeof(IWordRepository), typeof(IDictionaryRepository), typeof(IAlgorithmRepository),
-			typeof(IWordWeightBasedParamsRepository), typeof(IWordSm2ParamsRepository), typeof(ITrainingReviewRepository),
+			typeof(IWordWeightBasedParamsRepository), typeof(IWordSm2ParamsRepository), typeof(IWordFsrsParamsRepository), typeof(ITrainingReviewRepository),
 		];
 
 		foreach (var type in external)
@@ -48,7 +48,7 @@ public class DependencyInjectionTests
 		Type[] external =
 		[
 			typeof(IWordRepository), typeof(IDictionaryRepository), typeof(IAlgorithmRepository),
-			typeof(IWordWeightBasedParamsRepository), typeof(IWordSm2ParamsRepository), typeof(ITrainingReviewRepository),
+			typeof(IWordWeightBasedParamsRepository), typeof(IWordSm2ParamsRepository), typeof(IWordFsrsParamsRepository), typeof(ITrainingReviewRepository),
 			typeof(IUserRepository), typeof(IUserIdentityRepository), typeof(IRefreshTokenRepository),
 			typeof(IVerificationCodeRepository), typeof(ITokenService), typeof(IEmailSender),
 		];
@@ -70,6 +70,6 @@ public class DependencyInjectionTests
 		Assert.All(used, type => Assert.NotNull(scope.ServiceProvider.GetRequiredService(type)));
 
 		var registry = scope.ServiceProvider.GetRequiredService<ITrainingAlgorithmRegistry>();
-		Assert.Equal([Sm2Algorithm.Code, WeightBasedAlgorithm.Code], registry.All.Select(a => a.Info.Code));
+		Assert.Equal([FsrsAlgorithm.Code, Sm2Algorithm.Code, WeightBasedAlgorithm.Code], registry.All.Select(a => a.Info.Code));
 	}
 }

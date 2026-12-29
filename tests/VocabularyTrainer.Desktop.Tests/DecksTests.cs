@@ -1,3 +1,6 @@
+using VocabularyTrainer.Presentation.Resources;
+using Avalonia.Interactivity;
+using Avalonia.Automation;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -148,6 +151,42 @@ public sealed class DecksTests
 		Assert.Equal("card-face-typewriter", Assert.Single(page.GetVisualDescendants().OfType<PaperCard>()).Face);
 		Assert.Equal("draft", model.NewWord.Value);
 		await Headless.SnapshotAsync(window, "input-card-sheets");
+		window.Close();
+	});
+
+	[Fact]
+	public Task TheAlgorithm_IsChosenInAWindowThatExplainsIt() => Headless.Run(async () =>
+	{
+		var services = AppServices.Build(new SampleData.FakeBackend(), new UiSettings(null) { Language = AppLanguage.English });
+		var root = new AppRoot(services, new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		root.Session.GetRequiredService<ShellViewModel>().GoTo(AppPage.Decks);
+		await Headless.SettleAsync();
+		var model = root.Session.GetRequiredService<DecksViewModel>();
+		model.NewDeck();
+		await Headless.SettleAsync();
+
+		Button Choice(string name) => window.GetVisualDescendants().OfType<Button>()
+			.Last(button => AutomationProperties.GetName(button) == name);
+		async Task Press(string name)
+		{
+			Choice(name).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+			await Headless.SettleAsync();
+		}
+
+		var weight = Strings.TrainingAlgorithmWeight;
+		var sm2 = Strings.TrainingAlgorithmSm2;
+		await Press(weight);
+		await Headless.SnapshotAsync(window, "deck-algorithm-choice");
+		await Press(Strings.Cancel);
+		Assert.Equal(AlgorithmCodes.WeightBased, model.Editing!.Algorithm);
+
+		await Press(weight);
+		await Press(sm2);
+		Assert.Equal(AlgorithmCodes.Sm2, model.Editing!.Algorithm);
+		Assert.Equal(sm2, AutomationProperties.GetName(Choice(sm2)));
+		await Headless.SnapshotAsync(window, "deck-algorithm-chosen");
 		window.Close();
 	});
 

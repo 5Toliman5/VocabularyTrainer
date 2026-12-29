@@ -35,7 +35,7 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 			Assert.True(registered.Successful, registered.ErrorMessage);
 			Assert.NotNull(store.Load());
 
-			Assert.Equal(2, (await algorithms.GetAllAsync()).Count);
+			Assert.Equal(3, (await algorithms.GetAllAsync()).Count);
 			var added = await dictionaries.AddAsync(new AddDictionaryRequest("English", "en", "Sm2", 0x445566));
 			Assert.True(added.Successful, added.ErrorMessage);
 			var dictionaryId = added.Value.Id;

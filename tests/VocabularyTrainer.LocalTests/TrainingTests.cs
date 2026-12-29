@@ -96,6 +96,43 @@ public class TrainingTests
 		Assert.Null(history[1].GradeSource);
 	}
 
+	[Fact]
+	public async Task Fsrs_TakesOverTheSm2DatesAndGivesThemBack()
+	{
+		await using var database = await LocalDatabase.CreateAsync();
+		var dictionary = await database.NewDictionaryAsync(algorithm: AlgorithmCodes.Sm2);
+		var studied = (await database.AddWordAsync(dictionary, "book")).Value;
+		var fresh = (await database.AddWordAsync(dictionary, "tree")).Value;
+		var scope = DictionaryScope.Single(dictionary);
+		Assert.True((await ReviewAsync(database, new ReviewWordRequest(studied, database.UserId, dictionary, ReviewGrade.Good, Guid.NewGuid()))).Successful);
+
+		await UseAsync(AlgorithmCodes.Fsrs);
+
+		var status = await Status();
+		Assert.Equal((0, 1), (status.DueCount, status.NewCount));
+		Assert.True(status.NextDueAt > DateTime.UtcNow);
+
+		// Forgotten ahead of the date: the schedule restarts in FSRS, and undo takes it away again.
+		var again = new ReviewWordRequest(studied, database.UserId, dictionary, ReviewGrade.Again, Guid.NewGuid());
+		Assert.True((await ReviewAsync(database, again)).Successful);
+		Assert.Equal(1, (await State()).Lapses);
+		Assert.True((await database.Run<IApiTrainingService, Result>(service => service.UndoReviewAsync(database.UserId, again.ReviewId!.Value))).Successful);
+		Assert.Null(await State());
+
+		Assert.True((await ReviewAsync(database, new ReviewWordRequest(fresh, database.UserId, dictionary, ReviewGrade.Good, Guid.NewGuid()))).Successful);
+		await UseAsync(AlgorithmCodes.Sm2);
+		Assert.Equal(1, (await Status()).NewCount);
+
+		Task UseAsync(string algorithm) => database.Run<IApiDictionaryService>(async service =>
+			Assert.True((await service.UpdateAsync(new UpdateDictionaryRequest(dictionary, database.UserId, "English", "en", algorithm))).Successful));
+
+		Task<TrainingStatus> Status() => database.Run<IApiTrainingService, TrainingStatus>(async service =>
+			(await service.GetStatusAsync(database.UserId, scope)).Value);
+
+		Task<WordFsrsParams> State() => database.Run<IWordFsrsParamsRepository, WordFsrsParams>(async repository =>
+			(await repository.GetAsync(studied))!);
+	}
+
 	private static Task<Result> ReviewAsync(LocalDatabase database, ReviewWordRequest request) =>
 		database.Run<IApiTrainingService, Result>(service => service.ApplyReviewAsync(request));
 }

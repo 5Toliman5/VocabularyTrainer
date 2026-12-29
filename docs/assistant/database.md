@@ -40,3 +40,4 @@ Migrations already in `develop` are never edited. A rule about text or order bel
 - `WordTranslations` (PK `ID`, FK `WordId → Words ON DELETE CASCADE`, `Text`, `Kind` enum: `Translation`/`Explanation`/`Mnemonic`). One word can have multiple translations or hint rows; the first `Translation` is treated as the primary translation in UI.
 - `WordWeightBasedParams` (PK/FK `WordId → Words ON DELETE CASCADE`, `Weight`).
 - `WordSm2Params` (PK/FK `WordId → Words ON DELETE CASCADE`, SM-2 fields).
+- `WordFsrsParams` (PK/FK `WordId → Words ON DELETE CASCADE`, FSRS state). Requires migration 010.

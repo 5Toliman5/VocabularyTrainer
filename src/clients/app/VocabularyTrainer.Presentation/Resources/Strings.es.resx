@@ -235,7 +235,7 @@
 Otra vez: has olvidado la palabra; se reinicia su calendario.
 Difícil: la has recordado con esfuerzo.
 Bien: la has recordado correctamente.
-Fácil: la has recordado sin esfuerzo. «La recuerdo» y la pila usan Fácil.
+Fácil: la has recordado sin esfuerzo. Solo con su botón o la tecla 4; «La recuerdo» y la pila usan Bien.
 
 Practicar ahora permite repasar antes de tiempo. Un acierto anticipado conserva el calendario; Otra vez lo reinicia. El mazo limita cuántas palabras nuevas aparecen al día; una tarjeta olvidada vuelve en la misma tanda.</value></data>
   <data name="TrainingHelpSm2Title" xml:space="preserve"><value>SM-2 · repetición espaciada</value></data>
@@ -400,4 +400,18 @@ La recuerdo: reduce su peso, así aparece con menos probabilidad. «La recuerdo�
   <data name="DeletionNeedsConfirmation" xml:space="preserve"><value>Introduce tu contraseña o el código del correo.</value></data>
   <data name="AccountDeleted" xml:space="preserve"><value>La cuenta se ha eliminado.</value></data>
   <data name="UpdateReady" xml:space="preserve"><value>Se ha descargado una versión nueva. Se instalará cuando cierres la aplicación.</value></data>
+  <data name="AlgorithmPickTitle" xml:space="preserve"><value>Elige un algoritmo</value></data>
+  <data name="AlgorithmSummaryWeight" xml:space="preserve"><value>Sin calendario: estudia cuando quieras; las palabras difíciles simplemente salen más a menudo. Dos respuestas: la recuerdo o no.</value></data>
+  <data name="AlgorithmSummarySm2" xml:space="preserve"><value>Repaso espaciado: cada palabra tiene una fecha y vuelve menos cuanto mejor la sabes. Cuatro notas y un límite diario de palabras nuevas.</value></data>
+  <data name="AlgorithmSummaryFsrs" xml:space="preserve"><value>Repaso espaciado más reciente: calcula cuánto recuerdas cada palabra y la trae de vuelta poco antes de que la olvides. Cuatro notas y un límite diario de palabras nuevas.</value></data>
+  <data name="TrainingAlgorithmFsrs" xml:space="preserve"><value>FSRS</value></data>
+  <data name="TrainingHelpFsrsTitle" xml:space="preserve"><value>FSRS · repaso espaciado</value></data>
+  <data name="TrainingHelpFsrs" xml:space="preserve"><value>Cada palabra tiene una fecha. El algoritmo calcula cuánto te cuesta la palabra y cuánto tiempo la recordarás, y la programa para el día en que la probabilidad de recordarla baja al 90 %.
+
+Otra vez: olvidada; vuelve pronto y sigue en esta sesión.
+Difícil: recordada con esfuerzo; el intervalo crece poco.
+Bien: recordada. «La recuerdo» y la pila usan Bien.
+Fácil: recordada sin esfuerzo; solo con su botón o la tecla 4.
+
+«Practicar ahora» permite estudiar antes de tiempo sin mover las fechas, salvo que respondas «Otra vez». Un mazo cambiado desde SM-2 conserva sus fechas.</value></data>
 </root>

@@ -207,7 +207,7 @@ public sealed class FakeTrainingClient(FakeBackend backend) : ITrainingClient
 		foreach (var deck in InScope(scope))
 		{
 			var words = backend.Words.Where(word => word.DeckId == deck.Id);
-			if (deck.AlgorithmCode != AlgorithmCodes.Sm2)
+			if (!FakeBackend.HasSchedule(deck.AlgorithmCode))
 			{
 				if (!includeEarly)
 					queues.Add([.. words.OrderBy(word => -Math.Log(1 - _random.NextDouble()) / (word.Schedule.Weight + 1)).Take(limit)]);
@@ -238,7 +238,7 @@ public sealed class FakeTrainingClient(FakeBackend backend) : ITrainingClient
 		await backend.CallAsync();
 		var now = backend.Now();
 		var decks = InScope(scope).ToList();
-		var scheduled = decks.Where(deck => deck.AlgorithmCode == AlgorithmCodes.Sm2).ToList();
+		var scheduled = decks.Where(deck => FakeBackend.HasSchedule(deck.AlgorithmCode)).ToList();
 		var words = backend.Words.Where(word => scheduled.Any(deck => deck.Id == word.DeckId)).ToList();
 		var ids = backend.Words.Where(word => decks.Any(deck => deck.Id == word.DeckId)).Select(word => word.Id).ToHashSet();
 		return new TrainingStatus(
@@ -325,6 +325,7 @@ public sealed class FakeAlgorithmCatalog(FakeBackend backend) : IAlgorithmCatalo
 		[
 			new(AlgorithmCodes.WeightBased, Strings.TrainingAlgorithmWeight, "", AlgorithmCost.Free, FakeBackend.Grades(AlgorithmCodes.WeightBased)),
 			new(AlgorithmCodes.Sm2, Strings.TrainingAlgorithmSm2, "", AlgorithmCost.Free, FakeBackend.Grades(AlgorithmCodes.Sm2), HasSchedule: true),
+			new(AlgorithmCodes.Fsrs, Strings.TrainingAlgorithmFsrs, "", AlgorithmCost.Free, FakeBackend.Grades(AlgorithmCodes.Fsrs), HasSchedule: true),
 		];
 	}
 }
