@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using VocabularyTrainer.Api.Infrastructure.Auth;
 using VocabularyTrainer.Application.Abstractions;
 using VocabularyTrainer.Api.Contract.Users;
 using VocabularyTrainer.Api.Infrastructure;
@@ -58,6 +60,32 @@ namespace VocabularyTrainer.Api.Controllers
 		public async Task<IActionResult> RevokeAllSessions()
 		{
 			await authService.RevokeAllSessionsAsync(CurrentUserId);
+			return NoContent();
+		}
+
+		/// <summary>Sends a code that confirms the deletion of this account to its email.</summary>
+		[HttpPost("deletion-code")]
+		[EnableRateLimiting(AuthServiceCollectionExtensions.AuthRateLimitPolicy)]
+		[ProducesResponseType(202)]
+		public async Task<IActionResult> SendDeletionCode()
+		{
+			var result = await authService.SendAccountDeletionCodeAsync(CurrentUserId);
+
+			if (!result.Successful) return ResolveFailure(result);
+
+			return Accepted();
+		}
+
+		/// <summary>Deletes this account and everything in it. Confirmed by the password or the emailed code.</summary>
+		[HttpDelete]
+		[EnableRateLimiting(AuthServiceCollectionExtensions.AuthRateLimitPolicy)]
+		[ProducesResponseType(204)]
+		public async Task<IActionResult> DeleteAccount([FromBody] DeleteAccountRequest request)
+		{
+			var result = await authService.DeleteAccountAsync(CurrentUserId, request.Password, request.Code);
+
+			if (!result.Successful) return ResolveFailure(result);
+
 			return NoContent();
 		}
 

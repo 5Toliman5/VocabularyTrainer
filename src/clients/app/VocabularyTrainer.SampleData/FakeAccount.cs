@@ -168,6 +168,22 @@ public sealed class FakeAccount(FakeBackend backend) : IAccountClient, IAccountS
 		SignOut();
 	}
 
+	public async Task<Result> SendAccountDeletionCodeAsync()
+	{
+		await backend.CallAsync();
+		return Result.Success();
+	}
+
+	public async Task<Result> DeleteAccountAsync(string password, string code)
+	{
+		await backend.CallAsync();
+		if (password.Length == 0 && code != Code)
+			return Invalid(code.Length == 0 ? Strings.DeletionNeedsConfirmation : Strings.WrongCode);
+
+		SignOut();
+		return Result.Success();
+	}
+
 	private void SignIn() => CurrentUser = new UserModel(1, _name);
 
 	private void SignOut()

@@ -392,4 +392,11 @@
   <data name="LocalDataNewer" xml:space="preserve"><value>Файл создан более новой версией. Обновите приложение.</value></data>
   <data name="LocalDataForeign" xml:space="preserve"><value>Этот файл не словарь этого приложения.</value></data>
   <data name="LocalDataNotFound" xml:space="preserve"><value>Файл не найден.</value></data>
+  <data name="DeleteAccount" xml:space="preserve"><value>Удалить аккаунт</value></data>
+  <data name="DeleteAccountDescription" xml:space="preserve"><value>Аккаунт, колоды, слова и прогресс удаляются с сервера. Подтвердите паролем или кодом из письма.</value></data>
+  <data name="DeleteAccountConfirmation" xml:space="preserve"><value>Удалить аккаунт и все слова навсегда? Отменить это нельзя.</value></data>
+  <data name="EmailDeletionCode" xml:space="preserve"><value>Прислать код</value></data>
+  <data name="DeletionCodeSent" xml:space="preserve"><value>Код отправлен на ваш email.</value></data>
+  <data name="DeletionNeedsConfirmation" xml:space="preserve"><value>Введите пароль или код из письма.</value></data>
+  <data name="AccountDeleted" xml:space="preserve"><value>Аккаунт удалён.</value></data>
 </root>

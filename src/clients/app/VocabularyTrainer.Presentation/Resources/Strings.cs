@@ -114,6 +114,13 @@ internal static class Strings
 	public static string DeleteWordButton => Get(nameof(DeleteWordButton));
 	public static string DeleteWordWarning => Get(nameof(DeleteWordWarning));
 	public static string DemoHint => Get(nameof(DemoHint));
+	public static string DeleteAccount => Get(nameof(DeleteAccount));
+	public static string DeleteAccountDescription => Get(nameof(DeleteAccountDescription));
+	public static string DeleteAccountConfirmation => Get(nameof(DeleteAccountConfirmation));
+	public static string EmailDeletionCode => Get(nameof(EmailDeletionCode));
+	public static string DeletionCodeSent => Get(nameof(DeletionCodeSent));
+	public static string DeletionNeedsConfirmation => Get(nameof(DeletionNeedsConfirmation));
+	public static string AccountDeleted => Get(nameof(AccountDeleted));
 	public static string DictionaryNameRequired => Get(nameof(DictionaryNameRequired));
 	public static string Discard => Get(nameof(Discard));
 	public static string DiscardDeckSettings => Get(nameof(DiscardDeckSettings));

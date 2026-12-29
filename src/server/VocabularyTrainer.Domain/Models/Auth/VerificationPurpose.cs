@@ -5,5 +5,6 @@ namespace VocabularyTrainer.Domain.Models.Auth
 		Register,
 		ResetPassword,
 		LinkIdentity,
+		DeleteAccount,
 	}
 }

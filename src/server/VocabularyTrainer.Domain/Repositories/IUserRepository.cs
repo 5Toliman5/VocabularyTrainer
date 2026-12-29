@@ -19,5 +19,8 @@ namespace VocabularyTrainer.Domain.Repositories
 		Task ReplacePasswordAsync(int userId, string passwordHash, int? keepSessionId);
 
 		Task<int> UpdateDisplayNameAsync(int userId, string displayName);
+
+		// Removes the account with its decks, words, review history, sessions, identities and codes, or nothing.
+		Task DeleteAsync(int userId);
 	}
 }

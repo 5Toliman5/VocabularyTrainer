@@ -19,6 +19,8 @@ namespace VocabularyTrainer.Application.Resources
 		public static string InvalidCode => Get();
 		public static string UserNotFound => Get();
 		public static string WrongCurrentPassword => Get();
+		public static string DeletionNeedsConfirmation => Get();
+		public static string NoEmailForCode => Get();
 		public static string PasswordTooShort => Get();
 		public static string PasswordTooLong => Get();
 		public static string NameRequired => Get();
@@ -60,6 +62,7 @@ namespace VocabularyTrainer.Application.Resources
 		public static string EmailRegister => Get();
 		public static string EmailResetPassword => Get();
 		public static string EmailLinkIdentity => Get();
+		public static string EmailDeleteAccount => Get();
 		public static string EmailConfirm => Get();
 		public static string EmailExpiry => Get();
 		public static string EmailIgnore => Get();

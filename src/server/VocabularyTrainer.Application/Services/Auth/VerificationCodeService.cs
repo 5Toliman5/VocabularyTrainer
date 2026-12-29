@@ -116,7 +116,8 @@ namespace VocabularyTrainer.Application.Services.Auth
 		// Binding the hash to channel/target/purpose stops a code issued for one flow from being replayed in another.
 		private static byte[] HashCode(string channel, string target, VerificationPurpose purpose, string code, int? userId)
 		{
-			var input = purpose == VerificationPurpose.LinkIdentity
+			// Codes of a signed-in account are bound to it as well.
+			var input = purpose is VerificationPurpose.LinkIdentity or VerificationPurpose.DeleteAccount
 				? FormattableString.Invariant($"{channel}:{target}:{purpose}:{userId!.Value}:{code}")
 				: $"{channel}:{target}:{purpose}:{code}";
 

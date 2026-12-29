@@ -14,5 +14,7 @@ namespace VocabularyTrainer.Application.Abstractions
 		Task<Result> ResetPasswordAsync(ResetPasswordRequest request);
 		Task<Result> ChangePasswordAsync(ChangePasswordRequest request);
 		Task RevokeAllSessionsAsync(int userId);
+		Task<Result> SendAccountDeletionCodeAsync(int userId);
+		Task<Result> DeleteAccountAsync(int userId, string? password, string? code);
 	}
 }

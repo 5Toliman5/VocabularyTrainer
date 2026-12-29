@@ -328,6 +328,66 @@ namespace VocabularyTrainer.Application.Services.Auth
 
 		public Task RevokeAllSessionsAsync(int userId) => refreshTokenRepository.RevokeAllForUserAsync(userId);
 
+		public async Task<Result> SendAccountDeletionCodeAsync(int userId)
+		{
+			var email = await GetEmailAsync(userId);
+
+			return email is null
+				? Result.Failure(Messages.NoEmailForCode, ResultErrorKind.Validation)
+				: await verificationCodeService.SendAsync(IdentityProviders.Email, email, VerificationPurpose.DeleteAccount, userId);
+		}
+
+		public async Task<Result> DeleteAccountAsync(int userId, string? password, string? code)
+		{
+			var credentials = await userRepository.GetCredentialsByIdAsync(userId);
+
+			if (credentials is null)
+			{
+				return Result.Failure(string.Format(Messages.UserNotFound, userId), ResultErrorKind.NotFound);
+			}
+
+			var confirmation = await ConfirmDeletionAsync(credentials, password, code);
+
+			if (!confirmation.Successful)
+			{
+				return confirmation;
+			}
+
+			await userRepository.DeleteAsync(userId);
+
+			return Result.Success();
+		}
+
+		// Validation (not Unauthorized) on purpose, as with a password change: a 401 would end the client's session.
+		private async Task<Result> ConfirmDeletionAsync(UserCredentials credentials, string? password, string? code)
+		{
+			if (!string.IsNullOrWhiteSpace(code))
+			{
+				var email = await GetEmailAsync(credentials.UserId);
+
+				return email is null
+					? Result.Failure(Messages.NoEmailForCode, ResultErrorKind.Validation)
+					: await verificationCodeService.VerifyAsync(
+						IdentityProviders.Email, email, VerificationPurpose.DeleteAccount, code, credentials.UserId);
+			}
+
+			if (string.IsNullOrEmpty(password))
+			{
+				return Result.Failure(Messages.DeletionNeedsConfirmation, ResultErrorKind.Validation);
+			}
+
+			return credentials.PasswordHash is not null && passwordHasher.Verify(credentials.PasswordHash, password) != PasswordCheck.Failed
+				? Result.Success()
+				: Result.Failure(Messages.WrongCurrentPassword, ResultErrorKind.Validation);
+		}
+
+		private async Task<string?> GetEmailAsync(int userId)
+		{
+			var identities = await identityRepository.GetByUserAsync(userId);
+
+			return identities.FirstOrDefault(identity => identity.Provider == IdentityProviders.Email)?.ProviderKey;
+		}
+
 		private async Task<UserCredentials> GetOrCreateExternalUserAsync(ExternalIdentity identity, string? displayNameHint)
 		{
 			var credentials = await userRepository.GetCredentialsByIdentityAsync(identity.Provider, identity.ProviderKey);

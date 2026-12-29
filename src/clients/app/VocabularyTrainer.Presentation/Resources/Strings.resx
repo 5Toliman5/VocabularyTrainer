@@ -392,4 +392,11 @@ Remember: decrease its weight, so it is less likely to appear. “I remember!”
   <data name="LocalDataNewer" xml:space="preserve"><value>The file was made by a newer version. Update the application.</value></data>
   <data name="LocalDataForeign" xml:space="preserve"><value>This file is not a vocabulary of this application.</value></data>
   <data name="LocalDataNotFound" xml:space="preserve"><value>The file was not found.</value></data>
+  <data name="DeleteAccount" xml:space="preserve"><value>Delete account</value></data>
+  <data name="DeleteAccountDescription" xml:space="preserve"><value>Removes the account with its decks, words and progress from the server. Confirm with your password or with a code from an email.</value></data>
+  <data name="DeleteAccountConfirmation" xml:space="preserve"><value>Delete the account and all its words for good? This cannot be undone.</value></data>
+  <data name="EmailDeletionCode" xml:space="preserve"><value>Email me a code</value></data>
+  <data name="DeletionCodeSent" xml:space="preserve"><value>A code has been sent to your email.</value></data>
+  <data name="DeletionNeedsConfirmation" xml:space="preserve"><value>Enter your password or the code from the email.</value></data>
+  <data name="AccountDeleted" xml:space="preserve"><value>The account has been deleted.</value></data>
 </root>

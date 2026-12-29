@@ -44,3 +44,7 @@ Accounts are never merged automatically by matching email. Linking an identity t
 ## Behind a reverse proxy
 
 The per-address limit on auth requests counts the address from `X-Forwarded-For` only when the request comes from loopback or from `ReverseProxy:TrustedProxies` (addresses or networks); set it wherever a proxy runs on another address, or all clients share one limit ([ReverseProxy.cs](../../src/server/VocabularyTrainer.Api/Infrastructure/ReverseProxy.cs)). `GET /health` is anonymous and reports whether the database answers. Swagger is served only in `Development`.
+
+## Deleting an account
+
+`DELETE /api/v1/me` takes the password or a code from `POST /api/v1/me/deletion-code`; both are rate limited, and a wrong confirmation is 400 so that the client keeps its session. `IUserRepository.DeleteAsync` removes everything in one transaction. **A new table holding a user's data must be added there** unless it cascades from the user or from a word. Shared pronunciation audio stays.

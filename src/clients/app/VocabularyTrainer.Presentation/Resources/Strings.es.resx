@@ -392,4 +392,11 @@ La recuerdo: reduce su peso, así aparece con menos probabilidad. «La recuerdo�
   <data name="LocalDataNewer" xml:space="preserve"><value>El archivo es de una versión más reciente. Actualiza la aplicación.</value></data>
   <data name="LocalDataForeign" xml:space="preserve"><value>Este archivo no es un vocabulario de esta aplicación.</value></data>
   <data name="LocalDataNotFound" xml:space="preserve"><value>No se ha encontrado el archivo.</value></data>
+  <data name="DeleteAccount" xml:space="preserve"><value>Eliminar cuenta</value></data>
+  <data name="DeleteAccountDescription" xml:space="preserve"><value>Elimina del servidor la cuenta con sus mazos, palabras y progreso. Confírmalo con tu contraseña o con un código recibido por correo.</value></data>
+  <data name="DeleteAccountConfirmation" xml:space="preserve"><value>¿Eliminar para siempre la cuenta y todas sus palabras? No se puede deshacer.</value></data>
+  <data name="EmailDeletionCode" xml:space="preserve"><value>Enviarme un código</value></data>
+  <data name="DeletionCodeSent" xml:space="preserve"><value>Se ha enviado un código a tu correo.</value></data>
+  <data name="DeletionNeedsConfirmation" xml:space="preserve"><value>Introduce tu contraseña o el código del correo.</value></data>
+  <data name="AccountDeleted" xml:space="preserve"><value>La cuenta se ha eliminado.</value></data>
 </root>
