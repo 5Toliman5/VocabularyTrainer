@@ -49,6 +49,7 @@ internal sealed class DesktopApp : App
 	{
 		var measuring = args is ["--demo", _];
 		var sample = measuring || args.Contains("--sample-data");
+		var offlineOnly = !sample && ClientConfig.IsOfflineOnly(AppContext.BaseDirectory);
 
 		if (!measuring)
 			ErrorLog.Folder = ErrorLog.DefaultFolder;
@@ -57,12 +58,13 @@ internal sealed class DesktopApp : App
 		var settingsPath = sample
 			? UiSettings.SamplePath
 			: UiSettings.DefaultPath;
+		if (offlineOnly) settingsPath = UiSettings.OfflinePath;
 		if (settingsArgument >= 0 && settingsArgument + 1 < args.Length)
 			settingsPath = args[settingsArgument + 1];
 		var settings = new UiSettings(measuring ? null : settingsPath);
 		var window = new Window
 		{
-			Title = sample ? "Vocabulary Club — sample data" : "Vocabulary Club",
+			Title = sample ? "Vocabulary Trainer — sample data" : "Vocabulary Trainer",
 			Icon = new WindowIcon(AssetLoader.Open(new Uri("avares://VocabularyTrainer.Ui/Assets/icon.ico"))),
 			Width = 1360,
 			Height = 850,
@@ -75,8 +77,10 @@ internal sealed class DesktopApp : App
 		var animator = new Animator { Instant = !measuring && !WindowsAnimations() };
 		if (!sample)
 		{
-			var server = ClientConfig.ApiAddress(args, AppContext.BaseDirectory);
-			if (server is null && !settings.LocalMode)
+			var server = offlineOnly
+				? null
+				: ClientConfig.ApiAddress(args, AppContext.BaseDirectory);
+			if (!offlineOnly && server is null && !settings.LocalMode)
 			{
 				window.Content = NoServerAddress(settings);
 				return window;
@@ -88,7 +92,9 @@ internal sealed class DesktopApp : App
 				: AppServices.BuildForServer(server!, settings, services => services.AddSingleton(source)));
 			window.Content = host;
 			CatchTheUnexpected(() => host.Root);
-			var updates = AppUpdates.From(ClientConfig.UpdateSource(AppContext.BaseDirectory));
+			var updates = offlineOnly
+				? null
+				: AppUpdates.From(ClientConfig.UpdateSource(AppContext.BaseDirectory));
 			window.Opened += async (_, _) =>
 			{
 				await host.StartAsync();

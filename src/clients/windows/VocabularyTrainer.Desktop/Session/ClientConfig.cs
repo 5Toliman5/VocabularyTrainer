@@ -6,6 +6,9 @@ namespace VocabularyTrainer.Desktop.Session;
 public static class ClientConfig
 {
 	public const string FileName = "appsettings.json";
+	public const string OfflineMarker = "offline-only";
+
+	public static bool IsOfflineOnly(string folder) => File.Exists(Path.Combine(folder, OfflineMarker));
 
 	/// <summary>Null when there is no usable http or https address; there is no default to fall back on.</summary>
 	public static Uri? ApiAddress(string[] args, string folder)

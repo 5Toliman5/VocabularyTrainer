@@ -45,6 +45,7 @@
 | [desktop-card-appearance.md](desktop-card-appearance.md) | Новый клиент: вид карточек, рубашка, лицо и пример | Реализовано |
 | [public-launch.md](public-launch.md) | Запуск 1.0 с сервером в интернете | Черновик; этапы 1–3 сделаны |
 | [winforms-installer.md](winforms-installer.md) | Установщик локального WinForms для Windows x64 | Собран; приёмка на чистой Windows не выполнена |
+| [desktop-offline-installer.md](desktop-offline-installer.md) | Отдельный локальный установщик Avalonia Desktop | Собран и проверен на текущей машине |
 | [offline-mode.md](offline-mode.md) | Локальный режим на SQLite: Avalonia и WinForms | Принята; этапы 1–5 из 6 сделаны |
 | [v1-readiness.md](v1-readiness.md) | «Назад», счётчики на сегодня, лимит новых слов, дизайн | Реализовано, часть проверок не выполнена |
 | [my-words-redesign.md](my-words-redesign.md) (большой) | Экран «Мои слова» | Реализовано |

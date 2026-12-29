@@ -29,7 +29,7 @@ internal sealed class SignInView : ScreenView
 		_model = model;
 		Watch(model);
 
-		var title = Widgets.Heading("Vocabulary Club", 34);
+		var title = Widgets.Heading("Vocabulary Trainer", 34);
 		title.HorizontalAlignment = HorizontalAlignment.Center;
 		_restore = Widgets.Button(Strings.Retry, () => _ = model.RestoreAsync(), ButtonKind.Primary);
 		_restore.HorizontalAlignment = HorizontalAlignment.Center;

@@ -12,6 +12,8 @@ dotnet run --project src/clients/windows/VocabularyTrainer.Desktop -c Release
 - The Windows window starts maximized; the `--demo` measurement keeps its fixed normal size.
 - The local mode is chosen on the sign-in screen or the Account page and remembered in the settings; its database is `%LOCALAPPDATA%\VocabularyTrainer\vocabulary.db`, or the folder of `--data <folder>` ([spec](../../specs/offline-mode.md)).
 - `--data` isolates only the local database. For a local-mode test, also use `--settings <file>` pointing to a separate settings file containing `{"LocalMode":true}`; an absent or server-mode settings file can restore the remembered server session.
+- The separate offline installer is built with `powershell -File tools/desktop-offline-installer/build.ps1` ([spec](../../specs/desktop-offline-installer.md)). Its `offline-only` marker forces local mode and disables updates; its settings use `settings.offline.json`, while the local database remains shared with the regular Desktop build.
+- The visible product name is Vocabulary Trainer. The historical installer package IDs and offline installation directory remain unchanged so existing installs can be updated.
 - `--sample-data` runs without a server; `--signed-out`, `--slow` and `--offline` work only with it, and the code "from the letter" is `123456`.
 
 ```powershell

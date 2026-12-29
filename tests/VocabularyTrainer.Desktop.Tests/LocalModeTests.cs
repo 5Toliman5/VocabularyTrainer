@@ -22,6 +22,22 @@ public sealed class LocalModeTests : IDisposable
 	private string Database => Path.Combine(_folder, "vocabulary.db");
 
 	[Fact]
+	public Task OfflineOnly_IgnoresServerPreferenceAndHidesAccount() => OnHost(local: false, async (window, host, settings) =>
+	{
+		Assert.True(settings.LocalMode);
+		Assert.Null(host.Root.SignIn);
+		Assert.True(File.Exists(Database));
+		host.Root.Session.GetRequiredService<ShellViewModel>().GoTo(AppPage.Data);
+		await Headless.SettleAsync();
+		Assert.Null(Find(window, Strings.UseAccount));
+		Assert.False(host.Root.Session.GetRequiredService<DataViewModel>().CanUseAccount);
+		host.Open(local: false);
+		await StartedAsync(host);
+		Assert.True(settings.LocalMode);
+		Assert.Null(host.Root.SignIn);
+	}, canUseServer: false);
+
+	[Fact]
 	public Task SignInScreen_LeadsToTheLocalModeWithoutAnyForm() => OnHost(local: false, async (window, host, settings) =>
 	{
 		Assert.NotNull(host.Root.SignIn);
@@ -154,10 +170,10 @@ public sealed class LocalModeTests : IDisposable
 	}
 
 	// The head's own host, with the sample data in place of the server.
-	private Task OnHost(bool local, Func<Window, ModeHost, UiSettings, Task> test, AppLanguage language = AppLanguage.English, bool signedIn = false) => Headless.Run(async () =>
+	private Task OnHost(bool local, Func<Window, ModeHost, UiSettings, Task> test, AppLanguage language = AppLanguage.English, bool signedIn = false, bool canUseServer = true) => Headless.Run(async () =>
 	{
 		var settings = new UiSettings(null) { Language = language, LocalMode = local };
-		var host = new ModeHost(settings, new Animator { Instant = true }, true, (isLocal, source) =>
+		var host = new ModeHost(settings, new Animator { Instant = true }, canUseServer, (isLocal, source) =>
 		{
 			if (isLocal)
 				return AppServices.BuildLocal(_folder, settings, services =>
