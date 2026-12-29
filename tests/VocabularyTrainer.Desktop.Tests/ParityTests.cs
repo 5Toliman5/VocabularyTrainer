@@ -54,6 +54,27 @@ public sealed class ParityTests
 	});
 
 	[Fact]
+	public Task MyWords_ShowsTheFaceOfTheSelectedWordsDeck() => OnApp(async (window, root, shell) =>
+	{
+		shell.GoTo(AppPage.Words);
+		await Headless.SettleAsync();
+		var model = root.Session.GetRequiredService<WordsViewModel>();
+		var first = model.Items[0];
+		while (model.Items.All(word => word.DictionaryId == first.DictionaryId) && model.HasMore)
+			await model.LoadMoreAsync();
+		var second = model.Items.First(word => word.DictionaryId != first.DictionaryId);
+		shell.Settings.SetDeckFace(first.DictionaryId, CardFace.Royal);
+		shell.Settings.SetDeckFace(second.DictionaryId, CardFace.Silver);
+		await model.SelectAsync(first);
+		await Headless.SettleAsync();
+		var page = window.GetVisualDescendants().OfType<WordsView>().Single(view => view.IsEffectivelyVisible);
+		Assert.Equal("card-face-royal", Assert.Single(page.GetVisualDescendants().OfType<PaperCard>()).Face);
+		await model.SelectAsync(second);
+		await Headless.SettleAsync();
+		Assert.Equal("card-face-silver", Assert.Single(page.GetVisualDescendants().OfType<PaperCard>()).Face);
+	});
+
+	[Fact]
 	public Task MyWords_SwitchesPaperWhenWordsBelongToDifferentDecks() => OnApp(async (window, root, shell) =>
 	{
 		shell.GoTo(AppPage.Words);
@@ -302,7 +323,8 @@ public sealed class ParityTests
 		await Pick(0);
 		Face(Strings.FaceRoyal).RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
 		await Headless.SettleAsync();
-		Assert.Equal(CardFace.Royal, settings.Face);
+		Assert.Equal(CardFace.Royal, settings.DeckFace(training.Decks[0].Id));
+		Assert.Equal(CardFace.Medallions, settings.DeckFace(deck.Id));
 		await Headless.SnapshotAsync(window, "appearance-paper");
 	});
 

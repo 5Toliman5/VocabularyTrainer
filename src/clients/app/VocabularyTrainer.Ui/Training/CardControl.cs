@@ -123,13 +123,13 @@ public sealed class CardControl : Panel
 			: LanguageChoice.NameOf(word.LanguageCode).ToUpper(System.Globalization.CultureInfo.CurrentCulture);
 		Wear(Art.BackOfDeck(word.DictionaryId), word.Id);
 		// Typed sheets bring their own face, as cut paper does.
-		var face = OnSheet ? Art.Toned("card-face-typewriter") : Art.CardFace;
+		var face = OnSheet ? Art.Toned("card-face-typewriter") : Art.FaceOfDeck(word.DictionaryId);
 		_paper.Source = Art.Load(answer ? $"{face}-reverse" : face);
 		var typed = Art.Typewriter || OnSheet;
 		_word.Text = word.Value;
 		_word.FontFamily = typed ? Art.Courier : Art.Serif;
 		_word.FontWeight = typed ? FontWeight.Bold : FontWeight.Normal;
-		var writing = OnScrap ? Art.PaperWriting : OnSheet ? Art.SheetWriting : Art.Writing;
+		var writing = OnScrap ? Art.PaperWriting : OnSheet ? Art.SheetWriting : Art.WritingOf(face);
 		// The ink goes with the face, which may have changed since the card was made.
 		(_word.Foreground, _, _eyebrow.Foreground, _hint.Foreground) = writing;
 		_pronunciation.SetInk(_word.Foreground);

@@ -19,6 +19,39 @@ public sealed class CompositionTests
 	}
 
 	[Fact]
+	public void DeckFaces_SurviveRestartAndApplyAllSeparatelyForEachMode()
+	{
+		var path = Path.Combine(Path.GetTempPath(), $"vt-faces-{Guid.NewGuid():N}.json");
+		try
+		{
+			var settings = new UiSettings(path) { Face = CardFace.Silver };
+			Assert.Equal(CardFace.Silver, settings.DeckFace(1));
+			settings.SetDeckFace(1, CardFace.Royal);
+			settings.SetDeckFace(2, CardFace.Blueprint);
+			settings.LocalMode = true;
+			settings.SetDeckFace(1, CardFace.Parchment);
+			var restored = new UiSettings(path);
+			Assert.Equal(CardFace.Parchment, restored.DeckFace(1));
+			restored.LocalMode = false;
+			Assert.Equal(CardFace.Royal, restored.DeckFace(1));
+			Assert.Equal(CardFace.Blueprint, restored.DeckFace(2));
+			restored.SetAllDeckFaces(CardFace.Medallions);
+			restored = new UiSettings(path);
+			Assert.Equal(CardFace.Medallions, restored.DeckFace(1));
+			Assert.Equal(CardFace.Medallions, restored.DeckFace(2));
+			Assert.Equal(CardFace.Medallions, restored.DeckFace(99));
+			restored.LocalMode = true;
+			Assert.Equal(CardFace.Parchment, restored.DeckFace(1));
+			restored.ForgetDeckFace(1);
+			Assert.Equal(CardFace.Silver, restored.DeckFace(1));
+		}
+		finally
+		{
+			File.Delete(path);
+		}
+	}
+
+	[Fact]
 	public void Settings_SurviveARestartAndADamagedFile()
 	{
 		var path = Path.Combine(Path.GetTempPath(), $"vt-settings-{Guid.NewGuid():N}.json");

@@ -19,6 +19,211 @@ namespace VocabularyTrainer.Desktop.Tests;
 /// <summary>The decks page: the rules of a new card's lines and the flight of a saved one.</summary>
 public sealed class DecksTests
 {
+	[Theory]
+	[InlineData(1360, 850)]
+	[InlineData(1024, 660)]
+	public Task DeckEditor_OffersBothChoicesWithoutApplyToAll(int width, int height) => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, width, height);
+		await root.StartAsync();
+		var shell = root.Session.GetRequiredService<ShellViewModel>();
+		var decks = root.Session.GetRequiredService<DecksViewModel>();
+		shell.GoTo(AppPage.Decks);
+		await Headless.SettleAsync();
+		decks.NewDeck();
+		await Headless.SettleAsync();
+		var modal = root.GetVisualDescendants().Single(visual => visual.GetType().Name == "Modal");
+		var carousels = modal.GetVisualDescendants().OfType<CardCarousel>().ToArray();
+		Assert.Equal(2, carousels.Length);
+		Assert.Equal(12, carousels[0].GetVisualDescendants().OfType<Button>().Count(button => button.Width == 164));
+		Assert.Equal(5, carousels[1].GetVisualDescendants().OfType<Button>().Count(button => button.Width == 164));
+		Assert.All(carousels, carousel => Assert.All(carousel.GetVisualDescendants().OfType<Button>()
+			.Where(button => button.Width == 164), button => Assert.Equal(148, button.Height)));
+		var face = modal.GetVisualDescendants().OfType<Button>()
+			.Single(button => AutomationProperties.GetName(button) == Strings.FaceRoyal);
+		face.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+		var back = modal.GetVisualDescendants().OfType<Button>()
+			.Single(button => AutomationProperties.GetName(button) == Strings.BackCube);
+		back.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+		Assert.DoesNotContain(modal.GetVisualDescendants().OfType<CheckBox>(), box => Equals(box.Content, Strings.ApplyFaceToAll));
+		Assert.Equal(CardFace.Royal, decks.Editing!.Face);
+		Assert.Equal(CardBack.Cube, decks.Editing.Back);
+		var save = modal.GetVisualDescendants().OfType<Button>().Single(button => AutomationProperties.GetName(button) == Strings.Add);
+		var savePosition = save.TranslatePoint(default, window)!.Value;
+		Assert.InRange(savePosition.Y + save.Bounds.Height, 0, height);
+		var panel = ((Modal)modal).Child!;
+		var positionInPanel = save.TranslatePoint(default, panel)!.Value;
+		Assert.InRange(positionInPanel.Y + save.Bounds.Height, 0, panel.Bounds.Height);
+		await Headless.SnapshotAsync(window, $"deck-card-carousels-{width}");
+		var editorScroll = modal.GetVisualDescendants().OfType<ScrollViewer>()
+			.Single(scroll => scroll.Extent.Height > scroll.Viewport.Height);
+		editorScroll.Offset = new Vector(0, 380);
+		await Headless.SettleAsync();
+		await Headless.SnapshotAsync(window, $"deck-card-carousels-faces-{width}");
+		window.Close();
+	});
+
+	[Fact]
+	public Task CardCarousel_ShowsTheSavedChoiceWhenOpened() => Headless.Run(async () =>
+	{
+		var choices = Enumerable.Range(0, 7).Select(i => new Button { Width = 164, Height = 148, Content = i.ToString() }).ToArray();
+		var carousel = new CardCarousel(choices, new Animator { Instant = true }, 5);
+		var window = Headless.Show(carousel, 430, 200);
+		await Headless.SettleAsync();
+		var scroll = carousel.GetVisualDescendants().OfType<ScrollViewer>().Single();
+		var selected = choices[5].TranslatePoint(default, scroll)!.Value;
+		Assert.InRange(selected.X, 0, scroll.Viewport.Width - choices[5].Bounds.Width);
+		Assert.True(scroll.Offset.X > 0);
+		window.Close();
+	});
+
+	[Fact]
+	public Task CardCarousel_WheelAnimatesWithoutChangingTheChoice() => Headless.Run(async () =>
+	{
+		List<Action<TimeSpan>> frames = [];
+		var animator = new Animator { FrameSource = frames.Add };
+		var clicks = 0;
+		var choices = Enumerable.Range(0, 7).Select(i => new Button { Width = 164, Height = 148, Content = i.ToString() }).ToArray();
+		foreach (var choice in choices)
+		{
+			choice.Click += (_, _) => clicks++;
+		}
+		var carousel = new CardCarousel(choices, animator, 0);
+		var window = Headless.Show(carousel, 430, 200);
+		await Headless.SettleAsync();
+		var scroll = carousel.GetVisualDescendants().OfType<ScrollViewer>().Single();
+		var point = scroll.TranslatePoint(new Point(50, 50), window)!.Value;
+		window.MouseWheel(point, new Vector(0, -1), RawInputModifiers.None);
+		Assert.Equal(0, scroll.Offset.X);
+		Assert.NotEmpty(frames);
+		for (var i = 0; i <= 7; i++)
+		{
+			var pending = frames.ToArray();
+			frames.Clear();
+			foreach (var frame in pending)
+			{
+				frame(TimeSpan.FromMilliseconds(i * 50));
+			}
+			if (i == 1) Assert.InRange(scroll.Offset.X, 1, 171);
+		}
+
+		Assert.Equal(172, scroll.Offset.X, 1);
+		Assert.Equal(0, clicks);
+		window.Close();
+	});
+
+	[Fact]
+	public Task CardCarousel_WheelDoesNotScrollTheContainingEditor() => Headless.Run(async () =>
+	{
+		var choices = Enumerable.Range(0, 7).Select(i => new Button { Width = 164, Height = 148, Content = i.ToString() }).ToArray();
+		var carousel = new CardCarousel(choices, new Animator { Instant = true }, 0);
+		var body = new StackPanel { Children = { carousel, new Border { Height = 700 } } };
+		var editor = new ScrollViewer { Content = body, Height = 180 };
+		var window = Headless.Show(editor, 430, 200);
+		await Headless.SettleAsync();
+		var scroll = carousel.GetVisualDescendants().OfType<ScrollViewer>().Single();
+		var point = scroll.TranslatePoint(new Point(80, 80), window)!.Value;
+		window.MouseWheel(point, new Vector(0, -1), RawInputModifiers.None);
+		Assert.Equal(172, scroll.Offset.X, 1);
+		Assert.Equal(0, editor.Offset.Y);
+		for (var i = 0; i < 10; i++)
+		{
+			window.MouseWheel(point, new Vector(0, -1), RawInputModifiers.None);
+		}
+		Assert.Equal(0, editor.Offset.Y);
+		window.Close();
+	});
+
+	[Fact]
+	public Task CardCarousel_DragMovesWithoutSelectingAndClickStillSelects() => Headless.Run(async () =>
+	{
+		var clicks = 0;
+		var choices = Enumerable.Range(0, 7).Select(i => new Button { Width = 164, Height = 148, Content = i.ToString() }).ToArray();
+		foreach (var choice in choices)
+		{
+			choice.Click += (_, _) => clicks++;
+		}
+		var carousel = new CardCarousel(choices, new Animator { Instant = true }, 0);
+		var window = Headless.Show(carousel, 430, 200);
+		await Headless.SettleAsync();
+		var scroll = carousel.GetVisualDescendants().OfType<ScrollViewer>().Single();
+		var start = scroll.TranslatePoint(new Point(260, 70), window)!.Value;
+		var end = scroll.TranslatePoint(new Point(75, 70), window)!.Value;
+		window.MouseDown(start, MouseButton.Left);
+		window.MouseMove(end, RawInputModifiers.LeftMouseButton);
+		window.MouseUp(end, MouseButton.Left);
+		Assert.Equal(172, scroll.Offset.X, 1);
+		Assert.Equal(0, clicks);
+		window.MouseDown(end, MouseButton.Left);
+		window.MouseMove(start, RawInputModifiers.LeftMouseButton);
+		window.MouseUp(start, MouseButton.Left);
+		Assert.Equal(0, scroll.Offset.X, 1);
+		Assert.Equal(0, clicks);
+		window.MouseDown(end, MouseButton.Left);
+		window.MouseUp(end, MouseButton.Left);
+		Assert.Equal(1, clicks);
+		window.Close();
+	});
+
+	[Fact]
+	public Task InputCard_UsesTheSelectedDecksFace() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		var shell = root.Session.GetRequiredService<ShellViewModel>();
+		var decks = root.Session.GetRequiredService<DecksViewModel>();
+		shell.GoTo(AppPage.Decks);
+		await Headless.SettleAsync();
+		var first = decks.Decks[0].Id;
+		var second = decks.Decks[1].Id;
+		shell.Settings.SetDeckFace(first, CardFace.Royal);
+		shell.Settings.SetDeckFace(second, CardFace.Silver);
+		decks.Select(second);
+		decks.Select(first);
+		await Headless.SettleAsync();
+		var page = window.GetVisualDescendants().OfType<DecksView>().Single(view => view.IsEffectivelyVisible);
+		Assert.Equal("card-face-royal", Assert.Single(page.GetVisualDescendants().OfType<PaperCard>()).Face);
+		decks.Select(second);
+		await Headless.SettleAsync();
+		Assert.Equal("card-face-silver", Assert.Single(page.GetVisualDescendants().OfType<PaperCard>()).Face);
+		window.Close();
+	});
+
+	[Fact]
+	public Task DeckFace_IsSavedForTheEditedDeck() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		var shell = root.Session.GetRequiredService<ShellViewModel>();
+		var decks = root.Session.GetRequiredService<DecksViewModel>();
+		shell.GoTo(AppPage.Decks);
+		await Headless.SettleAsync();
+		var first = decks.Decks[0].Id;
+		var second = decks.Decks[1].Id;
+		decks.Select(first);
+		decks.EditDeck();
+		decks.Editing!.Face = CardFace.Royal;
+		Assert.Equal(CardFace.Medallions, shell.Settings.DeckFace(first));
+		await decks.SaveDeckAsync();
+		Assert.Equal(CardFace.Royal, shell.Settings.DeckFace(first));
+		Assert.Equal(CardFace.Medallions, shell.Settings.DeckFace(second));
+		decks.NewDeck();
+		decks.Editing!.Name = "Face test";
+		decks.Editing.Face = CardFace.Silver;
+		await decks.SaveDeckAsync();
+		Assert.Equal(CardFace.Silver, shell.Settings.DeckFace(decks.Selected!.Id));
+		decks.Select(second);
+		decks.EditDeck();
+		decks.Editing!.Face = CardFace.Blueprint;
+		await decks.SaveDeckAsync();
+		Assert.Equal(CardFace.Blueprint, shell.Settings.DeckFace(second));
+		Assert.Equal(CardFace.Royal, shell.Settings.DeckFace(first));
+		window.Close();
+	});
+
 	[Fact]
 	public Task RightClick_OpensTheClickedDeckSettings() => Headless.Run(async () =>
 	{

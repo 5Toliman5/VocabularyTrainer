@@ -22,6 +22,27 @@ namespace VocabularyTrainer.Desktop.Tests;
 /// <summary>Changing the look rebuilds the screens of a running session.</summary>
 public sealed class LookTests
 {
+	[Fact]
+	public Task TrainingCard_UsesTheFaceOfEachWordsDeck() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		var shell = root.Session.GetRequiredService<ShellViewModel>();
+		shell.SetTheme(TableTheme.Casino);
+		shell.Settings.SetDeckFace(1001, CardFace.Royal);
+		shell.Settings.SetDeckFace(1002, CardFace.Silver);
+		shell.CardsRestyled();
+		var card = new CardControl();
+		var cardWindow = Headless.Show(card, 600, 400);
+		card.Show(new VocabularyTrainer.Client.Core.Models.WordDto { DictionaryId = 1001, Value = "first", LanguageCode = "en" }, false);
+		Assert.Contains(card.GetVisualDescendants().OfType<Image>(), image => ReferenceEquals(image.Source, Art.Load("card-face-royal")));
+		card.Show(new VocabularyTrainer.Client.Core.Models.WordDto { DictionaryId = 1002, Value = "second", LanguageCode = "en" }, false);
+		Assert.Contains(card.GetVisualDescendants().OfType<Image>(), image => ReferenceEquals(image.Source, Art.Load("card-face-silver")));
+		cardWindow.Close();
+		window.Close();
+	});
+
 	// A rebuilt page fades in from nothing, which reads as a flicker.
 	[Fact]
 	public Task ChoosingACardFace_KeepsTheScreen() => Headless.Run(async () =>
@@ -506,11 +527,14 @@ public sealed class LookTests
 		await Press(Strings.KindPlaying);
 		Assert.Equal(CardBack.Chess, shell.Settings.DeckBack(deck.Id));
 		await Press(Strings.FaceRoyal);
-		Assert.Equal(CardFace.Royal, shell.Settings.Face);
+		Assert.Equal(CardFace.Royal, shell.Settings.DeckFace(deck.Id));
 
 		choice.SelectedIndex = 0;
 		await Headless.SettleAsync();
 		Assert.Single(Shown(Strings.FaceRoyal));
+		await Press(Strings.FaceSilver);
+		await Press(Strings.ApplyFaceToAll);
+		Assert.All(training.Decks, item => Assert.Equal(CardFace.Silver, shell.Settings.DeckFace(item.Id)));
 		await Headless.SnapshotAsync(window, "appearance-cards");
 		await Press(Strings.KindSlips);
 		await Headless.SnapshotAsync(window, "appearance-cards-slips");

@@ -88,6 +88,7 @@ internal static class Art
 
 	/// <summary>The picture of the chosen card face; its translation side adds "-reverse".</summary>
 	public static string CardFace { get; set; } = "card-face-medallions";
+	public static Func<int, string> FaceOfDeck { get; set; } = _ => CardFace;
 
 	/// <summary>See <see cref="Styling.Look.IsDim"/>.</summary>
 	public static bool Night => Styling.Look.Current.IsDim;

@@ -357,7 +357,10 @@ Remember: decrease its weight, so it is less likely to appear. “I remember!”
   <data name="KindSlips" xml:space="preserve"><value>Paper slips</value></data>
   <data name="KindSheets" xml:space="preserve"><value>Typed sheets</value></data>
   <data name="DeckBackHeading" xml:space="preserve"><value>Back of this deck's cards</value></data>
-  <data name="FaceForPlayingCards" xml:space="preserve"><value>Face — the same for all decks with playing cards</value></data>
+  <data name="FaceForPlayingCards" xml:space="preserve"><value>Playing card face</value></data>
+  <data name="ApplyFaceToAll" xml:space="preserve"><value>Apply to all decks</value></data>
+  <data name="PreviousCards" xml:space="preserve"><value>Previous cards</value></data>
+  <data name="NextCards" xml:space="preserve"><value>Next cards</value></data>
   <data name="PreviewBack" xml:space="preserve"><value>Back</value></data>
   <data name="PreviewWord" xml:space="preserve"><value>Word</value></data>
   <data name="PreviewSampleWord" xml:space="preserve"><value>serendipity</value></data>

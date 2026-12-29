@@ -8,11 +8,12 @@ namespace VocabularyTrainer.Presentation;
 /// <summary>The settings of a deck while its window is open.</summary>
 public sealed partial class DeckDraft : ObservableObject
 {
-	private (string, string, string, int, int, CardBack) _original;
+	private (string, string, string, int, int, CardBack, CardFace) _original;
 
-	public DeckDraft(DictionaryDto? deck, CardBack back = CardBack.Classic, string? defaultLanguage = null)
+	public DeckDraft(DictionaryDto? deck, CardBack back = CardBack.Classic, string? defaultLanguage = null, CardFace face = CardFace.Medallions)
 	{
 		Back = back;
+		Face = face;
 		Id = deck?.Id;
 		Name = deck?.Name ?? "";
 		Language = deck is null ? defaultLanguage ?? "" : deck.LanguageCode ?? "";
@@ -48,9 +49,12 @@ public sealed partial class DeckDraft : ObservableObject
 	private CardBack _back;
 
 	[ObservableProperty]
+	private CardFace _face;
+
+	[ObservableProperty]
 	private string _error = "";
 
 	public bool Changed => Snapshot() != _original;
 
-	private (string, string, string, int, int, CardBack) Snapshot() => (Name, Language, Algorithm, Color, NewWordsPerDay, Back);
+	private (string, string, string, int, int, CardBack, CardFace) Snapshot() => (Name, Language, Algorithm, Color, NewWordsPerDay, Back, Face);
 }

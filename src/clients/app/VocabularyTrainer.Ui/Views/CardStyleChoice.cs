@@ -15,7 +15,6 @@ internal sealed class CardStyleChoice : UserControl
 {
 	private readonly Func<CardBack> _current;
 	private readonly Action<CardBack> _choose;
-	private readonly bool _large;
 	private readonly List<(Func<CardBack, bool> Chosen, Button Button)> _rings = [];
 	private readonly Control _backs;
 	private readonly Panel _whole;
@@ -24,9 +23,9 @@ internal sealed class CardStyleChoice : UserControl
 
 	/// <param name="large">Tiles the size of the table ones, each back with its name under it.</param>
 	/// <param name="between">Shown between the kinds and the backs.</param>
-	public CardStyleChoice(Func<CardBack> current, Action<CardBack> choose, bool large, Control? between = null)
+	public CardStyleChoice(Func<CardBack> current, Action<CardBack> choose, bool large, Control? between = null, Animator? animator = null)
 	{
-		(_current, _choose, _large) = (current, choose, large);
+		(_current, _choose) = (current, choose);
 		_playing = IsPlaying(current()) ? current() : CardBack.Classic;
 
 		var kinds = Widgets.Wrap(large ? 14 : 8,
@@ -35,9 +34,19 @@ internal sealed class CardStyleChoice : UserControl
 			Kind(Strings.KindSheets, () => CardBack.Sheets, back => back == CardBack.Sheets));
 
 		var spacing = large ? 14 : 8;
-		var grid = new WrapPanel { ItemSpacing = spacing, LineSpacing = spacing };
-		foreach (var back in Enum.GetValues<CardBack>().Where(IsPlaying))
-			grid.Children.Add(Back(back));
+		var available = Enum.GetValues<CardBack>().Where(IsPlaying).ToArray();
+		var buttons = available.Select(Back).ToArray();
+		Control grid;
+		if (large)
+		{
+			var wrap = new WrapPanel { ItemSpacing = spacing, LineSpacing = spacing };
+			wrap.Children.AddRange(buttons);
+			grid = wrap;
+		}
+		else
+		{
+			grid = new CardCarousel(buttons, animator ?? new Animator(), Array.IndexOf(available, _playing));
+		}
 		var heading = large
 			? Widgets.Text(Strings.DeckBackHeading, 17, serif: true)
 			: Widgets.Muted(Strings.BackHeading);
@@ -63,26 +72,17 @@ internal sealed class CardStyleChoice : UserControl
 
 	private Button Back(CardBack back)
 	{
-		var picture = Art.Picture(Art.BackPicture(back), _large ? 136 : 60, _large ? 91 : 40);
+		var picture = Art.Picture(Art.BackPicture(back), 136, 91);
 		var name = NameOf(back);
-		Control content = picture;
-		if (_large)
-		{
-			var title = Widgets.Text(name, 14, serif: true);
-			title.TextWrapping = TextWrapping.Wrap;
-			title.TextAlignment = TextAlignment.Center;
-			content = Widgets.Column(8, picture, title);
-		}
+		var title = Widgets.Text(name, 14, serif: true);
+		title.TextWrapping = TextWrapping.Wrap;
+		title.TextAlignment = TextAlignment.Center;
+		Control content = Widgets.Column(8, picture, title);
 
 		var button = Choice(content, name, () => back, current => current == back);
-		if (_large)
-		{
-			// Seven of these end where the six table tiles above them do.
-			button.Width = 164;
-			// Room for a name of two lines, so that every tile is as tall as the next.
-			button.Height = 148;
-			button.VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Top;
-		}
+		button.Width = 164;
+		button.Height = 148;
+		button.VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Top;
 
 		return button;
 	}

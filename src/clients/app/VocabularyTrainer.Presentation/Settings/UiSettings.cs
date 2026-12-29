@@ -46,6 +46,35 @@ public sealed class UiSettings
 	public AppLanguage? Language { get => _data.Language; set => Save(_data with { Language = value }); }
 	public TableTheme Theme { get => Known(_data.Theme); set => Save(_data with { Theme = value }); }
 	public CardFace Face { get => Known(_data.Face); set => Save(_data with { Face = value }); }
+	public CardFace DefaultFace => Known((LocalMode ? _data.LocalDefaultFace : _data.ServerDefaultFace) ?? _data.Face);
+
+	public CardFace DeckFace(int? deck)
+	{
+		var faces = LocalMode ? _data.LocalDeckFaces : _data.DeckFaces;
+		return deck is { } id && faces?.TryGetValue(id, out var face) == true ? Known(face) : DefaultFace;
+	}
+
+	public void SetDeckFace(int deck, CardFace face)
+	{
+		var faces = new Dictionary<int, CardFace>((LocalMode ? _data.LocalDeckFaces : _data.DeckFaces) ?? []);
+		faces[deck] = Known(face);
+		Save(LocalMode ? _data with { LocalDeckFaces = faces } : _data with { DeckFaces = faces });
+	}
+
+	public void ForgetDeckFace(int deck)
+	{
+		var faces = new Dictionary<int, CardFace>((LocalMode ? _data.LocalDeckFaces : _data.DeckFaces) ?? []);
+		if (!faces.Remove(deck)) return;
+		Save(LocalMode ? _data with { LocalDeckFaces = faces } : _data with { DeckFaces = faces });
+	}
+
+	public void SetAllDeckFaces(CardFace face)
+	{
+		face = Known(face);
+		Save(LocalMode
+			? _data with { LocalDefaultFace = face, LocalDeckFaces = null }
+			: _data with { ServerDefaultFace = face, DeckFaces = null });
+	}
 	public string? DefaultDeckLanguage { get => _data.DefaultDeckLanguage; set => Save(_data with { DefaultDeckLanguage = string.IsNullOrWhiteSpace(value) ? null : value }); }
 
 	/// <summary>The words are kept on this computer, without an account.</summary>
@@ -101,6 +130,10 @@ public sealed class UiSettings
 		public AppLanguage? Language { get; init; }
 		public TableTheme Theme { get; init; }
 		public CardFace Face { get; init; }
+		public CardFace? ServerDefaultFace { get; init; }
+		public CardFace? LocalDefaultFace { get; init; }
+		public Dictionary<int, CardFace>? DeckFaces { get; init; }
+		public Dictionary<int, CardFace>? LocalDeckFaces { get; init; }
 		public string? DefaultDeckLanguage { get; init; }
 		public Dictionary<int, CardBack>? DeckBacks { get; init; }
 		public bool LocalMode { get; init; }
