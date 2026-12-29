@@ -1,3 +1,4 @@
+using TargetKind = VocabularyTrainer.Domain.Models.TargetKind;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -70,7 +71,7 @@ public sealed class Sm2LocalTrainingTests
 
 			using (var read = provider.CreateScope())
 			{
-				var state = await read.ServiceProvider.GetRequiredService<IWordSm2ParamsRepository>().GetAsync(added.Value);
+				var state = await read.ServiceProvider.GetRequiredService<IWordSm2ParamsRepository>().GetAsync(added.Value, TargetKind.Recognition);
 				Assert.NotNull(state);
 				Assert.Equal(repetitions, state.Repetitions);
 				Assert.Equal(lapses, state.Lapses);
@@ -105,7 +106,7 @@ public sealed class Sm2LocalTrainingTests
 			Assert.Equal(added.Value, trainer.GetCurrentWord()!.Id);
 			using (var read = provider.CreateScope())
 			{
-				Assert.Null(await read.ServiceProvider.GetRequiredService<IWordSm2ParamsRepository>().GetAsync(added.Value));
+				Assert.Null(await read.ServiceProvider.GetRequiredService<IWordSm2ParamsRepository>().GetAsync(added.Value, TargetKind.Recognition));
 			}
 			status = await scope.ServiceProvider.GetRequiredService<ITrainingClient>().GetStatusAsync(DictionaryScope.Single(deck.Value.Id));
 			Assert.Equal(0, status.ReviewedToday);

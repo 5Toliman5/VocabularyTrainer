@@ -1,8 +1,11 @@
+using VocabularyTrainer.Domain.Models;
+
 namespace VocabularyTrainer.Domain.Entities
 {
 	public class WordFsrsParams
 	{
 		public int WordId { get; set; }
+		public TargetKind TargetKind { get; set; }
 		public double Stability { get; set; }
 		public double Difficulty { get; set; }
 		public int Lapses { get; set; }

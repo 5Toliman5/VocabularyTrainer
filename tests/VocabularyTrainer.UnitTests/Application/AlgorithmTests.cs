@@ -19,7 +19,7 @@ public class Sm2AlgorithmTests
 	}
 
 	private void Prior(int repetitions, int interval, decimal ease, int lapses = 0, DateTime? due = null) =>
-		_repository.GetAsync(1).Returns(new WordSm2Params
+		_repository.GetAsync(1, TargetKind.Recognition).Returns(new WordSm2Params
 		{
 			WordId = 1,
 			Repetitions = repetitions,
@@ -29,7 +29,7 @@ public class Sm2AlgorithmTests
 			NextDueAt = due ?? DateTime.UtcNow.AddDays(-1),
 		});
 
-	private Task ReviewAsync(ReviewGrade grade) => _algorithm.ApplyReviewAsync(1, grade);
+	private Task ReviewAsync(ReviewGrade grade) => _algorithm.ApplyReviewAsync(1, grade, TargetKind.Recognition);
 
 	[Theory]
 	[InlineData(ReviewGrade.Hard, 2.36, 1, 1, 0)]
@@ -116,13 +116,13 @@ public class Sm2AlgorithmTests
 	public async Task Queries_DelegateToTheRepository()
 	{
 		var due = DateTime.UtcNow;
-		_repository.GetDueIdsAsync(1, 2, 3, due.Date).Returns([4]);
-		_repository.GetEarlyIdsAsync(1, 2, 3, 5).Returns([6]);
-		_repository.GetNextDueAtAsync(1, 2).Returns(due);
+		_repository.GetDueIdsAsync(1, 2, 3, due.Date, TargetKind.Recognition).Returns([4]);
+		_repository.GetEarlyIdsAsync(1, 2, 3, 5, TargetKind.Recognition).Returns([6]);
+		_repository.GetNextDueAtAsync(1, 2, TargetKind.Recognition).Returns(due);
 
-		Assert.Equal([4], await _algorithm.GetCandidateIdsAsync(1, 2, 3, due.Date));
-		Assert.Equal([6], await _algorithm.GetEarlyCandidateIdsAsync(1, 2, 3, 5));
-		Assert.Equal(due, await _algorithm.GetNextDueAtAsync(1, 2));
+		Assert.Equal([4], await _algorithm.GetCandidateIdsAsync(1, 2, 3, due.Date, TargetKind.Recognition));
+		Assert.Equal([6], await _algorithm.GetEarlyCandidateIdsAsync(1, 2, 3, 5, TargetKind.Recognition));
+		Assert.Equal(due, await _algorithm.GetNextDueAtAsync(1, 2, TargetKind.Recognition));
 		Assert.Equal(4, _algorithm.Info.SupportedGrades.Count);
 	}
 }
@@ -145,19 +145,19 @@ public class WeightBasedAlgorithmTests
 	[InlineData(1, ReviewGrade.Easy, 0)]
 	public async Task ApplyReview_MovesWeightWithinBounds(int current, ReviewGrade grade, int expected)
 	{
-		_repository.GetAsync(1).Returns(new WordWeightBasedParams { WordId = 1, Weight = current });
+		_repository.GetAsync(1, TargetKind.Recognition).Returns(new WordWeightBasedParams { WordId = 1, Weight = current });
 
-		await _algorithm.ApplyReviewAsync(1, grade);
+		await _algorithm.ApplyReviewAsync(1, grade, TargetKind.Recognition);
 
-		await _repository.Received(1).UpsertAsync(1, expected);
+		await _repository.Received(1).UpsertAsync(1, expected, TargetKind.Recognition);
 	}
 
 	[Fact]
 	public async Task ApplyReview_NewCardStartsFromTheMiddle()
 	{
-		await _algorithm.ApplyReviewAsync(1, ReviewGrade.Good);
+		await _algorithm.ApplyReviewAsync(1, ReviewGrade.Good, TargetKind.Recognition);
 
-		await _repository.Received(1).UpsertAsync(1, WeightBasedAlgorithm.NewCardWeight - 1);
+		await _repository.Received(1).UpsertAsync(1, WeightBasedAlgorithm.NewCardWeight - 1, TargetKind.Recognition);
 	}
 
 	[Theory]
@@ -166,10 +166,10 @@ public class WeightBasedAlgorithmTests
 	[InlineData(1, 1)]
 	public async Task Candidates_AreDistinctAndLimited(int limit, int expected)
 	{
-		_repository.GetCandidatePoolAsync(1, 2)
+		_repository.GetCandidatePoolAsync(1, 2, TargetKind.Recognition)
 			.Returns([(1, 0), (2, 10), (3, null), (4, 2), (5, 7)]);
 
-		var ids = await _algorithm.GetCandidateIdsAsync(1, 2, limit, DateTime.UtcNow.Date);
+		var ids = await _algorithm.GetCandidateIdsAsync(1, 2, limit, DateTime.UtcNow.Date, TargetKind.Recognition);
 
 		Assert.Equal(expected, ids.Count);
 		Assert.Equal(expected, ids.Distinct().Count());
@@ -179,20 +179,20 @@ public class WeightBasedAlgorithmTests
 	[Fact]
 	public async Task Candidates_EmptyPool()
 	{
-		_repository.GetCandidatePoolAsync(1, 2).Returns([]);
+		_repository.GetCandidatePoolAsync(1, 2, TargetKind.Recognition).Returns([]);
 
-		Assert.Empty(await _algorithm.GetCandidateIdsAsync(1, 2, 5, DateTime.UtcNow.Date));
+		Assert.Empty(await _algorithm.GetCandidateIdsAsync(1, 2, 5, DateTime.UtcNow.Date, TargetKind.Recognition));
 	}
 
 	[Fact]
 	public async Task HeavierWords_ComeFirstMoreOften()
 	{
-		_repository.GetCandidatePoolAsync(1, 2).Returns([(1, 0), (2, 10)]);
+		_repository.GetCandidatePoolAsync(1, 2, TargetKind.Recognition).Returns([(1, 0), (2, 10)]);
 		var heavyFirst = 0;
 
 		for (var i = 0; i < 2000; i++)
 		{
-			var ids = await _algorithm.GetCandidateIdsAsync(1, 2, 2, DateTime.UtcNow.Date);
+			var ids = await _algorithm.GetCandidateIdsAsync(1, 2, 2, DateTime.UtcNow.Date, TargetKind.Recognition);
 			if (ids[0] == 2) heavyFirst++;
 		}
 

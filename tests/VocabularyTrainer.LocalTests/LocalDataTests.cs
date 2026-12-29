@@ -128,6 +128,37 @@ public sealed class LocalDataTests : IAsyncDisposable
 	}
 
 	[Fact]
+	public async Task TheListeningMigration_KeepsTheStateOfEveryAlgorithm()
+	{
+		var clients = await _folder.OpenAsync();
+		await AddWordAsync(clients, await NewDictionaryAsync(clients), "kept");
+		await _folder.CloseAsync();
+
+		// Back to the previous schema, with the state a real database would hold there.
+		await using (var old = new ServiceCollection().AddSqliteDataAccess(_folder.DatabasePath).BuildServiceProvider())
+		await using (var scope = old.CreateAsyncScope())
+		{
+			await scope.ServiceProvider.GetRequiredService<VocabularyTrainerDbContext>().GetService<IMigrator>().MigrateAsync("Fsrs");
+		}
+
+		SqliteConnection.ClearAllPools();
+
+		Execute(_folder.DatabasePath, """
+			INSERT INTO WordWeightBasedParams (WordId, Weight) SELECT ID, 7 FROM Words;
+			INSERT INTO WordSm2Params (WordId, Repetitions, IntervalDays, EaseFactor, Lapses) SELECT ID, 2, 6, '2.5', 0 FROM Words;
+			INSERT INTO WordFsrsParams (WordId, Stability, Difficulty, Lapses) SELECT ID, 3.5, 5.0, 0 FROM Words;
+			""");
+
+		using var file = new LocalDatabaseFile(_folder.Path, new SqliteSchema());
+		await file.PrepareAsync();
+
+		Assert.Equal(1L, Read("SELECT COUNT(*) FROM WordWeightBasedParams WHERE Weight = 7 AND TargetKind = 0"));
+		Assert.Equal(1L, Read("SELECT COUNT(*) FROM WordSm2Params WHERE IntervalDays = 6 AND TargetKind = 0"));
+		Assert.Equal(1L, Read("SELECT COUNT(*) FROM WordFsrsParams WHERE Stability = 3.5 AND TargetKind = 0"));
+		Assert.Single(Directory.GetFiles(_folder.Path, "*.bak"));
+	}
+
+	[Fact]
 	public async Task AnUpgradeWhileAnotherClientIsOpen_IsRefused()
 	{
 		await _folder.OpenAsync();

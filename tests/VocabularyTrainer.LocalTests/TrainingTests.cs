@@ -20,7 +20,7 @@ public class TrainingTests
 		var review = new ReviewWordRequest(word, database.UserId, dictionary, ReviewGrade.Again, Guid.NewGuid());
 
 		Task<int?> Weight() => database.Run<IWordWeightBasedParamsRepository, int?>(async repository =>
-			(await repository.GetAsync(word))?.Weight);
+			(await repository.GetAsync(word, TargetKind.Recognition))?.Weight);
 
 		Assert.True((await ReviewAsync(database, review)).Successful);
 		var reviewed = await Weight();
@@ -130,7 +130,48 @@ public class TrainingTests
 			(await service.GetStatusAsync(database.UserId, scope)).Value);
 
 		Task<WordFsrsParams> State() => database.Run<IWordFsrsParamsRepository, WordFsrsParams>(async repository =>
-			(await repository.GetAsync(studied))!);
+			(await repository.GetAsync(studied, TargetKind.Recognition))!);
+	}
+
+	[Theory]
+	[InlineData(AlgorithmCodes.WeightBased)]
+	[InlineData(AlgorithmCodes.Sm2)]
+	[InlineData(AlgorithmCodes.Fsrs)]
+	public async Task Listening_HasItsOwnStateAndCounters(string algorithm)
+	{
+		await using var database = await LocalDatabase.CreateAsync();
+		var dictionary = await database.NewDictionaryAsync(algorithm: algorithm);
+		var word = (await database.AddWordAsync(dictionary, "book")).Value;
+		await database.AddWordAsync(dictionary, "never read");
+		var scope = DictionaryScope.Single(dictionary);
+
+		ReviewWordRequest Answer(ReviewGrade grade, TargetKind target) =>
+			new(word, database.UserId, dictionary, grade, Guid.NewGuid(), Target: target);
+
+		// Not heard before it was read.
+		Assert.Empty(await Heard());
+		var early = await ReviewAsync(database, Answer(ReviewGrade.Good, TargetKind.Listening));
+		Assert.Equal(ErrorCodes.Training.TargetUnavailable, early.ErrorCode);
+
+		Assert.True((await ReviewAsync(database, Answer(ReviewGrade.Good, TargetKind.Recognition))).Successful);
+		var read = await Status(TargetKind.Recognition);
+		Assert.Equal(word, Assert.Single(await Heard()).Id);
+
+		var heard = Answer(ReviewGrade.Good, TargetKind.Listening);
+		Assert.True((await ReviewAsync(database, heard)).Successful);
+
+		Assert.Equal(read, await Status(TargetKind.Recognition));
+		Assert.Equal(1, (await Status(TargetKind.Listening)).ReviewedToday);
+
+		Assert.True((await database.Run<IApiTrainingService, Result>(service => service.UndoReviewAsync(database.UserId, heard.ReviewId!.Value))).Successful);
+		Assert.Equal(0, (await Status(TargetKind.Listening)).ReviewedToday);
+		Assert.Equal(read, await Status(TargetKind.Recognition));
+
+		Task<List<WordDto>> Heard() => database.Run<IApiTrainingService, List<WordDto>>(async service =>
+			(await service.GetCandidatesAsync(database.UserId, scope, 10, target: TargetKind.Listening)).Value);
+
+		Task<TrainingStatus> Status(TargetKind target) => database.Run<IApiTrainingService, TrainingStatus>(async service =>
+			(await service.GetStatusAsync(database.UserId, scope, target: target)).Value);
 	}
 
 	private static Task<Result> ReviewAsync(LocalDatabase database, ReviewWordRequest request) =>

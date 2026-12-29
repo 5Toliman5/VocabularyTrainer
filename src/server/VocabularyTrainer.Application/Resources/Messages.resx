@@ -61,4 +61,6 @@
   <data name="DeletionNeedsConfirmation" xml:space="preserve"><value>Enter your password or the code from the email.</value></data>
   <data name="NoEmailForCode" xml:space="preserve"><value>This account has no email to send a code to.</value></data>
   <data name="EmailDeleteAccount" xml:space="preserve"><value>Enter it to delete your account and all its words. This cannot be undone.</value></data>
+  <data name="UnknownTarget" xml:space="preserve"><value>This kind of practice is not supported.</value></data>
+  <data name="TargetUnavailable" xml:space="preserve"><value>This word cannot be practised by ear yet.</value></data>
 </root>

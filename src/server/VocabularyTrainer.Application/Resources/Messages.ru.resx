@@ -61,4 +61,6 @@
   <data name="DeletionNeedsConfirmation" xml:space="preserve"><value>Введите пароль или код из письма.</value></data>
   <data name="NoEmailForCode" xml:space="preserve"><value>У этого аккаунта нет email, на который можно отправить код.</value></data>
   <data name="EmailDeleteAccount" xml:space="preserve"><value>Введите его, чтобы удалить аккаунт и все его слова. Отменить это нельзя.</value></data>
+  <data name="UnknownTarget" xml:space="preserve"><value>Такой вид тренировки не поддерживается.</value></data>
+  <data name="TargetUnavailable" xml:space="preserve"><value>Это слово пока нельзя тренировать на слух.</value></data>
 </root>

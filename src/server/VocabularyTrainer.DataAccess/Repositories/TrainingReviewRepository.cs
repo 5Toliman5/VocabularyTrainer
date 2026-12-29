@@ -35,7 +35,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					AlgorithmCode = algorithmCode,
 					Grade = request.Grade,
 					ReviewedAt = DateTime.UtcNow,
-					TargetKind = TargetKind.Recognition,
+					TargetKind = request.Target,
 					AnswerShown = request.AnswerShown,
 					// A number from a newer client that means nothing here is not stored.
 					GradeSource = request.GradeSource is { } source && Enum.IsDefined(source) ? source : null,
@@ -61,7 +61,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 		}
 
-		public async Task<UndoOutcome> UndoAsync(int userId, Guid reviewId, Func<string, int, string, Task> restore)
+		public async Task<UndoOutcome> UndoAsync(int userId, Guid reviewId, Func<string, int, string, TargetKind, Task> restore)
 		{
 			try
 			{
@@ -80,11 +80,12 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				if (review is null) return UndoOutcome.NotFound;
 
-				var hasLater = await db.TrainingReviews.AnyAsync(r => r.WordId == review.WordId && r.Id > review.Id);
+				var target = review.TargetKind ?? TargetKind.Recognition;
+				var hasLater = await db.TrainingReviews.Of(target).AnyAsync(r => r.WordId == review.WordId && r.Id > review.Id);
 
 				if (hasLater || review.PreviousState is null) return UndoOutcome.Unavailable;
 
-				await restore(review.AlgorithmCode, review.WordId, review.PreviousState);
+				await restore(review.AlgorithmCode, review.WordId, review.PreviousState, target);
 				await db.TrainingReviews.Where(r => r.Id == review.Id).ExecuteDeleteAsync();
 				await transaction.CommitAsync();
 
@@ -96,11 +97,16 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 		}
 
-		public async Task<int> CountSinceAsync(int userId, int? dictionaryId, DateTime sinceUtc)
+		public async Task<bool> IsAvailableAsync(int wordId, TargetKind target)
+		{
+			return await db.Words.Where(w => w.Id == wordId).For(db, target).AnyAsync();
+		}
+
+		public async Task<int> CountSinceAsync(int userId, int? dictionaryId, DateTime sinceUtc, TargetKind target)
 		{
 			try
 			{
-				var reviews = db.TrainingReviews.Where(r => r.UserId == userId && r.ReviewedAt >= sinceUtc);
+				var reviews = db.TrainingReviews.Where(r => r.UserId == userId && r.ReviewedAt >= sinceUtc).Of(target);
 
 				if (dictionaryId.HasValue)
 				{
@@ -130,7 +136,8 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			if (previous is null) return false;
 
 			if (previous.WordId != request.WordId || previous.DictionaryId != request.DictionaryId
-				|| previous.Grade != request.Grade)
+				|| previous.Grade != request.Grade
+				|| (previous.TargetKind ?? TargetKind.Recognition) != request.Target)
 			{
 				throw new DuplicateKeyException(ReviewConflict);
 			}

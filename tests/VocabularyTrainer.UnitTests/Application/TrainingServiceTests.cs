@@ -55,7 +55,7 @@ public class TrainingServiceTests
 	{
 		foreach (var id in ids) _wordDecks[id] = deck;
 
-		algorithm.GetCandidateIdsAsync(User, deck, Arg.Any<int>(), Arg.Any<DateTime>())
+		algorithm.GetCandidateIdsAsync(User, deck, Arg.Any<int>(), Arg.Any<DateTime>(), TargetKind.Recognition)
 			.Returns(call => ids.Take(call.ArgAt<int>(2)).ToList());
 	}
 
@@ -120,9 +120,9 @@ public class TrainingServiceTests
 	public async Task GetCandidates_SkipsEmptyDecksAndUnloadedWords()
 	{
 		Decks(Deck(10, "Plain"), Deck(20, "Scheduled"));
-		_plain.GetCandidateIdsAsync(User, 10, 25, Arg.Any<DateTime>()).Returns([]);
+		_plain.GetCandidateIdsAsync(User, 10, 25, Arg.Any<DateTime>(), TargetKind.Recognition).Returns([]);
 		Candidates(_scheduled, 20, 5);
-		_scheduled.GetCandidateIdsAsync(User, 20, 25, Arg.Any<DateTime>()).Returns([99, 5, 6]);
+		_scheduled.GetCandidateIdsAsync(User, 20, 25, Arg.Any<DateTime>(), TargetKind.Recognition).Returns([99, 5, 6]);
 		_wordDecks[6] = 777; // moved to a deck outside the selection
 
 		var result = await _service.GetCandidatesAsync(User, DictionaryScope.All, 25);
@@ -137,8 +137,8 @@ public class TrainingServiceTests
 		_wordDecks[8] = 20;
 		_wordDecks[9] = 30;
 		_wordDecks[12] = 20;
-		_scheduled.GetEarlyCandidateIdsAsync(User, 20, 2, 4).Returns([8, 12]);
-		_scheduled.GetEarlyCandidateIdsAsync(User, 30, 2, 4).Returns([9]);
+		_scheduled.GetEarlyCandidateIdsAsync(User, 20, 2, 4, TargetKind.Recognition).Returns([8, 12]);
+		_scheduled.GetEarlyCandidateIdsAsync(User, 30, 2, 4, TargetKind.Recognition).Returns([9]);
 
 		var result = await _service.GetCandidatesAsync(User, DictionaryScope.All, 2, includeEarly: true, afterWordId: 4);
 
@@ -164,12 +164,12 @@ public class TrainingServiceTests
 		var early = new DateTime(2030, 1, 1);
 		var dayStart = new DateTime(2029, 12, 31, 22, 0, 0, DateTimeKind.Utc);
 		Decks(Deck(10, "Plain"), Deck(20, "Scheduled"), Deck(30, "Scheduled"), Deck(40, "Missing"), Deck(50, "Scheduled"));
-		_scheduled.GetNextDueAtAsync(User, 20).Returns(early.AddDays(3));
-		_scheduled.GetNextDueAtAsync(User, 30).Returns(early);
-		_scheduled.GetNextDueAtAsync(User, 50).Returns((DateTime?)null);
-		_scheduled.GetQueueCountsAsync(User, 20, dayStart).Returns((2, 1));
-		_scheduled.GetQueueCountsAsync(User, 30, dayStart).Returns((3, 4));
-		_reviews.CountSinceAsync(User, null, dayStart).Returns(7);
+		_scheduled.GetNextDueAtAsync(User, 20, TargetKind.Recognition).Returns(early.AddDays(3));
+		_scheduled.GetNextDueAtAsync(User, 30, TargetKind.Recognition).Returns(early);
+		_scheduled.GetNextDueAtAsync(User, 50, TargetKind.Recognition).Returns((DateTime?)null);
+		_scheduled.GetQueueCountsAsync(User, 20, dayStart, TargetKind.Recognition).Returns((2, 1));
+		_scheduled.GetQueueCountsAsync(User, 30, dayStart, TargetKind.Recognition).Returns((3, 4));
+		_reviews.CountSinceAsync(User, null, dayStart, TargetKind.Recognition).Returns(7);
 
 		var all = (await _service.GetStatusAsync(User, DictionaryScope.All, dayStart)).Value;
 		var single = (await _service.GetStatusAsync(User, DictionaryScope.Single(20), dayStart)).Value;
@@ -197,7 +197,7 @@ public class TrainingServiceTests
 	public async Task UndoReview_TranslatesTheOutcome(UndoOutcome outcome, string? code, ResultErrorKind kind)
 	{
 		var id = Guid.NewGuid();
-		_reviews.UndoAsync(User, id, Arg.Any<Func<string, int, string, Task>>()).Returns(outcome);
+		_reviews.UndoAsync(User, id, Arg.Any<Func<string, int, string, TargetKind, Task>>()).Returns(outcome);
 
 		var result = await _service.UndoReviewAsync(User, id);
 
@@ -208,16 +208,29 @@ public class TrainingServiceTests
 	[Fact]
 	public async Task UndoReview_RestoresThroughTheRecordedAlgorithm()
 	{
-		_reviews.UndoAsync(User, Arg.Any<Guid>(), Arg.Any<Func<string, int, string, Task>>())
+		_reviews.UndoAsync(User, Arg.Any<Guid>(), Arg.Any<Func<string, int, string, TargetKind, Task>>())
 			.Returns(async call =>
 			{
-				await call.Arg<Func<string, int, string, Task>>()("Plain", 5, "before");
+				await call.Arg<Func<string, int, string, TargetKind, Task>>()("Plain", 5, "before", TargetKind.Recognition);
 				return UndoOutcome.Undone;
 			});
 
 		await _service.UndoReviewAsync(User, Guid.NewGuid());
 
-		await _plain.Received(1).RestoreStateAsync(5, "before");
+		await _plain.Received(1).RestoreStateAsync(5, "before", TargetKind.Recognition);
+	}
+
+	[Fact]
+	public async Task AnUnknownTarget_IsRefused()
+	{
+		var target = (TargetKind)7;
+
+		var candidates = await _service.GetCandidatesAsync(User, DictionaryScope.All, 5, target: target);
+		var status = await _service.GetStatusAsync(User, DictionaryScope.All, target: target);
+		var review = await _service.ApplyReviewAsync(new ReviewWordRequest(1, User, 10, ReviewGrade.Good, Target: target));
+
+		Assert.All(new[] { candidates.ErrorCode, status.ErrorCode, review.ErrorCode },
+			code => Assert.Equal(ErrorCodes.Training.InvalidTarget, code));
 	}
 
 	[Fact]
@@ -243,7 +256,7 @@ public class TrainingServiceTests
 	[Fact]
 	public async Task ApplyReview_RunsTheAlgorithmForTheWord()
 	{
-		_plain.CaptureStateAsync(5).Returns("before");
+		_plain.CaptureStateAsync(5, TargetKind.Recognition).Returns("before");
 		List<bool> committed = [];
 		ReviewRunsWith("Plain", committed);
 
@@ -251,7 +264,7 @@ public class TrainingServiceTests
 
 		Assert.True(result.Successful);
 		Assert.Equal([true], committed);
-		await _plain.Received(1).ApplyReviewAsync(5, ReviewGrade.Good);
+		await _plain.Received(1).ApplyReviewAsync(5, ReviewGrade.Good, TargetKind.Recognition);
 	}
 
 	[Theory]
@@ -267,7 +280,7 @@ public class TrainingServiceTests
 		Assert.Equal(code, result.ErrorCode);
 		Assert.Equal(ResultErrorKind.Validation, result.ErrorKind);
 		Assert.Equal([false], committed);
-		await _plain.DidNotReceiveWithAnyArgs().ApplyReviewAsync(default!, default);
+		await _plain.DidNotReceiveWithAnyArgs().ApplyReviewAsync(default!, default, TargetKind.Recognition);
 	}
 
 	[Fact]

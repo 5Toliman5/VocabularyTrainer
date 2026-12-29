@@ -2973,6 +2973,13 @@
               "type": "string",
               "format": "date-time"
             }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TargetKind"
+            }
           }
         ],
         "responses": {
@@ -3114,6 +3121,13 @@
             "schema": {
               "type": "string",
               "format": "date-time"
+            }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TargetKind"
             }
           }
         ],
@@ -4865,6 +4879,9 @@
           },
           "gradeSource": {
             "$ref": "#/components/schemas/GradeSource"
+          },
+          "target": {
+            "$ref": "#/components/schemas/TargetKind"
           }
         },
         "additionalProperties": false
@@ -4904,6 +4921,18 @@
           }
         },
         "additionalProperties": false
+      },
+      "TargetKind": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32",
+        "x-enum-varnames": [
+          "Recognition",
+          "Listening"
+        ]
       },
       "TrainingStatusResponse": {
         "type": "object",

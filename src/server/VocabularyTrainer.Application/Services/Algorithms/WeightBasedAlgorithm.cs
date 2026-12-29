@@ -22,9 +22,9 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			AlgorithmCost.Free,
 			[ReviewGrade.Again, ReviewGrade.Good]);
 
-		public async Task<List<int>> GetCandidateIdsAsync(int userId, int dictionaryId, int limit, DateTime dayStartUtc)
+		public async Task<List<int>> GetCandidateIdsAsync(int userId, int dictionaryId, int limit, DateTime dayStartUtc, TargetKind target)
 		{
-			var pool = await weightRepository.GetCandidatePoolAsync(userId, dictionaryId);
+			var pool = await weightRepository.GetCandidatePoolAsync(userId, dictionaryId, target);
 
 			var samples = new PriorityQueue<int, double>();
 
@@ -50,9 +50,9 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			return ids;
 		}
 
-		public async Task ApplyReviewAsync(int wordId, ReviewGrade grade)
+		public async Task ApplyReviewAsync(int wordId, ReviewGrade grade, TargetKind target)
 		{
-			var current = (await weightRepository.GetAsync(wordId))?.Weight ?? NewCardWeight;
+			var current = (await weightRepository.GetAsync(wordId, target))?.Weight ?? NewCardWeight;
 			var updated = grade switch
 			{
 				ReviewGrade.Again => Math.Min(MaxWeight, current + 1),
@@ -62,21 +62,21 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 				_ => current,
 			};
 
-			await weightRepository.UpsertAsync(wordId, updated);
+			await weightRepository.UpsertAsync(wordId, updated, target);
 		}
 
-		public async Task<string> CaptureStateAsync(int wordId)
+		public async Task<string> CaptureStateAsync(int wordId, TargetKind target)
 		{
-			var current = await weightRepository.GetAsync(wordId);
+			var current = await weightRepository.GetAsync(wordId, target);
 
 			return current?.Weight.ToString(CultureInfo.InvariantCulture) ?? AlgorithmStates.None;
 		}
 
-		public Task RestoreStateAsync(int wordId, string state)
+		public Task RestoreStateAsync(int wordId, string state, TargetKind target)
 		{
-			if (state == AlgorithmStates.None) return weightRepository.DeleteAsync(wordId);
+			if (state == AlgorithmStates.None) return weightRepository.DeleteAsync(wordId, target);
 
-			return weightRepository.UpsertAsync(wordId, int.Parse(state, CultureInfo.InvariantCulture));
+			return weightRepository.UpsertAsync(wordId, int.Parse(state, CultureInfo.InvariantCulture), target);
 		}
 
 		// NextDouble() can be 0; -log(0) is undefined.

@@ -9,8 +9,9 @@ namespace VocabularyTrainer.DataAccess.Configurations
 		public void Configure(EntityTypeBuilder<WordSm2Params> builder)
 		{
 			builder.ToTable("WordSm2Params");
-			builder.HasKey(p => p.WordId);
+			builder.HasKey(p => new { p.WordId, p.TargetKind });
 			builder.Property(p => p.WordId).ValueGeneratedNever();
+			builder.Property(p => p.TargetKind).ValueGeneratedNever();
 
 			builder.Property(p => p.Repetitions)   .IsRequired().HasDefaultValue(0);
 			builder.Property(p => p.IntervalDays)  .IsRequired().HasDefaultValue(0);

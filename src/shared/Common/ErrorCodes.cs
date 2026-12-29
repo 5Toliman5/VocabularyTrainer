@@ -32,6 +32,8 @@ namespace Common
 			public const string InvalidGrade = "training.invalid_grade";
 			public const string ReviewNotFound = "training.review_not_found";
 			public const string UndoUnavailable = "training.undo_unavailable";
+			public const string InvalidTarget = "training.invalid_target";
+			public const string TargetUnavailable = "training.target_unavailable";
 		}
 
 		public static class Auth

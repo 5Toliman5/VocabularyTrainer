@@ -373,6 +373,9 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                     b.Property<int>("WordId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("TargetKind")
+                        .HasColumnType("INTEGER");
+
                     b.Property<double>("Difficulty")
                         .HasColumnType("REAL");
 
@@ -388,7 +391,7 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                     b.Property<double>("Stability")
                         .HasColumnType("REAL");
 
-                    b.HasKey("WordId");
+                    b.HasKey("WordId", "TargetKind");
 
                     b.HasIndex("NextDueAt")
                         .HasDatabaseName("IX_WordFsrsParams_NextDueAt");
@@ -399,6 +402,9 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
             modelBuilder.Entity("VocabularyTrainer.Domain.Entities.WordSm2Params", b =>
                 {
                     b.Property<int>("WordId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TargetKind")
                         .HasColumnType("INTEGER");
 
                     b.Property<decimal>("EaseFactor")
@@ -427,7 +433,7 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                         .HasColumnType("INTEGER")
                         .HasDefaultValue(0);
 
-                    b.HasKey("WordId");
+                    b.HasKey("WordId", "TargetKind");
 
                     b.HasIndex("NextDueAt")
                         .HasDatabaseName("IX_WordSm2Params_NextDueAt");
@@ -471,12 +477,15 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                     b.Property<int>("WordId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("TargetKind")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Weight")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER")
                         .HasDefaultValue(0);
 
-                    b.HasKey("WordId");
+                    b.HasKey("WordId", "TargetKind");
 
                     b.ToTable("WordWeightBasedParams", (string)null);
                 });
@@ -559,8 +568,8 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
             modelBuilder.Entity("VocabularyTrainer.Domain.Entities.WordFsrsParams", b =>
                 {
                     b.HasOne("VocabularyTrainer.Domain.Entities.Word", "Word")
-                        .WithOne("FsrsParams")
-                        .HasForeignKey("VocabularyTrainer.Domain.Entities.WordFsrsParams", "WordId")
+                        .WithMany("FsrsParams")
+                        .HasForeignKey("WordId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -570,8 +579,8 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
             modelBuilder.Entity("VocabularyTrainer.Domain.Entities.WordSm2Params", b =>
                 {
                     b.HasOne("VocabularyTrainer.Domain.Entities.Word", "Word")
-                        .WithOne("Sm2Params")
-                        .HasForeignKey("VocabularyTrainer.Domain.Entities.WordSm2Params", "WordId")
+                        .WithMany("Sm2Params")
+                        .HasForeignKey("WordId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -592,8 +601,8 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
             modelBuilder.Entity("VocabularyTrainer.Domain.Entities.WordWeightBasedParams", b =>
                 {
                     b.HasOne("VocabularyTrainer.Domain.Entities.Word", "Word")
-                        .WithOne("WeightBasedParams")
-                        .HasForeignKey("VocabularyTrainer.Domain.Entities.WordWeightBasedParams", "WordId")
+                        .WithMany("WeightBasedParams")
+                        .HasForeignKey("WordId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

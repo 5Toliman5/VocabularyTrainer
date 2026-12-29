@@ -37,6 +37,7 @@
 | [learning-targets-history.md](learning-targets-history.md) | Учебная цель и расширенная история ответов | Реализовано |
 | [desktop-algorithm-choice.md](desktop-algorithm-choice.md) | Desktop: выбор алгоритма колоды с пояснениями | Реализовано |
 | [fsrs.md](fsrs.md) | FSRS как третий алгоритм | Реализовано |
+| [audio-cards.md](audio-cards.md) | Аудиокарточки: понимание на слух | Сервер готов, Desktop не начат |
 | [client-architecture.md](client-architecture.md) | Папки, общие библиотеки клиентов, SOLID и его проверка | Реализовано |
 | [server-owned-rules.md](server-owned-rules.md) | Что решает сервер, а не клиент | Реализовано |
 | [desktop-client.md](desktop-client.md) | Новый клиент для Windows на Avalonia: дизайн, технологии, этапы | Реализовано, кроме звуков, установщика и обновлений |

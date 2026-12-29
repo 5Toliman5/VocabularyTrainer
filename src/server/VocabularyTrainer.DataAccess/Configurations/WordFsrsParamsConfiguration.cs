@@ -9,8 +9,9 @@ namespace VocabularyTrainer.DataAccess.Configurations
 		public void Configure(EntityTypeBuilder<WordFsrsParams> builder)
 		{
 			builder.ToTable("WordFsrsParams");
-			builder.HasKey(p => p.WordId);
+			builder.HasKey(p => new { p.WordId, p.TargetKind });
 			builder.Property(p => p.WordId).ValueGeneratedNever();
+			builder.Property(p => p.TargetKind).ValueGeneratedNever();
 
 			builder.HasIndex(p => p.NextDueAt).HasDatabaseName("IX_WordFsrsParams_NextDueAt");
 		}

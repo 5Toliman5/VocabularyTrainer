@@ -25,22 +25,22 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			RepeatGrades = [ReviewGrade.Again],
 		};
 
-		public Task<List<int>> GetCandidateIdsAsync(int userId, int dictionaryId, int limit, DateTime dayStartUtc)
-			=> fsrsRepository.GetDueIdsAsync(userId, dictionaryId, limit, dayStartUtc);
+		public Task<List<int>> GetCandidateIdsAsync(int userId, int dictionaryId, int limit, DateTime dayStartUtc, TargetKind target)
+			=> fsrsRepository.GetDueIdsAsync(userId, dictionaryId, limit, dayStartUtc, target);
 
-		public Task<(int Due, int New)> GetQueueCountsAsync(int userId, int dictionaryId, DateTime dayStartUtc)
-			=> fsrsRepository.GetQueueCountsAsync(userId, dictionaryId, dayStartUtc);
+		public Task<(int Due, int New)> GetQueueCountsAsync(int userId, int dictionaryId, DateTime dayStartUtc, TargetKind target)
+			=> fsrsRepository.GetQueueCountsAsync(userId, dictionaryId, dayStartUtc, target);
 
-		public Task<List<int>> GetEarlyCandidateIdsAsync(int userId, int dictionaryId, int limit, int afterWordId)
-			=> fsrsRepository.GetEarlyIdsAsync(userId, dictionaryId, limit, afterWordId);
+		public Task<List<int>> GetEarlyCandidateIdsAsync(int userId, int dictionaryId, int limit, int afterWordId, TargetKind target)
+			=> fsrsRepository.GetEarlyIdsAsync(userId, dictionaryId, limit, afterWordId, target);
 
-		public Task<DateTime?> GetNextDueAtAsync(int userId, int dictionaryId)
-			=> fsrsRepository.GetNextDueAtAsync(userId, dictionaryId);
+		public Task<DateTime?> GetNextDueAtAsync(int userId, int dictionaryId, TargetKind target)
+			=> fsrsRepository.GetNextDueAtAsync(userId, dictionaryId, target);
 
-		public async Task ApplyReviewAsync(int wordId, ReviewGrade grade)
+		public async Task ApplyReviewAsync(int wordId, ReviewGrade grade, TargetKind target)
 		{
-			var current = await fsrsRepository.GetAsync(wordId);
-			var sm2 = current is null ? await ScheduledSm2Async(wordId) : null;
+			var current = await fsrsRepository.GetAsync(wordId, target);
+			var sm2 = current is null ? await ScheduledSm2Async(wordId, target) : null;
 			var nowUtc = DateTime.UtcNow;
 
 			// As in SM-2: practising ahead of the date does not move it, unless the word was forgotten.
@@ -56,6 +56,7 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			await fsrsRepository.UpsertAsync(new WordFsrsParams
 			{
 				WordId = wordId,
+				TargetKind = target,
 				Stability = next.Stability,
 				Difficulty = next.Difficulty,
 				Lapses = (current?.Lapses ?? sm2?.Lapses ?? 0) + (forgotten ? 1 : 0),
@@ -64,25 +65,26 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			});
 		}
 
-		public async Task<string> CaptureStateAsync(int wordId)
+		public async Task<string> CaptureStateAsync(int wordId, TargetKind target)
 		{
-			var current = await fsrsRepository.GetAsync(wordId);
+			var current = await fsrsRepository.GetAsync(wordId, target);
 
-			if (current is null) return await ScheduledSm2Async(wordId) is null ? AlgorithmStates.None : FromSm2State;
+			if (current is null) return await ScheduledSm2Async(wordId, target) is null ? AlgorithmStates.None : FromSm2State;
 
 			return JsonSerializer.Serialize(new Snapshot(
 				current.Stability, current.Difficulty, current.Lapses, current.LastReviewedAt, current.NextDueAt));
 		}
 
-		public Task RestoreStateAsync(int wordId, string state)
+		public Task RestoreStateAsync(int wordId, string state, TargetKind target)
 		{
-			if (state is AlgorithmStates.None or FromSm2State) return fsrsRepository.DeleteAsync(wordId);
+			if (state is AlgorithmStates.None or FromSm2State) return fsrsRepository.DeleteAsync(wordId, target);
 
 			var snapshot = JsonSerializer.Deserialize<Snapshot>(state)!;
 
 			return fsrsRepository.UpsertAsync(new WordFsrsParams
 			{
 				WordId = wordId,
+				TargetKind = target,
 				Stability = snapshot.Stability,
 				Difficulty = snapshot.Difficulty,
 				Lapses = snapshot.Lapses,
@@ -91,9 +93,9 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			});
 		}
 
-		private async Task<WordSm2Params?> ScheduledSm2Async(int wordId)
+		private async Task<WordSm2Params?> ScheduledSm2Async(int wordId, TargetKind target)
 		{
-			var sm2 = await sm2Repository.GetAsync(wordId);
+			var sm2 = await sm2Repository.GetAsync(wordId, target);
 
 			return sm2?.NextDueAt is null ? null : sm2;
 		}

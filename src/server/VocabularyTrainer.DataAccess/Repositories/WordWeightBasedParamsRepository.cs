@@ -2,6 +2,7 @@ using System.Data.Common;
 using Microsoft.EntityFrameworkCore;
 using VocabularyTrainer.Domain.Entities;
 using VocabularyTrainer.Domain.Exceptions;
+using VocabularyTrainer.Domain.Models;
 using VocabularyTrainer.Domain.Repositories;
 
 namespace VocabularyTrainer.DataAccess.Repositories
@@ -9,11 +10,11 @@ namespace VocabularyTrainer.DataAccess.Repositories
 	public class WordWeightBasedParamsRepository(IVocabularyTrainerDbContext dbContext)
 		: IWordWeightBasedParamsRepository
 	{
-		public async Task<List<(int WordId, int? Weight)>> GetCandidatePoolAsync(int userId, int? dictionaryId)
+		public async Task<List<(int WordId, int? Weight)>> GetCandidatePoolAsync(int userId, int? dictionaryId, TargetKind target)
 		{
 			try
 			{
-				IQueryable<Word> q = dbContext.Words.AsNoTracking().Where(w => w.UserId == userId);
+				IQueryable<Word> q = dbContext.Words.AsNoTracking().Where(w => w.UserId == userId).For(dbContext, target);
 				if (dictionaryId.HasValue)
 				{
 					q = q.Where(w => w.DictionaryId == dictionaryId.Value);
@@ -23,7 +24,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					.Select(w => new
 					{
 						w.Id,
-						Weight = (int?)(w.WeightBasedParams != null ? (int?)w.WeightBasedParams.Weight : null),
+						Weight = w.WeightBasedParams.Where(p => p.TargetKind == target).Select(p => (int?)p.Weight).FirstOrDefault(),
 					})
 					.ToListAsync();
 
@@ -35,13 +36,13 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 		}
 
-		public async Task<WordWeightBasedParams?> GetAsync(int wordId)
+		public async Task<WordWeightBasedParams?> GetAsync(int wordId, TargetKind target)
 		{
 			try
 			{
 				return await dbContext.WordWeightBasedParams
 					.AsNoTracking()
-					.SingleOrDefaultAsync(p => p.WordId == wordId);
+					.SingleOrDefaultAsync(p => p.WordId == wordId && p.TargetKind == target);
 			}
 			catch (DbException ex)
 			{
@@ -49,11 +50,11 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 		}
 
-		public async Task DeleteAsync(int wordId)
+		public async Task DeleteAsync(int wordId, TargetKind target)
 		{
 			try
 			{
-				await dbContext.WordWeightBasedParams.Where(p => p.WordId == wordId).ExecuteDeleteAsync();
+				await dbContext.WordWeightBasedParams.Where(p => p.WordId == wordId && p.TargetKind == target).ExecuteDeleteAsync();
 			}
 			catch (DbException ex)
 			{
@@ -61,12 +62,12 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 		}
 
-		public async Task UpsertAsync(int wordId, int weight)
+		public async Task UpsertAsync(int wordId, int weight, TargetKind target)
 		{
 			try
 			{
 				var rows = await dbContext.WordWeightBasedParams
-					.Where(p => p.WordId == wordId)
+					.Where(p => p.WordId == wordId && p.TargetKind == target)
 					.ExecuteUpdateAsync(s => s.SetProperty(p => p.Weight, weight));
 
 				if (rows > 0)
@@ -74,7 +75,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					return;
 				}
 
-				dbContext.WordWeightBasedParams.Add(new WordWeightBasedParams { WordId = wordId, Weight = weight });
+				dbContext.WordWeightBasedParams.Add(new WordWeightBasedParams { WordId = wordId, TargetKind = target, Weight = weight });
 
 				await dbContext.SaveChangesAsync();
 			}

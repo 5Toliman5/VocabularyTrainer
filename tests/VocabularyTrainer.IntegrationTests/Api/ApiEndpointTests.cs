@@ -44,6 +44,31 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 		}
 
 		[Fact]
+		public async Task Listening_IsAskedForByTargetAndStartsAfterReading()
+		{
+			using var client = await Host.CreateSignedInClientAsync();
+			var deck = await client.PostAsJsonAsync("api/v1/dictionaries", new { name = "Ear", languageCode = "en", algorithmCode = "Sm2" });
+			var deckId = (await deck.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
+			var added = await client.PostAsJsonAsync("api/v1/words", new { value = "book", translations = new[] { new { text = "книга" } }, dictionaryId = deckId });
+			added.EnsureSuccessStatusCode();
+
+			async Task<List<JsonElement>> Heard() =>
+				await client.GetFromJsonAsync<List<JsonElement>>($"api/v1/training/candidates?dictionaryId={deckId}&target=1");
+
+			Assert.Empty(await Heard());
+			var wordId = (await client.GetFromJsonAsync<List<JsonElement>>($"api/v1/training/candidates?dictionaryId={deckId}"))[0].GetProperty("id").GetInt32();
+
+			// An old client names no target and practises the written word.
+			(await client.PostAsJsonAsync($"api/v1/training/review/{wordId}", new { dictionaryId = deckId, grade = 2 })).EnsureSuccessStatusCode();
+			Assert.Single(await Heard());
+			(await client.PostAsJsonAsync($"api/v1/training/review/{wordId}", new { dictionaryId = deckId, grade = 2, target = 1 })).EnsureSuccessStatusCode();
+
+			Assert.Empty(await Heard());
+			var status = await client.GetFromJsonAsync<JsonElement>($"api/v1/training/status?dictionaryId={deckId}&target=1");
+			Assert.Equal(1, status.GetProperty("reviewedToday").GetInt32());
+		}
+
+		[Fact]
 		public async Task Register_Login_Refresh_Logout()
 		{
 			using var client = Host.CreateClient();
