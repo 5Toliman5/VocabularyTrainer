@@ -72,7 +72,9 @@ namespace VocabularyTrainer.Api.Controllers
 				CurrentUserId,
 				request.DictionaryId,
 				(DomainReviewGrade)request.Grade,
-				request.ReviewId
+				request.ReviewId,
+				request.AnswerShown,
+				(VocabularyTrainer.Domain.Models.GradeSource?)request.GradeSource
 			);
 
 			var result = await service.ApplyReviewAsync(domainRequest);

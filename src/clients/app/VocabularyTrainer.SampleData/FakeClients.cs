@@ -265,7 +265,7 @@ public sealed class FakeTrainingClient(FakeBackend backend) : ITrainingClient
 
 		var now = backend.Now();
 		var before = word.Schedule;
-		backend.Reviews.Add(new FakeReview(request.ReviewId, word.Id, request.Grade, now, before));
+		backend.Reviews.Add(new FakeReview(request.ReviewId, word.Id, request.Grade, now, before, request.AnswerShown, request.GradeSource));
 		word.Schedule = Next(before, request.Grade, now);
 		return Result.Success();
 	}

@@ -163,7 +163,7 @@ public sealed partial class TrainingViewModel : ObservableObject, IDeckChanges
 	public Task GradeAsync(ReviewGrade grade) => LoadTableAsync(async () =>
 	{
 		if (Revealed && Grades.Contains(grade))
-			await AnswerAsync(grade);
+			await AnswerAsync(grade, GradeSource.Chosen);
 	});
 
 	/// <summary>"I remember", with or without the answer. Without a card it refreshes.</summary>
@@ -172,14 +172,14 @@ public sealed partial class TrainingViewModel : ObservableObject, IDeckChanges
 		if (Current is null)
 			await RefreshCoreAsync();
 		else if (Grades.Count > 0)
-			await AnswerAsync(RememberedGrade);
+			await AnswerAsync(RememberedGrade, GradeSource.Quick);
 	});
 
 	/// <summary>Thrown onto the pile by hand: the same as "I remember".</summary>
 	public Task DiscardAsync() => LoadTableAsync(async () =>
 	{
 		if (Current is not null && Grades.Count > 0)
-			await AnswerAsync(RememberedGrade);
+			await AnswerAsync(RememberedGrade, GradeSource.Quick);
 	});
 
 	// A quick movement must not claim that the word was easy: "Easy" is only ever chosen by name.
@@ -301,10 +301,10 @@ public sealed partial class TrainingViewModel : ObservableObject, IDeckChanges
 		await EnterCoreAsync();
 	}
 
-	private async Task AnswerAsync(ReviewGrade grade)
+	private async Task AnswerAsync(ReviewGrade grade, GradeSource source)
 	{
 		var card = Current!;
-		var result = await _trainer.ReviewCurrentWordAsync(grade);
+		var result = await _trainer.ReviewCurrentWordAsync(grade, Revealed, source);
 		if (!result.Successful)
 		{
 			_dialogs.ShowError(Messages.Of(result));

@@ -161,7 +161,7 @@ namespace VocabularyTrainer.Client.Core.Services
 			return Result.Success();
 		}
 
-		public async Task<Result> ReviewCurrentWordAsync(ReviewGrade grade)
+		public async Task<Result> ReviewCurrentWordAsync(ReviewGrade grade, bool? answerShown = null, GradeSource? source = null)
 		{
 			var session = _session;
 			var card = session.CurrentWord;
@@ -171,7 +171,7 @@ namespace VocabularyTrainer.Client.Core.Services
 				return Result.Success();
 			}
 
-			var request = new ReviewWordRequest(card.Id, card.DictionaryId, grade, session.ReviewId);
+			var request = new ReviewWordRequest(card.Id, card.DictionaryId, grade, session.ReviewId, answerShown, source);
 
 			var result = await trainingClient.ApplyReviewAsync(request);
 

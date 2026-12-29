@@ -4671,6 +4671,18 @@
         },
         "additionalProperties": false
       },
+      "GradeSource": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32",
+        "x-enum-varnames": [
+          "Quick",
+          "Chosen"
+        ]
+      },
       "LinkIdentityRequest": {
         "required": [
           "channel",
@@ -4846,6 +4858,13 @@
             "type": "string",
             "format": "uuid",
             "nullable": true
+          },
+          "answerShown": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "gradeSource": {
+            "$ref": "#/components/schemas/GradeSource"
           }
         },
         "additionalProperties": false

@@ -35,7 +35,7 @@ An algorithm that postpones cards implements `IScheduledTrainingAlgorithm`, whic
 
 Algorithms return ordered candidate IDs. TrainingService merges them round-robin and loads only the final selection through IWordRepository.GetByIdsAsync. Each training card carries AlgorithmCode and SupportedGrades. Enforce supported grades on the server.
 
-TrainingReviewRepository.ApplyOnceAsync checks ownership and locks the word (UPDLOCK) and dictionary (HOLDLOCK) during the SQL transaction that updates algorithm state and records history. All review writes must use this transaction and the same scoped context. Reuse ReviewId when retrying the same answer. Reusing the ID for another payload returns 409. Legacy clients omitting it submit a new review on every call. Deleting a word cascades to its history.
+TrainingReviewRepository.ApplyOnceAsync checks ownership and locks the word (UPDLOCK) and dictionary (HOLDLOCK) during the SQL transaction that updates algorithm state and records history. All review writes must use this transaction and the same scoped context. Reuse ReviewId when retrying the same answer. Reusing the ID for another payload returns 409. Legacy clients omitting it submit a new review on every call. Deleting a word cascades to its history. A review also stores what was tested and how it was answered; the client reports `AnswerShown` and `GradeSource`, and null means unknown ([spec](../../specs/learning-targets-history.md)).
 
 ### Training scope: single dictionary vs. all dictionaries
 

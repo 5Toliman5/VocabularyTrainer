@@ -28,7 +28,7 @@ Migrations already in `develop` are never edited. A rule about text or order bel
 
 ### Key tables and relationships
 
-- `TrainingReviews` (unique `UserId, ReviewId`, FK `WordId → Words ON DELETE CASCADE`, DictionaryId, AlgorithmCode, Grade, ReviewedAt). Requires migration 004. `PreviousState` (undo) and `Dictionaries.NewWordsPerDay` (default 20) require migration 006. `Dictionaries.CardBack` (nullable, the back a deck wears) requires migration 007.
+- `TrainingReviews` (unique `UserId, ReviewId`, FK `WordId → Words ON DELETE CASCADE`, DictionaryId, AlgorithmCode, Grade, ReviewedAt). Requires migration 004. `PreviousState` (undo) and `Dictionaries.NewWordsPerDay` (default 20) require migration 006. `Dictionaries.CardBack` (nullable, the back a deck wears) requires migration 007. Migration 009 adds the nullable `TargetKind`, `AnswerShown`, `GradeSource` and `ContentDate` ([spec](../../specs/learning-targets-history.md)).
 
 - `Users` (PK `ID`, `DisplayName`, `PasswordHash` NULL, `CreatedAt`, `IsBlocked`).
 - `UserIdentities` (PK `ID`, FK `UserId → Users ON DELETE CASCADE`, unique `(Provider, ProviderKey)`).

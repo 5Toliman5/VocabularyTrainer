@@ -209,6 +209,20 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			Assert.Single(await DueAsync(userId, dictionaryId));
 		}
 
+		[Fact]
+		public async Task AReview_StoresHowItWasAnswered()
+		{
+			var (userId, dictionaryId, wordId) = await SeedWordAsync();
+			var request = new ReviewWordRequest(wordId, userId, dictionaryId, ReviewGrade.Good, Guid.NewGuid(), false, GradeSource.Quick);
+
+			await db.Run<ITrainingReviewRepository>(reviews => reviews.ApplyOnceAsync(request, async _ => AlgorithmStates.None));
+
+			Assert.Equal(1, await SqlServerFixture.ScalarAsync<int>(db.ConnectionString, $"""
+				SELECT COUNT(*) FROM dbo.TrainingReviews r JOIN dbo.Words w ON w.ID = r.WordId
+				WHERE r.WordId = {wordId} AND r.TargetKind = 0 AND r.AnswerShown = 0 AND r.GradeSource = 0 AND r.ContentDate = w.DateModified
+				"""));
+		}
+
 		private Task<List<int>> DueAsync(int userId, int dictionaryId) =>
 			db.Run<IWordSm2ParamsRepository, List<int>>(sm2 => sm2.GetDueIdsAsync(userId, dictionaryId, 10, DateTime.UtcNow.Date));
 

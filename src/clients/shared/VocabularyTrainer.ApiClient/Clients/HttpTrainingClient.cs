@@ -45,7 +45,8 @@ namespace VocabularyTrainer.ApiClient.Clients
 		public async Task<Result> ApplyReviewAsync(ReviewWordRequest request)
 		{
 			var contractGrade = (CReviewGrade)request.Grade;
-			var contractReq = new CReviewWordRequest(request.DictionaryId, contractGrade, request.ReviewId);
+			var contractReq = new CReviewWordRequest(request.DictionaryId, contractGrade, request.ReviewId,
+				request.AnswerShown, (VocabularyTrainer.Api.Contract.Words.GradeSource?)request.GradeSource);
 
 			using var response = await httpClient.PostAsJsonAsync($"api/v1/training/review/{request.WordId}", contractReq);
 

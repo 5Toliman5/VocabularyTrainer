@@ -15,6 +15,15 @@ namespace VocabularyTrainer.Domain.Entities
 		public ReviewGrade Grade { get; set; }
 		public DateTime ReviewedAt { get; set; }
 
+		public TargetKind? TargetKind { get; set; }
+
+		// Null in both: the client did not say.
+		public bool? AnswerShown { get; set; }
+		public GradeSource? GradeSource { get; set; }
+
+		// The word's DateModified when it was answered; a later one means the card has changed since.
+		public DateTime? ContentDate { get; set; }
+
 		// The algorithm's parameters before this review; null when it cannot be undone.
 		public string PreviousState { get; set; }
 	}

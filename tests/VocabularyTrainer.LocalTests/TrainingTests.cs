@@ -1,5 +1,8 @@
 using Common;
 using Common.Wrappers;
+using Microsoft.EntityFrameworkCore;
+using VocabularyTrainer.DataAccess;
+using VocabularyTrainer.Domain.Entities;
 using VocabularyTrainer.Application.Abstractions;
 using VocabularyTrainer.Domain.Models;
 using VocabularyTrainer.Domain.Repositories;
@@ -60,6 +63,37 @@ public class TrainingTests
 		Assert.Equal(1, after.ReviewedToday);
 		Assert.True(after.NextDueAt > DateTime.UtcNow);
 		Assert.Equal(DateTimeKind.Utc, after.NextDueAt!.Value.Kind);
+	}
+
+	[Fact]
+	public async Task History_KeepsWhatWasAnsweredAndHow()
+	{
+		await using var database = await LocalDatabase.CreateAsync();
+		var dictionary = await database.NewDictionaryAsync();
+		var word = (await database.AddWordAsync(dictionary, "book")).Value;
+		var first = new ReviewWordRequest(word, database.UserId, dictionary, ReviewGrade.Good, Guid.NewGuid(), true, GradeSource.Chosen);
+
+		Task<List<TrainingReview>> History() => database.Run<VocabularyTrainerDbContext, List<TrainingReview>>(context =>
+			context.TrainingReviews.AsNoTracking().OrderBy(review => review.Id).ToListAsync());
+
+		Assert.True((await ReviewAsync(database, first)).Successful);
+		var asked = (await database.WordAsync(word)).DateModified;
+		Assert.True((await ReviewAsync(database, first with { AnswerShown = false, GradeSource = GradeSource.Quick })).Successful);
+
+		var stored = Assert.Single(await History());
+		Assert.Equal((TargetKind.Recognition, true, GradeSource.Chosen), (stored.TargetKind, stored.AnswerShown, stored.GradeSource));
+		Assert.Equal(asked, stored.ContentDate);
+
+		var edited = await database.Run<IApiWordService, Result>(service =>
+			service.UpdateAsync(new UpdateWordRequest(word, database.UserId, "books", [new WordTranslationDto("translation")], asked)));
+		Assert.True(edited.Successful, edited.ErrorMessage);
+		Assert.True((await ReviewAsync(database, new ReviewWordRequest(word, database.UserId, dictionary, ReviewGrade.Good, Guid.NewGuid(), GradeSource: (GradeSource)99))).Successful);
+
+		var history = await History();
+		Assert.Equal(asked, history[0].ContentDate);
+		Assert.True(history[1].ContentDate > asked);
+		Assert.Null(history[1].AnswerShown);
+		Assert.Null(history[1].GradeSource);
 	}
 
 	private static Task<Result> ReviewAsync(LocalDatabase database, ReviewWordRequest request) =>
