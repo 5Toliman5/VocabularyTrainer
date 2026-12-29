@@ -40,3 +40,7 @@ One-time codes (`VerificationCodes`, SHA-256 bound to channel/target/purpose) co
 - New client: send a distinct `ClientInfo.ClientType` (e.g. `"Telegram"`); store the refresh token securely on that platform.
 
 Accounts are never merged automatically by matching email. Linking an identity to an existing account goes through `api/me/identities` (with a code) and fails with 409 if the identity belongs to another account.
+
+## Behind a reverse proxy
+
+The per-address limit on auth requests counts the address from `X-Forwarded-For` only when the request comes from loopback or from `ReverseProxy:TrustedProxies` (addresses or networks); set it wherever a proxy runs on another address, or all clients share one limit ([ReverseProxy.cs](../../src/server/VocabularyTrainer.Api/Infrastructure/ReverseProxy.cs)). `GET /health` is anonymous and reports whether the database answers. Swagger is served only in `Development`.

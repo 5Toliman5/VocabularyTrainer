@@ -1,6 +1,6 @@
 # Pronunciation backend and shared SQL storage — specification draft
 
-Status: integrated and deployed locally; the owner applied migration 008. Authenticated IIS synthesis, real Desktop playback and production licensing remain open.
+Status: integrated and deployed locally with migration 008; the owner reported the live checks complete on 2026-12-29. Production licensing remains open.
 
 ## Goal and scope
 

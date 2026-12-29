@@ -38,6 +38,8 @@ if (exportPath is null)
 	builder.Services.AddHostedService<PronunciationCleanupHostedService>();
 	builder.Services.AddInfrastructure(builder.Configuration);
 	builder.Services.AddApiAuthentication(builder.Configuration);
+	builder.Services.AddReverseProxy(builder.Configuration);
+	builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 }
 
 builder.Services.AddControllers(options => options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true)
@@ -92,6 +94,9 @@ await using (var scope = app.Services.CreateAsyncScope())
 	await scope.ServiceProvider.GetRequiredService<AlgorithmsSeeder>().SeedAsync();
 }
 
+// First, so that everything below sees the client behind the proxy.
+app.UseForwardedHeaders();
+
 // Outermost, so that error responses of the middleware below are localized too.
 app.UseRequestLocalization(RequestLanguage.Options());
 
@@ -101,13 +106,17 @@ app.UseBrowserClients();
 app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
 
 app.UseStatusCodePages();
-app.UseSwagger();
-app.UseSwaggerUI();
+if (app.Environment.IsDevelopment())
+{
+	app.UseSwagger();
+	app.UseSwaggerUI();
+}
 
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHealthChecks(DatabaseHealthCheck.Path).AllowAnonymous();
 
 app.Run();

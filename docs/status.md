@@ -6,36 +6,31 @@ Read this first when the task is "continue", "what's next" or anything that depe
 
 ## Where we are
 
-- WinForms 1.0.0 is the final local-only feature state; acceptance remains open and `winforms-v1.0.0` is not tagged. Server-based WinForms is at `v0.9.0`.
-- Avalonia: en, ru, de, es ([spec](../specs/localization.md)).
-- Avalonia card appearance was reworked ([spec](../specs/desktop-card-appearance.md)).
+- WinForms is complete per the owner and frozen; `winforms-v1.0.0` is not tagged. Server-based WinForms is at `v0.9.0`.
+- Avalonia Desktop has server and local modes, pronunciation (server mode) and en, ru, de, es.
 - Code is under `src/`, split for other platforms ([architecture](assistant/architecture.md)).
-- Avalonia uses the API by default ([session](../specs/desktop-api-session.md)); the owner confirms the real-server checks are complete.
-- The API and database are deployed only on the owner's machine (local IIS, `http://localhost:8080`, SQL Server). The owner applied migration 008; the pronunciation API and local models were deployed on 2026-12-27.
-- Version 1.0 is meant for other people, hosted on the internet; not started.
+- API and database run only on the owner's machine (local IIS, `http://localhost:8080`, SQL Server), with migration 008 and local voice models.
+- The owner reports text cards with pronunciation, real API and live interface checks complete; spec checkboxes were not rechecked one by one.
+- Real email delivery works through a personal Gmail SMTP account: a reset code reached a Gmail inbox on 2026-12-29. Other mail providers are unchecked.
+- Version 1.0 is for other people on a hosted server; not started.
 
 ## Next
 
-1. [Local mode](../specs/offline-mode.md): stages 1–5 done; acceptance is partial. Check file-dialog restore and clean Windows without .NET.
-2. Server readiness for the launch: stages 1–2 of [public-launch.md](../specs/public-launch.md). Not started.
-3. [WinForms x64 installer](../specs/winforms-installer.md) rebuilt with current card hints; isolated installation, reinstall and uninstall passed. Verify it on clean Windows and decide signing. Automatic updates remain unimplemented.
+All non-AI features first, AI afterwards ([plan and list](product.md)). Deployment and other platforms: in sequence or in parallel, undecided. The owner chooses the order; do not start a new item unasked.
 
-The owner reports that the first card stage, real API checks and live interface checks are complete; the detailed specifications may still need reconciliation.
-
-The owner chooses the order; do not start a new item unasked.
-
-[Product direction](product.md); [research](research/README.md), no learner study yet.
+- [Desktop local mode](../specs/offline-mode.md): stages 1–5 done; finish acceptance on the current machine (clean Windows waived).
+- [Public launch](../specs/public-launch.md): stage 1 is done (local IIS not redeployed). Next is stage 2, account deletion; it needs no hosting choice.
+- [Cards](../specs/flashcards-stage-one.md): grading gestures, learning targets, FSRS, audio cards. Not started.
+- Other platforms: no specification yet.
 
 ## Waiting for the owner
 
-Hosting and monthly budget, domain, email delivery service, whether Russia is a launch market, privacy-policy publisher and contact, code signing for the installer.
+Hosting and monthly budget, domain, email delivery service, whether Russia is a launch market, privacy-policy publisher and contact, code signing for the installer, production rights for the Silero voices (noncommercial now, [spec](../specs/pronunciation-backend.md)).
 
 ## Not verified
 
 - Spanish: no native-speaker or full screen check.
-- WinForms: check file dialogs and actual restart; the presenter restored a real SQLite copy in tests.
-- WinForms: tab-switching overlap; 100% and 150% layouts; gesture-hint layout and SM-2 deck settings and undo by hand. SM-2 grades, repeat, undo and early Good were checked through the presenter with a local database ([spec](../specs/train-yourself-interactions.md)).
-- WinForms across monitors of different DPI ([technical-debt.md](technical-debt.md)).
+- Desktop local mode: live offline scenarios and file dialogs remain to be checked; clean Windows without .NET was not tested ([spec](../specs/offline-mode.md)).
 
 ## Postponed
 
