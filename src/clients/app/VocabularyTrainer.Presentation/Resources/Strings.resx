@@ -226,7 +226,7 @@
   <data name="TrainingHelpAlgorithmTitle" xml:space="preserve"><value>Current algorithm</value></data>
   <data name="TrainingHelpAllAlgorithmsTitle" xml:space="preserve"><value>Algorithms</value></data>
   <data name="TrainingHelpClose" xml:space="preserve"><value>Got it</value></data>
-  <data name="TrainingHelpControls" xml:space="preserve"><value>A tap on the left half of the card turns it over and records nothing. A tap on the right half, or → , means “I remember” and records the highest grade; dragging the card onto the pile does the same. After the answer choose a grade: Again (1 or ↓), Hard (2), Good (3 or →), Easy (4). Back (← or Ctrl+Z) undoes the last answer, also by dragging the card onto the deck. Del or the scissors delete the word after a question.</value></data>
+  <data name="TrainingHelpControls" xml:space="preserve"><value>A tap on the left half of the card turns it over and records nothing. A tap on the right half, or → , means “I remember” and records “Good”, never “Easy”; dragging the card onto the pile does the same. After the answer choose a grade: Again (1 or ↓), Hard (2), Good (3 or →), Easy (4). Back (← or Ctrl+Z) undoes the last answer, also by dragging the card onto the deck. Del or the scissors delete the word after a question.</value></data>
   <data name="TrainingHelpControlsTitle" xml:space="preserve"><value>Cards and controls</value></data>
   <data name="TrainingHelpCurrentDeck" xml:space="preserve"><value>Deck: {0}</value></data>
   <data name="TrainingHelpMixed" xml:space="preserve"><value>All decks can include different algorithms. The current card uses its own deck&apos;s algorithm and supported grades.</value></data>
@@ -287,7 +287,7 @@ Remember: decrease its weight, so it is less likely to appear. “I remember!”
   <data name="PracticeNowHint" xml:space="preserve"><value>Practice before the scheduled date. Correct answers keep the current schedule; Again resets it.</value></data>
   <data name="AlgorithmHelpHint" xml:space="preserve"><value>Learn about the current algorithm, ratings and controls.</value></data>
   <data name="RevealHint" xml:space="preserve"><value>Reveal the answer without recording a grade.</value></data>
-  <data name="RememberedHint" xml:space="preserve"><value>Remembered correctly. Drag the card to the pile to record the highest grade.</value></data>
+  <data name="RememberedHint" xml:space="preserve"><value>Remembered correctly. Dragging the card to the pile records the same grade, “Good”.</value></data>
   <data name="DeleteWordHint" xml:space="preserve"><value>Permanently delete this word and its training history.</value></data>
   <data name="AgainHint" xml:space="preserve"><value>I did not remember this word.</value></data>
   <data name="RecordGradeHint" xml:space="preserve"><value>Record this grade and continue to the next card.</value></data>

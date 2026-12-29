@@ -11,7 +11,7 @@ dotnet run --project src/clients/windows/VocabularyTrainer.Desktop -c Release
 - The server is `ApiBaseUrl` in `appsettings.json` next to the program (default `http://localhost:8080`); `--api <url>` overrides it. There is no fallback to sample data.
 - The Windows window starts maximized; the `--demo` measurement keeps its fixed normal size.
 - The local mode is chosen on the sign-in screen or the Account page and remembered in the settings; its database is `%LOCALAPPDATA%\VocabularyTrainer\vocabulary.db`, or the folder of `--data <folder>` ([spec](../../specs/offline-mode.md)).
-- `--data` isolates only the local database; use `--settings <file>` as well to isolate settings and avoid restoring the remembered server session during a local-mode test.
+- `--data` isolates only the local database. For a local-mode test, also use `--settings <file>` pointing to a separate settings file containing `{"LocalMode":true}`; an absent or server-mode settings file can restore the remembered server session.
 - `--sample-data` runs without a server; `--signed-out`, `--slow` and `--offline` work only with it, and the code "from the letter" is `123456`.
 
 ```powershell

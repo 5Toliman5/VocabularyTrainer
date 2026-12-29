@@ -166,21 +166,24 @@ public sealed partial class TrainingViewModel : ObservableObject, IDeckChanges
 			await AnswerAsync(grade);
 	});
 
-	/// <summary>"I remember": the highest grade without the answer, "Good" after it. Without a card it refreshes.</summary>
+	/// <summary>"I remember", with or without the answer. Without a card it refreshes.</summary>
 	public Task RememberAsync() => LoadTableAsync(async () =>
 	{
 		if (Current is null)
 			await RefreshCoreAsync();
 		else if (Grades.Count > 0)
-			await AnswerAsync(Revealed && Grades.Contains(ReviewGrade.Good) ? ReviewGrade.Good : Grades.Max());
+			await AnswerAsync(RememberedGrade);
 	});
 
-	/// <summary>Thrown onto the pile by hand: the highest grade, seen or not.</summary>
+	/// <summary>Thrown onto the pile by hand: the same as "I remember".</summary>
 	public Task DiscardAsync() => LoadTableAsync(async () =>
 	{
 		if (Current is not null && Grades.Count > 0)
-			await AnswerAsync(Grades.Max());
+			await AnswerAsync(RememberedGrade);
 	});
+
+	// A quick movement must not claim that the word was easy: "Easy" is only ever chosen by name.
+	private ReviewGrade RememberedGrade => Grades.Contains(ReviewGrade.Good) ? ReviewGrade.Good : Grades.Max();
 
 	public Task RefreshAsync() => LoadTableAsync(RefreshCoreAsync);
 
