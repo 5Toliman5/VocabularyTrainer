@@ -1,6 +1,6 @@
 # Desktop pronunciation
 
-Status: implemented in the working tree; live playback remains unverified.
+Status: implemented; the owner reported the live checks complete on 2026-12-29 (not rechecked item by item).
 
 The saved word is queued transactionally for background generation. On the training card and saved-word details, show the same accessible speaker only once the server returns playable audio; pending generation is checked again while that word remains open. Pressing the speaker starts playback, pressing it during playback pauses, and pressing again resumes. While paused, show a circular replay button that starts from the beginning. Hide controls when audio is unavailable or the language is unsupported; never block text training. Stop playback and cancel or disregard pending work when the selected word, page or session changes. Never change system volume or training state. Sample-data mode remains usable without a server.
 

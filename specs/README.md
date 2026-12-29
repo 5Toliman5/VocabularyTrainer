@@ -31,23 +31,23 @@
 | Спецификация | О чём | Состояние |
 | --- | --- | --- |
 | [flashcards-product.md](flashcards-product.md) | Карточный модуль: текст и произношение, затем аудиокарточки | Последовательность этапов принята |
-| [desktop-pronunciation.md](desktop-pronunciation.md) | Произношение в Desktop и миграция общего хранилища | В работе |
-| [pronunciation-backend.md](pronunciation-backend.md) | Серверное произношение и общее хранилище аудио | В работе |
-| [flashcards-stage-one.md](flashcards-stage-one.md) | Оставшиеся работы: реальный API, текстовый путь, оценки/цели, произношение, FSRS и приёмка | План; реализация и приёмка не выполнены |
+| [desktop-pronunciation.md](desktop-pronunciation.md) | Произношение в Desktop и миграция общего хранилища | Реализовано; проверки подтверждены владельцем |
+| [pronunciation-backend.md](pronunciation-backend.md) | Серверное произношение и общее хранилище аудио | Реализовано; права на голоса для публичного запуска не решены |
+| [flashcards-stage-one.md](flashcards-stage-one.md) | Оставшиеся работы: реальный API, текстовый путь, оценки/цели, произношение, FSRS и приёмка | Подключение, текст и произношение готовы; жесты, цели и FSRS не начаты |
 | [client-architecture.md](client-architecture.md) | Папки, общие библиотеки клиентов, SOLID и его проверка | Реализовано |
 | [server-owned-rules.md](server-owned-rules.md) | Что решает сервер, а не клиент | Реализовано |
-| [desktop-client.md](desktop-client.md) | Новый клиент для Windows на Avalonia: дизайн, технологии, этапы | В работе |
-| [desktop-api-session.md](desktop-api-session.md) | Новый клиент: настоящий API, сессия, повтор при отказах | В работе: проверка на настоящем сервере не выполнена |
-| [desktop-parity.md](desktop-parity.md) | Новый клиент: все функции WinForms без сервера, этапы | В работе |
-| [desktop-decks.md](desktop-decks.md) | Новый клиент: вкладка колод и добавления слов как в WinForms | В работе |
-| [desktop-words-catalog.md](desktop-words-catalog.md) | Avalonia: картотека слов и адаптивные подробности | Реализовано; проверка в живом окне и на реальном API не выполнена |
+| [desktop-client.md](desktop-client.md) | Новый клиент для Windows на Avalonia: дизайн, технологии, этапы | Реализовано, кроме звуков, установщика и обновлений |
+| [desktop-api-session.md](desktop-api-session.md) | Новый клиент: настоящий API, сессия, повтор при отказах | Реализовано; проверки подтверждены владельцем |
+| [desktop-parity.md](desktop-parity.md) | Новый клиент: все функции WinForms без сервера, этапы | Реализовано, кроме звуков |
+| [desktop-decks.md](desktop-decks.md) | Новый клиент: вкладка колод и добавления слов как в WinForms | Реализовано; проверки подтверждены владельцем |
+| [desktop-words-catalog.md](desktop-words-catalog.md) | Avalonia: картотека слов и адаптивные подробности | Реализовано; проверки подтверждены владельцем |
 | [desktop-typewriter-theme.md](desktop-typewriter-theme.md) | Новый клиент: стол «Печатная машинка» | Реализовано; в живом окне не проверено |
-| [desktop-card-appearance.md](desktop-card-appearance.md) | Новый клиент: вид карточек, рубашка, лицо и пример | В работе |
-| [public-launch.md](public-launch.md) | Запуск 1.0 с сервером в интернете | Черновик |
+| [desktop-card-appearance.md](desktop-card-appearance.md) | Новый клиент: вид карточек, рубашка, лицо и пример | Реализовано |
+| [public-launch.md](public-launch.md) | Запуск 1.0 с сервером в интернете | Черновик; этап 1 сделан |
 | [winforms-installer.md](winforms-installer.md) | Установщик локального WinForms для Windows x64 | Собран; приёмка на чистой Windows не выполнена |
-| [offline-mode.md](offline-mode.md) | Локальный режим на SQLite: Avalonia и WinForms | Принята; этапы 1–4 из 6 сделаны |
+| [offline-mode.md](offline-mode.md) | Локальный режим на SQLite: Avalonia и WinForms | Принята; этапы 1–5 из 6 сделаны |
 | [v1-readiness.md](v1-readiness.md) | «Назад», счётчики на сегодня, лимит новых слов, дизайн | Реализовано, часть проверок не выполнена |
-| [my-words-redesign.md](my-words-redesign.md) (большой) | Экран «Мои слова» | Реализовано; статус в файле не обновлён |
+| [my-words-redesign.md](my-words-redesign.md) (большой) | Экран «Мои слова» | Реализовано |
 | [my-decks-workspace.md](my-decks-workspace.md) (большой) | Добавление слов и управление колодами | Реализовано |
 | [localization.md](localization.md) | ru, en-US, de, es | Реализовано, часть проверок не выполнена |
 | [sm2-early-practice.md](sm2-early-practice.md) | Досрочная практика SM-2 | Реализовано |

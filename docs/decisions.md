@@ -4,6 +4,8 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-29 | Forwarded headers are accepted only from loopback and `ReverseProxy:TrustedProxies`, never from any sender (`ASPNETCORE_FORWARDEDHEADERS_ENABLED`) | A client could otherwise invent an address and escape the per-address limit |
+| 2026-12-29 | All non-AI features come first, AI features are considered afterwards; internet deployment and other platforms are planned, in sequence or in parallel not yet chosen ([product direction](product.md)) | Owner's priority |
 | 2026-12-28 | `Client.Local` answers like `ApiClient`, and one scenario file tests both | Screens must not differ between the modes |
 | 2026-12-28 | Running local clients share a lock file; upgrade and restore need it alone, so they are refused while another client is open | A database must not change under a running older client |
 | 2026-12-27 | The first version of the local mode has no pronunciation ([spec](../specs/offline-mode.md)) | Owner's choice; pronunciation is produced by the server |
