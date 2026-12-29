@@ -260,7 +260,7 @@ internal sealed class DecksView : ScreenView
 
 		var back = _model.Selected is { } selected ? _model.BackOf(selected.Id) : CardBack.Classic;
 		var flight = new CardFlight(new Rect(from, _card.Bounds.Size), new Rect(to, _preview.Bounds.Size),
-			word, translation, _face, back, Bump, Landed);
+			word, translation, Art.FacePicture(_model.FaceOf(_model.Selected?.Id)), back, Bump, Landed);
 		_flight = flight;
 		_overlay.Children.Add(flight);
 		Lock(true);
@@ -347,7 +347,7 @@ internal sealed class DecksView : ScreenView
 	private void ShowCardFace()
 	{
 		var back = _model.Selected is { } selected ? _model.BackOf(selected.Id) : CardBack.Classic;
-		var face = back == CardBack.Sheets ? "card-face-typewriter" : _face;
+		var face = back == CardBack.Sheets ? "card-face-typewriter" : Art.FacePicture(_model.FaceOf(_model.Selected?.Id));
 		var writing = back switch
 		{
 			CardBack.Paper => Art.PaperWriting,
@@ -470,14 +470,38 @@ internal sealed class DecksView : ScreenView
 			Widgets.Field(Strings.LanguageLabel, language),
 			Widgets.Field(Strings.AlgorithmLabel, algorithm),
 			scheduled,
-			Widgets.Field(Strings.CardKindHeading, new CardStyleChoice(() => draft.Back, back => draft.Back = back, large: false)),
-			Widgets.Muted(Strings.FaceInAppearance, wrap: true),
+			Widgets.Field(Strings.CardKindHeading, new CardStyleChoice(() => draft.Back, back => draft.Back = back, large: false, animator: _animator)),
+			Widgets.Field(Strings.FaceForPlayingCards, FacePicker.Create(draft.Face, face => draft.Face = face, _animator)),
 			Widgets.Field(Strings.DeckColor, Colours(draft)),
 			error);
 		return Widgets.Column(18,
 			Widgets.Heading(draft.Id is null ? Strings.AddDictionaryDialogTitle : Strings.DeckSettings, 24),
-			new ScrollViewer { Content = body, MaxHeight = 540, Padding = new Thickness(0, 0, 8, 0) },
+			EditorScroll(body),
 			footer);
+	}
+
+	private static ScrollViewer EditorScroll(Control body)
+	{
+		var scroll = new ScrollViewer { Content = body, MaxHeight = 540, Padding = new Thickness(0, 0, 8, 0) };
+		TopLevel? top = null;
+		void Resize(object? sender, SizeChangedEventArgs e)
+		{
+			if (top is not null) scroll.MaxHeight = Math.Clamp(top.Bounds.Height - 270, 160, 540);
+		}
+
+		scroll.AttachedToVisualTree += (_, _) =>
+		{
+			top = TopLevel.GetTopLevel(scroll);
+			if (top is null) return;
+			top.SizeChanged += Resize;
+			scroll.MaxHeight = Math.Clamp(top.Bounds.Height - 270, 160, 540);
+		};
+		scroll.DetachedFromVisualTree += (_, _) =>
+		{
+			if (top is not null) top.SizeChanged -= Resize;
+			top = null;
+		};
+		return scroll;
 	}
 
 	// Lies over the editor; closing it leaves the rest of the draft as it was.

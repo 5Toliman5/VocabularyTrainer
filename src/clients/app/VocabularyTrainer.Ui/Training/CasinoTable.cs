@@ -113,6 +113,7 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		_card.SpeakerClicked += () => _pronunciation?.Toggle();
 		_card.ReplayClicked += () => _pronunciation?.Replay();
 		Art.CardFace = Art.FaceOnTable(model.CardFace);
+		Art.FaceOfDeck = deck => Art.FaceOnTable(model.FaceOfDeck(deck));
 		Art.BackOfDeck = deck => Art.BackPicture(model.BackOfDeck(deck));
 		// Only the backs in use: all ten would cost tens of megabytes.
 		foreach (var back in model.Decks.Select(deck => Art.BackOfDeck(deck.Id)).Prepend(Art.BackOfDeck(0)).Distinct())

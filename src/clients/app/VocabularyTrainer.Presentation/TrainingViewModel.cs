@@ -123,7 +123,8 @@ public sealed partial class TrainingViewModel : ObservableObject, IDeckChanges
 	/// <summary>The cards in the discard pile with their decks, the lowest first.</summary>
 	public IReadOnlyList<(int Deck, int Word)> PileCards => _pileCards;
 
-	public CardFace CardFace => _settings.Face;
+	public CardFace CardFace => _settings.DefaultFace;
+	public CardFace FaceOfDeck(int deck) => _settings.DeckFace(deck);
 
 	public IReadOnlyList<DictionaryDto> Decks => _decks.Decks;
 

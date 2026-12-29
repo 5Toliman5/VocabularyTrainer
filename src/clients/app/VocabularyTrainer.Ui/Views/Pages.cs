@@ -53,7 +53,7 @@ internal static class Pages
 		{
 			var model = services.GetRequiredService<WordsViewModel>();
 			var face = services.GetRequiredService<ShellViewModel>().Settings.Face;
-			var view = new WordsView(model, services.GetService<PronunciationPlayer>(), face, services.GetRequiredService<DeckBacks>());
+			var view = new WordsView(model, services.GetService<PronunciationPlayer>(), face, services.GetRequiredService<DeckBacks>(), services.GetRequiredService<ShellViewModel>().Settings);
 			return new OpenPage(view, view.EnterAsync);
 		}) { ShowsCards = true },
 		new(AppPage.Appearance, () => Strings.Appearance, "M12 3 C6 3 2 7 2 12 C2 17 6 21 11 21 C14 21 12 17 15 16 C18 15 22 17 22 12 C22 7 18 3 12 3 Z M7 9 H7.5 M12 7 H12.5 M17 9 H17.5 M7 14 H7.5", (services, _) =>

@@ -38,10 +38,8 @@ public sealed partial class ShellViewModel(IAccountClient account, UiSettings se
 
 	public void SetFace(CardFace face)
 	{
-		if (settings.Face == face)
-			return;
-
 		settings.Face = face;
+		settings.SetAllDeckFaces(face);
 		CardsChanged?.Invoke();
 	}
 

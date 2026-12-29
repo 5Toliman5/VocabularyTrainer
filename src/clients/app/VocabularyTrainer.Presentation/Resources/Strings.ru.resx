@@ -357,7 +357,10 @@
   <data name="KindSlips" xml:space="preserve"><value>Листочки</value></data>
   <data name="KindSheets" xml:space="preserve"><value>Машинописные листы</value></data>
   <data name="DeckBackHeading" xml:space="preserve"><value>Рубашка этой колоды</value></data>
-  <data name="FaceForPlayingCards" xml:space="preserve"><value>Лицо — общее для всех игральных колод</value></data>
+  <data name="FaceForPlayingCards" xml:space="preserve"><value>Лицо игральных карт</value></data>
+  <data name="ApplyFaceToAll" xml:space="preserve"><value>Применить для всех колод</value></data>
+  <data name="PreviousCards" xml:space="preserve"><value>Предыдущие карты</value></data>
+  <data name="NextCards" xml:space="preserve"><value>Следующие карты</value></data>
   <data name="PreviewBack" xml:space="preserve"><value>Рубашка</value></data>
   <data name="PreviewWord" xml:space="preserve"><value>Слово</value></data>
   <data name="PreviewSampleWord" xml:space="preserve"><value>serendipity</value></data>

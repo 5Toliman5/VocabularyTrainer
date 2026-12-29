@@ -20,12 +20,14 @@ public sealed partial class DecksViewModel : ObservableObject
 	private readonly IDeckChanges _training;
 	private readonly DeckBacks _backs;
 	private readonly UiSettings _settings;
+	private readonly ShellViewModel _shell;
 
 	public DecksViewModel(IDictionariesClient client, IAlgorithmCatalog catalog, IWordTrainerService trainer, DeckCatalog decks,
-		ActionRunner runner, IDialogs dialogs, IDeckChanges training, DeckBacks backs, UiSettings settings)
+		ActionRunner runner, IDialogs dialogs, IDeckChanges training, DeckBacks backs, UiSettings settings, ShellViewModel shell)
 	{
 		_backs = backs;
 		_settings = settings;
+		_shell = shell;
 		_client = client;
 		_catalog = catalog;
 		_trainer = trainer;
@@ -42,6 +44,7 @@ public sealed partial class DecksViewModel : ObservableObject
 	}
 
 	public CardBack BackOf(int deckId) => _backs.Of(deckId);
+	public CardFace FaceOf(int? deckId) => _settings.DeckFace(deckId);
 
 	public ActionRunner Runner { get; }
 	public IReadOnlyList<DictionaryDto> Decks => _decks.Decks;
@@ -85,12 +88,12 @@ public sealed partial class DecksViewModel : ObservableObject
 	}
 
 	// A new deck starts as playing cards, so that the face chosen for the app shows on it.
-	public void NewDeck() => Editing = new DeckDraft(null, CardBack.Classic, _settings.DefaultDeckLanguage);
+	public void NewDeck() => Editing = new DeckDraft(null, CardBack.Classic, _settings.DefaultDeckLanguage, _settings.DefaultFace);
 
 	public void EditDeck()
 	{
 		if (Selected is { } deck)
-			Editing = new DeckDraft(deck, _backs.Of(deck.Id));
+			Editing = new DeckDraft(deck, _backs.Of(deck.Id), face: _settings.DeckFace(deck.Id));
 	}
 
 	/// <summary>Closes the settings, asking first when something was changed.</summary>
@@ -139,6 +142,8 @@ public sealed partial class DecksViewModel : ObservableObject
 			saved = result.Value.Id;
 		}
 
+		_settings.SetDeckFace(saved, draft.Face);
+		_shell.CardsRestyled();
 		Editing = null;
 		_training.Invalidate();
 		await ReloadAsync(saved);
@@ -163,6 +168,7 @@ public sealed partial class DecksViewModel : ObservableObject
 		}
 
 		_backs.Forget(id);
+		_settings.ForgetDeckFace(id);
 		Editing = null;
 		_training.Invalidate();
 		await ReloadAsync(null);

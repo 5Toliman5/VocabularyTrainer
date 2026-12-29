@@ -395,6 +395,9 @@ internal static class Strings
 	public static string KindSheets => Get(nameof(KindSheets));
 	public static string DeckBackHeading => Get(nameof(DeckBackHeading));
 	public static string FaceForPlayingCards => Get(nameof(FaceForPlayingCards));
+	public static string ApplyFaceToAll => Get(nameof(ApplyFaceToAll));
+	public static string PreviousCards => Get(nameof(PreviousCards));
+	public static string NextCards => Get(nameof(NextCards));
 	public static string PreviewBack => Get(nameof(PreviewBack));
 	public static string PreviewWord => Get(nameof(PreviewWord));
 	public static string PreviewSampleWord => Get(nameof(PreviewSampleWord));

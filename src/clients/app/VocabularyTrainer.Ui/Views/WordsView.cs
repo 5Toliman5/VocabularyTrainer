@@ -26,6 +26,7 @@ internal sealed class WordsView : ScreenView
 
 	private readonly WordsViewModel _model;
 	private readonly string _face;
+	private readonly UiSettings? _settings;
 	private readonly DeckBacks? _backs;
 	private readonly Panel _cardArt = new() { IsHitTestVisible = false };
 	private readonly PronunciationPlayer? _pronunciation;
@@ -58,9 +59,10 @@ internal sealed class WordsView : ScreenView
 	private WordDraft? _shownEditor;
 	private bool _syncing;
 
-	public WordsView(WordsViewModel model, PronunciationPlayer? pronunciation = null, CardFace face = CardFace.Medallions, DeckBacks? backs = null)
+	public WordsView(WordsViewModel model, PronunciationPlayer? pronunciation = null, CardFace face = CardFace.Medallions, DeckBacks? backs = null, UiSettings? settings = null)
 	{
 		_model = model;
+		_settings = settings;
 		_face = Art.FacePicture(face);
 		_backs = backs;
 		_pronunciation = pronunciation;
@@ -397,7 +399,7 @@ internal sealed class WordsView : ScreenView
 		{
 			CardBack.Paper => Art.PaperWriting,
 			CardBack.Sheets => Art.SheetWriting,
-			_ => Art.WritingOf(_face),
+			_ => Art.WritingOf(FaceForSelected()),
 		};
 		TextBlock CardText(string text, double size, IBrush ink, bool serif = false)
 		{
@@ -449,9 +451,11 @@ internal sealed class WordsView : ScreenView
 
 		var face = back == CardBack.Sheets
 			? "card-face-typewriter"
-			: _face;
+			: FaceForSelected();
 		_cardArt.Children.Add(new PaperCard { Face = face, PlainSheet = back == CardBack.Sheets });
 	}
+
+	private string FaceForSelected() => _settings is not null && _model.Selected is { } word ? Art.FacePicture(_settings.DeckFace(word.DictionaryId)) : _face;
 
 	// Lays a marker over every occurrence of what was searched for.
 	private static TextBlock Marked(TextBlock block, string search)

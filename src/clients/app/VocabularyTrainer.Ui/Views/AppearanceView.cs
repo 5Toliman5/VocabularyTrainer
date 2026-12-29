@@ -74,7 +74,7 @@ internal sealed class AppearanceView : UserControl
 		return language;
 	}
 
-	// The kind of card and the back are kept per deck, so the deck is picked first. The face is one for all playing cards.
+	// Card styles belong to the selected deck.
 	private static Control Cards(ShellViewModel shell, TrainingViewModel training, BackChoice backs)
 	{
 		var decks = training.Decks;
@@ -83,7 +83,14 @@ internal sealed class AppearanceView : UserControl
 		var deck = 0;
 		void Refresh() => preview.Show(samples.GetValueOrDefault(deck) ?? CardPreview.Sample(deck));
 
-		var faces = Widgets.Column(8, [Widgets.Text(Strings.FaceForPlayingCards, 17, serif: true), .. FaceChoices(shell, Refresh)]);
+		var faces = Widgets.Column(8);
+		void ShowFaces()
+		{
+			faces.Children.Clear();
+			faces.Children.Add(Widgets.Text(Strings.FaceForPlayingCards, 17, serif: true));
+			faces.Children.AddRange(FaceChoices(shell, () => deck, Refresh));
+		}
+		ShowFaces();
 		var column = Widgets.Column(12, Widgets.Heading(Strings.CardsHeading, 20));
 		if (decks.Count == 0)
 		{
@@ -105,6 +112,7 @@ internal sealed class AppearanceView : UserControl
 		async Task ShowDeckAsync()
 		{
 			var picked = deck = decks[Math.Max(0, choice.SelectedIndex)].Id;
+			ShowFaces();
 			faces.IsVisible = CardStyleChoice.IsPlaying(backs.Of(picked));
 			(holder.Content as CardStyleChoice)?.Release(preview);
 			holder.Content = new CardStyleChoice(() => backs.Of(picked), back =>
@@ -129,7 +137,7 @@ internal sealed class AppearanceView : UserControl
 		return column;
 	}
 
-	private static Control[] FaceChoices(ShellViewModel shell, Action chosen)
+	private static Control[] FaceChoices(ShellViewModel shell, Func<int> deck, Action chosen)
 	{
 		var faces = new WrapPanel { ItemSpacing = 14, LineSpacing = 14 };
 		var marks = new Dictionary<CardFace, Action<bool>>();
@@ -151,9 +159,13 @@ internal sealed class AppearanceView : UserControl
 				_ => (Strings.FaceParchment, Strings.FaceParchmentHint),
 			};
 			// Only the mark moves, so the screen stays still while the faces are compared.
-			var (button, mark) = Choice(FacePreview(Art.FacePicture(face)), name, hint, shell.Settings.Face == face, () =>
+			var (button, mark) = Choice(FacePreview(Art.FacePicture(face)), name, hint, shell.Settings.DeckFace(deck()) == face, () =>
 			{
-				shell.SetFace(face);
+				if (deck() == 0)
+					shell.Settings.SetAllDeckFaces(face);
+				else
+					shell.Settings.SetDeckFace(deck(), face);
+				shell.CardsRestyled();
 				foreach (var (other, select) in marks)
 					select(other == face);
 				chosen();
@@ -165,7 +177,13 @@ internal sealed class AppearanceView : UserControl
 
 		var faceNote = Widgets.Muted(Strings.FaceNightNote, wrap: true);
 		faceNote.IsVisible = Art.Night;
-		return [faceNote, faces];
+		var apply = Widgets.Button(Strings.ApplyFaceToAll, () =>
+		{
+			shell.Settings.SetAllDeckFaces(shell.Settings.DeckFace(deck()));
+			shell.CardsRestyled();
+			chosen();
+		}, ButtonKind.Secondary);
+		return [faceNote, faces, apply];
 	}
 
 	private static (Button Button, Action<bool> Mark) Choice(Control picture, string name, string hint, bool selected, Action choose)

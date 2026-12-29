@@ -357,7 +357,10 @@ La recuerdo: reduce su peso, así aparece con menos probabilidad. «La recuerdo�
   <data name="KindSlips" xml:space="preserve"><value>Papelitos</value></data>
   <data name="KindSheets" xml:space="preserve"><value>Hojas mecanografiadas</value></data>
   <data name="DeckBackHeading" xml:space="preserve"><value>Dorso de este mazo</value></data>
-  <data name="FaceForPlayingCards" xml:space="preserve"><value>Cara: la misma para todos los mazos de naipes</value></data>
+  <data name="FaceForPlayingCards" xml:space="preserve"><value>Cara de los naipes</value></data>
+  <data name="ApplyFaceToAll" xml:space="preserve"><value>Aplicar a todos los mazos</value></data>
+  <data name="PreviousCards" xml:space="preserve"><value>Cartas anteriores</value></data>
+  <data name="NextCards" xml:space="preserve"><value>Cartas siguientes</value></data>
   <data name="PreviewBack" xml:space="preserve"><value>Dorso</value></data>
   <data name="PreviewWord" xml:space="preserve"><value>Palabra</value></data>
   <data name="PreviewSampleWord" xml:space="preserve"><value>serendipity</value></data>
