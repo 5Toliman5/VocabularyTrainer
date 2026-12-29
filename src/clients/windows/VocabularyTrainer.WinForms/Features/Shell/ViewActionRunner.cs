@@ -1,7 +1,5 @@
 using VocabularyTrainer.Client.Core.Services;
 using Microsoft.Extensions.Logging;
-using VocabularyTrainer.ApiClient;
-using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.WinForms.Shared;
 
 namespace VocabularyTrainer.WinForms.Features.Shell
@@ -21,14 +19,10 @@ namespace VocabularyTrainer.WinForms.Features.Shell
 				shell.SetBusy(true);
 				await action();
 			}
-			catch (SessionExpiredException)
+			catch (LocalDataException ex)
 			{
-				EndExpiredSession();
-			}
-			catch (Exception ex) when (ApiFailures.IsUnreachable(ex))
-			{
-				logger.LogError(ex, "API request failed");
-				shell.ShowError(Constants.ServerUnavailable);
+				logger.LogError(ex, "The local database failed");
+				shell.ShowError(LocalDataMessages.Of(ex));
 			}
 			catch (Exception ex)
 			{
@@ -42,10 +36,5 @@ namespace VocabularyTrainer.WinForms.Features.Shell
 			}
 		}
 
-		public void EndExpiredSession()
-		{
-			shell.ShowError(Constants.SessionExpired);
-			shell.RestartApplication();
-		}
 	}
 }

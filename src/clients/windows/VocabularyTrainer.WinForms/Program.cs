@@ -8,10 +8,13 @@ using VocabularyTrainer.WinForms.Styling;
 
 namespace VocabularyTrainer.WinForms
 {
+	// Inside the namespace: VocabularyTrainer.Application, which the local client brings, would win otherwise.
+	using Application = System.Windows.Forms.Application;
+
 	internal static class Program
 	{
 		[STAThread]
-		static void Main()
+		static void Main(string[] args)
 		{
 			Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
 			Application.ThreadException += Application_ThreadException;
@@ -25,12 +28,12 @@ namespace VocabularyTrainer.WinForms
 
 			try
 			{
-				var services = DependencyResolver.ConstructServices();
+				var services = DependencyResolver.ConstructServices(DataFolder.From(args));
 				using var root = services.BuildServiceProvider(validateScopes: true);
 				using var session = root.CreateScope();
 				var serviceProvider = session.ServiceProvider;
 
-				if (!serviceProvider.GetRequiredService<IStartupSignIn>().SignIn()) return;
+				if (!serviceProvider.GetRequiredService<LocalStartup>().Open()) return;
 
 				var mainForm = serviceProvider.GetRequiredService<MainForm>();
 				_ = serviceProvider.GetRequiredService<MainFormPresenter>();

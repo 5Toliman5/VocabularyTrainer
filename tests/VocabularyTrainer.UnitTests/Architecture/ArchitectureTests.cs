@@ -40,7 +40,7 @@ public partial class ArchitectureTests
 
 		["VocabularyTrainer.Desktop"] = ["Common", "VocabularyTrainer.Client.Core", "VocabularyTrainer.ApiClient", "VocabularyTrainer.Presentation",
 			"VocabularyTrainer.Ui", "VocabularyTrainer.SampleData", "VocabularyTrainer.Client.Local"],
-		["VocabularyTrainer.WinForms"] = ["Common", "VocabularyTrainer.Client.Core", "VocabularyTrainer.ApiClient"],
+		["VocabularyTrainer.WinForms"] = ["Common", "VocabularyTrainer.Client.Core", "VocabularyTrainer.Client.Local"],
 	};
 
 	[Fact]

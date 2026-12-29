@@ -83,6 +83,8 @@ namespace VocabularyTrainer.WinForms.Features.Training
 
 		private Label _trainingStatus;
 
+		private Label _cardGestureHint;
+
 		private int _sessionReviewed;
 
 		private int _batchRemaining;
@@ -119,7 +121,7 @@ namespace VocabularyTrainer.WinForms.Features.Training
 		{
 			var page = PageLayout(Constants.TrainingTitle);
 			page.Padding = new Padding(28, 22, 0, 22);
-			var content = Stack(new RowStyle(SizeType.Absolute, 50), new RowStyle(SizeType.Percent, 100), new RowStyle(SizeType.Absolute, 30), new RowStyle(SizeType.Absolute, 64));
+			var content = Stack(new RowStyle(SizeType.Absolute, 50), new RowStyle(SizeType.Percent, 100), new RowStyle(SizeType.Absolute, 28), new RowStyle(SizeType.Absolute, 30), new RowStyle(SizeType.Absolute, 64));
 			_trainingDeck = new FlashcardDeck(DisplayWordTextBox, DisplayTranslationTextBox);
 			_trainingDeck.AnimationStateChanged += OnCardAnimationStateChanged;
 			_trainingDeck.DeckClicked += ChooseTrainingDeck;
@@ -147,6 +149,8 @@ namespace VocabularyTrainer.WinForms.Features.Training
 			_undoButton.Click += (_, _) => UndoRequested?.Invoke(this, EventArgs.Empty);
 			_toolTip.SetToolTip(_undoButton, Constants.UndoAnswerHint);
 			_trainingStatus = new Label { ForeColor = UiTheme.Muted, TextAlign = ContentAlignment.MiddleCenter, AccessibleName = Constants.TrainingProgress };
+			_cardGestureHint = new Label { Name = "CardGestureHint", Text = Constants.CardGestureHint, ForeColor = UiTheme.Muted, TextAlign = ContentAlignment.MiddleCenter, AutoEllipsis = true, Visible = false };
+			_toolTip.SetToolTip(_cardGestureHint, Constants.CardGestureHint);
 			_addTrainingWordButton = new DarkButton { Text = Constants.AddWord };
 			_addTrainingWordButton.Click += (_, _) => AddWordsRequested?.Invoke(this, EventArgs.Empty);
 			_earlyPracticeButton = new DarkButton { Text = Constants.PracticeNow, Visible = false };
@@ -169,8 +173,9 @@ namespace VocabularyTrainer.WinForms.Features.Training
 			_reviewActions.SizeChanged += (_, _) => ResizeReviewActions();
 			Put(content, header, 0, 0, new Padding(0, 0, 28, 0));
 			Put(content, _trainingDeck, 0, 1, new Padding(0, 0, 0, 6));
-			Put(content, _trainingStatus, 0, 2, new Padding(0, 0, 28, 0));
-			Put(content, _reviewActions, 0, 3, new Padding(0, 0, 28, 0));
+			Put(content, _cardGestureHint, 0, 2, new Padding(0, 0, 28, 0));
+			Put(content, _trainingStatus, 0, 3, new Padding(0, 0, 28, 0));
+			Put(content, _reviewActions, 0, 4, new Padding(0, 0, 28, 0));
 			Put(page, content, 0, 1);
 		}
 
@@ -269,6 +274,7 @@ namespace VocabularyTrainer.WinForms.Features.Training
 
 		private void UpdateTrainingActions()
 		{
+			if (_cardGestureHint is not null) _cardGestureHint.Visible = _hasTrainingWord;
 			var ready = !_trainingBusy && _trainingDeck?.IsAnimating != true;
 			_againButton.Visible = _translationRevealed && _availableGrades.Contains(ReviewGrade.Again);
 			_hardButton.Visible = _translationRevealed && _availableGrades.Contains(ReviewGrade.Hard);
@@ -526,6 +532,7 @@ namespace VocabularyTrainer.WinForms.Features.Training
 		public void ClearShowWordOutput()
 		{
 			_hasTrainingWord = false;
+			_cardGestureHint.Visible = false;
 			_translationRevealed = false;
 			_focusAfterFlip = false;
 			_trainingDeck.Clear();
@@ -536,6 +543,7 @@ namespace VocabularyTrainer.WinForms.Features.Training
 		public void DisplayNewWord(string word)
 		{
 			_hasTrainingWord = true;
+			_cardGestureHint.Visible = true;
 			_translationRevealed = false;
 			DisplayWordTextBox.Text = word;
 			DisplayWordTextBox.AccessibleName = string.Format(Constants.WordAccessibleName, word);

@@ -3,9 +3,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Windows.Forms;
 using VocabularyTrainer.Client.Core.Models;
-using VocabularyTrainer.Client.Core.Models.Auth;
 using VocabularyTrainer.WinForms.Features.Decks.NewDeck;
-using VocabularyTrainer.WinForms.Features.Login;
 using VocabularyTrainer.WinForms.Features.Shell;
 using VocabularyTrainer.WinForms.Features.Training.Table;
 using VocabularyTrainer.WinForms.Features.Words;
@@ -33,7 +31,7 @@ namespace VocabularyTrainer.WinForms.Tests.UiTests
 		{
 			using var form = new MainForm();
 
-			// A user id no real account has, so nothing of the developer's preferences is read.
+			// Use a user id outside normal use so no existing preferences are read.
 			form.SetCurrentUser(new UserModel(-1, "Tester"));
 			form.LoadDictionaries(Decks);
 			form.SetBusy(true);
@@ -79,13 +77,24 @@ namespace VocabularyTrainer.WinForms.Tests.UiTests
 			Assert.Null(words.MyWordsDictionaryId);
 			Assert.True(words.MyWordsPageSize > 0);
 
-			var account = form.AccountView;
-			account.LoadIdentities([new UserIdentityDto(1, "email", "a@example.com", DateTime.UtcNow, null)]);
-			account.ClearPasswordInputs();
-			account.ClearLinkEmailInputs();
-			Assert.Empty(account.InputNewPassword);
+			form.ShowDatabasePath(@"C:\words\vocabulary.db");
 
 			Paint(form);
+		}
+
+		[WinFormsFact]
+		public void TrainingGestureHint_IsShownOnlyWithACard()
+		{
+			using var form = new MainForm();
+			ShowOffScreen(form);
+			var hint = Descendants(form).OfType<Label>().Single(label => label.Name == "CardGestureHint");
+
+			Assert.False(hint.Visible);
+			form.TrainingView.DisplayNewWord("house");
+			Assert.True(hint.Visible);
+			Assert.Contains("SM-2", hint.Text);
+			form.TrainingView.ClearShowWordOutput();
+			Assert.False(hint.Visible);
 		}
 
 		[WinFormsFact]
@@ -130,32 +139,6 @@ namespace VocabularyTrainer.WinForms.Tests.UiTests
 			}
 
 			Assert.Equal(5, tabs.TabPages.Count);
-		}
-
-		[WinFormsFact]
-		public void LoginWindow_ShowsStatusAndReturnsToSignIn()
-		{
-			using var form = new LoginForm();
-			var raised = 0;
-			form.SignInRequested += (_, _) => raised++;
-
-			ShowOffScreen(form);
-			form.SetBusy(true);
-			form.SetBusy(false);
-			form.ShowError("bad");
-			form.ShowInfo("good");
-			form.ShowSignInPage("a@example.com");
-			((Button)form.AcceptButton).PerformClick();
-			Paint(form);
-
-			Assert.Equal("a@example.com", form.SignInLogin);
-			Assert.Empty(form.SignInPassword);
-			Assert.Empty(form.RegisterEmail);
-			Assert.Empty(form.ResetCode);
-			Assert.Equal(1, raised);
-
-			form.CompleteSuccessfully();
-			Assert.Equal(DialogResult.OK, form.DialogResult);
 		}
 
 		[WinFormsFact]

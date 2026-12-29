@@ -28,7 +28,7 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 | 2026-12-25 | Undo is done on the server, only for the latest answer of a word | The answer and the previous algorithm state are stored in one transaction, so history stays consistent |
 | 2026-12-25 | Arrow keys drive training (↑ flip, → remembered, ↓ forgotten, ← back) | The earlier Space, arrow and Backspace mix was too spread out on the keyboard |
 | 2026-12-25 | The "Algorithm" button and the section names stay as they are | Owner's choice after a proposal to change them |
-| 2026-12-25; revised 2026-12-27 | WinForms gets no new features, except the move to the local mode (0.10.0); 1.0 is reserved for the public launch | GDI+ draws on the CPU and has no animation system, so it cannot reach the wanted visual level; the local mode is cheap there |
+| 2026-12-25; revised 2026-12-29 | WinForms 0.10.0 is the final local-only feature state; further development requires an explicit owner request, and outstanding acceptance checks remain open | The owner chose to finish WinForms after local mode, card guidance and the installer; the public-facing client continues separately |
 | 2026-12-25 | The next client is planned in Avalonia, starting with a one-screen prototype | GPU rendering and animations on the same .NET, with a path to iOS and Android |
 | 2026-12-25 | API versioning: additive changes stay in `/api/v1`, breaking ones go to `/api/v2` beside it; no minor versions | Old clients ignore new fields; see [compatibility](../tools/README.md) |
 | 2026-12-26 | WinForms functions are ported to the new client first without a backend, against the existing client interfaces with in-memory fakes | Owner asked for no backend yet; the server is then a change of registrations |

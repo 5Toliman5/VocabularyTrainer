@@ -1,7 +1,6 @@
 using VocabularyTrainer.Client.Core.Services;
 using Common;
 using Common.Wrappers;
-using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.WinForms.Features.Shell;
 using VocabularyTrainer.WinForms.Shared;
@@ -46,21 +45,12 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		}
 
 		[Fact]
-		public async Task Runner_RestartsWhenTheSessionExpired()
+		public async Task Runner_ReportsDatabaseAndUnexpectedErrors()
 		{
-			await _context.Runner.RunAsync(() => throw new SessionExpiredException());
-
-			_context.Shell.Received().ShowError(Constants.SessionExpired);
-			_context.Shell.Received().RestartApplication();
-		}
-
-		[Fact]
-		public async Task Runner_ReportsAnUnreachableServerAndUnexpectedErrors()
-		{
-			await _context.Runner.RunAsync(() => throw PresenterContext.Unreachable());
+			await _context.Runner.RunAsync(() => throw PresenterContext.Busy());
 			await _context.Runner.RunAsync(() => throw new InvalidOperationException("boom"));
 
-			_context.Shell.Received().ShowError(Constants.ServerUnavailable);
+			_context.Shell.Received().ShowError(Constants.LocalDataBusy);
 			_context.Shell.Received().ShowError(string.Format(Constants.UnexpectedError, "boom"));
 		}
 
@@ -71,16 +61,16 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		[InlineData(ErrorCodes.Training.InvalidGrade)]
 		public void ResultMessages_ReplaceKnownCodesWithClientTexts(string code)
 		{
-			var message = ResultMessages.DisplayError(Result.Failure("server text", ResultErrorKind.Validation, code));
+			var message = ResultMessages.DisplayError(Result.Failure("original text", ResultErrorKind.Validation, code));
 
-			Assert.NotEqual("server text", message);
+			Assert.NotEqual("original text", message);
 			Assert.NotEmpty(message);
 		}
 
 		[Fact]
-		public void ResultMessages_KeepTheServerTextOtherwise()
+		public void ResultMessages_KeepTheOriginalTextOtherwise()
 		{
-			Assert.Equal("server text", ResultMessages.DisplayError(Result.Failure("server text")));
+			Assert.Equal("original text", ResultMessages.DisplayError(Result.Failure("original text")));
 		}
 	}
 }

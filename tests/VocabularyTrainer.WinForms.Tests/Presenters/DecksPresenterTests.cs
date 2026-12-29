@@ -68,11 +68,11 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		{
 			Answers(new DictionaryInputEventArgs("New", null, "Sm2", Color.Red));
 			_context.Dictionaries.AddAsync(Arg.Any<AddDictionaryRequest>())
-				.Returns(Result<DictionaryDto>.Failure("server text", kind));
+				.Returns(Result<DictionaryDto>.Failure("original text", kind));
 
 			_view.AddDictionaryClickRequested += Raise.Event();
 
-			_context.Shell.Received().ShowError(duplicate ? Constants.DuplicateDictionaryName : "server text");
+			_context.Shell.Received().ShowError(duplicate ? Constants.DuplicateDictionaryName : "original text");
 			_view.DidNotReceive().SelectDeck(Arg.Any<int>());
 		}
 
