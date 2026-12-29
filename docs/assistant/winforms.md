@@ -1,6 +1,6 @@
 # WinForms client
 
-`src/clients/windows/VocabularyTrainer.WinForms`, 0.10.0: the owner has declared this the final WinForms feature state. It is local-only ([spec](../../specs/offline-mode.md)), with no server or sign-in; do not resume development unless the owner asks. This decision does not imply that the remaining acceptance checks have passed ([status](../status.md)). The server client is under tag `v0.9.0`.
+`src/clients/windows/VocabularyTrainer.WinForms`, 1.0.0: the owner has declared this the final WinForms feature state. It is local-only ([spec](../../specs/offline-mode.md)), with no server or sign-in; do not resume development unless the owner asks. This decision does not imply that the remaining acceptance checks have passed ([status](../status.md)). The server client is under tag `v0.9.0`.
 
 ## Layout
 
@@ -52,4 +52,4 @@ Keys go `MainForm.ProcessCmdKey` → `TrainingPage.HandleShortcut`; auto-repeat 
 - Tests: `dotnet test --project tests/VocabularyTrainer.WinForms.Tests` (opens windows off screen).
 - To see a screen without real words, write a throwaway console project outside the repository with `AssemblyName` `VocabularyTrainer.WinForms.Tests` (grants access to internals), reference WinForms, feed `MainForm` views with fake data and save `Form.DrawToBitmap` to PNG; or run the app with `--data <folder>`.
 - Without `--data` the running app opens the owner's real words: answering a card records a review.
-- The version is `<Version>` in the `.csproj`, shown at the bottom of the Data tab.
+- The version is `<Version>` in the `.csproj`, shown at the bottom of the Data tab. WinForms versions are independent; use `winforms-v1.0.0` for its first release tag after acceptance.

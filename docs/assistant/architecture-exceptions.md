@@ -4,7 +4,7 @@ Every deliberate departure from SOLID or from [architecture.md](architecture.md)
 
 ## Frozen WinForms client
 
-The client is frozen at 0.10.0: only compatibility fixes and moves. Splitting it would be work on code that will not grow.
+The client is frozen at 1.0.0: only compatibility fixes and moves. Splitting it would be work on code that will not grow.
 
 | File | What is wrong |
 | --- | --- |

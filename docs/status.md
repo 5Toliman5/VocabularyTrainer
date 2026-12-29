@@ -6,7 +6,7 @@ Read this first when the task is "continue", "what's next" or anything that depe
 
 ## Where we are
 
-- WinForms 0.10.0 is local-only and is the final feature state chosen by the owner; further development requires an explicit request. Acceptance checks below remain open. The server version is git tag `v0.9.0`.
+- WinForms 1.0.0 is the final local-only feature state; acceptance remains open and `winforms-v1.0.0` is not tagged. Server-based WinForms is at `v0.9.0`.
 - Avalonia: en, ru, de, es ([spec](../specs/localization.md)).
 - Avalonia card appearance was reworked ([spec](../specs/desktop-card-appearance.md)).
 - Code is under `src/`, split for other platforms ([architecture](assistant/architecture.md)).
@@ -16,7 +16,7 @@ Read this first when the task is "continue", "what's next" or anything that depe
 
 ## Next
 
-1. [Local mode](../specs/offline-mode.md): stages 1–5 of 6 done; stage 6 started: both clients exchanged a card and review through one test database in live windows, and self-contained builds ran on this machine. File-dialog restore and a clean Windows without .NET remain to be checked.
+1. [Local mode](../specs/offline-mode.md): stages 1–5 done; acceptance is partial. Check file-dialog restore and clean Windows without .NET.
 2. Server readiness for the launch: stages 1–2 of [public-launch.md](../specs/public-launch.md). Not started.
 3. [WinForms x64 installer](../specs/winforms-installer.md) rebuilt with current card hints; isolated installation, reinstall and uninstall passed. Verify it on clean Windows and decide signing. Automatic updates remain unimplemented.
 
@@ -33,7 +33,7 @@ Hosting and monthly budget, domain, email delivery service, whether Russia is a 
 ## Not verified
 
 - Spanish: no native-speaker or full screen check.
-- WinForms 0.10.0: the Data tab opened in a live window; a presenter test restored a real SQLite copy and preserved the previous database. File dialogs and an actual restart still need checking.
+- WinForms: check file dialogs and actual restart; the presenter restored a real SQLite copy in tests.
 - WinForms: tab-switching overlap; 100% and 150% layouts; gesture-hint layout and SM-2 deck settings and undo by hand. SM-2 grades, repeat, undo and early Good were checked through the presenter with a local database ([spec](../specs/train-yourself-interactions.md)).
 - WinForms across monitors of different DPI ([technical-debt.md](technical-debt.md)).
 
