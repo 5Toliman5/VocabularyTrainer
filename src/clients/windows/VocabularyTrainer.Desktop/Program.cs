@@ -6,6 +6,7 @@ using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
+using Velopack;
 using VocabularyTrainer.SampleData;
 using VocabularyTrainer.Presentation;
 using VocabularyTrainer.Presentation.Resources;
@@ -20,7 +21,12 @@ namespace VocabularyTrainer.Desktop;
 internal static class Program
 {
 	[STAThread]
-	public static void Main(string[] args) => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+	public static void Main(string[] args)
+	{
+		// First: the setup and the updater start the program with arguments of their own and expect it to end.
+		VelopackApp.Build().Run();
+		BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+	}
 
 	public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<DesktopApp>()
 		.UsePlatformDetect()
@@ -82,8 +88,18 @@ internal sealed class DesktopApp : App
 				: AppServices.BuildForServer(server!, settings, services => services.AddSingleton(source)));
 			window.Content = host;
 			CatchTheUnexpected(() => host.Root);
-			window.Opened += async (_, _) => await host.StartAsync();
-			window.Closed += (_, _) => host.Close();
+			var updates = AppUpdates.From(ClientConfig.UpdateSource(AppContext.BaseDirectory));
+			window.Opened += async (_, _) =>
+			{
+				await host.StartAsync();
+				if (updates is not null && await updates.DownloadAsync())
+					host.Root.Session.GetRequiredService<IDialogs>().ShowInfo(Strings.UpdateReady);
+			};
+			window.Closed += (_, _) =>
+			{
+				host.Close();
+				updates?.ApplyOnExit();
+			};
 			return window;
 		}
 

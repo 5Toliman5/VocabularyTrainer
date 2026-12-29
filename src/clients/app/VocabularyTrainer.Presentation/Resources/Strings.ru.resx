@@ -399,4 +399,5 @@
   <data name="DeletionCodeSent" xml:space="preserve"><value>Код отправлен на ваш email.</value></data>
   <data name="DeletionNeedsConfirmation" xml:space="preserve"><value>Введите пароль или код из письма.</value></data>
   <data name="AccountDeleted" xml:space="preserve"><value>Аккаунт удалён.</value></data>
+  <data name="UpdateReady" xml:space="preserve"><value>Скачана новая версия. Она установится, когда вы закроете приложение.</value></data>
 </root>

@@ -399,4 +399,5 @@ Gewusst: Das Gewicht sinkt, es erscheint seltener. „Weiß ich!“ und die Abla
   <data name="DeletionCodeSent" xml:space="preserve"><value>Ein Code wurde an Ihre E-Mail-Adresse gesendet.</value></data>
   <data name="DeletionNeedsConfirmation" xml:space="preserve"><value>Geben Sie Ihr Passwort oder den Code aus der E-Mail ein.</value></data>
   <data name="AccountDeleted" xml:space="preserve"><value>Das Konto wurde gelöscht.</value></data>
+  <data name="UpdateReady" xml:space="preserve"><value>Eine neue Version wurde heruntergeladen. Sie wird beim Schließen der App installiert.</value></data>
 </root>

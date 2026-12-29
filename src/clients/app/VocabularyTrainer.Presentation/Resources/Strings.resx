@@ -399,4 +399,5 @@ Remember: decrease its weight, so it is less likely to appear. “I remember!”
   <data name="DeletionCodeSent" xml:space="preserve"><value>A code has been sent to your email.</value></data>
   <data name="DeletionNeedsConfirmation" xml:space="preserve"><value>Enter your password or the code from the email.</value></data>
   <data name="AccountDeleted" xml:space="preserve"><value>The account has been deleted.</value></data>
+  <data name="UpdateReady" xml:space="preserve"><value>A new version has been downloaded. It will be installed when you close the app.</value></data>
 </root>
