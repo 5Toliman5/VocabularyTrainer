@@ -226,7 +226,7 @@
   <data name="TrainingHelpAlgorithmTitle" xml:space="preserve"><value>Aktueller Algorithmus</value></data>
   <data name="TrainingHelpAllAlgorithmsTitle" xml:space="preserve"><value>Algorithmen</value></data>
   <data name="TrainingHelpClose" xml:space="preserve"><value>Verstanden</value></data>
-  <data name="TrainingHelpControls" xml:space="preserve"><value>Ein Tippen auf die linke Kartenhälfte dreht sie um und speichert nichts. Ein Tippen auf die rechte Hälfte oder → heißt „Gewusst“ und speichert die höchste Bewertung; ebenso das Ziehen auf die Ablage. Nach der Antwort eine Bewertung wählen: Nochmal (1 oder ↓), Schwer (2), Gut (3 oder →), Leicht (4). Zurück (← oder Strg+Z) nimmt die letzte Antwort zurück, auch durch Ziehen auf den Stapel. Entf oder die Schere löschen das Wort nach Rückfrage.</value></data>
+  <data name="TrainingHelpControls" xml:space="preserve"><value>Ein Tippen auf die linke Kartenhälfte dreht sie um und speichert nichts. Ein Tippen auf die rechte Hälfte oder → heißt „Gewusst“ und speichert „Gut“, nie „Leicht“; ebenso das Ziehen auf die Ablage. Nach der Antwort eine Bewertung wählen: Nochmal (1 oder ↓), Schwer (2), Gut (3 oder →), Leicht (4). Zurück (← oder Strg+Z) nimmt die letzte Antwort zurück, auch durch Ziehen auf den Stapel. Entf oder die Schere löschen das Wort nach Rückfrage.</value></data>
   <data name="TrainingHelpControlsTitle" xml:space="preserve"><value>Karten und Bedienung</value></data>
   <data name="TrainingHelpCurrentDeck" xml:space="preserve"><value>Stapel: {0}</value></data>
   <data name="TrainingHelpMixed" xml:space="preserve"><value>Über alle Stapel können verschiedene Algorithmen vorkommen. Für die aktuelle Karte gelten Algorithmus und Bewertungen ihres Stapels.</value></data>
@@ -287,7 +287,7 @@ Gewusst: Das Gewicht sinkt, es erscheint seltener. „Weiß ich!“ und die Abla
   <data name="PracticeNowHint" xml:space="preserve"><value>Vor dem Termin üben. Richtige Antworten behalten den Plan bei; „Nochmal“ setzt ihn zurück.</value></data>
   <data name="AlgorithmHelpHint" xml:space="preserve"><value>Infos zu Algorithmus, Bewertungen und Bedienung.</value></data>
   <data name="RevealHint" xml:space="preserve"><value>Antwort zeigen, ohne eine Bewertung zu speichern.</value></data>
-  <data name="RememberedHint" xml:space="preserve"><value>Richtig erinnert. Ziehen Sie die Karte auf die Ablage, um die höchste Bewertung zu vergeben.</value></data>
+  <data name="RememberedHint" xml:space="preserve"><value>Richtig erinnert. Das Ziehen auf die Ablage vergibt dieselbe Bewertung „Gut“.</value></data>
   <data name="DeleteWordHint" xml:space="preserve"><value>Dieses Wort und seinen Lernverlauf endgültig löschen.</value></data>
   <data name="AgainHint" xml:space="preserve"><value>Ich habe das Wort nicht gewusst.</value></data>
   <data name="RecordGradeHint" xml:space="preserve"><value>Bewertung speichern und zur nächsten Karte gehen.</value></data>

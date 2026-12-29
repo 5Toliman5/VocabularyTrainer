@@ -28,7 +28,7 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 | 2026-12 | API owns validation, scheduling and persistence; clients only present | A new client must not need server assemblies |
 | 2026-12-25; revised 2026-12-27 | 1.0 is for other people and uses a hosted server; the local mode is developed meanwhile and does not replace it | Accounts and API already exist; other clients and devices need a server. Release is far off |
 | 2026-12-25 | Import and export are postponed | Owner's priority |
-| 2026-12-25; direction revised 2026-12-26 | Current single-click/discard still records the highest grade with Back as the safety net; owner now plans a gradual grading-gesture redesign, exact replacement pending a focused spec | Original intent mirrored touch swipes. Owner adopted the research direction; the old behavior stays documented until the replacement is defined and implemented |
+| 2026-12-29 | In Desktop a quick answer (tap, →, discard) records Good; Easy only by its button or key 4 ([spec](../specs/training-answer-grades.md)). Grading only after reveal was rejected | A movement does not show that a word was easy and inflated SM-2 intervals; requiring reveal would add a step to every known card. WinForms keeps the highest grade |
 | 2026-12-25 | Undo is done on the server, only for the latest answer of a word | The answer and the previous algorithm state are stored in one transaction, so history stays consistent |
 | 2026-12-25 | Arrow keys drive training (↑ flip, → remembered, ↓ forgotten, ← back) | The earlier Space, arrow and Backspace mix was too spread out on the keyboard |
 | 2026-12-25 | The "Algorithm" button and the section names stay as they are | Owner's choice after a proposal to change them |

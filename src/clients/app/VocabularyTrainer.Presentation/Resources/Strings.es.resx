@@ -226,7 +226,7 @@
   <data name="TrainingHelpAlgorithmTitle" xml:space="preserve"><value>Algoritmo actual</value></data>
   <data name="TrainingHelpAllAlgorithmsTitle" xml:space="preserve"><value>Algoritmos</value></data>
   <data name="TrainingHelpClose" xml:space="preserve"><value>Entendido</value></data>
-  <data name="TrainingHelpControls" xml:space="preserve"><value>Un toque en la mitad izquierda de la tarjeta la gira y no registra nada. Un toque en la mitad derecha, o →, significa «la recuerdo» y registra la nota más alta; arrastrar la tarjeta a la pila hace lo mismo. Después de ver la respuesta elige una nota: Otra vez (1 o ↓), Difícil (2), Bien (3 o →), Fácil (4). Atrás (← o Ctrl+Z) deshace la última respuesta, igual que arrastrar la tarjeta al mazo. Supr o las tijeras eliminan la palabra tras preguntar.</value></data>
+  <data name="TrainingHelpControls" xml:space="preserve"><value>Un toque en la mitad izquierda de la tarjeta la gira y no registra nada. Un toque en la mitad derecha, o →, significa «la recuerdo» y registra «Bien», nunca «Fácil»; arrastrar la tarjeta a la pila hace lo mismo. Después de ver la respuesta elige una nota: Otra vez (1 o ↓), Difícil (2), Bien (3 o →), Fácil (4). Atrás (← o Ctrl+Z) deshace la última respuesta, igual que arrastrar la tarjeta al mazo. Supr o las tijeras eliminan la palabra tras preguntar.</value></data>
   <data name="TrainingHelpControlsTitle" xml:space="preserve"><value>Tarjetas y controles</value></data>
   <data name="TrainingHelpCurrentDeck" xml:space="preserve"><value>Mazo: {0}</value></data>
   <data name="TrainingHelpMixed" xml:space="preserve"><value>«Todos los mazos» puede combinar distintos algoritmos. La tarjeta actual usa el algoritmo y las notas de su propio mazo.</value></data>
@@ -287,7 +287,7 @@ La recuerdo: reduce su peso, así aparece con menos probabilidad. «La recuerdo�
   <data name="PracticeNowHint" xml:space="preserve"><value>Practica antes de la fecha prevista. Los aciertos conservan el calendario; Otra vez lo reinicia.</value></data>
   <data name="AlgorithmHelpHint" xml:space="preserve"><value>Información sobre el algoritmo actual, las notas y los controles.</value></data>
   <data name="RevealHint" xml:space="preserve"><value>Muestra la respuesta sin registrar una nota.</value></data>
-  <data name="RememberedHint" xml:space="preserve"><value>La recordaste bien. Arrastra la tarjeta a la pila para registrar la nota más alta.</value></data>
+  <data name="RememberedHint" xml:space="preserve"><value>La recordaste bien. Arrastrar la tarjeta a la pila registra la misma nota, «Bien».</value></data>
   <data name="DeleteWordHint" xml:space="preserve"><value>Elimina para siempre esta palabra y su historial de estudio.</value></data>
   <data name="AgainHint" xml:space="preserve"><value>No he recordado esta palabra.</value></data>
   <data name="RecordGradeHint" xml:space="preserve"><value>Registra esta nota y pasa a la siguiente tarjeta.</value></data>

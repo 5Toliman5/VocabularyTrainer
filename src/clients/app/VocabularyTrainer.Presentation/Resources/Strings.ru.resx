@@ -226,7 +226,7 @@
   <data name="TrainingHelpAlgorithmTitle" xml:space="preserve"><value>Текущий алгоритм</value></data>
   <data name="TrainingHelpAllAlgorithmsTitle" xml:space="preserve"><value>Алгоритмы</value></data>
   <data name="TrainingHelpClose" xml:space="preserve"><value>Понятно</value></data>
-  <data name="TrainingHelpControls" xml:space="preserve"><value>Касание левой половины карты переворачивает её и ничего не записывает. Касание правой половины или клавиша → значат «Помню» и записывают высшую оценку; так же работает перетаскивание карты в отбой. После ответа выберите оценку: «Снова» (1 или ↓), «Трудно» (2), «Хорошо» (3 или →), «Легко» (4). «Назад» (← или Ctrl+Z) отменяет последний ответ, как и перетаскивание карты на колоду. Del или ножницы удаляют слово после вопроса.</value></data>
+  <data name="TrainingHelpControls" xml:space="preserve"><value>Касание левой половины карты переворачивает её и ничего не записывает. Касание правой половины или клавиша → значат «Помню» и записывают оценку «Хорошо», но не «Легко»; так же работает перетаскивание карты в отбой. После ответа выберите оценку: «Снова» (1 или ↓), «Трудно» (2), «Хорошо» (3 или →), «Легко» (4). «Назад» (← или Ctrl+Z) отменяет последний ответ, как и перетаскивание карты на колоду. Del или ножницы удаляют слово после вопроса.</value></data>
   <data name="TrainingHelpControlsTitle" xml:space="preserve"><value>Карточки и управление</value></data>
   <data name="TrainingHelpCurrentDeck" xml:space="preserve"><value>Колода: {0}</value></data>
   <data name="TrainingHelpMixed" xml:space="preserve"><value>Среди всех колод могут быть разные алгоритмы. Для текущей карточки действуют алгоритм и оценки её колоды.</value></data>
@@ -287,7 +287,7 @@
   <data name="PracticeNowHint" xml:space="preserve"><value>Повторение раньше срока. Верные ответы сохраняют расписание; «Снова» сбрасывает его.</value></data>
   <data name="AlgorithmHelpHint" xml:space="preserve"><value>О текущем алгоритме, оценках и управлении.</value></data>
   <data name="RevealHint" xml:space="preserve"><value>Показать ответ без записи оценки.</value></data>
-  <data name="RememberedHint" xml:space="preserve"><value>Помню правильно. Перетащите карту в отбой, чтобы поставить высшую оценку.</value></data>
+  <data name="RememberedHint" xml:space="preserve"><value>Помню правильно. Перетаскивание карты в отбой ставит ту же оценку «Хорошо».</value></data>
   <data name="DeleteWordHint" xml:space="preserve"><value>Безвозвратно удалить слово и историю изучения.</value></data>
   <data name="AgainHint" xml:space="preserve"><value>Слово не вспомнилось.</value></data>
   <data name="RecordGradeHint" xml:space="preserve"><value>Записать оценку и перейти к следующей карточке.</value></data>

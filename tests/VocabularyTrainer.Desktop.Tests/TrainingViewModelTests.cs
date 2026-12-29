@@ -43,14 +43,28 @@ public sealed class TrainingViewModelTests
 		Assert.Equal(ReviewGrade.Hard, Assert.Single(_backend.Reviews).Grade);
 	}
 
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task ThrowingTheCard_RecordsGoodNotEasy(bool revealed)
+	{
+		var model = await OpenAsync(Scheduled);
+		if (revealed)
+			await model.FlipAsync();
+
+		await model.DiscardAsync();
+
+		Assert.Equal(ReviewGrade.Good, Assert.Single(_backend.Reviews).Grade);
+	}
+
 	[Fact]
-	public async Task Remember_WithoutTheAnswer_RecordsTheHighestGrade()
+	public async Task Remember_WithoutTheAnswer_RecordsGood()
 	{
 		var model = await OpenAsync(Scheduled);
 
 		await model.RememberAsync();
 
-		Assert.Equal(ReviewGrade.Easy, Assert.Single(_backend.Reviews).Grade);
+		Assert.Equal(ReviewGrade.Good, Assert.Single(_backend.Reviews).Grade);
 	}
 
 	[Fact]

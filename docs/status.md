@@ -20,7 +20,7 @@ All non-AI features first, AI afterwards ([plan and list](product.md)). Deployme
 
 - [Desktop local mode](../specs/offline-mode.md): stages 1–5 done; finish acceptance on the current machine (clean Windows waived).
 - [Public launch](../specs/public-launch.md): stages 1–2 are done (local IIS not redeployed, deletion passed against a real local server without a visible window). Stage 3: own setup and updates done; Store packaging waits for the launch. Next is stage 4, the server (needs hosting and a domain).
-- [Cards](../specs/flashcards-stage-one.md): grading gestures, learning targets, FSRS, audio cards. Not started.
+- [Cards](../specs/flashcards-stage-one.md): learning targets, FSRS, audio cards: not started. Desktop grading gestures done (quick answer is Good), not tried by hand.
 - Other platforms: no specification yet.
 
 ## Waiting for the owner
@@ -30,7 +30,7 @@ Hosting and monthly budget, domain, email delivery service, whether Russia is a 
 ## Not verified
 
 - Spanish: no native-speaker or full screen check.
-- Desktop local mode: live offline scenarios and file dialogs remain to be checked; clean Windows without .NET was not tested ([spec](../specs/offline-mode.md)).
+- Desktop local mode: live scenarios with network unavailable remain to be checked; clean Windows without .NET was not tested ([spec](../specs/offline-mode.md)).
 
 ## Postponed
 

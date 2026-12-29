@@ -33,7 +33,7 @@
 | [flashcards-product.md](flashcards-product.md) | Карточный модуль: текст и произношение, затем аудиокарточки | Последовательность этапов принята |
 | [desktop-pronunciation.md](desktop-pronunciation.md) | Произношение в Desktop и миграция общего хранилища | Реализовано; проверки подтверждены владельцем |
 | [pronunciation-backend.md](pronunciation-backend.md) | Серверное произношение и общее хранилище аудио | Реализовано; права на голоса для публичного запуска не решены |
-| [flashcards-stage-one.md](flashcards-stage-one.md) | Оставшиеся работы: реальный API, текстовый путь, оценки/цели, произношение, FSRS и приёмка | Подключение, текст и произношение готовы; жесты, цели и FSRS не начаты |
+| [flashcards-stage-one.md](flashcards-stage-one.md) | Оставшиеся работы: реальный API, текстовый путь, оценки/цели, произношение, FSRS и приёмка | Подключение, текст и произношение готовы; оценки жестов изменены, цели и FSRS не начаты |
 | [client-architecture.md](client-architecture.md) | Папки, общие библиотеки клиентов, SOLID и его проверка | Реализовано |
 | [server-owned-rules.md](server-owned-rules.md) | Что решает сервер, а не клиент | Реализовано |
 | [desktop-client.md](desktop-client.md) | Новый клиент для Windows на Avalonia: дизайн, технологии, этапы | Реализовано, кроме звуков, установщика и обновлений |
