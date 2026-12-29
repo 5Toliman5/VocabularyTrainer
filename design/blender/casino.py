@@ -435,7 +435,7 @@ def table():
     wire(arc(150, 62, 170, 1270), 0.018, foil, 0.004)
     wire(arc(166, 82, 185, 1255), 0.007, foil, 0.004)
     wire(arc(600, 690, 90, 1350), 0.018, foil, 0.004)
-    lettering = '♠  V O C A B U L A R Y    C L U B  ♠'
+    lettering = '♠  V O C A B U L A R Y    T R A I N E R  ♠'
     path = arc(562, 640, 330, 1110, 400)
     for i, char in enumerate(lettering):
         index = int((i + 0.5) / len(lettering) * 400)

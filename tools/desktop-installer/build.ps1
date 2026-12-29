@@ -32,7 +32,7 @@ try {
 
 	# Not "VocabularyTrainer": the program goes to %LOCALAPPDATA%\<packId>, uninstalling deletes that folder,
 	# and %LOCALAPPDATA%\VocabularyTrainer holds the words of the local mode.
-	& dotnet vpk pack --packId VocabularyClub --packTitle "Vocabulary Club" --packVersion $Version `
+	& dotnet vpk pack --packId VocabularyClub --packTitle "Vocabulary Trainer" --packVersion $Version `
 		--packDir $stage --mainExe VocabularyTrainer.Desktop.exe --outputDir $OutputDirectory `
 		--icon (Join-Path $repo "src/clients/app/VocabularyTrainer.Ui/Assets/icon.ico")
 	if ($LASTEXITCODE) { throw "vpk pack failed." }

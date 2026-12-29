@@ -35,6 +35,7 @@ public sealed class UiSettings
 	}
 
 	public static string DefaultPath => InProfile("settings.json");
+	public static string OfflinePath => InProfile("settings.offline.json");
 
 	// Decks are known here by number, and the sample decks must not dress the real ones.
 	public static string SamplePath => InProfile("settings.sample.json");
