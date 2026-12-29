@@ -47,7 +47,13 @@ internal sealed class DesktopApp : App
 		if (!measuring)
 			ErrorLog.Folder = ErrorLog.DefaultFolder;
 
-		var settings = new UiSettings(measuring ? null : sample ? UiSettings.SamplePath : UiSettings.DefaultPath);
+		var settingsArgument = Array.IndexOf(args, "--settings");
+		var settingsPath = sample
+			? UiSettings.SamplePath
+			: UiSettings.DefaultPath;
+		if (settingsArgument >= 0 && settingsArgument + 1 < args.Length)
+			settingsPath = args[settingsArgument + 1];
+		var settings = new UiSettings(measuring ? null : settingsPath);
 		var window = new Window
 		{
 			Title = sample ? "Vocabulary Club — sample data" : "Vocabulary Club",
