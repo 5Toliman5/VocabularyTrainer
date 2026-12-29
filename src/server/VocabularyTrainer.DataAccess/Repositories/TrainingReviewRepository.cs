@@ -34,7 +34,12 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					DictionaryId = request.DictionaryId,
 					AlgorithmCode = algorithmCode,
 					Grade = request.Grade,
-					ReviewedAt = DateTime.UtcNow
+					ReviewedAt = DateTime.UtcNow,
+					TargetKind = TargetKind.Recognition,
+					AnswerShown = request.AnswerShown,
+					// A number from a newer client that means nothing here is not stored.
+					GradeSource = request.GradeSource is { } source && Enum.IsDefined(source) ? source : null,
+					ContentDate = await db.Words.Where(w => w.Id == request.WordId).Select(w => w.DateModified).SingleAsync()
 				};
 
 				review.PreviousState = await tryApplyAlgorithm(algorithmCode);

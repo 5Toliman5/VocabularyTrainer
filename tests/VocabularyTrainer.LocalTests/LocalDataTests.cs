@@ -1,4 +1,9 @@
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
+using VocabularyTrainer.DataAccess;
+using VocabularyTrainer.DataAccess.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.Client.Core.Services;
@@ -99,6 +104,27 @@ public sealed class LocalDataTests : IAsyncDisposable
 
 		Assert.Equal(3, Directory.GetFiles(_folder.Path, "*.bak").Length);
 		Assert.Equal(1L, Read("SELECT COUNT(*) FROM Dictionaries"));
+	}
+
+	// The real migrations over a database of the first release.
+	[Fact]
+	public async Task TheHistoryMigration_KeepsOldReviewsAndACopy()
+	{
+		await using (var old = new ServiceCollection().AddSqliteDataAccess(_folder.DatabasePath).BuildServiceProvider())
+		await using (var scope = old.CreateAsyncScope())
+		{
+			await scope.ServiceProvider.GetRequiredService<VocabularyTrainerDbContext>().GetService<IMigrator>().MigrateAsync("Initial");
+		}
+
+		SqliteConnection.ClearAllPools();
+
+		Execute(_folder.DatabasePath, "PRAGMA application_id = 0x56545231; PRAGMA foreign_keys = OFF; INSERT INTO TrainingReviews (UserId, ReviewId, WordId, DictionaryId, AlgorithmCode, Grade, ReviewedAt) VALUES (1, 'x', 1, 1, 'Sm2', 2, '2026-12-01')");
+
+		using var file = new LocalDatabaseFile(_folder.Path, new SqliteSchema());
+		await file.PrepareAsync();
+
+		Assert.Equal(1L, Read("SELECT COUNT(*) FROM TrainingReviews WHERE Grade = 2 AND TargetKind IS NULL AND AnswerShown IS NULL"));
+		Assert.Single(Directory.GetFiles(_folder.Path, "*.bak"));
 	}
 
 	[Fact]

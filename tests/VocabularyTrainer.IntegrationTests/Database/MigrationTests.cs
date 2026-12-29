@@ -29,6 +29,7 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 			"004_training_reviews.sql", "005_dictionary_color.sql",
 			"006_review_undo_daily_limit.sql", "007_dictionary_card_back.sql",
 			"008_pronunciation.sql",
+			"009_review_history.sql",
 		];
 
 		[Fact]

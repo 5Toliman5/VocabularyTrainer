@@ -36,7 +36,8 @@ namespace VocabularyTrainer.Client.Local.Clients
 		public Task<Result> ApplyReviewAsync(ReviewWordRequest request) =>
 			session.RunAsync<IApiTrainingService, Result>(async (service, userId) =>
 				(await service.ApplyReviewAsync(new Server.ReviewWordRequest(
-					request.WordId, userId, request.DictionaryId, (Server.ReviewGrade)request.Grade, request.ReviewId))).Coded());
+					request.WordId, userId, request.DictionaryId, (Server.ReviewGrade)request.Grade, request.ReviewId,
+					request.AnswerShown, (Server.GradeSource?)request.GradeSource))).Coded());
 
 		public Task<IReadOnlyList<ReviewGrade>> GetSupportedGradesAsync(int dictionaryId) =>
 			session.RunAsync<IApiTrainingService, IReadOnlyList<ReviewGrade>>(async (service, userId) =>

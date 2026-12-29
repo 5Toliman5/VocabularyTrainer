@@ -9,6 +9,10 @@ CREATE TABLE [dbo].[TrainingReviews]
 	[Grade] INT NOT NULL,
 	[ReviewedAt] DATETIME2 NOT NULL,
 	[PreviousState] NVARCHAR(400) NULL,
+	[TargetKind] INT NULL,
+	[AnswerShown] BIT NULL,
+	[GradeSource] INT NULL,
+	[ContentDate] DATETIME2 NULL,
 	CONSTRAINT [UQ_TrainingReviews_User_Review] UNIQUE ([UserId], [ReviewId])
 );
 GO

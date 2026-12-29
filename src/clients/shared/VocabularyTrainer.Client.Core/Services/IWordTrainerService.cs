@@ -27,7 +27,7 @@ namespace VocabularyTrainer.Client.Core.Services
 		Task<WordDto?> GetNewWordAsync();
 
 		Task<Result> AddWordAsync(AddWordRequest request);
-		Task<Result> ReviewCurrentWordAsync(ReviewGrade grade);
+		Task<Result> ReviewCurrentWordAsync(ReviewGrade grade, bool? answerShown = null, GradeSource? source = null);
 		Task<Result> DeleteCurrentWordAsync();
 	}
 }

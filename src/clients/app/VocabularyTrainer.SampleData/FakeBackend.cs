@@ -95,4 +95,4 @@ internal readonly record struct Schedule(DateTime? NextDueAt, int Repetitions, i
 	public static Schedule New => new(null, 0, 5);
 }
 
-internal sealed record FakeReview(Guid Id, int WordId, ReviewGrade Grade, DateTime At, Schedule Before);
+internal sealed record FakeReview(Guid Id, int WordId, ReviewGrade Grade, DateTime At, Schedule Before, bool? AnswerShown = null, GradeSource? GradeSource = null);

@@ -96,10 +96,19 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool?>("AnswerShown")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("ContentDate")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("DictionaryId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Grade")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("GradeSource")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("PreviousState")
@@ -111,6 +120,9 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
 
                     b.Property<DateTime>("ReviewedAt")
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("TargetKind")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("UserId")
                         .HasColumnType("INTEGER");

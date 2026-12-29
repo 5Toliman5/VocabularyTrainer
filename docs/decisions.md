@@ -4,6 +4,7 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-29 | A review records its target kind, whether the answer was seen, how the grade was given and the word's DateModified; no target table yet ([spec](../specs/learning-targets-history.md)) | FSRS needs what cannot be restored later; a table adds nothing while there is one target per word. Old rows stay null |
 | 2026-12-29 | At the production launch Desktop ships through the Microsoft Store; an own unsigned Velopack setup with updates from GitHub Releases is the fallback ([spec](../specs/public-launch.md)) | The Store signs and updates for free; Azure signing is not open to the owner's case and a paid certificate is not wanted now |
 | 2026-12-29 | Deleting an account removes its data at once, with no soft delete or grace period | The user expects the data to be gone, and GDPR asks for it in the EU; a delayed erase with undo can be added later if the owner wants protection from mistakes |
 | 2026-12-29 | Forwarded headers are accepted only from loopback and `ReverseProxy:TrustedProxies`, never from any sender (`ASPNETCORE_FORWARDEDHEADERS_ENABLED`) | A client could otherwise invent an address and escape the per-address limit |

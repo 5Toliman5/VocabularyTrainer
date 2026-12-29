@@ -40,7 +40,8 @@ public sealed class TrainingViewModelTests
 		Assert.Equal(4, model.Grades.Count);
 
 		await model.GradeAsync(ReviewGrade.Hard);
-		Assert.Equal(ReviewGrade.Hard, Assert.Single(_backend.Reviews).Grade);
+		var review = Assert.Single(_backend.Reviews);
+		Assert.Equal((ReviewGrade.Hard, true, GradeSource.Chosen), (review.Grade, review.AnswerShown, review.GradeSource));
 	}
 
 	[Theory]
@@ -54,7 +55,8 @@ public sealed class TrainingViewModelTests
 
 		await model.DiscardAsync();
 
-		Assert.Equal(ReviewGrade.Good, Assert.Single(_backend.Reviews).Grade);
+		var review = Assert.Single(_backend.Reviews);
+		Assert.Equal((ReviewGrade.Good, revealed, GradeSource.Quick), (review.Grade, review.AnswerShown, review.GradeSource));
 	}
 
 	[Fact]
