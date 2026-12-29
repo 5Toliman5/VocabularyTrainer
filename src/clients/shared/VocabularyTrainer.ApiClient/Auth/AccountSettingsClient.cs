@@ -3,6 +3,7 @@ using Common.Wrappers;
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.Client.Core.Models.Auth;
 using CChangePasswordRequest = VocabularyTrainer.Api.Contract.Users.ChangePasswordRequest;
+using CDeleteAccountRequest = VocabularyTrainer.Api.Contract.Users.DeleteAccountRequest;
 using CLinkIdentityRequest = VocabularyTrainer.Api.Contract.Users.LinkIdentityRequest;
 using CSendLinkCodeRequest = VocabularyTrainer.Api.Contract.Users.SendLinkCodeRequest;
 using CUpdateProfileRequest = VocabularyTrainer.Api.Contract.Users.UpdateProfileRequest;
@@ -62,6 +63,29 @@ namespace VocabularyTrainer.ApiClient.Auth
 			using var response = await httpClient.DeleteAsync($"api/v1/me/identities/{identityId}");
 
 			return await ApiFailures.ToFailureAsync(response) ?? Result.Success();
+		}
+
+		public async Task<Result> SendAccountDeletionCodeAsync()
+		{
+			using var response = await httpClient.PostAsync("api/v1/me/deletion-code", content: null);
+
+			return await ApiFailures.ToFailureAsync(response) ?? Result.Success();
+		}
+
+		public async Task<Result> DeleteAccountAsync(string password, string code)
+		{
+			using var request = new HttpRequestMessage(HttpMethod.Delete, "api/v1/me")
+			{
+				Content = JsonContent.Create(new CDeleteAccountRequest(password, code)),
+			};
+			using var response = await httpClient.SendAsync(request);
+			var failure = await ApiFailures.ToFailureAsync(response);
+
+			if (failure is not null) return failure;
+
+			await accountClient.ForgetSessionAsync();
+
+			return Result.Success();
 		}
 
 		public async Task SignOutEverywhereAsync()

@@ -48,10 +48,17 @@ internal sealed class AccountView : ScreenView
 				Widgets.Tip(Widgets.Button(Strings.SignOutEverywhere, () => _ = model.SignOutEverywhereAsync(), ButtonKind.Danger), Strings.SignOutEverywhereHint)),
 			local);
 
+		var deletion = PageCards.Card(Strings.DeleteAccount,
+			Widgets.Muted(Strings.DeleteAccountDescription, wrap: true),
+			Widgets.Field(Strings.CurrentPassword, Widgets.Password(model, nameof(AccountViewModel.DeletionPassword))),
+			PageCards.Right(Widgets.Button(Strings.EmailDeletionCode, () => _ = model.SendDeletionCodeAsync())),
+			Widgets.Field(Strings.CodeLabel, Widgets.Input(model, nameof(AccountViewModel.DeletionCode), null, 12)),
+			PageCards.Right(Widgets.Button(Strings.DeleteAccount, () => _ = model.DeleteAccountAsync(), ButtonKind.Danger)));
+
 		var columns = Widgets.Columns("*,*,*", 16,
 			Widgets.Column(16, profile, preferences),
 			Widgets.Column(16, password, session),
-			Widgets.Column(16, methods));
+			Widgets.Column(16, methods, deletion));
 		var page = Widgets.Column(16, Widgets.Heading(Strings.Account), columns);
 		page.Margin = new Thickness(28, 24);
 		page.MaxWidth = 1180;

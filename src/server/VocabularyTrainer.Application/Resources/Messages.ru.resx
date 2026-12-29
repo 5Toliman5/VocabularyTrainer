@@ -58,4 +58,7 @@
   <data name="EmailIgnore" xml:space="preserve"><value>Если вы не запрашивали код, просто проигнорируйте это письмо.</value></data>
   <data name="ReviewNotFound" xml:space="preserve"><value>Этот ответ не найден.</value></data>
   <data name="UndoUnavailable" xml:space="preserve"><value>Этот ответ уже нельзя отменить.</value></data>
+  <data name="DeletionNeedsConfirmation" xml:space="preserve"><value>Введите пароль или код из письма.</value></data>
+  <data name="NoEmailForCode" xml:space="preserve"><value>У этого аккаунта нет email, на который можно отправить код.</value></data>
+  <data name="EmailDeleteAccount" xml:space="preserve"><value>Введите его, чтобы удалить аккаунт и все его слова. Отменить это нельзя.</value></data>
 </root>

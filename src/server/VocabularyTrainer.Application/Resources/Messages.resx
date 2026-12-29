@@ -58,4 +58,7 @@
   <data name="EmailIgnore" xml:space="preserve"><value>If you did not request this code, just ignore this email.</value></data>
   <data name="ReviewNotFound" xml:space="preserve"><value>This review was not found.</value></data>
   <data name="UndoUnavailable" xml:space="preserve"><value>This answer can no longer be undone.</value></data>
+  <data name="DeletionNeedsConfirmation" xml:space="preserve"><value>Enter your password or the code from the email.</value></data>
+  <data name="NoEmailForCode" xml:space="preserve"><value>This account has no email to send a code to.</value></data>
+  <data name="EmailDeleteAccount" xml:space="preserve"><value>Enter it to delete your account and all its words. This cannot be undone.</value></data>
 </root>

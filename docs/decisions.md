@@ -4,6 +4,7 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-29 | Deleting an account removes its data at once, with no soft delete or grace period | The user expects the data to be gone, and GDPR asks for it in the EU; a delayed erase with undo can be added later if the owner wants protection from mistakes |
 | 2026-12-29 | Forwarded headers are accepted only from loopback and `ReverseProxy:TrustedProxies`, never from any sender (`ASPNETCORE_FORWARDEDHEADERS_ENABLED`) | A client could otherwise invent an address and escape the per-address limit |
 | 2026-12-29 | All non-AI features come first, AI features are considered afterwards; internet deployment and other platforms are planned, in sequence or in parallel not yet chosen ([product direction](product.md)) | Owner's priority |
 | 2026-12-28 | `Client.Local` answers like `ApiClient`, and one scenario file tests both | Screens must not differ between the modes |

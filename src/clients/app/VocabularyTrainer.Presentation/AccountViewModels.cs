@@ -37,6 +37,12 @@ public sealed partial class AccountViewModel(IAccountClient account, IAccountSet
 	[ObservableProperty]
 	private IReadOnlyList<UserIdentityDto> _identities = [];
 
+	[ObservableProperty]
+	private string _deletionPassword = "";
+
+	[ObservableProperty]
+	private string _deletionCode = "";
+
 	public Task EnterAsync() => runner.RunAsync(async () =>
 	{
 		DisplayName = account.CurrentUser?.DisplayName ?? "";
@@ -106,6 +112,30 @@ public sealed partial class AccountViewModel(IAccountClient account, IAccountSet
 
 		await settings.SignOutEverywhereAsync();
 		navigation.SignedOut();
+	});
+
+	public Task SendDeletionCodeAsync() => runner.RunAsync(async () =>
+	{
+		if (Succeeded(await settings.SendAccountDeletionCodeAsync()))
+			dialogs.ShowInfo(Strings.DeletionCodeSent);
+	});
+
+	public Task DeleteAccountAsync() => runner.RunAsync(async () =>
+	{
+		if (DeletionPassword.Length == 0 && string.IsNullOrWhiteSpace(DeletionCode))
+		{
+			dialogs.ShowError(Strings.DeletionNeedsConfirmation);
+			return;
+		}
+
+		if (!await dialogs.ConfirmAsync(Strings.DeleteAccount, Strings.DeleteAccountConfirmation, Strings.DeleteAccount))
+			return;
+
+		if (!Succeeded(await settings.DeleteAccountAsync(DeletionPassword, DeletionCode.Trim())))
+			return;
+
+		// A toast would go away with the session, so the sign-in screen says it.
+		navigation.SignedOut(Strings.AccountDeleted);
 	});
 
 	private bool Succeeded(Result result)

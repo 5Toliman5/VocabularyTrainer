@@ -21,5 +21,10 @@ namespace VocabularyTrainer.ApiClient.Auth
 
 		// Signs out every device, this one included.
 		Task SignOutEverywhereAsync();
+
+		Task<Result> SendAccountDeletionCodeAsync();
+
+		// Deletes the account on the server and forgets the session here. Either argument confirms it.
+		Task<Result> DeleteAccountAsync(string password, string code);
 	}
 }

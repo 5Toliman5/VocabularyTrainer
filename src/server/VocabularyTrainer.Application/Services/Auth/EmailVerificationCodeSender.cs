@@ -15,6 +15,7 @@ namespace VocabularyTrainer.Application.Services.Auth
 				VerificationPurpose.Register => Messages.EmailRegister,
 				VerificationPurpose.ResetPassword => Messages.EmailResetPassword,
 				VerificationPurpose.LinkIdentity => Messages.EmailLinkIdentity,
+				VerificationPurpose.DeleteAccount => Messages.EmailDeleteAccount,
 				_ => Messages.EmailConfirm,
 			};
 

@@ -142,5 +142,31 @@ namespace VocabularyTrainer.DataAccess.Repositories
 				throw new DatabaseException("Failed to update user name in the database.", ex);
 			}
 		}
+
+		public async Task DeleteAsync(int userId)
+		{
+			try
+			{
+				await using var transaction = await dbContext.Database.BeginTransactionAsync();
+
+				var targets = dbContext.UserIdentities.Where(i => i.UserId == userId);
+				await dbContext.VerificationCodes
+					.Where(c => targets.Any(i => i.Provider == c.Channel && i.ProviderKey == c.Target))
+					.ExecuteDeleteAsync();
+
+				// These do not cascade from the user. What hangs on a word goes with the word.
+				await dbContext.TrainingReviews.Where(r => r.UserId == userId).ExecuteDeleteAsync();
+				await dbContext.Words.Where(w => w.UserId == userId).ExecuteDeleteAsync();
+				await dbContext.Dictionaries.Where(d => d.UserId == userId).ExecuteDeleteAsync();
+
+				// Identities and sessions cascade.
+				await dbContext.Users.Where(u => u.Id == userId).ExecuteDeleteAsync();
+				await transaction.CommitAsync();
+			}
+			catch (DbException ex)
+			{
+				throw new DatabaseException("Failed to delete the account.", ex);
+			}
+		}
 	}
 }
