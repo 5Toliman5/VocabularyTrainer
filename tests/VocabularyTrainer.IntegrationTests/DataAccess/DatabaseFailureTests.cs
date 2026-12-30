@@ -26,7 +26,7 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			var dictionaries = Get<IDictionaryRepository>();
 			var words = Get<IWordRepository>();
 			var weights = Get<IWordWeightBasedParamsRepository>();
-			var sm2 = Get<IWordSm2ParamsRepository>();
+			var fsrs = Get<IWordFsrsParamsRepository>();
 			var reviews = Get<ITrainingReviewRepository>();
 			var hash = DatabaseFixture.NewHash();
 			var now = DateTime.UtcNow;
@@ -55,10 +55,10 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 				() => codes.GetLatestAsync("email", "a", VerificationPurpose.Register),
 				() => codes.IncrementAttemptsAsync(1, 1),
 				() => codes.ConsumeAsync(1, 1),
-				() => algorithms.GetIdByCodeAsync("Sm2"),
+				() => algorithms.GetIdByCodeAsync("Fsrs"),
 				() => dictionaries.GetAllAsync(1),
 				() => dictionaries.GetByIdAsync(1, 1),
-				() => dictionaries.UpdateAsync(new UpdateDictionaryRequest(1, 1, "n", null, "Sm2"), 1),
+				() => dictionaries.UpdateAsync(new UpdateDictionaryRequest(1, 1, "n", null, "Fsrs"), 1),
 				() => dictionaries.DeleteAsync(1, 1),
 				() => words.GetByIdAsync(1, 1),
 				() => words.GetAllAsync(1),
@@ -69,12 +69,12 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 				() => weights.GetCandidatePoolAsync(1, null, TargetKind.Recognition),
 				() => weights.GetAsync(1, TargetKind.Recognition),
 				() => weights.UpsertAsync(1, 1, TargetKind.Recognition),
-				() => sm2.GetDueIdsAsync(1, 1, 1, DateTime.UtcNow.Date, TargetKind.Recognition),
-				() => sm2.GetQueueCountsAsync(1, 1, DateTime.UtcNow.Date, TargetKind.Recognition),
-				() => sm2.GetEarlyIdsAsync(1, 1, 1, 0, TargetKind.Recognition),
-				() => sm2.GetNextDueAtAsync(1, 1, TargetKind.Recognition),
-				() => sm2.GetAsync(1, TargetKind.Recognition),
-				() => sm2.UpsertAsync(new WordSm2Params { WordId = 1 }),
+				() => fsrs.GetDueIdsAsync(1, 1, 1, DateTime.UtcNow.Date, TargetKind.Recognition),
+				() => fsrs.GetQueueCountsAsync(1, 1, DateTime.UtcNow.Date, TargetKind.Recognition),
+				() => fsrs.GetEarlyIdsAsync(1, 1, 1, 0, TargetKind.Recognition),
+				() => fsrs.GetNextDueAtAsync(1, 1, TargetKind.Recognition),
+				() => fsrs.GetAsync(1, TargetKind.Recognition),
+				() => fsrs.UpsertAsync(new WordFsrsParams { WordId = 1 }),
 				() => reviews.ApplyOnceAsync(new ReviewWordRequest(1, 1, 1, ReviewGrade.Good), _ => Task.FromResult("state")),
 				() => reviews.UndoAsync(1, Guid.NewGuid(), (_, _, _, _) => Task.CompletedTask),
 				() => reviews.CountSinceAsync(1, null, DateTime.UtcNow.Date, TargetKind.Recognition),

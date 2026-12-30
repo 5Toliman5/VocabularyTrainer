@@ -198,7 +198,7 @@
   <data name="SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="SignOutEverywhere" xml:space="preserve"><value>Sign out everywhere</value></data>
   <data name="SignOutEverywhereConfirmation" xml:space="preserve"><value>Sign out on all devices, including this one?</value></data>
-  <data name="Sm2ScheduledMessage" xml:space="preserve"><value>SM-2 has scheduled these cards for later.</value></data>
+  <data name="FsrsScheduledMessage" xml:space="preserve"><value>FSRS has scheduled these cards for later.</value></data>
   <data name="Sounds" xml:space="preserve"><value>Sounds</value></data>
   <data name="StaleWord" xml:space="preserve"><value>The word was changed elsewhere. Open it again.</value></data>
   <data name="StartDictionary" xml:space="preserve"><value>Create your first deck and add a word on the Decks page.</value></data>
@@ -220,7 +220,6 @@
   <data name="ToPile" xml:space="preserve"><value>Remembered → pile</value></data>
   <data name="TrainingAlgorithmLabel" xml:space="preserve"><value>Algorithm: {0}  ⓘ</value></data>
   <data name="TrainingAlgorithmMixed" xml:space="preserve"><value>Algorithms vary</value></data>
-  <data name="TrainingAlgorithmSm2" xml:space="preserve"><value>SM-2</value></data>
   <data name="TrainingAlgorithmUnknown" xml:space="preserve"><value>Algorithm unavailable</value></data>
   <data name="TrainingAlgorithmWeight" xml:space="preserve"><value>Weight-based</value></data>
   <data name="TrainingHelpAlgorithmTitle" xml:space="preserve"><value>Current algorithm</value></data>
@@ -230,15 +229,6 @@
   <data name="TrainingHelpControlsTitle" xml:space="preserve"><value>Cards and controls</value></data>
   <data name="TrainingHelpCurrentDeck" xml:space="preserve"><value>Deck: {0}</value></data>
   <data name="TrainingHelpMixed" xml:space="preserve"><value>All decks can include different algorithms. The current card uses its own deck&apos;s algorithm and supported grades.</value></data>
-  <data name="TrainingHelpSm2" xml:space="preserve"><value>Cards appear when their scheduled review time arrives. Successful reviews advance the schedule; the rating affects the ease used for future intervals.
-
-Again: forgot the word; reset its repetition schedule.
-Hard: remembered with difficulty.
-Good: remembered correctly.
-Easy: remembered easily. Only by its button or key 4; “I remember!” and the pile record Good.
-
-Practice now allows early review. A successful early answer keeps the existing schedule; Again resets it. The deck limits how many new words appear per day; a forgotten card comes back in the same batch.</value></data>
-  <data name="TrainingHelpSm2Title" xml:space="preserve"><value>SM-2 · spaced repetition</value></data>
   <data name="TrainingHelpTitle" xml:space="preserve"><value>How training works</value></data>
   <data name="TrainingHelpUnknown" xml:space="preserve"><value>Details for this algorithm are not available here. The buttons shown are the grades supported by the current card.</value></data>
   <data name="TrainingHelpWeight" xml:space="preserve"><value>Words you find difficult are more likely to appear; there is no fixed date for the next appearance.
@@ -277,7 +267,7 @@ Remember: decrease its weight, so it is less likely to appear. “I remember!”
   <data name="DeckLanguageHint" xml:space="preserve"><value>Language of the words in this deck.</value></data>
   <data name="DeckAlgorithmHint" xml:space="preserve"><value>How words are picked for training. Switching keeps the progress of the other algorithm.</value></data>
   <data name="NewWordsPerDayHint" xml:space="preserve">
-    <value>How many never-reviewed words SM-2 introduces each day.</value>
+    <value>How many never-reviewed words FSRS introduces each day.</value>
   </data>
   <data name="Pinned" xml:space="preserve"><value>Pinned</value></data>
   <data name="CustomColor" xml:space="preserve"><value>Custom color</value></data>
@@ -405,8 +395,7 @@ Remember: decrease its weight, so it is less likely to appear. “I remember!”
   <data name="UpdateReady" xml:space="preserve"><value>A new version has been downloaded. It will be installed when you close the app.</value></data>
   <data name="AlgorithmPickTitle" xml:space="preserve"><value>Choose an algorithm</value></data>
   <data name="AlgorithmSummaryWeight" xml:space="preserve"><value>No schedule: study whenever you like. Words you find difficult simply come up more often. Two answers: remember or not.</value></data>
-  <data name="AlgorithmSummarySm2" xml:space="preserve"><value>Spaced repetition: each word gets a date and comes back less often the better you know it. Four grades and a daily limit of new words.</value></data>
-  <data name="AlgorithmSummaryFsrs" xml:space="preserve"><value>Newer spaced repetition: estimates how well you remember each word and brings it back just before you are likely to forget it. Four grades and a daily limit of new words.</value></data>
+  <data name="AlgorithmSummaryFsrs" xml:space="preserve"><value>Spaced repetition: estimates how well you remember each word and brings it back just before you are likely to forget it. Four grades and a daily limit of new words.</value></data>
   <data name="TrainingAlgorithmFsrs" xml:space="preserve"><value>FSRS</value></data>
   <data name="TrainingHelpFsrsTitle" xml:space="preserve"><value>FSRS · spaced repetition</value></data>
   <data name="TrainingHelpFsrs" xml:space="preserve"><value>Each word has a date. The algorithm estimates how hard the word is for you and how long you will remember it, and schedules it for the day when your chance of recalling it drops to 90%.
@@ -416,5 +405,5 @@ Hard: recalled with effort; the interval grows a little.
 Good: recalled. “I remember!” and the pile record Good.
 Easy: recalled without effort; only by its button or key 4.
 
-“Practise now” lets you study ahead of time without moving the dates, unless you answer Again. A deck moved from SM-2 keeps its dates.</value></data>
+“Practise now” lets you study ahead of time without moving the dates, unless you answer Again.</value></data>
 </root>

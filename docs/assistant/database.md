@@ -39,6 +39,5 @@ Migrations already in `develop` are never edited. A rule about text or order bel
 - `Words` (PK `ID`, FK `UserId → Users`, FK `DictionaryId → Dictionaries`, `Value`, `NormalizedText`, `LanguageCode`, `DateAdded`, `DateModified`, unique `(UserId, DictionaryId, NormalizedText)`). Words are now **per-user** — there is no global word table and no `UserWords` junction. There is no `Notes` column — explanations and mnemonics live as separate `WordTranslations` rows with the appropriate `Kind`.
 - `WordTranslations` (PK `ID`, FK `WordId → Words ON DELETE CASCADE`, `Text`, `Kind` enum: `Translation`/`Explanation`/`Mnemonic`). One word can have multiple translations or hint rows; the first `Translation` is treated as the primary translation in UI.
 - `WordWeightBasedParams` (PK/FK `WordId → Words ON DELETE CASCADE`, `Weight`).
-- `WordSm2Params` (PK/FK `WordId → Words ON DELETE CASCADE`, SM-2 fields).
 - `WordFsrsParams` (PK/FK `WordId → Words ON DELETE CASCADE`, FSRS state). Requires migration 010.
 - The three state tables are keyed by (`WordId`, `TargetKind`): 0 recognition, 1 listening. Requires migration 011.

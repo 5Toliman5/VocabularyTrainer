@@ -15,7 +15,7 @@ public sealed class LiveApiTests
 {
 	[Theory]
 	[InlineData(AlgorithmCodes.WeightBased)]
-	[InlineData(AlgorithmCodes.Sm2)]
+	[InlineData(AlgorithmCodes.Fsrs)]
 	public async Task CardsAndProgress_SurviveARestart(string algorithm)
 	{
 		var address = Environment.GetEnvironmentVariable("VT_LIVE_API");

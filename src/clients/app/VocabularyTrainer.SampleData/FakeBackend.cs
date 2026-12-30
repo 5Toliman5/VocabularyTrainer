@@ -62,7 +62,7 @@ public sealed class FakeBackend
 		? [ReviewGrade.Again, ReviewGrade.Hard, ReviewGrade.Good, ReviewGrade.Easy]
 		: [ReviewGrade.Again, ReviewGrade.Good];
 
-	internal static bool HasSchedule(string algorithm) => algorithm is AlgorithmCodes.Sm2 or AlgorithmCodes.Fsrs;
+	internal static bool HasSchedule(string algorithm) => algorithm is AlgorithmCodes.Fsrs;
 
 	internal static Result<T> Fail<T>(string message, ResultErrorKind kind, string code) => Result<T>.Failure(message, kind, code);
 }

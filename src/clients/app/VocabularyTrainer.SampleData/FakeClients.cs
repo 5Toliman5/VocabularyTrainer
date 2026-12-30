@@ -324,7 +324,6 @@ public sealed class FakeAlgorithmCatalog(FakeBackend backend) : IAlgorithmCatalo
 		return
 		[
 			new(AlgorithmCodes.WeightBased, Strings.TrainingAlgorithmWeight, "", AlgorithmCost.Free, FakeBackend.Grades(AlgorithmCodes.WeightBased)),
-			new(AlgorithmCodes.Sm2, Strings.TrainingAlgorithmSm2, "", AlgorithmCost.Free, FakeBackend.Grades(AlgorithmCodes.Sm2), HasSchedule: true),
 			new(AlgorithmCodes.Fsrs, Strings.TrainingAlgorithmFsrs, "", AlgorithmCost.Free, FakeBackend.Grades(AlgorithmCodes.Fsrs), HasSchedule: true),
 		];
 	}

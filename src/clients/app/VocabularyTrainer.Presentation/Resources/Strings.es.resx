@@ -198,7 +198,7 @@
   <data name="SignOut" xml:space="preserve"><value>Cerrar sesión</value></data>
   <data name="SignOutEverywhere" xml:space="preserve"><value>Cerrar sesión en todas partes</value></data>
   <data name="SignOutEverywhereConfirmation" xml:space="preserve"><value>¿Cerrar la sesión en todos los dispositivos, incluido este?</value></data>
-  <data name="Sm2ScheduledMessage" xml:space="preserve"><value>SM-2 ha programado estas tarjetas para más adelante.</value></data>
+  <data name="FsrsScheduledMessage" xml:space="preserve"><value>FSRS ha programado estas tarjetas para más adelante.</value></data>
   <data name="Sounds" xml:space="preserve"><value>Sonidos</value></data>
   <data name="StaleWord" xml:space="preserve"><value>La palabra se ha modificado en otro sitio. Ábrela de nuevo.</value></data>
   <data name="StartDictionary" xml:space="preserve"><value>Crea tu primer mazo y añade una palabra en la página Mazos.</value></data>
@@ -220,7 +220,6 @@
   <data name="ToPile" xml:space="preserve"><value>La recuerdo → pila</value></data>
   <data name="TrainingAlgorithmLabel" xml:space="preserve"><value>Algoritmo: {0}  ⓘ</value></data>
   <data name="TrainingAlgorithmMixed" xml:space="preserve"><value>Varios algoritmos</value></data>
-  <data name="TrainingAlgorithmSm2" xml:space="preserve"><value>SM-2</value></data>
   <data name="TrainingAlgorithmUnknown" xml:space="preserve"><value>Algoritmo no disponible</value></data>
   <data name="TrainingAlgorithmWeight" xml:space="preserve"><value>Por pesos</value></data>
   <data name="TrainingHelpAlgorithmTitle" xml:space="preserve"><value>Algoritmo actual</value></data>
@@ -230,15 +229,6 @@
   <data name="TrainingHelpControlsTitle" xml:space="preserve"><value>Tarjetas y controles</value></data>
   <data name="TrainingHelpCurrentDeck" xml:space="preserve"><value>Mazo: {0}</value></data>
   <data name="TrainingHelpMixed" xml:space="preserve"><value>«Todos los mazos» puede combinar distintos algoritmos. La tarjeta actual usa el algoritmo y las notas de su propio mazo.</value></data>
-  <data name="TrainingHelpSm2" xml:space="preserve"><value>Las tarjetas aparecen cuando llega el momento programado. Los repasos acertados avanzan el calendario; la nota influye en la facilidad usada para los próximos intervalos.
-
-Otra vez: has olvidado la palabra; se reinicia su calendario.
-Difícil: la has recordado con esfuerzo.
-Bien: la has recordado correctamente.
-Fácil: la has recordado sin esfuerzo. Solo con su botón o la tecla 4; «La recuerdo» y la pila usan Bien.
-
-Practicar ahora permite repasar antes de tiempo. Un acierto anticipado conserva el calendario; Otra vez lo reinicia. El mazo limita cuántas palabras nuevas aparecen al día; una tarjeta olvidada vuelve en la misma tanda.</value></data>
-  <data name="TrainingHelpSm2Title" xml:space="preserve"><value>SM-2 · repetición espaciada</value></data>
   <data name="TrainingHelpTitle" xml:space="preserve"><value>Cómo funciona el estudio</value></data>
   <data name="TrainingHelpUnknown" xml:space="preserve"><value>Aquí no hay detalles sobre este algoritmo. Los botones que ves son las notas que admite la tarjeta actual.</value></data>
   <data name="TrainingHelpWeight" xml:space="preserve"><value>Las palabras que te cuestan tienen más probabilidad de aparecer; no hay una fecha fija para la siguiente vez.
@@ -277,7 +267,7 @@ La recuerdo: reduce su peso, así aparece con menos probabilidad. «La recuerdo�
   <data name="DeckLanguageHint" xml:space="preserve"><value>Idioma de las palabras de este mazo.</value></data>
   <data name="DeckAlgorithmHint" xml:space="preserve"><value>Cómo se eligen las palabras para estudiar. Al cambiar se conserva el progreso del otro algoritmo.</value></data>
   <data name="NewWordsPerDayHint" xml:space="preserve">
-    <value>Cuántas palabras que nunca has repasado introduce SM-2 cada día.</value>
+    <value>Cuántas palabras que nunca has repasado introduce FSRS cada día.</value>
   </data>
   <data name="Pinned" xml:space="preserve"><value>Fijadas</value></data>
   <data name="CustomColor" xml:space="preserve"><value>Color personalizado</value></data>
@@ -405,8 +395,7 @@ La recuerdo: reduce su peso, así aparece con menos probabilidad. «La recuerdo�
   <data name="UpdateReady" xml:space="preserve"><value>Se ha descargado una versión nueva. Se instalará cuando cierres la aplicación.</value></data>
   <data name="AlgorithmPickTitle" xml:space="preserve"><value>Elige un algoritmo</value></data>
   <data name="AlgorithmSummaryWeight" xml:space="preserve"><value>Sin calendario: estudia cuando quieras; las palabras difíciles simplemente salen más a menudo. Dos respuestas: la recuerdo o no.</value></data>
-  <data name="AlgorithmSummarySm2" xml:space="preserve"><value>Repaso espaciado: cada palabra tiene una fecha y vuelve menos cuanto mejor la sabes. Cuatro notas y un límite diario de palabras nuevas.</value></data>
-  <data name="AlgorithmSummaryFsrs" xml:space="preserve"><value>Repaso espaciado más reciente: calcula cuánto recuerdas cada palabra y la trae de vuelta poco antes de que la olvides. Cuatro notas y un límite diario de palabras nuevas.</value></data>
+  <data name="AlgorithmSummaryFsrs" xml:space="preserve"><value>Repaso espaciado: calcula cuánto recuerdas cada palabra y la trae de vuelta poco antes de que la olvides. Cuatro notas y un límite diario de palabras nuevas.</value></data>
   <data name="TrainingAlgorithmFsrs" xml:space="preserve"><value>FSRS</value></data>
   <data name="TrainingHelpFsrsTitle" xml:space="preserve"><value>FSRS · repaso espaciado</value></data>
   <data name="TrainingHelpFsrs" xml:space="preserve"><value>Cada palabra tiene una fecha. El algoritmo calcula cuánto te cuesta la palabra y cuánto tiempo la recordarás, y la programa para el día en que la probabilidad de recordarla baja al 90 %.
@@ -416,5 +405,5 @@ Difícil: recordada con esfuerzo; el intervalo crece poco.
 Bien: recordada. «La recuerdo» y la pila usan Bien.
 Fácil: recordada sin esfuerzo; solo con su botón o la tecla 4.
 
-«Practicar ahora» permite estudiar antes de tiempo sin mover las fechas, salvo que respondas «Otra vez». Un mazo cambiado desde SM-2 conserva sus fechas.</value></data>
+«Practicar ahora» permite estudiar antes de tiempo sin mover las fechas, salvo que respondas «Otra vez».</value></data>
 </root>

@@ -73,7 +73,7 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 			var tokens = await Host.RegisterAsync(client, email);
 			client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
 
-			using var created = await client.PostAsJsonAsync("api/v1/dictionaries", new AddDictionaryRequest("Deck", "en", "Sm2"));
+			using var created = await client.PostAsJsonAsync("api/v1/dictionaries", new AddDictionaryRequest("Deck", "en", "Fsrs"));
 			created.EnsureSuccessStatusCode();
 			var deck = await created.Content.ReadFromJsonAsync<DictionaryResponse>();
 

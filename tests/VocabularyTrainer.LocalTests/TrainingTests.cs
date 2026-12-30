@@ -40,10 +40,10 @@ public class TrainingTests
 	}
 
 	[Fact]
-	public async Task Sm2_CountsTheQueueAndSchedulesTheNextReview()
+	public async Task Fsrs_CountsTheQueueAndSchedulesTheNextReview()
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		var dictionary = await database.NewDictionaryAsync(algorithm: AlgorithmCodes.Sm2);
+		var dictionary = await database.NewDictionaryAsync(algorithm: AlgorithmCodes.Fsrs);
 		var word = (await database.AddWordAsync(dictionary, "book")).Value;
 		var scope = DictionaryScope.Single(dictionary);
 
@@ -63,6 +63,23 @@ public class TrainingTests
 		Assert.Equal(1, after.ReviewedToday);
 		Assert.True(after.NextDueAt > DateTime.UtcNow);
 		Assert.Equal(DateTimeKind.Utc, after.NextDueAt!.Value.Kind);
+	}
+
+	[Fact]
+	public async Task Undo_OfAnAnswerGivenUnderARemovedAlgorithm_Succeeds()
+	{
+		await using var database = await LocalDatabase.CreateAsync();
+		var dictionary = await database.NewDictionaryAsync(algorithm: AlgorithmCodes.Fsrs);
+		var word = (await database.AddWordAsync(dictionary, "book")).Value;
+		var review = new ReviewWordRequest(word, database.UserId, dictionary, ReviewGrade.Good, Guid.NewGuid());
+		Assert.True((await ReviewAsync(database, review)).Successful);
+		await database.Run<VocabularyTrainerDbContext>(context =>
+			context.Database.ExecuteSqlRawAsync("UPDATE TrainingReviews SET AlgorithmCode = 'Sm2'"));
+
+		var undone = await database.Run<IApiTrainingService, Result>(service =>
+			service.UndoReviewAsync(database.UserId, review.ReviewId!.Value));
+
+		Assert.True(undone.Successful, undone.ErrorMessage);
 	}
 
 	[Fact]
@@ -96,46 +113,8 @@ public class TrainingTests
 		Assert.Null(history[1].GradeSource);
 	}
 
-	[Fact]
-	public async Task Fsrs_TakesOverTheSm2DatesAndGivesThemBack()
-	{
-		await using var database = await LocalDatabase.CreateAsync();
-		var dictionary = await database.NewDictionaryAsync(algorithm: AlgorithmCodes.Sm2);
-		var studied = (await database.AddWordAsync(dictionary, "book")).Value;
-		var fresh = (await database.AddWordAsync(dictionary, "tree")).Value;
-		var scope = DictionaryScope.Single(dictionary);
-		Assert.True((await ReviewAsync(database, new ReviewWordRequest(studied, database.UserId, dictionary, ReviewGrade.Good, Guid.NewGuid()))).Successful);
-
-		await UseAsync(AlgorithmCodes.Fsrs);
-
-		var status = await Status();
-		Assert.Equal((0, 1), (status.DueCount, status.NewCount));
-		Assert.True(status.NextDueAt > DateTime.UtcNow);
-
-		// Forgotten ahead of the date: the schedule restarts in FSRS, and undo takes it away again.
-		var again = new ReviewWordRequest(studied, database.UserId, dictionary, ReviewGrade.Again, Guid.NewGuid());
-		Assert.True((await ReviewAsync(database, again)).Successful);
-		Assert.Equal(1, (await State()).Lapses);
-		Assert.True((await database.Run<IApiTrainingService, Result>(service => service.UndoReviewAsync(database.UserId, again.ReviewId!.Value))).Successful);
-		Assert.Null(await State());
-
-		Assert.True((await ReviewAsync(database, new ReviewWordRequest(fresh, database.UserId, dictionary, ReviewGrade.Good, Guid.NewGuid()))).Successful);
-		await UseAsync(AlgorithmCodes.Sm2);
-		Assert.Equal(1, (await Status()).NewCount);
-
-		Task UseAsync(string algorithm) => database.Run<IApiDictionaryService>(async service =>
-			Assert.True((await service.UpdateAsync(new UpdateDictionaryRequest(dictionary, database.UserId, "English", "en", algorithm))).Successful));
-
-		Task<TrainingStatus> Status() => database.Run<IApiTrainingService, TrainingStatus>(async service =>
-			(await service.GetStatusAsync(database.UserId, scope)).Value);
-
-		Task<WordFsrsParams> State() => database.Run<IWordFsrsParamsRepository, WordFsrsParams>(async repository =>
-			(await repository.GetAsync(studied, TargetKind.Recognition))!);
-	}
-
 	[Theory]
 	[InlineData(AlgorithmCodes.WeightBased)]
-	[InlineData(AlgorithmCodes.Sm2)]
 	[InlineData(AlgorithmCodes.Fsrs)]
 	public async Task Listening_HasItsOwnStateAndCounters(string algorithm)
 	{

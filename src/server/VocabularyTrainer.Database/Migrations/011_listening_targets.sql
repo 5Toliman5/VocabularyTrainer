@@ -14,7 +14,8 @@ BEGIN
 	EXEC sys.sp_executesql N'ALTER TABLE [dbo].[WordWeightBasedParams] ADD CONSTRAINT [PK_WordWeightBasedParams] PRIMARY KEY ([WordId], [TargetKind]);';
 END
 
-IF COL_LENGTH(N'dbo.WordSm2Params', N'TargetKind') IS NULL
+-- 012 removes this table, so a rerun may not find it.
+IF OBJECT_ID(N'dbo.WordSm2Params', N'U') IS NOT NULL AND COL_LENGTH(N'dbo.WordSm2Params', N'TargetKind') IS NULL
 BEGIN
 	ALTER TABLE [dbo].[WordSm2Params] ADD [TargetKind] INT NOT NULL CONSTRAINT [DF_WordSm2Params_TargetKind] DEFAULT 0;
 

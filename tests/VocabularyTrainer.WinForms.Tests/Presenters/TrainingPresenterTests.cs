@@ -89,14 +89,14 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		public void AnEmptyScheduledDeck_ShowsTheNextReviewAndOffersEarlyPractice()
 		{
 			var due = DateTime.UtcNow.AddDays(1);
-			_context.HasDecks(new DictionaryDto(1, "English", "en", AlgorithmCodes.Sm2, 4));
+			_context.HasDecks(new DictionaryDto(1, "English", "en", AlgorithmCodes.Fsrs, 4));
 			_trainer.GetStatusAsync().Returns(new TrainingStatus(due));
 
 			Enter();
 
 			_view.Received().SetNextTrainingDue(due);
 			_view.Received().SetEarlyPracticeAvailable(true);
-			_view.Received().DisplayTrainingMessage(Arg.Is<string>(text => text.StartsWith(Constants.Sm2ScheduledMessage)));
+			_view.Received().DisplayTrainingMessage(Arg.Is<string>(text => text.StartsWith(Constants.FsrsScheduledMessage)));
 		}
 
 		[Fact]

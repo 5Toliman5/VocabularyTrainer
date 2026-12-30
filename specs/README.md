@@ -37,7 +37,8 @@
 | [flashcards-stage-one.md](flashcards-stage-one.md) | Оставшиеся работы: реальный API, текстовый путь, оценки/цели, произношение, FSRS и приёмка | Подключение, текст и произношение готовы; оценки жестов изменены, цели и FSRS не начаты |
 | [learning-targets-history.md](learning-targets-history.md) | Учебная цель и расширенная история ответов | Реализовано |
 | [desktop-algorithm-choice.md](desktop-algorithm-choice.md) | Desktop: выбор алгоритма колоды с пояснениями | Реализовано |
-| [fsrs.md](fsrs.md) | FSRS как третий алгоритм | Реализовано |
+| [fsrs.md](fsrs.md) | Алгоритм FSRS | Реализовано |
+| [remove-sm2.md](remove-sm2.md) | Удаление SM-2 и перевод его колод на FSRS | Реализовано |
 | [audio-cards.md](audio-cards.md) | Аудиокарточки: понимание на слух | Сервер готов, Desktop не начат |
 | [client-architecture.md](client-architecture.md) | Папки, общие библиотеки клиентов, SOLID и его проверка | Реализовано |
 | [server-owned-rules.md](server-owned-rules.md) | Что решает сервер, а не клиент | Реализовано |
@@ -56,7 +57,7 @@
 | [my-words-redesign.md](my-words-redesign.md) (большой) | Экран «Мои слова» | Реализовано |
 | [my-decks-workspace.md](my-decks-workspace.md) (большой) | Добавление слов и управление колодами | Реализовано |
 | [localization.md](localization.md) | ru, en-US, de, es | Реализовано, часть проверок не выполнена |
-| [sm2-early-practice.md](sm2-early-practice.md) | Досрочная практика SM-2 | Реализовано |
+| [early-practice.md](early-practice.md) | Досрочная практика колод с расписанием | Реализовано |
 | [training-answer-grades.md](training-answer-grades.md) | Раскрытие ответа и оценки | Реализовано |
 | [train-yourself-interactions.md](train-yourself-interactions.md) | Жесты и анимации стола | Реализовано; клавиши — в `docs/assistant/winforms.md` |
 | [card-themes.md](card-themes.md) | Темы карточек и приложения | Реализовано |

@@ -246,7 +246,7 @@ namespace VocabularyTrainer.WinForms.Tests.UiTests
 		}
 
 		[WinFormsTheory]
-		[InlineData(AlgorithmCodes.Sm2, "English", false)]
+		[InlineData(AlgorithmCodes.Fsrs, "English", false)]
 		[InlineData(AlgorithmCodes.WeightBased, "English", false)]
 		[InlineData(null, null, true)]
 		public void HelpDialog_IsBuiltForEveryAlgorithm(string algorithm, string deck, bool mixed)

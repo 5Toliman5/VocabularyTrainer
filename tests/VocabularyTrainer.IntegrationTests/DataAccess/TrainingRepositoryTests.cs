@@ -37,20 +37,19 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		}
 
 		[Fact]
-		public async Task Sm2Params_AreInsertedThenUpdated()
+		public async Task FsrsParams_AreInsertedThenUpdated()
 		{
 			var (_, _, wordId) = await SeedWordAsync();
 
-			await UpsertSm2Async(wordId, DateTime.UtcNow.AddDays(1));
-			await db.Run<IWordSm2ParamsRepository>(sm2 => sm2.UpsertAsync(new WordSm2Params
+			await UpsertFsrsAsync(wordId, DateTime.UtcNow.AddDays(1));
+			await db.Run<IWordFsrsParamsRepository>(fsrs => fsrs.UpsertAsync(new WordFsrsParams
 			{
-				WordId = wordId, Repetitions = 2, IntervalDays = 6, EaseFactor = 2.36m, Lapses = 1,
+				WordId = wordId, Stability = 3.5, Difficulty = 5, Lapses = 1,
 			}));
 
-			var stored = await db.Run<IWordSm2ParamsRepository, WordSm2Params>(sm2 => sm2.GetAsync(wordId, TargetKind.Recognition));
-			Assert.Equal(2, stored.Repetitions);
-			Assert.Equal(6, stored.IntervalDays);
-			Assert.Equal(2.36m, stored.EaseFactor);
+			var stored = await db.Run<IWordFsrsParamsRepository, WordFsrsParams>(fsrs => fsrs.GetAsync(wordId, TargetKind.Recognition));
+			Assert.Equal(3.5, stored.Stability);
+			Assert.Equal(5, stored.Difficulty);
 			Assert.Equal(1, stored.Lapses);
 			Assert.Null(stored.NextDueAt);
 		}
@@ -62,12 +61,12 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			var overdue = await db.CreateWordAsync(userId, dictionaryId, "overdue");
 			var mostOverdue = await db.CreateWordAsync(userId, dictionaryId, "most overdue");
 			var future = await db.CreateWordAsync(userId, dictionaryId, "future");
-			await UpsertSm2Async(overdue, DateTime.UtcNow.AddDays(-1));
-			await UpsertSm2Async(mostOverdue, DateTime.UtcNow.AddDays(-5));
-			await UpsertSm2Async(future, DateTime.UtcNow.AddDays(5));
+			await UpsertFsrsAsync(overdue, DateTime.UtcNow.AddDays(-1));
+			await UpsertFsrsAsync(mostOverdue, DateTime.UtcNow.AddDays(-5));
+			await UpsertFsrsAsync(future, DateTime.UtcNow.AddDays(5));
 
-			var due = await db.Run<IWordSm2ParamsRepository, List<int>>(sm2 => sm2.GetDueIdsAsync(userId, dictionaryId, 10, DateTime.UtcNow.Date, TargetKind.Recognition));
-			var limited = await db.Run<IWordSm2ParamsRepository, List<int>>(sm2 => sm2.GetDueIdsAsync(userId, dictionaryId, 1, DateTime.UtcNow.Date, TargetKind.Recognition));
+			var due = await db.Run<IWordFsrsParamsRepository, List<int>>(fsrs => fsrs.GetDueIdsAsync(userId, dictionaryId, 10, DateTime.UtcNow.Date, TargetKind.Recognition));
+			var limited = await db.Run<IWordFsrsParamsRepository, List<int>>(fsrs => fsrs.GetDueIdsAsync(userId, dictionaryId, 1, DateTime.UtcNow.Date, TargetKind.Recognition));
 
 			Assert.Equal([mostOverdue, overdue, fresh], due);
 			Assert.Equal([mostOverdue], limited);
@@ -80,8 +79,8 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			var second = await db.CreateWordAsync(userId, dictionaryId, "second");
 			var third = await db.CreateWordAsync(userId, dictionaryId, "third");
 
-			var next = await db.Run<IWordSm2ParamsRepository, List<int>>(sm2 => sm2.GetEarlyIdsAsync(userId, dictionaryId, 1, first, TargetKind.Recognition));
-			var rest = await db.Run<IWordSm2ParamsRepository, List<int>>(sm2 => sm2.GetEarlyIdsAsync(userId, dictionaryId, 10, second, TargetKind.Recognition));
+			var next = await db.Run<IWordFsrsParamsRepository, List<int>>(fsrs => fsrs.GetEarlyIdsAsync(userId, dictionaryId, 1, first, TargetKind.Recognition));
+			var rest = await db.Run<IWordFsrsParamsRepository, List<int>>(fsrs => fsrs.GetEarlyIdsAsync(userId, dictionaryId, 10, second, TargetKind.Recognition));
 
 			Assert.Equal([second], next);
 			Assert.Equal([third], rest);
@@ -96,8 +95,8 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			Assert.Null(await NextDueAsync(userId, dictionaryId));
 
 			var earliest = DateTime.UtcNow.AddDays(1);
-			await UpsertSm2Async(first, earliest.AddDays(3));
-			await UpsertSm2Async(second, earliest);
+			await UpsertFsrsAsync(first, earliest.AddDays(3));
+			await UpsertFsrsAsync(second, earliest);
 
 			Assert.Equal(earliest, await NextDueAsync(userId, dictionaryId));
 		}
@@ -105,14 +104,14 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		[Fact]
 		public async Task Review_IsAppliedOnceForARepeatedId()
 		{
-			var (userId, dictionaryId, wordId) = await SeedWordAsync(AlgorithmCodes.Sm2);
+			var (userId, dictionaryId, wordId) = await SeedWordAsync(AlgorithmCodes.Fsrs);
 			var request = new ReviewWordRequest(wordId, userId, dictionaryId, ReviewGrade.Good, Guid.NewGuid());
 			var applied = new List<string>();
 
 			await ApplyAsync(request, applied);
 			await ApplyAsync(request, applied);
 
-			Assert.Equal([AlgorithmCodes.Sm2], applied);
+			Assert.Equal([AlgorithmCodes.Fsrs], applied);
 			Assert.Equal(1, await ReviewCountAsync(wordId));
 		}
 
@@ -191,7 +190,7 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		[Fact]
 		public async Task DueIds_LimitNewWordsPerDayAndReturnTheSlotAfterUndo()
 		{
-			var (userId, dictionaryId, first) = await SeedWordAsync(AlgorithmCodes.Sm2);
+			var (userId, dictionaryId, first) = await SeedWordAsync(AlgorithmCodes.Fsrs);
 			await db.CreateWordAsync(userId, dictionaryId, "second");
 			await SqlServerFixture.ScalarAsync<int>(db.ConnectionString,
 				$"UPDATE dbo.Dictionaries SET NewWordsPerDay = 1 WHERE Id = {dictionaryId}; SELECT 1");
@@ -200,7 +199,7 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			Assert.Single(await DueAsync(userId, dictionaryId));
 
 			await db.Run<ITrainingReviewRepository>(reviews => reviews.ApplyOnceAsync(request, async _ => AlgorithmStates.None));
-			await UpsertSm2Async(first, DateTime.UtcNow.AddDays(1));
+			await UpsertFsrsAsync(first, DateTime.UtcNow.AddDays(1));
 
 			Assert.Empty(await DueAsync(userId, dictionaryId));
 
@@ -224,7 +223,7 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		}
 
 		private Task<List<int>> DueAsync(int userId, int dictionaryId) =>
-			db.Run<IWordSm2ParamsRepository, List<int>>(sm2 => sm2.GetDueIdsAsync(userId, dictionaryId, 10, DateTime.UtcNow.Date, TargetKind.Recognition));
+			db.Run<IWordFsrsParamsRepository, List<int>>(fsrs => fsrs.GetDueIdsAsync(userId, dictionaryId, 10, DateTime.UtcNow.Date, TargetKind.Recognition));
 
 		private Task<UndoOutcome> UndoAsync(int userId, Guid reviewId) =>
 			db.Run<ITrainingReviewRepository, UndoOutcome>(reviews => reviews.UndoAsync(userId, reviewId, (_, _, _, _) => Task.CompletedTask));
@@ -245,11 +244,11 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			db.Run<IWordWeightBasedParamsRepository, List<(int WordId, int? Weight)>>(weights =>
 				weights.GetCandidatePoolAsync(userId, dictionaryId, TargetKind.Recognition));
 
-		private Task UpsertSm2Async(int wordId, DateTime nextDueAt) =>
-			db.Run<IWordSm2ParamsRepository>(sm2 => sm2.UpsertAsync(new WordSm2Params { WordId = wordId, NextDueAt = nextDueAt }));
+		private Task UpsertFsrsAsync(int wordId, DateTime nextDueAt) =>
+			db.Run<IWordFsrsParamsRepository>(fsrs => fsrs.UpsertAsync(new WordFsrsParams { WordId = wordId, NextDueAt = nextDueAt }));
 
 		private Task<DateTime?> NextDueAsync(int userId, int dictionaryId) =>
-			db.Run<IWordSm2ParamsRepository, DateTime?>(sm2 => sm2.GetNextDueAtAsync(userId, dictionaryId, TargetKind.Recognition));
+			db.Run<IWordFsrsParamsRepository, DateTime?>(fsrs => fsrs.GetNextDueAtAsync(userId, dictionaryId, TargetKind.Recognition));
 
 		private Task ApplyAsync(ReviewWordRequest request, List<string> applied) =>
 			db.Run<ITrainingReviewRepository>(reviews => reviews.ApplyOnceAsync(request, code =>

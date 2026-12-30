@@ -16,7 +16,7 @@ namespace VocabularyTrainer.WinForms.Tests.UiTests
 		private static readonly DictionaryDto[] Decks =
 		[
 			new(1, "English", "en", AlgorithmCodes.WeightBased, 3, 0x336699),
-			new(2, "Spanish", "es", AlgorithmCodes.Sm2),
+			new(2, "Spanish", "es", AlgorithmCodes.Fsrs),
 		];
 
 		private static readonly WordDto Word = new()
@@ -38,7 +38,7 @@ namespace VocabularyTrainer.WinForms.Tests.UiTests
 			form.SetBusy(false);
 
 			var training = form.TrainingView;
-			training.SetTrainingAlgorithm(AlgorithmCodes.Sm2);
+			training.SetTrainingAlgorithm(AlgorithmCodes.Fsrs);
 			training.SetTrainingDeckRemaining(2);
 			training.SetCurrentWordDictionary("English");
 			training.DisplayNewWord("house");
@@ -53,7 +53,7 @@ namespace VocabularyTrainer.WinForms.Tests.UiTests
 			Assert.Null(training.SelectedTrainingDictionaryId);
 
 			var decks = form.DecksView;
-			decks.LoadAlgorithms([new AlgorithmInfo("Sm2", "SM-2", "", AlgorithmCost.Free, [])]);
+			decks.LoadAlgorithms([new AlgorithmInfo("Fsrs", "FSRS", "", AlgorithmCost.Free, [])]);
 			decks.EnsureDeckSelected();
 			decks.SelectDeck(2);
 			decks.CloseDeckSettings();
@@ -92,7 +92,7 @@ namespace VocabularyTrainer.WinForms.Tests.UiTests
 			Assert.False(hint.Visible);
 			form.TrainingView.DisplayNewWord("house");
 			Assert.True(hint.Visible);
-			Assert.Contains("SM-2", hint.Text);
+			Assert.Contains("FSRS", hint.Text);
 			form.TrainingView.ClearShowWordOutput();
 			Assert.False(hint.Visible);
 		}
@@ -146,7 +146,7 @@ namespace VocabularyTrainer.WinForms.Tests.UiTests
 		{
 			using var form = new AddDictionaryForm();
 			var german = CultureInfo.GetCultureInfo("de");
-			form.Initialize([german], [new AlgorithmInfo("Sm2", "SM-2", "", AlgorithmCost.Free, []),
+			form.Initialize([german], [new AlgorithmInfo("Fsrs", "FSRS", "", AlgorithmCost.Free, []),
 				new AlgorithmInfo(AlgorithmCodes.WeightBased, "Weight", "", AlgorithmCost.Free, [])]);
 
 			ShowOffScreen(form);

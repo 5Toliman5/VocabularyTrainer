@@ -21,7 +21,7 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 
 		public DecksPresenterTests()
 		{
-			_catalog.GetAllAsync().Returns([new AlgorithmInfo("Sm2", "SM-2", "", AlgorithmCost.Free, [])]);
+			_catalog.GetAllAsync().Returns([new AlgorithmInfo("Fsrs", "FSRS", "", AlgorithmCost.Free, [])]);
 			_view.SelectedDeckId.Returns(1);
 			_view.InputDictionaryName.Returns(" Renamed ");
 			_view.InputLanguageCode.Returns("de");
@@ -51,13 +51,13 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		[Fact]
 		public async Task Adding_CreatesAndSelectsTheDeck()
 		{
-			Answers(new DictionaryInputEventArgs("New", "fr", "Sm2", Color.FromArgb(1, 2, 3)));
+			Answers(new DictionaryInputEventArgs("New", "fr", "Fsrs", Color.FromArgb(1, 2, 3)));
 			_context.Dictionaries.AddAsync(Arg.Any<AddDictionaryRequest>())
-				.Returns(Result<DictionaryDto>.Success(new DictionaryDto(7, "New", "fr", "Sm2")));
+				.Returns(Result<DictionaryDto>.Success(new DictionaryDto(7, "New", "fr", "Fsrs")));
 
 			_view.AddDictionaryClickRequested += Raise.Event();
 
-			await _context.Dictionaries.Received().AddAsync(new AddDictionaryRequest("New", "fr", "Sm2", 0x010203));
+			await _context.Dictionaries.Received().AddAsync(new AddDictionaryRequest("New", "fr", "Fsrs", 0x010203));
 			_view.Received().SelectDeck(7);
 		}
 
@@ -66,7 +66,7 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		[InlineData(ResultErrorKind.Unknown, false)]
 		public void Adding_AFailure_IsReported(ResultErrorKind kind, bool duplicate)
 		{
-			Answers(new DictionaryInputEventArgs("New", null, "Sm2", Color.Red));
+			Answers(new DictionaryInputEventArgs("New", null, "Fsrs", Color.Red));
 			_context.Dictionaries.AddAsync(Arg.Any<AddDictionaryRequest>())
 				.Returns(Result<DictionaryDto>.Failure("original text", kind));
 
@@ -154,7 +154,7 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 
 		private async Task TwoDecksAsync()
 		{
-			_context.HasDecks(new DictionaryDto(1, "A", "en", "Sm2"), new DictionaryDto(2, "B", "en", "Sm2"));
+			_context.HasDecks(new DictionaryDto(1, "A", "en", "Fsrs"), new DictionaryDto(2, "B", "en", "Fsrs"));
 			await _context.Decks.RefreshAsync();
 		}
 

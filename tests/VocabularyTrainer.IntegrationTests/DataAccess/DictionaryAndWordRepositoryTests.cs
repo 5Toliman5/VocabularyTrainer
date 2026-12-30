@@ -10,11 +10,11 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		[Fact]
 		public async Task Algorithms_EnsureExistsIsIdempotent()
 		{
-			var before = await db.AlgorithmIdAsync(AlgorithmCodes.Sm2);
+			var before = await db.AlgorithmIdAsync(AlgorithmCodes.Fsrs);
 
-			await db.Run<IAlgorithmRepository>(algorithms => algorithms.EnsureExistsAsync(AlgorithmCodes.Sm2));
+			await db.Run<IAlgorithmRepository>(algorithms => algorithms.EnsureExistsAsync(AlgorithmCodes.Fsrs));
 
-			Assert.Equal(before, await db.AlgorithmIdAsync(AlgorithmCodes.Sm2));
+			Assert.Equal(before, await db.AlgorithmIdAsync(AlgorithmCodes.Fsrs));
 			Assert.Null(await db.Run<IAlgorithmRepository, int?>(algorithms => algorithms.GetIdByCodeAsync("Nope")));
 		}
 
@@ -22,7 +22,7 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		public async Task Dictionaries_AreListedByNameWithWordCounts()
 		{
 			var userId = await db.CreateUserAsync();
-			var second = await db.CreateDictionaryAsync(userId, "Beta", algorithm: AlgorithmCodes.Sm2);
+			var second = await db.CreateDictionaryAsync(userId, "Beta", algorithm: AlgorithmCodes.Fsrs);
 			await db.CreateDictionaryAsync(userId, "Alpha");
 			await db.CreateWordAsync(userId, second, "one");
 
@@ -30,7 +30,7 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 
 			Assert.Equal(["Alpha", "Beta"], all.Select(d => d.Name));
 			Assert.Equal(1, all[1].WordCount);
-			Assert.Equal(AlgorithmCodes.Sm2, all[1].AlgorithmCode);
+			Assert.Equal(AlgorithmCodes.Fsrs, all[1].AlgorithmCode);
 		}
 
 		[Fact]
@@ -68,14 +68,14 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			var userId = await db.CreateUserAsync();
 			var id = await db.CreateDictionaryAsync(userId, language: "en");
 			var wordId = await db.CreateWordAsync(userId, id, "word");
-			var algorithmId = await db.AlgorithmIdAsync(AlgorithmCodes.Sm2);
+			var algorithmId = await db.AlgorithmIdAsync(AlgorithmCodes.Fsrs);
 
-			await UpdateAsync(new UpdateDictionaryRequest(id, userId, "Renamed", "de", AlgorithmCodes.Sm2, 0x123456), algorithmId);
-			await UpdateAsync(new UpdateDictionaryRequest(id, userId, "Renamed", "de", AlgorithmCodes.Sm2), algorithmId);
+			await UpdateAsync(new UpdateDictionaryRequest(id, userId, "Renamed", "de", AlgorithmCodes.Fsrs, 0x123456), algorithmId);
+			await UpdateAsync(new UpdateDictionaryRequest(id, userId, "Renamed", "de", AlgorithmCodes.Fsrs), algorithmId);
 
 			var dictionary = await GetAsync(id, userId);
 			Assert.Equal("Renamed", dictionary.Name);
-			Assert.Equal(AlgorithmCodes.Sm2, dictionary.AlgorithmCode);
+			Assert.Equal(AlgorithmCodes.Fsrs, dictionary.AlgorithmCode);
 			Assert.Equal(0x123456, dictionary.ColorRgb);
 			Assert.Equal("de", (await WordAsync(wordId, userId)).LanguageCode);
 		}

@@ -2,7 +2,7 @@
 
 Read this first when the task is "continue", "what's next" or anything that depends on earlier work. Keep it current and short: replace outdated lines instead of appending history. Reasons behind choices are in [decisions.md](decisions.md).
 
-**Updated:** 2026-12-29
+**Updated:** 2026-12-30
 
 ## Where we are
 
@@ -22,6 +22,7 @@ All non-AI features first, AI afterwards ([plan and list](product.md)). Deployme
 - [Desktop offline installer](../specs/desktop-offline-installer.md): interactive setup and closing a running app for an update passed on the current machine; replacement of changed app files remains unchecked.
 - [Public launch](../specs/public-launch.md): stages 1–2 are done (deletion passed against a real local server without a visible window). Stage 3: own setup and updates done; Store packaging waits for the launch. Next is stage 4, the server (needs hosting and a domain).
 - [Cards](../specs/flashcards-stage-one.md): stage accepted by the owner. [Audio cards](../specs/audio-cards.md): server done (apply SQL migration 011 before running the new API), Desktop next.
+- [SM-2 removal](../specs/remove-sm2.md): done; apply SQL migration 012 together with the new API.
 - Other platforms: no specification yet.
 
 ## Waiting for the owner

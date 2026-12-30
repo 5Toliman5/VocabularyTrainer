@@ -39,7 +39,7 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 			var current = await client.GetFromJsonAsync<List<AlgorithmInfoResponse>>("api/v1/algorithms");
 			var legacy = await client.GetFromJsonAsync<List<AlgorithmInfoResponse>>("api/algorithms");
 
-			Assert.Equal(["Fsrs", "Sm2", "WeightBased"], current.Select(a => a.Code).Order());
+			Assert.Equal(["Fsrs", "WeightBased"], current.Select(a => a.Code).Order());
 			Assert.Equal(current.Count, legacy.Count);
 		}
 
@@ -47,7 +47,7 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 		public async Task Listening_IsAskedForByTargetAndStartsAfterReading()
 		{
 			using var client = await Host.CreateSignedInClientAsync();
-			var deck = await client.PostAsJsonAsync("api/v1/dictionaries", new { name = "Ear", languageCode = "en", algorithmCode = "Sm2" });
+			var deck = await client.PostAsJsonAsync("api/v1/dictionaries", new { name = "Ear", languageCode = "en", algorithmCode = "Fsrs" });
 			var deckId = (await deck.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetInt32();
 			var added = await client.PostAsJsonAsync("api/v1/words", new { value = "book", translations = new[] { new { text = "книга" } }, dictionaryId = deckId });
 			added.EnsureSuccessStatusCode();
@@ -146,14 +146,14 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 			using var unknownAlgorithm = await client.PostAsJsonAsync("api/v1/dictionaries",
 				new AddDictionaryRequest("Second", "en", "Nope"));
 			using var update = await client.PutAsJsonAsync($"api/v1/dictionaries/{created.Id}",
-				new UpdateDictionaryRequest("Renamed", "de", "Sm2", 0x112233));
+				new UpdateDictionaryRequest("Renamed", "de", "Fsrs", 0x112233));
 			var stored = await client.GetFromJsonAsync<DictionaryResponse>($"api/v1/dictionaries/{created.Id}");
 
 			Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
 			Assert.Equal(ErrorCodes.Dictionary.AlreadyExists, await CodeOfAsync(duplicate));
 			Assert.Equal(ErrorCodes.Dictionary.UnknownAlgorithm, await CodeOfAsync(unknownAlgorithm));
 			Assert.Equal(HttpStatusCode.NoContent, update.StatusCode);
-			Assert.Equal(("Renamed", "de", "Sm2", 0x112233), (stored.Name, stored.LanguageCode, stored.AlgorithmCode, stored.ColorRgb));
+			Assert.Equal(("Renamed", "de", "Fsrs", 0x112233), (stored.Name, stored.LanguageCode, stored.AlgorithmCode, stored.ColorRgb));
 
 			using var missing = await client.GetAsync("api/v1/dictionaries/999999");
 			Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
@@ -174,7 +174,7 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 		public async Task Words_CrudAndTraining()
 		{
 			using var client = await Host.CreateSignedInClientAsync();
-			var dictionary = await AddDictionaryAsync(client, "Training", "Sm2");
+			var dictionary = await AddDictionaryAsync(client, "Training", "Fsrs");
 
 			using var add = await client.PostAsJsonAsync("api/v1/words",
 				new AddWordRequest(dictionary.Id, "house", [new("дом")]));

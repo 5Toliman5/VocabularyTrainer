@@ -381,16 +381,16 @@ public sealed class DecksTests
 		}
 
 		var weight = Strings.TrainingAlgorithmWeight;
-		var sm2 = Strings.TrainingAlgorithmSm2;
+		var fsrs = Strings.TrainingAlgorithmFsrs;
 		await Press(weight);
 		await Headless.SnapshotAsync(window, "deck-algorithm-choice");
 		await Press(Strings.Cancel);
 		Assert.Equal(AlgorithmCodes.WeightBased, model.Editing!.Algorithm);
 
 		await Press(weight);
-		await Press(sm2);
-		Assert.Equal(AlgorithmCodes.Sm2, model.Editing!.Algorithm);
-		Assert.Equal(sm2, AutomationProperties.GetName(Choice(sm2)));
+		await Press(fsrs);
+		Assert.Equal(AlgorithmCodes.Fsrs, model.Editing!.Algorithm);
+		Assert.Equal(fsrs, AutomationProperties.GetName(Choice(fsrs)));
 		await Headless.SnapshotAsync(window, "deck-algorithm-chosen");
 		window.Close();
 	});

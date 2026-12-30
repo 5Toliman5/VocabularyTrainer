@@ -47,14 +47,4 @@ public class FsrsSchedulerTests
 
 		Assert.Equal(1, memory!.Value.Difficulty);
 	}
-
-	[Fact]
-	public void AnSm2State_KeepsItsIntervalAndEase()
-	{
-		var usual = FsrsScheduler.FromSm2(30, 2.5m);
-
-		Assert.Equal(30, usual.Stability);
-		Assert.Equal(FsrsScheduler.Next(null, ReviewGrade.Good, 0).Difficulty, usual.Difficulty, 1e-9);
-		Assert.Equal(10, FsrsScheduler.FromSm2(1, 1.3m).Difficulty, 1e-9);
-	}
 }

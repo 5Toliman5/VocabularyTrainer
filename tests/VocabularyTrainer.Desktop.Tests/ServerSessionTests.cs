@@ -148,8 +148,8 @@ public sealed class ServerSessionTests
 
 	[Theory]
 	[InlineData("WeightBased", false)]
-	[InlineData("Sm2", true)]
-	public Task Forgotten_ComesBackInTheBatchOnlyWithSm2(string algorithm, bool requeued) => Headless.Run(async () =>
+	[InlineData("Fsrs", true)]
+	public Task Forgotten_ComesBackInTheBatchOnlyWithFsrs(string algorithm, bool requeued) => Headless.Run(async () =>
 	{
 		using var api = Server();
 		api.Algorithm = algorithm;
@@ -161,7 +161,7 @@ public sealed class ServerSessionTests
 		await training.FlipAsync();
 		await training.GradeAsync(ReviewGrade.Again);
 
-		// WeightBased asks the server for the next batch; SM-2 still holds the card.
+		// WeightBased asks the server for the next batch; FSRS still holds the card.
 		Assert.Equal(requeued ? batches : batches + 1, Batches(api));
 		window.Close();
 	});

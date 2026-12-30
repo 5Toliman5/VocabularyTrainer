@@ -61,7 +61,7 @@
   <data name="TrainingAlgorithmMixed" xml:space="preserve"><value>Algorithms vary</value></data>
   <data name="TrainingAlgorithmUnknown" xml:space="preserve"><value>Algorithm unavailable</value></data>
   <data name="TrainingAlgorithmWeight" xml:space="preserve"><value>Weight-based</value></data>
-  <data name="TrainingAlgorithmSm2" xml:space="preserve"><value>SM-2</value></data>
+  <data name="TrainingAlgorithmFsrs" xml:space="preserve"><value>FSRS</value></data>
   <data name="TrainingAlgorithmLabel" xml:space="preserve"><value>Algorithm: {0}  ⓘ</value></data>
   <data name="SelectedDeck" xml:space="preserve"><value>Selected</value></data>
   <data name="TrainingHelpControlsTitle" xml:space="preserve"><value>Cards and controls</value></data>
@@ -75,15 +75,15 @@ Delete word or dragging to the scissors permanently deletes the word and its his
 &#13;
 Don't remember: increase the word's weight, so it is more likely to appear.&#13;
 Remember: decrease its weight, so it is less likely to appear. I remember and Discard use Remember.</value></data>
-  <data name="TrainingHelpSm2Title" xml:space="preserve"><value>SM-2 · spaced repetition</value></data>
-  <data name="TrainingHelpSm2" xml:space="preserve"><value>Cards appear when their scheduled review time arrives. Successful reviews advance the schedule; the rating affects the ease used for future intervals.&#13;
+  <data name="TrainingHelpFsrsTitle" xml:space="preserve"><value>FSRS · spaced repetition</value></data>
+  <data name="TrainingHelpFsrs" xml:space="preserve"><value>Each word has a date. The algorithm estimates how hard the word is for you and how long you will remember it, and schedules it for the day when your chance of recalling it drops to 90%.&#13;
 &#13;
-Again: forgot the word; reset its repetition schedule.&#13;
-Hard: remembered with difficulty.&#13;
-Good: remembered correctly.&#13;
-Easy: remembered easily. I remember and Discard use Easy.&#13;
+Again: forgot the word; it returns in the same batch.&#13;
+Hard: recalled with effort; the interval grows a little.&#13;
+Good: recalled.&#13;
+Easy: recalled without effort. I remember and Discard use Easy.&#13;
 &#13;
-Practice now allows early review. A successful early answer keeps the existing schedule; Again resets it. The deck limits how many new words appear per day; a forgotten card comes back in the same batch.</value></data>
+Practice now allows early review without moving the dates, unless you answer Again. The deck limits how many new words appear per day.</value></data>
   <data name="TrainingHelpMixed" xml:space="preserve"><value>All decks can include different algorithms. The current card uses its own deck's algorithm and supported grades.</value></data>
   <data name="TrainingHelpUnknown" xml:space="preserve"><value>Details for this algorithm are not available here. The buttons shown are the grades supported by the current card.</value></data>
   <data name="TrainingHelpClose" xml:space="preserve"><value>Got it</value></data>
@@ -135,8 +135,8 @@ Practice now allows early review. A successful early answer keeps the existing s
   <data name="MyWordsNoMatches" xml:space="preserve"><value>No words match these filters. Choose Reset to see all words.</value></data>
   <data name="MyWordsLoadMoreFailed" xml:space="preserve"><value>Could not load more words. Try again.</value></data>
   <data name="DeckAlgorithmWeight" xml:space="preserve"><value>Weighted practice</value></data>
-  <data name="DeckAlgorithmSm2" xml:space="preserve"><value>Spaced repetition</value></data>
-  <data name="Sm2ScheduledMessage" xml:space="preserve"><value>SM-2 has scheduled these cards for later.</value></data>
+  <data name="DeckAlgorithmFsrs" xml:space="preserve"><value>Spaced repetition</value></data>
+  <data name="FsrsScheduledMessage" xml:space="preserve"><value>FSRS has scheduled these cards for later.</value></data>
   <data name="NextReview" xml:space="preserve"><value>Next review: {0:g}.</value></data>
   <data name="PracticeNowExplanation" xml:space="preserve"><value>Practice now: remembered keeps the schedule; Again resets it.</value></data>
   <data name="TrainingTitle" xml:space="preserve"><value>Train yourself</value></data>
@@ -186,7 +186,7 @@ Practice now allows early review. A successful early answer keeps the existing s
   <data name="NewDeckNameHint" xml:space="preserve"><value>Name of the new deck, e.g. "English B2". Must be unique among your decks.</value></data>
   <data name="NewDeckLanguageHint" xml:space="preserve"><value>Language of the words you will add. Start typing to find it.</value></data>
   <data name="ColorHint" xml:space="preserve"><value>Choose the color for this deck on this computer.</value></data>
-  <data name="NewDeckAlgorithmHint" xml:space="preserve"><value>How words are picked for training. Weight-based: words you forget come back more often. SM-2: spaced repetition by due dates.</value></data>
+  <data name="NewDeckAlgorithmHint" xml:space="preserve"><value>How words are picked for training. Weight-based: words you forget come back more often. FSRS: spaced repetition by due dates.</value></data>
   <data name="CreateDeckHint" xml:space="preserve"><value>Create the deck.</value></data>
   <data name="RowTextHint" xml:space="preserve"><value>Translation, explanation or memory hook for the word, depending on the type on the right.</value></data>
   <data name="RowKindHint" xml:space="preserve"><value>Translation: shown in training. Explanation: meaning in other words. Mnemonic: a memory hook.</value></data>
@@ -203,7 +203,7 @@ Practice now allows early review. A successful early answer keeps the existing s
   <data name="DeleteWordHint" xml:space="preserve"><value>Permanently delete this word and its training history.</value></data>
   <data name="AgainHint" xml:space="preserve"><value>I did not remember this word.</value></data>
   <data name="HighestGradeHint" xml:space="preserve"><value>Record the highest available grade without revealing the answer.</value></data>
-  <data name="CardGestureHint" xml:space="preserve"><value>Double-click left: flip · Click right: highest grade (SM-2: Easy)</value></data>
+  <data name="CardGestureHint" xml:space="preserve"><value>Double-click left: flip · Click right: highest grade (FSRS: Easy)</value></data>
   <data name="RecordGradeHint" xml:space="preserve"><value>Record this grade and continue to the next card.</value></data>
   <data name="RefreshHint" xml:space="preserve"><value>Return discarded cards to the deck and check for available words.</value></data>
   <data name="CheckWordsHint" xml:space="preserve"><value>Check for available words.</value></data>
@@ -322,7 +322,7 @@ Details: {0}</value></data>
     <value>New words per day</value>
   </data>
   <data name="NewWordsPerDayHint" xml:space="preserve">
-    <value>How many words you have never reviewed SM-2 introduces each day.</value>
+    <value>How many words you have never reviewed FSRS introduces each day.</value>
   </data>
   <data name="DeleteKey" xml:space="preserve">
     <value>Del</value>

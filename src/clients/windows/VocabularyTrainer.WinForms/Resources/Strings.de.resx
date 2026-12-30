@@ -61,7 +61,7 @@
   <data name="TrainingAlgorithmMixed" xml:space="preserve"><value>Gemischt</value></data>
   <data name="TrainingAlgorithmUnknown" xml:space="preserve"><value>Algorithmus nicht verfügbar</value></data>
   <data name="TrainingAlgorithmWeight" xml:space="preserve"><value>Gewichtet</value></data>
-  <data name="TrainingAlgorithmSm2" xml:space="preserve"><value>SM-2</value></data>
+  <data name="TrainingAlgorithmFsrs" xml:space="preserve"><value>FSRS</value></data>
   <data name="TrainingAlgorithmLabel" xml:space="preserve"><value>Algorithmus: {0}  ⓘ</value></data>
   <data name="SelectedDeck" xml:space="preserve"><value>Ausgewählt</value></data>
   <data name="TrainingHelpControlsTitle" xml:space="preserve"><value>Karten und Bedienung</value></data>
@@ -75,15 +75,15 @@
 &#13;
 Nicht gewusst: Das Gewicht des Wortes steigt, es erscheint häufiger.&#13;
 Gewusst: Das Gewicht sinkt, es erscheint seltener. „Weiß ich!“ und die Ablage zählen als „Gewusst“.</value></data>
-  <data name="TrainingHelpSm2Title" xml:space="preserve"><value>SM-2 · verteilte Wiederholung</value></data>
-  <data name="TrainingHelpSm2" xml:space="preserve"><value>Karten erscheinen, wenn ihr geplanter Wiederholungstermin erreicht ist. Erfolgreiche Wiederholungen führen den Plan fort; die Bewertung beeinflusst die künftigen Intervalle.&#13;
+  <data name="TrainingHelpFsrsTitle" xml:space="preserve"><value>FSRS · verteilte Wiederholung</value></data>
+  <data name="TrainingHelpFsrs" xml:space="preserve"><value>Jedes Wort hat einen Termin. Der Algorithmus schätzt, wie schwer Ihnen das Wort fällt und wie lange Sie es behalten, und plant es für den Tag, an dem die Chance, sich zu erinnern, auf 90 % sinkt.&#13;
 &#13;
-Nochmal: Wort vergessen; der Wiederholungsplan beginnt neu.&#13;
-Schwer: nur mit Mühe erinnert.&#13;
-Gut: richtig erinnert.&#13;
+Nochmal: vergessen; das Wort kommt in derselben Runde wieder.&#13;
+Schwer: mit Mühe erinnert; der Abstand wächst wenig.&#13;
+Gut: gewusst.&#13;
 Leicht: mühelos erinnert. „Weiß ich!“ und die Ablage zählen als „Leicht“.&#13;
 &#13;
-„Jetzt üben“ erlaubt vorzeitiges Wiederholen. Eine richtige vorzeitige Antwort behält den Plan bei; „Nochmal“ setzt ihn zurück. Der Stapel begrenzt neue Wörter pro Tag; eine vergessene Karte kommt in derselben Runde wieder.</value></data>
+Mit „Jetzt üben“ lernen Sie vorab, ohne die Termine zu verschieben, außer bei „Nochmal“. Der Stapel begrenzt neue Wörter pro Tag.</value></data>
   <data name="TrainingHelpMixed" xml:space="preserve"><value>Über alle Stapel können verschiedene Algorithmen vorkommen. Für die aktuelle Karte gelten Algorithmus und Bewertungen ihres Stapels.</value></data>
   <data name="TrainingHelpUnknown" xml:space="preserve"><value>Details zu diesem Algorithmus sind hier nicht verfügbar. Die Schaltflächen zeigen die Bewertungen, die die aktuelle Karte unterstützt.</value></data>
   <data name="TrainingHelpClose" xml:space="preserve"><value>Verstanden</value></data>
@@ -135,8 +135,8 @@ Leicht: mühelos erinnert. „Weiß ich!“ und die Ablage zählen als „Leicht
   <data name="MyWordsNoMatches" xml:space="preserve"><value>Keine Wörter passen zu diesen Filtern. Wählen Sie „Zurücksetzen“, um alle zu sehen.</value></data>
   <data name="MyWordsLoadMoreFailed" xml:space="preserve"><value>Weitere Wörter konnten nicht geladen werden. Versuchen Sie es erneut.</value></data>
   <data name="DeckAlgorithmWeight" xml:space="preserve"><value>Gewichtetes Üben</value></data>
-  <data name="DeckAlgorithmSm2" xml:space="preserve"><value>Verteilte Wiederholung</value></data>
-  <data name="Sm2ScheduledMessage" xml:space="preserve"><value>SM-2 hat diese Karten für später eingeplant.</value></data>
+  <data name="DeckAlgorithmFsrs" xml:space="preserve"><value>Verteilte Wiederholung</value></data>
+  <data name="FsrsScheduledMessage" xml:space="preserve"><value>FSRS hat diese Karten für später eingeplant.</value></data>
   <data name="NextReview" xml:space="preserve"><value>Nächste Wiederholung: {0:g}.</value></data>
   <data name="PracticeNowExplanation" xml:space="preserve"><value>Jetzt üben: Richtige Antworten behalten den Plan bei; „Nochmal“ setzt ihn zurück.</value></data>
   <data name="TrainingTitle" xml:space="preserve"><value>Trainieren</value></data>
@@ -186,7 +186,7 @@ Leicht: mühelos erinnert. „Weiß ich!“ und die Ablage zählen als „Leicht
   <data name="NewDeckNameHint" xml:space="preserve"><value>Name des neuen Stapels, z. B. „English B2“. Muss eindeutig sein.</value></data>
   <data name="NewDeckLanguageHint" xml:space="preserve"><value>Sprache der Wörter. Zum Suchen einfach tippen.</value></data>
   <data name="ColorHint" xml:space="preserve"><value>Farbe dieses Stapels auf diesem Computer wählen.</value></data>
-  <data name="NewDeckAlgorithmHint" xml:space="preserve"><value>Wie Wörter gewählt werden. Gewichtet: Vergessene kommen öfter. SM-2: verteilte Wiederholung nach Terminen.</value></data>
+  <data name="NewDeckAlgorithmHint" xml:space="preserve"><value>Wie Wörter gewählt werden. Gewichtet: Vergessene kommen öfter. FSRS: verteilte Wiederholung nach Terminen.</value></data>
   <data name="CreateDeckHint" xml:space="preserve"><value>Den Stapel erstellen.</value></data>
   <data name="RowTextHint" xml:space="preserve"><value>Übersetzung, Erklärung oder Eselsbrücke – je nach Art rechts.</value></data>
   <data name="RowKindHint" xml:space="preserve"><value>Übersetzung: wird im Training gezeigt. Erklärung: Bedeutung in anderen Worten. Eselsbrücke: Merkhilfe.</value></data>
@@ -203,7 +203,7 @@ Leicht: mühelos erinnert. „Weiß ich!“ und die Ablage zählen als „Leicht
   <data name="DeleteWordHint" xml:space="preserve"><value>Dieses Wort und seinen Lernverlauf endgültig löschen.</value></data>
   <data name="AgainHint" xml:space="preserve"><value>Ich habe das Wort nicht gewusst.</value></data>
   <data name="HighestGradeHint" xml:space="preserve"><value>Höchste Bewertung speichern, ohne die Antwort aufzudecken.</value></data>
-  <data name="CardGestureHint" xml:space="preserve"><value>Doppelklick links: umdrehen · Klick rechts: höchste Bewertung (SM-2: leicht)</value></data>
+  <data name="CardGestureHint" xml:space="preserve"><value>Doppelklick links: umdrehen · Klick rechts: höchste Bewertung (FSRS: leicht)</value></data>
   <data name="RecordGradeHint" xml:space="preserve"><value>Bewertung speichern und zur nächsten Karte gehen.</value></data>
   <data name="RefreshHint" xml:space="preserve"><value>Abgelegte Karten zurücklegen und nach verfügbaren Wörtern suchen.</value></data>
   <data name="CheckWordsHint" xml:space="preserve"><value>Nach verfügbaren Wörtern suchen.</value></data>
@@ -322,7 +322,7 @@ Details: {0}</value></data>
     <value>Neue Wörter pro Tag</value>
   </data>
   <data name="NewWordsPerDayHint" xml:space="preserve">
-    <value>Wie viele noch nie wiederholte Wörter SM-2 pro Tag einführt.</value>
+    <value>Wie viele noch nie wiederholte Wörter FSRS pro Tag einführt.</value>
   </data>
   <data name="DeleteKey" xml:space="preserve">
     <value>Entf</value>
