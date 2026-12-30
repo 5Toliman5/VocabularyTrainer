@@ -198,7 +198,7 @@
   <data name="SignOut" xml:space="preserve"><value>Abmelden</value></data>
   <data name="SignOutEverywhere" xml:space="preserve"><value>Überall abmelden</value></data>
   <data name="SignOutEverywhereConfirmation" xml:space="preserve"><value>Auf allen Geräten abmelden, auch auf diesem?</value></data>
-  <data name="Sm2ScheduledMessage" xml:space="preserve"><value>SM-2 hat diese Karten für später eingeplant.</value></data>
+  <data name="FsrsScheduledMessage" xml:space="preserve"><value>FSRS hat diese Karten für später eingeplant.</value></data>
   <data name="Sounds" xml:space="preserve"><value>Töne</value></data>
   <data name="StaleWord" xml:space="preserve"><value>Das Wort wurde anderswo geändert. Bitte erneut öffnen.</value></data>
   <data name="StartDictionary" xml:space="preserve"><value>Legen Sie auf der Seite „Stapel“ den ersten Stapel an und fügen Sie ein Wort hinzu.</value></data>
@@ -220,7 +220,6 @@
   <data name="ToPile" xml:space="preserve"><value>Gewusst → Ablage</value></data>
   <data name="TrainingAlgorithmLabel" xml:space="preserve"><value>Algorithmus: {0}  ⓘ</value></data>
   <data name="TrainingAlgorithmMixed" xml:space="preserve"><value>Gemischt</value></data>
-  <data name="TrainingAlgorithmSm2" xml:space="preserve"><value>SM-2</value></data>
   <data name="TrainingAlgorithmUnknown" xml:space="preserve"><value>Algorithmus nicht verfügbar</value></data>
   <data name="TrainingAlgorithmWeight" xml:space="preserve"><value>Gewichtet</value></data>
   <data name="TrainingHelpAlgorithmTitle" xml:space="preserve"><value>Aktueller Algorithmus</value></data>
@@ -230,15 +229,6 @@
   <data name="TrainingHelpControlsTitle" xml:space="preserve"><value>Karten und Bedienung</value></data>
   <data name="TrainingHelpCurrentDeck" xml:space="preserve"><value>Stapel: {0}</value></data>
   <data name="TrainingHelpMixed" xml:space="preserve"><value>Über alle Stapel können verschiedene Algorithmen vorkommen. Für die aktuelle Karte gelten Algorithmus und Bewertungen ihres Stapels.</value></data>
-  <data name="TrainingHelpSm2" xml:space="preserve"><value>Karten erscheinen, wenn ihr geplanter Wiederholungstermin erreicht ist. Erfolgreiche Wiederholungen führen den Plan fort; die Bewertung beeinflusst die künftigen Intervalle.
-
-Nochmal: Wort vergessen; der Wiederholungsplan beginnt neu.
-Schwer: nur mit Mühe erinnert.
-Gut: richtig erinnert.
-Leicht: mühelos erinnert. Nur per Schaltfläche oder Taste 4; „Weiß ich!“ und die Ablage zählen als „Gut“.
-
-„Jetzt üben“ erlaubt vorzeitiges Wiederholen. Eine richtige vorzeitige Antwort behält den Plan bei; „Nochmal“ setzt ihn zurück. Der Stapel begrenzt neue Wörter pro Tag; eine vergessene Karte kommt in derselben Runde wieder.</value></data>
-  <data name="TrainingHelpSm2Title" xml:space="preserve"><value>SM-2 · verteilte Wiederholung</value></data>
   <data name="TrainingHelpTitle" xml:space="preserve"><value>So funktioniert das Training</value></data>
   <data name="TrainingHelpUnknown" xml:space="preserve"><value>Details zu diesem Algorithmus sind hier nicht verfügbar. Die Schaltflächen zeigen die Bewertungen, die die aktuelle Karte unterstützt.</value></data>
   <data name="TrainingHelpWeight" xml:space="preserve"><value>Wörter, die Ihnen schwerfallen, erscheinen häufiger; einen festen Termin für die nächste Anzeige gibt es nicht.
@@ -277,7 +267,7 @@ Gewusst: Das Gewicht sinkt, es erscheint seltener. „Weiß ich!“ und die Abla
   <data name="DeckLanguageHint" xml:space="preserve"><value>Sprache der Wörter in diesem Stapel.</value></data>
   <data name="DeckAlgorithmHint" xml:space="preserve"><value>Wie Wörter zum Üben gewählt werden. Beim Wechsel bleibt der Fortschritt des anderen Algorithmus erhalten.</value></data>
   <data name="NewWordsPerDayHint" xml:space="preserve">
-    <value>Wie viele noch nie wiederholte Wörter SM-2 pro Tag einführt.</value>
+    <value>Wie viele noch nie wiederholte Wörter FSRS pro Tag einführt.</value>
   </data>
   <data name="Pinned" xml:space="preserve"><value>Fixiert</value></data>
   <data name="CustomColor" xml:space="preserve"><value>Eigene Farbe</value></data>
@@ -405,8 +395,7 @@ Gewusst: Das Gewicht sinkt, es erscheint seltener. „Weiß ich!“ und die Abla
   <data name="UpdateReady" xml:space="preserve"><value>Eine neue Version wurde heruntergeladen. Sie wird beim Schließen der App installiert.</value></data>
   <data name="AlgorithmPickTitle" xml:space="preserve"><value>Algorithmus wählen</value></data>
   <data name="AlgorithmSummaryWeight" xml:space="preserve"><value>Ohne Zeitplan: Lernen Sie, wann Sie möchten; schwierige Wörter erscheinen einfach öfter. Zwei Antworten: gewusst oder nicht.</value></data>
-  <data name="AlgorithmSummarySm2" xml:space="preserve"><value>Verteiltes Wiederholen: Jedes Wort bekommt einen Termin und kommt umso seltener, je besser Sie es kennen. Vier Bewertungen und ein Tageslimit für neue Wörter.</value></data>
-  <data name="AlgorithmSummaryFsrs" xml:space="preserve"><value>Neueres verteiltes Wiederholen: schätzt, wie gut Sie jedes Wort behalten, und zeigt es kurz bevor Sie es vergessen würden. Vier Bewertungen und ein Tageslimit für neue Wörter.</value></data>
+  <data name="AlgorithmSummaryFsrs" xml:space="preserve"><value>Verteiltes Wiederholen: schätzt, wie gut Sie jedes Wort behalten, und zeigt es kurz bevor Sie es vergessen würden. Vier Bewertungen und ein Tageslimit für neue Wörter.</value></data>
   <data name="TrainingAlgorithmFsrs" xml:space="preserve"><value>FSRS</value></data>
   <data name="TrainingHelpFsrsTitle" xml:space="preserve"><value>FSRS · verteiltes Wiederholen</value></data>
   <data name="TrainingHelpFsrs" xml:space="preserve"><value>Jedes Wort hat einen Termin. Der Algorithmus schätzt, wie schwer Ihnen das Wort fällt und wie lange Sie es behalten, und plant es für den Tag, an dem die Chance, sich zu erinnern, auf 90 % sinkt.
@@ -416,5 +405,5 @@ Schwer: mit Mühe erinnert; der Abstand wächst wenig.
 Gut: gewusst. „Weiß ich!“ und die Ablage zählen als „Gut“.
 Leicht: mühelos erinnert; nur per Schaltfläche oder Taste 4.
 
-Mit „Jetzt üben“ lernen Sie vorab, ohne die Termine zu verschieben, außer bei „Nochmal“. Ein von SM-2 umgestellter Stapel behält seine Termine.</value></data>
+Mit „Jetzt üben“ lernen Sie vorab, ohne die Termine zu verschieben, außer bei „Nochmal“.</value></data>
 </root>

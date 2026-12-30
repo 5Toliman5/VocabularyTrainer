@@ -153,9 +153,38 @@ public sealed class LocalDataTests : IAsyncDisposable
 		await file.PrepareAsync();
 
 		Assert.Equal(1L, Read("SELECT COUNT(*) FROM WordWeightBasedParams WHERE Weight = 7 AND TargetKind = 0"));
-		Assert.Equal(1L, Read("SELECT COUNT(*) FROM WordSm2Params WHERE IntervalDays = 6 AND TargetKind = 0"));
 		Assert.Equal(1L, Read("SELECT COUNT(*) FROM WordFsrsParams WHERE Stability = 3.5 AND TargetKind = 0"));
 		Assert.Single(Directory.GetFiles(_folder.Path, "*.bak"));
+	}
+
+	[Fact]
+	public async Task TheSm2Removal_MovesItsDecksToFsrsAndKeepsTheWords()
+	{
+		var clients = await _folder.OpenAsync();
+		await AddWordAsync(clients, await NewDictionaryAsync(clients), "kept");
+		await _folder.CloseAsync();
+
+		await using (var old = new ServiceCollection().AddSqliteDataAccess(_folder.DatabasePath).BuildServiceProvider())
+		await using (var scope = old.CreateAsyncScope())
+		{
+			await scope.ServiceProvider.GetRequiredService<VocabularyTrainerDbContext>().GetService<IMigrator>().MigrateAsync("ListeningTargets");
+		}
+
+		SqliteConnection.ClearAllPools();
+
+		Execute(_folder.DatabasePath, """
+			INSERT INTO Algorithms (Code) VALUES ('Sm2');
+			UPDATE Dictionaries SET AlgorithmId = (SELECT ID FROM Algorithms WHERE Code = 'Sm2');
+			INSERT INTO WordSm2Params (WordId, TargetKind, Repetitions, IntervalDays, EaseFactor, Lapses) SELECT ID, 0, 2, 6, '2.5', 0 FROM Words;
+			""");
+
+		using var file = new LocalDatabaseFile(_folder.Path, new SqliteSchema());
+		await file.PrepareAsync();
+
+		Assert.Equal(1L, Read("SELECT COUNT(*) FROM Dictionaries d JOIN Algorithms a ON a.ID = d.AlgorithmId WHERE a.Code = 'Fsrs'"));
+		Assert.Equal(0L, Read("SELECT COUNT(*) FROM Algorithms WHERE Code = 'Sm2'"));
+		Assert.Equal(0L, Read("SELECT COUNT(*) FROM sqlite_master WHERE name = 'WordSm2Params'"));
+		Assert.Equal(1L, Read("SELECT COUNT(*) FROM Words"));
 	}
 
 	[Fact]

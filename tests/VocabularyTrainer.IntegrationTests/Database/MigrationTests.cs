@@ -32,6 +32,7 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 			"009_review_history.sql",
 			"010_fsrs.sql",
 			"011_listening_targets.sql",
+			"012_remove_sm2.sql",
 		];
 
 		[Fact]
@@ -69,7 +70,30 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 			await MigrateAsync(connectionString);
 
 			var tables = await SqlServerFixture.ScalarAsync<int>(connectionString, "SELECT COUNT(*) FROM sys.tables");
-			Assert.Equal(14, tables);
+			Assert.Equal(13, tables);
+		}
+
+		[Fact]
+		public async Task TheSm2Removal_MovesItsDecksToFsrsAndKeepsTheWords()
+		{
+			var connectionString = await server.CreateEmptyDatabaseAsync();
+			await SqlServerFixture.ExecuteAsync(connectionString, LegacySchema);
+			foreach (var migration in Migrations.SkipLast(1))
+			{
+				await SqlServerFixture.RunScriptAsync(connectionString, Path.Combine("Migrations", migration));
+			}
+
+			await SqlServerFixture.ExecuteAsync(connectionString, """
+				UPDATE dbo.Dictionaries SET AlgorithmId = (SELECT ID FROM dbo.Algorithms WHERE Code = N'Sm2');
+				INSERT dbo.WordSm2Params (WordId) SELECT ID FROM dbo.Words;
+				""");
+			await SqlServerFixture.RunScriptAsync(connectionString, Path.Combine("Migrations", Migrations[^1]));
+
+			Assert.Equal(1, await SqlServerFixture.ScalarAsync<int>(connectionString,
+				"SELECT COUNT(*) FROM dbo.Dictionaries d JOIN dbo.Algorithms a ON a.ID = d.AlgorithmId WHERE a.Code = N'Fsrs'"));
+			Assert.Equal(0, await SqlServerFixture.ScalarAsync<int>(connectionString, "SELECT COUNT(*) FROM dbo.Algorithms WHERE Code = N'Sm2'"));
+			Assert.Equal(0, await SqlServerFixture.ScalarAsync<int>(connectionString, "SELECT COUNT(*) FROM sys.tables WHERE name = N'WordSm2Params'"));
+			Assert.Equal(1, await SqlServerFixture.ScalarAsync<int>(connectionString, "SELECT COUNT(*) FROM dbo.Words"));
 		}
 
 		private static async Task MigrateAsync(string connectionString)

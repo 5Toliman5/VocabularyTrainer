@@ -18,18 +18,18 @@ public class DictionaryServiceTests
 
 	public DictionaryServiceTests()
 	{
-		_registry.IsKnown("Sm2").Returns(true);
-		var sm2 = Substitute.For<IWordTrainingAlgorithm>();
-		sm2.Info.Returns(new AlgorithmInfo("Sm2", "SM-2", "", AlgorithmCost.Free, [ReviewGrade.Good]) { HasSchedule = true });
-		_registry.GetByCode("Sm2").Returns(sm2);
-		_algorithms.GetIdByCodeAsync("Sm2").Returns(7);
+		_registry.IsKnown("Fsrs").Returns(true);
+		var fsrs = Substitute.For<IWordTrainingAlgorithm>();
+		fsrs.Info.Returns(new AlgorithmInfo("Fsrs", "FSRS", "", AlgorithmCost.Free, [ReviewGrade.Good]) { HasSchedule = true });
+		_registry.GetByCode("Fsrs").Returns(fsrs);
+		_algorithms.GetIdByCodeAsync("Fsrs").Returns(7);
 		_service = new DictionaryService(_repository, _registry, _algorithms);
 	}
 
-	private static AddDictionaryRequest Add(string name = "Deck", string? language = "de", string algorithm = "Sm2", int? color = 0xFF) =>
+	private static AddDictionaryRequest Add(string name = "Deck", string? language = "de", string algorithm = "Fsrs", int? color = 0xFF) =>
 		new(1, name, language, algorithm, color);
 
-	private static UpdateDictionaryRequest Update(string name = "Deck", string algorithm = "Sm2") =>
+	private static UpdateDictionaryRequest Update(string name = "Deck", string algorithm = "Fsrs") =>
 		new(3, 1, name, "de", algorithm);
 
 	[Fact]
@@ -41,7 +41,7 @@ public class DictionaryServiceTests
 		var result = await _service.AddAsync(request);
 
 		Assert.True(result.Successful);
-		Assert.Equal(new DictionaryDto(11, "Deck", "de", "Sm2", 0, 0xFF) { HasSchedule = true }, result.Value);
+		Assert.Equal(new DictionaryDto(11, "Deck", "de", "Fsrs", 0, 0xFF) { HasSchedule = true }, result.Value);
 	}
 
 	public static TheoryData<string?, string?, int?> InvalidDetails => new()
@@ -146,7 +146,7 @@ public class DictionaryServiceTests
 	[Fact]
 	public async Task Queries_ArePassedThrough()
 	{
-		var deck = new DictionaryDto(1, "Deck", null, "Sm2");
+		var deck = new DictionaryDto(1, "Deck", null, "Fsrs");
 		_repository.GetAllAsync(4).Returns([deck]);
 		_repository.GetByIdAsync(1, 4).Returns(deck);
 

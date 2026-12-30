@@ -179,10 +179,10 @@ namespace VocabularyTrainer.WinForms.Tests.AppTests
 		}
 
 		[Fact]
-		public void Algorithms_AreFoundByCodeAndOnlySm2IsScheduled()
+		public void Algorithms_AreFoundByCodeAndOnlyFsrsIsScheduled()
 		{
 			Assert.False(AlgorithmPresentation.Find("weightbased").HasSchedule);
-			Assert.True(AlgorithmPresentation.Find(AlgorithmCodes.Sm2).HasSchedule);
+			Assert.True(AlgorithmPresentation.Find(AlgorithmCodes.Fsrs).HasSchedule);
 			Assert.Null(AlgorithmPresentation.Find("unknown"));
 			Assert.Null(AlgorithmPresentation.Find(null));
 		}

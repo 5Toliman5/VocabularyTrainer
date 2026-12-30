@@ -46,9 +46,6 @@ namespace VocabularyTrainer.DataAccess.Sqlite
 
 			modelBuilder.Entity<WordTranslation>().Property(t => t.Text).UseCollation(SqliteText.Collation);
 
-			// The server type decimal(4,2) would make SQLite keep a floating-point number.
-			modelBuilder.Entity<WordSm2Params>().Property(p => p.EaseFactor).HasColumnType("TEXT");
-
 			// SQLite keeps no time zone, and everything stored is UTC.
 			var dates = modelBuilder.Model.GetEntityTypes()
 				.SelectMany(type => type.GetProperties())

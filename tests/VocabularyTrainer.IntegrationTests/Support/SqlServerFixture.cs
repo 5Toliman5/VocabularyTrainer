@@ -15,7 +15,7 @@ namespace VocabularyTrainer.IntegrationTests.Support
 		private static readonly string[] SchemaScripts =
 		[
 			"Users", "Algorithms", "Dictionaries", "Words", "WordTranslations", "WordWeightBasedParams",
-			"WordSm2Params", "WordFsrsParams", "TrainingReviews", "UserIdentities", "RefreshTokens", "VerificationCodes",
+			"WordFsrsParams", "TrainingReviews", "UserIdentities", "RefreshTokens", "VerificationCodes",
 			"PronunciationAssets", "PronunciationRequests",
 		];
 

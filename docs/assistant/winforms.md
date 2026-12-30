@@ -23,7 +23,7 @@ Never hardcode UI text: add a property to `Shared/Constants.cs` and a value to a
 
 ## Training screen
 
-- `Features/Training/TrainingPage.cs`: buttons, hotkeys, today counters. `TrainingPresenter.cs`: flow. `Client.Core/Services/WordTrainerService.cs`: the batch queue, answer history for undo, requeue of a forgotten SM-2 card.
+- `Features/Training/TrainingPage.cs`: buttons, hotkeys, today counters. `TrainingPresenter.cs`: flow. `Client.Core/Services/WordTrainerService.cs`: the batch queue, answer history for undo, requeue of a forgotten FSRS card.
 - `Table/FlashcardDeck.cs` draws the table itself. Movements are `CardMotion` values (`CardAnimation.cs`): Draw, Flip, Tear (delete), Discard, Recycle (pile back to deck), Return (pile to table), Withdraw (table to deck). Text boxes are real controls hidden while the card moves. Animations are skipped when the page is not active or Windows animation effects are off; input is ignored while one runs.
 - Training actions retain their colors while a card is being processed, and the face-dependent caption remains stable until its departure finishes.
 - Empty-queue and session messages appear in a separate scrollable panel on the table; showing a card or clearing the table hides it.
@@ -31,7 +31,7 @@ Never hardcode UI text: add a property to `Shared/Constants.cs` and a value to a
 - The stationary discard pile is cached between changes; recycling draws its cards separately while they move. It retains all reviewed card colors for undo but draws only the top nine.
 - Undo order matters: withdraw the current card, clear, take the card off the pile, then show it, so that the draw comes from the pile. Its return follows the discard trajectory in reverse.
 
-Gestures: a visible hint below the table describes the double click on the left half (flip) and single click on the right half (highest grade, Easy for SM-2); a drag to the pile also records the highest grade, including after reveal (intentional, see [decisions](../decisions.md)). A drag to the scissors deletes after confirmation.
+Gestures: a visible hint below the table describes the double click on the left half (flip) and single click on the right half (highest grade, Easy for FSRS); a drag to the pile also records the highest grade, including after reveal (intentional, see [decisions](../decisions.md)). A drag to the scissors deletes after confirmation.
 
 | Key | Action |
 | --- | --- |
@@ -39,7 +39,7 @@ Gestures: a visible hint below the table describes the double click on the left 
 | → | Before reveal: remembered (highest grade). After: Good. No card: refresh |
 | 3 | Good, after reveal |
 | ↓, 1 | Again, after reveal |
-| 2, 4 | Hard, Easy (SM-2) |
+| 2, 4 | Hard, Easy (FSRS) |
 | ←, Ctrl+Z | Undo the last answer |
 | Del, Backspace | Delete the word, with confirmation |
 

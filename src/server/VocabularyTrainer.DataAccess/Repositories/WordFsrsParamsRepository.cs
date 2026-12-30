@@ -15,9 +15,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			try
 			{
 				var ids = await Due(userId, dictionaryId, target)
-					.OrderBy(w => w.FsrsParams.Any(p => p.TargetKind == target)
-					? w.FsrsParams.Where(p => p.TargetKind == target).Select(p => p.NextDueAt).FirstOrDefault()
-					: w.Sm2Params.Where(p => p.TargetKind == target).Select(p => p.NextDueAt).FirstOrDefault())
+					.OrderBy(w => w.FsrsParams.Where(p => p.TargetKind == target).Select(p => p.NextDueAt).FirstOrDefault())
 					.ThenBy(w => w.Id)
 					.Take(limit)
 					.Select(w => w.Id)
@@ -81,15 +79,13 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			var nowUtc = DateTime.UtcNow;
 
 			return Owned(userId, dictionaryId, target)
-				.Where(w => (w.FsrsParams.Any(p => p.TargetKind == target)
-					? w.FsrsParams.Where(p => p.TargetKind == target).Select(p => p.NextDueAt).FirstOrDefault()
-					: w.Sm2Params.Where(p => p.TargetKind == target).Select(p => p.NextDueAt).FirstOrDefault()) <= nowUtc);
+				.Where(w => w.FsrsParams.Any(p => p.TargetKind == target && p.NextDueAt <= nowUtc));
 		}
 
 		private IQueryable<Word> New(int userId, int dictionaryId, TargetKind target)
 		{
 			return Owned(userId, dictionaryId, target)
-				.Where(w => !w.FsrsParams.Any(p => p.TargetKind == target) && !w.Sm2Params.Any(p => p.TargetKind == target && p.NextDueAt != null));
+				.Where(w => !w.FsrsParams.Any(p => p.TargetKind == target));
 		}
 
 		private async Task<int> GetNewAllowanceAsync(int userId, int dictionaryId, DateTime dayStartUtc, TargetKind target)
@@ -135,9 +131,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 				return await dbContext.Words.AsNoTracking()
 					.Where(word => word.UserId == userId && word.DictionaryId == dictionaryId)
 					.For(dbContext, target)
-					.MinAsync(w => w.FsrsParams.Any(p => p.TargetKind == target)
-					? w.FsrsParams.Where(p => p.TargetKind == target).Select(p => p.NextDueAt).FirstOrDefault()
-					: w.Sm2Params.Where(p => p.TargetKind == target).Select(p => p.NextDueAt).FirstOrDefault());
+					.MinAsync(w => w.FsrsParams.Where(p => p.TargetKind == target).Select(p => p.NextDueAt).FirstOrDefault());
 			}
 			catch (DbException ex)
 			{

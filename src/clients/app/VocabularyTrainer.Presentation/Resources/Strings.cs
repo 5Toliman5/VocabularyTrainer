@@ -121,7 +121,6 @@ internal static class Strings
 	public static string TrainingHelpFsrsTitle => Get(nameof(TrainingHelpFsrsTitle));
 	public static string TrainingHelpFsrs => Get(nameof(TrainingHelpFsrs));
 	public static string AlgorithmSummaryWeight => Get(nameof(AlgorithmSummaryWeight));
-	public static string AlgorithmSummarySm2 => Get(nameof(AlgorithmSummarySm2));
 	public static string DeleteAccount => Get(nameof(DeleteAccount));
 	public static string DeleteAccountDescription => Get(nameof(DeleteAccountDescription));
 	public static string DeleteAccountConfirmation => Get(nameof(DeleteAccountConfirmation));
@@ -256,7 +255,7 @@ internal static class Strings
 	public static string SignOut => Get(nameof(SignOut));
 	public static string SignOutEverywhere => Get(nameof(SignOutEverywhere));
 	public static string SignOutEverywhereConfirmation => Get(nameof(SignOutEverywhereConfirmation));
-	public static string Sm2ScheduledMessage => Get(nameof(Sm2ScheduledMessage));
+	public static string FsrsScheduledMessage => Get(nameof(FsrsScheduledMessage));
 	public static string Sounds => Get(nameof(Sounds));
 	public static string StaleWord => Get(nameof(StaleWord));
 	public static string StartDictionary => Get(nameof(StartDictionary));
@@ -335,7 +334,6 @@ internal static class Strings
 	public static string ToPile => Get(nameof(ToPile));
 	public static string TrainingAlgorithmLabel => Get(nameof(TrainingAlgorithmLabel));
 	public static string TrainingAlgorithmMixed => Get(nameof(TrainingAlgorithmMixed));
-	public static string TrainingAlgorithmSm2 => Get(nameof(TrainingAlgorithmSm2));
 	public static string TrainingAlgorithmUnknown => Get(nameof(TrainingAlgorithmUnknown));
 	public static string TrainingAlgorithmWeight => Get(nameof(TrainingAlgorithmWeight));
 	public static string TrainingHelpAlgorithmTitle => Get(nameof(TrainingHelpAlgorithmTitle));
@@ -345,8 +343,6 @@ internal static class Strings
 	public static string TrainingHelpControlsTitle => Get(nameof(TrainingHelpControlsTitle));
 	public static string TrainingHelpCurrentDeck => Get(nameof(TrainingHelpCurrentDeck));
 	public static string TrainingHelpMixed => Get(nameof(TrainingHelpMixed));
-	public static string TrainingHelpSm2 => Get(nameof(TrainingHelpSm2));
-	public static string TrainingHelpSm2Title => Get(nameof(TrainingHelpSm2Title));
 	public static string TrainingHelpTitle => Get(nameof(TrainingHelpTitle));
 	public static string TrainingHelpUnknown => Get(nameof(TrainingHelpUnknown));
 	public static string TrainingHelpWeight => Get(nameof(TrainingHelpWeight));

@@ -150,14 +150,14 @@ public sealed class StubApi : IDisposable
 	{
 		var deck = account * 10;
 		var word = Words.GetValueOrDefault(account);
-		var grades = Algorithm == "Sm2"
+		var grades = Algorithm == "Fsrs"
 			? new[] { ReviewGrade.Again, ReviewGrade.Hard, ReviewGrade.Good, ReviewGrade.Easy }
 			: [ReviewGrade.Again, ReviewGrade.Good];
 
 		if (path == "/api/v1/dictionaries")
-			return (200, new[] { new DictionaryResponse(deck, $"Deck {account}", "en", Algorithm, word is null ? 0 : 1, HasSchedule: Algorithm == "Sm2") });
+			return (200, new[] { new DictionaryResponse(deck, $"Deck {account}", "en", Algorithm, word is null ? 0 : 1, HasSchedule: Algorithm == "Fsrs") });
 		if (path == "/api/v1/training/candidates")
-			return (200, word is null ? [] : new[] { word with { AlgorithmCode = Algorithm, SupportedGrades = grades, RepeatGrades = Algorithm == "Sm2" ? [ReviewGrade.Again] : [] } });
+			return (200, word is null ? [] : new[] { word with { AlgorithmCode = Algorithm, SupportedGrades = grades, RepeatGrades = Algorithm == "Fsrs" ? [ReviewGrade.Again] : [] } });
 		if (path == "/api/v1/training/status")
 			return (200, new TrainingStatusResponse(null));
 		if (path.StartsWith("/api/v1/training/review/", StringComparison.Ordinal))

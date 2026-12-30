@@ -17,7 +17,7 @@ public class HttpWordsClientTests
 	private static object Word(int id) => new Wire.WordResponse(
 		id, 2, "Deck", "Haus", "de",
 		[new("дом"), new("здание", Wire.TranslationKind.Explanation)],
-		Added, Added, "Sm2", [Wire.ReviewGrade.Again, Wire.ReviewGrade.Easy]);
+		Added, Added, "Fsrs", [Wire.ReviewGrade.Again, Wire.ReviewGrade.Easy]);
 
 	[Theory]
 	[InlineData(null, "/api/v1/words")]
@@ -29,7 +29,7 @@ public class HttpWordsClientTests
 		var word = Assert.Single(await Client.GetAllAsync(deck));
 
 		Assert.Equal(url, _http.Requests[0].PathAndQuery);
-		Assert.Equal(("Haus", "Sm2", "дом"), (word.Value, word.AlgorithmCode, word.PrimaryTranslation));
+		Assert.Equal(("Haus", "Fsrs", "дом"), (word.Value, word.AlgorithmCode, word.PrimaryTranslation));
 		Assert.Equal([ReviewGrade.Again, ReviewGrade.Easy], word.SupportedGrades!);
 		Assert.Equal(TranslationKind.Explanation, word.Translations[1].Kind);
 		Assert.Equal(DateTime.SpecifyKind(Added, DateTimeKind.Utc).ToLocalTime(), word.DateAdded);
@@ -132,8 +132,8 @@ public class HttpDictionariesClientTests
 {
 	private readonly FakeHttp _http = new();
 	private HttpDictionariesClient Client => new(_http.Client());
-	private static readonly object Deck = new VocabularyTrainer.Api.Contract.Dictionaries.DictionaryResponse(1, "Deck", "de", "Sm2", 3, 255);
-	private static readonly DictionaryDto Expected = new(1, "Deck", "de", "Sm2", 3, 255);
+	private static readonly object Deck = new VocabularyTrainer.Api.Contract.Dictionaries.DictionaryResponse(1, "Deck", "de", "Fsrs", 3, 255);
+	private static readonly DictionaryDto Expected = new(1, "Deck", "de", "Fsrs", 3, 255);
 
 	[Fact]
 	public async Task Reads()
@@ -151,8 +151,8 @@ public class HttpDictionariesClientTests
 	{
 		_http.Reply(HttpStatusCode.Created, Deck).Reply(HttpStatusCode.NoContent).Reply(HttpStatusCode.NoContent);
 
-		var added = await Client.AddAsync(new AddDictionaryRequest("Deck", "de", "Sm2", 255));
-		var updated = await Client.UpdateAsync(new UpdateDictionaryRequest(1, "Deck", "de", "Sm2"));
+		var added = await Client.AddAsync(new AddDictionaryRequest("Deck", "de", "Fsrs", 255));
+		var updated = await Client.UpdateAsync(new UpdateDictionaryRequest(1, "Deck", "de", "Fsrs"));
 		var deleted = await Client.DeleteAsync(1);
 
 		Assert.Equal(Expected, added.Value);
@@ -241,7 +241,7 @@ public class HttpTrainingAndCatalogClientTests
 	public async Task AlgorithmCatalog()
 	{
 		var item = new VocabularyTrainer.Api.Contract.Algorithms.AlgorithmInfoResponse(
-			"Sm2", "SM-2", "d", VocabularyTrainer.Api.Contract.Algorithms.AlgorithmCost.Cheap, [Wire.ReviewGrade.Hard]);
+			"Fsrs", "FSRS", "d", VocabularyTrainer.Api.Contract.Algorithms.AlgorithmCost.Cheap, [Wire.ReviewGrade.Hard]);
 		_http.Reply(json: new[] { item }).ReplyRaw(HttpStatusCode.OK, "null");
 		var catalog = new HttpAlgorithmCatalog(_http.Client());
 

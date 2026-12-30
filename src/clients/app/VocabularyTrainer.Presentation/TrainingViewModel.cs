@@ -418,7 +418,7 @@ public sealed partial class TrainingViewModel : ObservableObject, IDeckChanges
 		_nextDueAt = scheduled ? status.NextDueAt : null;
 		if (scheduled)
 		{
-			message = Strings.Sm2ScheduledMessage;
+			message = Strings.FsrsScheduledMessage;
 			if (_nextDueAt is { } next)
 				message += $"\n\n{string.Format(Strings.NextReview, next.ToLocalTime())}";
 			message += $"\n\n{Strings.PracticeNowExplanation}";

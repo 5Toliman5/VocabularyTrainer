@@ -122,10 +122,10 @@ internal static class DemoData
 	{
 		var now = backend.Now();
 		var english = Deck(backend, "English · B2", "en", AlgorithmCodes.WeightBased, 0x8d1c30);
-		var german = Deck(backend, "Deutsch · A2", "de", AlgorithmCodes.Sm2, 0x1d4f8a);
-		var spanish = Deck(backend, "Español", "es", AlgorithmCodes.Sm2, 0xb8791b);
+		var german = Deck(backend, "Deutsch · A2", "de", AlgorithmCodes.Fsrs, 0x1d4f8a);
+		var spanish = Deck(backend, "Español", "es", AlgorithmCodes.Fsrs, 0xb8791b);
 		var french = Deck(backend, "Français", "fr", AlgorithmCodes.WeightBased, 0x4b2a78);
-		Deck(backend, "日本語", "ja", AlgorithmCodes.Sm2, 0x146b4a);
+		Deck(backend, "日本語", "ja", AlgorithmCodes.Fsrs, 0x146b4a);
 
 		var added = 0;
 		void Add(FakeDeck deck, string value, IReadOnlyList<WordTranslationDto> translations, Schedule schedule)

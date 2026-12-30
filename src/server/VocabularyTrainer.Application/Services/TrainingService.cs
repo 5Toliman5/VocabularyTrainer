@@ -173,7 +173,10 @@ namespace VocabularyTrainer.Application.Services
 
 			Task RestoreAsync(string algorithmCode, int wordId, string state, TargetKind target)
 			{
-				return registry.GetByCode(algorithmCode).RestoreStateAsync(wordId, state, target);
+				// An answer given under a removed algorithm has no state left to put back.
+				return registry.IsKnown(algorithmCode)
+					? registry.GetByCode(algorithmCode).RestoreStateAsync(wordId, state, target)
+					: Task.CompletedTask;
 			}
 		}
 

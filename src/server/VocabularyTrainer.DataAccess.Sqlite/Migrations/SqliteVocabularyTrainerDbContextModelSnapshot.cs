@@ -399,48 +399,6 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                     b.ToTable("WordFsrsParams", (string)null);
                 });
 
-            modelBuilder.Entity("VocabularyTrainer.Domain.Entities.WordSm2Params", b =>
-                {
-                    b.Property<int>("WordId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("TargetKind")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<decimal>("EaseFactor")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("TEXT")
-                        .HasDefaultValue(2.50m);
-
-                    b.Property<int>("IntervalDays")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER")
-                        .HasDefaultValue(0);
-
-                    b.Property<int>("Lapses")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER")
-                        .HasDefaultValue(0);
-
-                    b.Property<DateTime?>("LastReviewedAt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime?>("NextDueAt")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("Repetitions")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER")
-                        .HasDefaultValue(0);
-
-                    b.HasKey("WordId", "TargetKind");
-
-                    b.HasIndex("NextDueAt")
-                        .HasDatabaseName("IX_WordSm2Params_NextDueAt");
-
-                    b.ToTable("WordSm2Params", (string)null);
-                });
-
             modelBuilder.Entity("VocabularyTrainer.Domain.Entities.WordTranslation", b =>
                 {
                     b.Property<int>("Id")
@@ -576,17 +534,6 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                     b.Navigation("Word");
                 });
 
-            modelBuilder.Entity("VocabularyTrainer.Domain.Entities.WordSm2Params", b =>
-                {
-                    b.HasOne("VocabularyTrainer.Domain.Entities.Word", "Word")
-                        .WithMany("Sm2Params")
-                        .HasForeignKey("WordId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Word");
-                });
-
             modelBuilder.Entity("VocabularyTrainer.Domain.Entities.WordTranslation", b =>
                 {
                     b.HasOne("VocabularyTrainer.Domain.Entities.Word", "Word")
@@ -631,8 +578,6 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
             modelBuilder.Entity("VocabularyTrainer.Domain.Entities.Word", b =>
                 {
                     b.Navigation("FsrsParams");
-
-                    b.Navigation("Sm2Params");
 
                     b.Navigation("Translations");
 

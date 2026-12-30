@@ -11,16 +11,16 @@ using VocabularyTrainer.WinForms.Features.Training;
 
 namespace VocabularyTrainer.WinForms.Tests.PresenterTests;
 
-public sealed class Sm2LocalTrainingTests
+public sealed class FsrsLocalTrainingTests
 {
 	[Theory]
-	[InlineData(ReviewGrade.Again, 0, 1, 1.70)]
-	[InlineData(ReviewGrade.Hard, 1, 0, 2.36)]
-	[InlineData(ReviewGrade.Good, 1, 0, 2.50)]
-	[InlineData(ReviewGrade.Easy, 1, 0, 2.60)]
-	public async Task Presenter_ReviewsAndUndoesSm2InLocalDatabase(ReviewGrade grade, int repetitions, int lapses, double ease)
+	[InlineData(ReviewGrade.Again, 0.212)]
+	[InlineData(ReviewGrade.Hard, 1.2931)]
+	[InlineData(ReviewGrade.Good, 2.3065)]
+	[InlineData(ReviewGrade.Easy, 8.2956)]
+	public async Task Presenter_ReviewsAndUndoesFsrsInLocalDatabase(ReviewGrade grade, double stability)
 	{
-		var folder = Path.Combine(Path.GetTempPath(), $"vt-winforms-sm2-{Guid.NewGuid():N}");
+		var folder = Path.Combine(Path.GetTempPath(), $"vt-winforms-fsrs-{Guid.NewGuid():N}");
 		try
 		{
 			var services = new ServiceCollection();
@@ -31,7 +31,7 @@ public sealed class Sm2LocalTrainingTests
 			Assert.True(await account.TryRestoreSessionAsync());
 
 			var dictionaries = scope.ServiceProvider.GetRequiredService<IDictionariesClient>();
-			var deck = await dictionaries.AddAsync(new AddDictionaryRequest("SM2 test", "en", AlgorithmCodes.Sm2));
+			var deck = await dictionaries.AddAsync(new AddDictionaryRequest("FSRS test", "en", AlgorithmCodes.Fsrs));
 			Assert.True(deck.Successful, deck.ErrorMessage);
 			var words = scope.ServiceProvider.GetRequiredService<IWordsClient>();
 			var added = await words.AddAsync(new AddWordRequest("book", [new WordTranslationDto("книга")], deck.Value.Id));
@@ -71,12 +71,10 @@ public sealed class Sm2LocalTrainingTests
 
 			using (var read = provider.CreateScope())
 			{
-				var state = await read.ServiceProvider.GetRequiredService<IWordSm2ParamsRepository>().GetAsync(added.Value, TargetKind.Recognition);
+				var state = await read.ServiceProvider.GetRequiredService<IWordFsrsParamsRepository>().GetAsync(added.Value, TargetKind.Recognition);
 				Assert.NotNull(state);
-				Assert.Equal(repetitions, state.Repetitions);
-				Assert.Equal(lapses, state.Lapses);
-				Assert.Equal((decimal)ease, state.EaseFactor);
-				Assert.Equal(1, state.IntervalDays);
+				Assert.Equal(stability, state.Stability, 1e-9);
+				Assert.Equal(0, state.Lapses);
 				Assert.True(state.NextDueAt > DateTime.UtcNow);
 			}
 
@@ -106,7 +104,7 @@ public sealed class Sm2LocalTrainingTests
 			Assert.Equal(added.Value, trainer.GetCurrentWord()!.Id);
 			using (var read = provider.CreateScope())
 			{
-				Assert.Null(await read.ServiceProvider.GetRequiredService<IWordSm2ParamsRepository>().GetAsync(added.Value, TargetKind.Recognition));
+				Assert.Null(await read.ServiceProvider.GetRequiredService<IWordFsrsParamsRepository>().GetAsync(added.Value, TargetKind.Recognition));
 			}
 			status = await scope.ServiceProvider.GetRequiredService<ITrainingClient>().GetStatusAsync(DictionaryScope.Single(deck.Value.Id));
 			Assert.Equal(0, status.ReviewedToday);

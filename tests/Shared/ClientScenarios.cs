@@ -20,14 +20,14 @@ public abstract class ClientScenarios
 		var clients = await NewUserAsync();
 		Assert.Empty(await clients.Dictionaries.GetAllAsync());
 
-		var english = Success(await clients.Dictionaries.AddAsync(new AddDictionaryRequest(" Français ", "fr", AlgorithmCodes.Sm2, 0x112233, 5, 2)));
+		var english = Success(await clients.Dictionaries.AddAsync(new AddDictionaryRequest(" Français ", "fr", AlgorithmCodes.Fsrs, 0x112233, 5, 2)));
 		Assert.Equal(("Français", "fr", 5, 2, true), (english.Name, english.LanguageCode, english.NewWordsPerDay, english.CardBack, english.HasSchedule));
 		Assert.Equal(english, await clients.Dictionaries.GetByIdAsync(english.Id));
 		Assert.Null(await clients.Dictionaries.GetByIdAsync(english.Id + 1000));
 
 		Failed(await clients.Dictionaries.AddAsync(new AddDictionaryRequest("FRANÇAIS", null)), ResultErrorKind.Conflict, ErrorCodes.Dictionary.AlreadyExists);
 		Failed(await clients.Dictionaries.AddAsync(new AddDictionaryRequest("Other", null, "Nothing")), ResultErrorKind.Validation, ErrorCodes.Dictionary.UnknownAlgorithm);
-		Failed(await clients.Dictionaries.UpdateAsync(new UpdateDictionaryRequest(english.Id + 1000, "Other", null, AlgorithmCodes.Sm2)), ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
+		Failed(await clients.Dictionaries.UpdateAsync(new UpdateDictionaryRequest(english.Id + 1000, "Other", null, AlgorithmCodes.Fsrs)), ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
 
 		var second = Success(await clients.Dictionaries.AddAsync(new AddDictionaryRequest("Second", null)));
 		Assert.False(second.HasSchedule);
@@ -104,7 +104,6 @@ public abstract class ClientScenarios
 
 	[Theory]
 	[InlineData(AlgorithmCodes.WeightBased)]
-	[InlineData(AlgorithmCodes.Sm2)]
 	[InlineData(AlgorithmCodes.Fsrs)]
 	public async Task Training_CountsAReviewOnceAndTakesItBack(string algorithm)
 	{
@@ -141,7 +140,7 @@ public abstract class ClientScenarios
 	{
 		var algorithms = await (await NewUserAsync()).Algorithms.GetAllAsync();
 
-		Assert.Equal([AlgorithmCodes.Fsrs, AlgorithmCodes.Sm2, AlgorithmCodes.WeightBased], algorithms.Select(a => a.Code).Order(StringComparer.Ordinal));
+		Assert.Equal([AlgorithmCodes.Fsrs, AlgorithmCodes.WeightBased], algorithms.Select(a => a.Code).Order(StringComparer.Ordinal));
 		Assert.All(algorithms, a => Assert.NotEmpty(a.SupportedGrades));
 	}
 

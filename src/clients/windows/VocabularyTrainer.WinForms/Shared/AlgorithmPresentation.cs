@@ -17,8 +17,8 @@ namespace VocabularyTrainer.WinForms.Shared
 		[
 			new(AlgorithmCodes.WeightBased, Constants.TrainingAlgorithmWeight, Constants.DeckAlgorithmWeight,
 				Constants.TrainingHelpWeightTitle, Constants.TrainingHelpWeight, Constants.DontRememberGrade, Constants.RememberGrade),
-			new(AlgorithmCodes.Sm2, Constants.TrainingAlgorithmSm2, Constants.DeckAlgorithmSm2,
-				Constants.TrainingHelpSm2Title, Constants.TrainingHelpSm2, Constants.AgainGrade, Constants.GoodGrade, Constants.Sm2ScheduledMessage),
+			new(AlgorithmCodes.Fsrs, Constants.TrainingAlgorithmFsrs, Constants.DeckAlgorithmFsrs,
+				Constants.TrainingHelpFsrsTitle, Constants.TrainingHelpFsrs, Constants.AgainGrade, Constants.GoodGrade, Constants.FsrsScheduledMessage),
 		];
 
 		// Algorithms that put cards off until a due date, which also makes early practice possible.

@@ -6,12 +6,9 @@ using VocabularyTrainer.Domain.Services;
 
 namespace VocabularyTrainer.Application.Services.Algorithms
 {
-	public class FsrsAlgorithm(IWordFsrsParamsRepository fsrsRepository, IWordSm2ParamsRepository sm2Repository) : IScheduledTrainingAlgorithm
+	public class FsrsAlgorithm(IWordFsrsParamsRepository fsrsRepository) : IScheduledTrainingAlgorithm
 	{
 		public const string Code = AlgorithmCodes.Fsrs;
-
-		// The word had no FSRS state but was not new either: undo removes the state, and it does not count against the daily limit.
-		private const string FromSm2State = "sm2";
 
 		public AlgorithmInfo Info { get; } = new(
 			Code,
@@ -40,16 +37,13 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 		public async Task ApplyReviewAsync(int wordId, ReviewGrade grade, TargetKind target)
 		{
 			var current = await fsrsRepository.GetAsync(wordId, target);
-			var sm2 = current is null ? await ScheduledSm2Async(wordId, target) : null;
 			var nowUtc = DateTime.UtcNow;
 
-			// As in SM-2: practising ahead of the date does not move it, unless the word was forgotten.
-			if ((current?.NextDueAt ?? sm2?.NextDueAt) > nowUtc && grade != ReviewGrade.Again) return;
+			// Practising ahead of the date does not move it, unless the word was forgotten.
+			if (current?.NextDueAt > nowUtc && grade != ReviewGrade.Again) return;
 
-			FsrsMemory? memory = current is not null
-				? new FsrsMemory(current.Stability, current.Difficulty)
-				: sm2 is not null ? FsrsScheduler.FromSm2(sm2.IntervalDays, sm2.EaseFactor) : null;
-			var last = current?.LastReviewedAt ?? sm2?.LastReviewedAt;
+			FsrsMemory? memory = current is not null ? new FsrsMemory(current.Stability, current.Difficulty) : null;
+			var last = current?.LastReviewedAt;
 			var next = FsrsScheduler.Next(memory, grade, last is null ? 0 : (int)(nowUtc - last.Value).TotalDays);
 			var forgotten = grade == ReviewGrade.Again && memory is not null;
 
@@ -59,7 +53,7 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 				TargetKind = target,
 				Stability = next.Stability,
 				Difficulty = next.Difficulty,
-				Lapses = (current?.Lapses ?? sm2?.Lapses ?? 0) + (forgotten ? 1 : 0),
+				Lapses = (current?.Lapses ?? 0) + (forgotten ? 1 : 0),
 				LastReviewedAt = nowUtc,
 				NextDueAt = nowUtc.AddDays(FsrsScheduler.IntervalDays(next.Stability)),
 			});
@@ -69,7 +63,7 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 		{
 			var current = await fsrsRepository.GetAsync(wordId, target);
 
-			if (current is null) return await ScheduledSm2Async(wordId, target) is null ? AlgorithmStates.None : FromSm2State;
+			if (current is null) return AlgorithmStates.None;
 
 			return JsonSerializer.Serialize(new Snapshot(
 				current.Stability, current.Difficulty, current.Lapses, current.LastReviewedAt, current.NextDueAt));
@@ -77,7 +71,7 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 
 		public Task RestoreStateAsync(int wordId, string state, TargetKind target)
 		{
-			if (state is AlgorithmStates.None or FromSm2State) return fsrsRepository.DeleteAsync(wordId, target);
+			if (state == AlgorithmStates.None) return fsrsRepository.DeleteAsync(wordId, target);
 
 			var snapshot = JsonSerializer.Deserialize<Snapshot>(state)!;
 
@@ -91,13 +85,6 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 				LastReviewedAt = snapshot.LastReviewedAt,
 				NextDueAt = snapshot.NextDueAt,
 			});
-		}
-
-		private async Task<WordSm2Params?> ScheduledSm2Async(int wordId, TargetKind target)
-		{
-			var sm2 = await sm2Repository.GetAsync(wordId, target);
-
-			return sm2?.NextDueAt is null ? null : sm2;
 		}
 
 		private sealed record Snapshot(double Stability, double Difficulty, int Lapses, DateTime? LastReviewedAt, DateTime? NextDueAt);

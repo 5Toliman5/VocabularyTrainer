@@ -78,8 +78,8 @@ public class ModelTests
 	[InlineData("de", "Deck (de)")]
 	public void DictionaryDto_ToString(string? language, string expected)
 	{
-		Assert.Equal(expected, new DictionaryDto(1, "Deck", language, "Sm2").ToString());
-		Assert.Equal(expected, new ClientModels.DictionaryDto(1, "Deck", language, "Sm2").ToString());
+		Assert.Equal(expected, new DictionaryDto(1, "Deck", language, "Fsrs").ToString());
+		Assert.Equal(expected, new ClientModels.DictionaryDto(1, "Deck", language, "Fsrs").ToString());
 	}
 
 	[Fact]

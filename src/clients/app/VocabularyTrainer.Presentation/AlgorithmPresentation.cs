@@ -11,8 +11,6 @@ public sealed record AlgorithmPresentation(string Code, Func<string> Name, Func<
 	[
 		new(AlgorithmCodes.WeightBased, () => Strings.TrainingAlgorithmWeight, () => Strings.AlgorithmSummaryWeight, () => Strings.TrainingHelpWeightTitle, () => Strings.TrainingHelpWeight,
 			() => Strings.DontRememberGrade, () => Strings.RememberGrade),
-		new(AlgorithmCodes.Sm2, () => Strings.TrainingAlgorithmSm2, () => Strings.AlgorithmSummarySm2, () => Strings.TrainingHelpSm2Title, () => Strings.TrainingHelpSm2,
-			() => Strings.AgainGrade, () => Strings.GoodGrade),
 		new(AlgorithmCodes.Fsrs, () => Strings.TrainingAlgorithmFsrs, () => Strings.AlgorithmSummaryFsrs, () => Strings.TrainingHelpFsrsTitle, () => Strings.TrainingHelpFsrs,
 			() => Strings.AgainGrade, () => Strings.GoodGrade),
 	];

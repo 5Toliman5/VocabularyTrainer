@@ -16,7 +16,7 @@ public class ClientFacingRulesTests
 {
 	public static TheoryData<IWordTrainingAlgorithm> Algorithms => new()
 	{
-		new Sm2Algorithm(Substitute.For<IWordSm2ParamsRepository>()),
+		new FsrsAlgorithm(Substitute.For<IWordFsrsParamsRepository>()),
 		new WeightBasedAlgorithm(Substitute.For<IWordWeightBasedParamsRepository>()),
 	};
 
@@ -31,7 +31,7 @@ public class ClientFacingRulesTests
 	[Fact]
 	public void OnlyAForgottenScheduledCardIsRepeated()
 	{
-		Assert.Equal([ReviewGrade.Again], new Sm2Algorithm(Substitute.For<IWordSm2ParamsRepository>()).Info.RepeatGrades);
+		Assert.Equal([ReviewGrade.Again], new FsrsAlgorithm(Substitute.For<IWordFsrsParamsRepository>()).Info.RepeatGrades);
 		Assert.Empty(new WeightBasedAlgorithm(Substitute.For<IWordWeightBasedParamsRepository>()).Info.RepeatGrades);
 	}
 

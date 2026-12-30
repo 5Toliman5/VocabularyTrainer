@@ -20,7 +20,7 @@ namespace VocabularyTrainer.IntegrationTests.Support
 			_services = BuildServices(ConnectionString);
 
 			await Run<IAlgorithmRepository>(repository => repository.EnsureExistsAsync(AlgorithmCodes.WeightBased));
-			await Run<IAlgorithmRepository>(repository => repository.EnsureExistsAsync(AlgorithmCodes.Sm2));
+			await Run<IAlgorithmRepository>(repository => repository.EnsureExistsAsync(AlgorithmCodes.Fsrs));
 			await Run<IAlgorithmRepository>(repository => repository.EnsureExistsAsync(AlgorithmCodes.Fsrs));
 		}
 

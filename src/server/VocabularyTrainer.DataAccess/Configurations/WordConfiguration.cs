@@ -51,11 +51,6 @@ namespace VocabularyTrainer.DataAccess.Configurations
 			       .HasForeignKey(p => p.WordId)
 			       .OnDelete(DeleteBehavior.Cascade);
 
-			builder.HasMany(w => w.Sm2Params)
-			       .WithOne(p => p.Word)
-			       .HasForeignKey(p => p.WordId)
-			       .OnDelete(DeleteBehavior.Cascade);
-
 			builder.HasMany(w => w.FsrsParams)
 			       .WithOne(p => p.Word)
 			       .HasForeignKey(p => p.WordId)

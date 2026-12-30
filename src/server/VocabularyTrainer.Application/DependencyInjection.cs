@@ -41,7 +41,6 @@ namespace VocabularyTrainer.Application
 		private static IServiceCollection AddTrainingAlgorithmsScoped(this IServiceCollection services)
 		{
 			services.AddScoped<IWordTrainingAlgorithm, WeightBasedAlgorithm>();
-			services.AddScoped<IWordTrainingAlgorithm, Sm2Algorithm>();
 			services.AddScoped<IWordTrainingAlgorithm, FsrsAlgorithm>();
 			services.AddScoped<ITrainingAlgorithmRegistry, TrainingAlgorithmRegistry>();
 

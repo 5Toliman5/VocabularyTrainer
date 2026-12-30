@@ -61,7 +61,7 @@
   <data name="TrainingAlgorithmMixed" xml:space="preserve"><value>Разные алгоритмы</value></data>
   <data name="TrainingAlgorithmUnknown" xml:space="preserve"><value>Алгоритм недоступен</value></data>
   <data name="TrainingAlgorithmWeight" xml:space="preserve"><value>Взвешенный</value></data>
-  <data name="TrainingAlgorithmSm2" xml:space="preserve"><value>SM-2</value></data>
+  <data name="TrainingAlgorithmFsrs" xml:space="preserve"><value>FSRS</value></data>
   <data name="TrainingAlgorithmLabel" xml:space="preserve"><value>Алгоритм: {0}  ⓘ</value></data>
   <data name="SelectedDeck" xml:space="preserve"><value>Выбрана</value></data>
   <data name="TrainingHelpControlsTitle" xml:space="preserve"><value>Карточки и управление</value></data>
@@ -75,15 +75,15 @@
 &#13;
 «Не помню»: вес слова растёт, и оно выпадает чаще.&#13;
 «Помню»: вес уменьшается, и слово выпадает реже. «Помню!» и сброс засчитываются как «Помню».</value></data>
-  <data name="TrainingHelpSm2Title" xml:space="preserve"><value>SM-2 · интервальное повторение</value></data>
-  <data name="TrainingHelpSm2" xml:space="preserve"><value>Карточки появляются, когда наступает запланированное время повторения. Успешные ответы продвигают расписание; оценка влияет на коэффициент будущих интервалов.&#13;
+  <data name="TrainingHelpFsrsTitle" xml:space="preserve"><value>FSRS · интервальное повторение</value></data>
+  <data name="TrainingHelpFsrs" xml:space="preserve"><value>У каждого слова есть срок. Алгоритм оценивает, насколько слово трудно для вас и как долго вы будете его помнить, и назначает повтор на день, когда шанс вспомнить падает до 90 %.&#13;
 &#13;
-Снова: слово забыто; расписание повторений сбрасывается.&#13;
-Трудно: вспомнил с трудом.&#13;
-Хорошо: вспомнил правильно.&#13;
+Снова: слово забыто; оно вернётся в той же подборке.&#13;
+Трудно: вспомнил с усилием; интервал растёт немного.&#13;
+Хорошо: вспомнил.&#13;
 Легко: вспомнил без усилий. «Помню!» и сброс засчитываются как «Легко».&#13;
 &#13;
-«Повторить сейчас» позволяет заниматься досрочно. Успешный досрочный ответ сохраняет расписание; «Снова» сбрасывает его. Колода ограничивает число новых слов в день; забытая карточка возвращается в той же подборке.</value></data>
+«Повторить сейчас» позволяет заниматься досрочно: сроки не сдвигаются, если не ответить «Снова». Колода ограничивает число новых слов в день.</value></data>
   <data name="TrainingHelpMixed" xml:space="preserve"><value>Среди всех колод могут быть разные алгоритмы. Для текущей карточки действуют алгоритм и оценки её колоды.</value></data>
   <data name="TrainingHelpUnknown" xml:space="preserve"><value>Описание этого алгоритма здесь недоступно. Кнопки показывают оценки, которые поддерживает текущая карточка.</value></data>
   <data name="TrainingHelpClose" xml:space="preserve"><value>Понятно</value></data>
@@ -135,8 +135,8 @@
   <data name="MyWordsNoMatches" xml:space="preserve"><value>Под фильтры ничего не подходит. Нажмите «Сбросить», чтобы увидеть все слова.</value></data>
   <data name="MyWordsLoadMoreFailed" xml:space="preserve"><value>Не удалось загрузить ещё слова. Попробуйте снова.</value></data>
   <data name="DeckAlgorithmWeight" xml:space="preserve"><value>Взвешенная практика</value></data>
-  <data name="DeckAlgorithmSm2" xml:space="preserve"><value>Интервальное повторение</value></data>
-  <data name="Sm2ScheduledMessage" xml:space="preserve"><value>SM-2 запланировал эти карточки на потом.</value></data>
+  <data name="DeckAlgorithmFsrs" xml:space="preserve"><value>Интервальное повторение</value></data>
+  <data name="FsrsScheduledMessage" xml:space="preserve"><value>FSRS запланировал эти карточки на потом.</value></data>
   <data name="NextReview" xml:space="preserve"><value>Следующее повторение: {0:g}.</value></data>
   <data name="PracticeNowExplanation" xml:space="preserve"><value>Повторить сейчас: верный ответ сохраняет расписание; «Снова» сбрасывает его.</value></data>
   <data name="TrainingTitle" xml:space="preserve"><value>Тренировка</value></data>
@@ -186,7 +186,7 @@
   <data name="NewDeckNameHint" xml:space="preserve"><value>Название новой колоды, например «English B2». Не должно повторяться.</value></data>
   <data name="NewDeckLanguageHint" xml:space="preserve"><value>Язык добавляемых слов. Начните вводить, чтобы найти.</value></data>
   <data name="ColorHint" xml:space="preserve"><value>Выберите цвет колоды на этом компьютере.</value></data>
-  <data name="NewDeckAlgorithmHint" xml:space="preserve"><value>Как выбираются слова. По весам: забытые слова возвращаются чаще. SM-2: интервальное повторение по датам.</value></data>
+  <data name="NewDeckAlgorithmHint" xml:space="preserve"><value>Как выбираются слова. По весам: забытые слова возвращаются чаще. FSRS: интервальное повторение по датам.</value></data>
   <data name="CreateDeckHint" xml:space="preserve"><value>Создать колоду.</value></data>
   <data name="RowTextHint" xml:space="preserve"><value>Перевод, объяснение или мнемоника — в зависимости от типа справа.</value></data>
   <data name="RowKindHint" xml:space="preserve"><value>Перевод: показывается в тренировке. Объяснение: смысл другими словами. Мнемоника: зацепка для памяти.</value></data>
@@ -203,7 +203,7 @@
   <data name="DeleteWordHint" xml:space="preserve"><value>Безвозвратно удалить слово и историю изучения.</value></data>
   <data name="AgainHint" xml:space="preserve"><value>Я не вспомнил это слово.</value></data>
   <data name="HighestGradeHint" xml:space="preserve"><value>Записать высшую доступную оценку, не открывая ответ.</value></data>
-  <data name="CardGestureHint" xml:space="preserve"><value>Двойной щелчок слева: перевернуть · Щелчок справа: высшая оценка (SM-2: легко)</value></data>
+  <data name="CardGestureHint" xml:space="preserve"><value>Двойной щелчок слева: перевернуть · Щелчок справа: высшая оценка (FSRS: легко)</value></data>
   <data name="RecordGradeHint" xml:space="preserve"><value>Записать оценку и перейти к следующей карточке.</value></data>
   <data name="RefreshHint" xml:space="preserve"><value>Вернуть сброс в колоду и проверить доступные слова.</value></data>
   <data name="CheckWordsHint" xml:space="preserve"><value>Проверить доступные слова.</value></data>
@@ -322,7 +322,7 @@
     <value>Новых слов в день</value>
   </data>
   <data name="NewWordsPerDayHint" xml:space="preserve">
-    <value>Сколько ещё не изученных слов SM-2 вводит за день.</value>
+    <value>Сколько ещё не изученных слов FSRS вводит за день.</value>
   </data>
   <data name="DeleteKey" xml:space="preserve">
     <value>Del</value>

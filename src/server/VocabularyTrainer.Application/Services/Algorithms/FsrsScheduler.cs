@@ -54,16 +54,6 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			return (int)Math.Clamp(Math.Round(days), 1, MaximumIntervalDays);
 		}
 
-		// A first guess for a word that so far has only an SM-2 history: its interval is how long the memory
-		// lasts, and an ease of 2.5 is as hard as a word first answered "Good", an ease of 1.3 the hardest.
-		public static FsrsMemory FromSm2(int intervalDays, decimal easeFactor)
-		{
-			var usual = InitialDifficulty((int)ReviewGrade.Good + 1);
-			var difficulty = usual + (2.5 - (double)easeFactor) / 1.2 * (MaxDifficulty - usual);
-
-			return new FsrsMemory(Math.Max(1, intervalDays), Clamp(difficulty));
-		}
-
 		private static double InitialDifficulty(int rating) => W[4] - Math.Exp(W[5] * (rating - 1)) + 1;
 
 		private static double Clamp(double difficulty) => Math.Clamp(difficulty, MinDifficulty, MaxDifficulty);
