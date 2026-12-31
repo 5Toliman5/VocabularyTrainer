@@ -8,6 +8,10 @@ using Microsoft.Extensions.DependencyInjection;
 using VocabularyTrainer.SampleData;
 using VocabularyTrainer.Presentation.Settings;
 
+// Avalonia's UI thread is process-wide and is set up again for each dispatched test. A test running beside it,
+// even one with no screen, can take that thread over in between, so the tests run one at a time.
+[assembly: Xunit.v3.Parallelization(Mode = Xunit.Sdk.ParallelMode.None)]
+
 namespace VocabularyTrainer.Desktop.Tests;
 
 /// <summary>The one headless Avalonia of the test process and what every UI test does with it.</summary>

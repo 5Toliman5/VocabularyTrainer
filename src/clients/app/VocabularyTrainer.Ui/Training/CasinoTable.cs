@@ -49,6 +49,8 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 	private readonly TableScene _scene;
 	private readonly Eraser _eraser;
 	private readonly Canvas _table = new() { Width = 1440, Height = 900 };
+	// How much the cloth is enlarged in a window that its own size would not cover.
+	private readonly ScaleTransform _clothScale = new();
 	private readonly Image _deck;
 	private readonly Canvas _pile = new();
 	private readonly CardControl _card = new() { IsVisible = false };
@@ -123,6 +125,7 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		Art.Preload(Art.CardFace, $"{Art.CardFace}-reverse", "shadow");
 		Art.Preload([.. _eraser.Pictures]);
 		Build();
+		SizeChanged += (_, e) => FitCloth(e.NewSize);
 
 		_card.Cursor = new Cursor(StandardCursorType.Hand);
 		_card.PointerPressed += OnCardPressed;
@@ -610,6 +613,8 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 	private void Build()
 	{
 		var cloth = Art.At(Art.Picture(_look.Table, ClothWidth, ClothHeight), 720, 450, ClothWidth, ClothHeight);
+		cloth.Name = "Cloth";
+		cloth.RenderTransform = _clothScale;
 
 		var deckButton = new ChipButton { Content = _deckName };
 		_deckName.IsHitTestVisible = true;
@@ -686,6 +691,23 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		]);
 		Canvas.SetLeft(_empty, Centre.X - 310);
 		Canvas.SetTop(_empty, 210);
+	}
+
+	// The cloth stays centred on the surface, so what is printed on it keeps its place; it grows only when a
+	// window is wider or taller than it reaches.
+	private void FitCloth(Size window)
+	{
+		var height = window.Height - ShellView.BarSpace;
+		if (window.Width <= 0 || height <= 0)
+			return;
+
+		var scale = Math.Min(window.Width / _table.Width, height / _table.Height);
+		var fit = Math.Max(1, Math.Max(
+			// Two pixels over, for the rounding of the layout.
+			(window.Width + 2) / (scale * ClothWidth),
+			// The centre of the surface lies below the centre of the window, by half of the bar.
+			(window.Height + ShellView.BarSpace + 2) / (scale * ClothHeight)));
+		_clothScale.ScaleX = _clothScale.ScaleY = fit;
 	}
 
 	private void AddChip(string key, string label, string shortcut, Func<Task> action, string? picture = null)
