@@ -9,6 +9,8 @@ namespace VocabularyTrainer.Application.Resources
 	{
 		private static readonly ResourceManager Manager = new("VocabularyTrainer.Application.Resources.Messages", typeof(Messages).Assembly);
 
+		public static string InvalidReminderSettings => Get();
+		public static string InvalidDueForecast => Get();
 		public static string InvalidCredentials => Get();
 		public static string SessionExpired => Get();
 		public static string AccountBlocked => Get();

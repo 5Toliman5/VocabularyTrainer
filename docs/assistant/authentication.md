@@ -48,3 +48,7 @@ The per-address limit on auth requests counts the address from `X-Forwarded-For`
 ## Deleting an account
 
 `DELETE /api/v1/me` takes the password or a code from `POST /api/v1/me/deletion-code`; both are rate limited, and a wrong confirmation is 400 so that the client keeps its session. `IUserRepository.DeleteAsync` removes everything in one transaction. **A new table holding a user's data must be added there** unless it cascades from the user or from a word. Shared pronunciation audio stays.
+
+## One session in several processes
+
+Processes of one user (the app and its `--remind` wake-up) share the token file: when another one rotated the token, `AccountClient` continues with the stored one if it names the same user.

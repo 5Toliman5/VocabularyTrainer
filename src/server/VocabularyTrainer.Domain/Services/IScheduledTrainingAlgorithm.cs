@@ -10,6 +10,9 @@ namespace VocabularyTrainer.Domain.Services
 
 		Task<DateTime?> GetNextDueAtAsync(int userId, int dictionaryId, TargetKind target);
 
+		// Due dates of the learned cards that fall no later than the moment.
+		Task<List<DateTime>> GetDueDatesAsync(int userId, int dictionaryId, DateTime untilUtc, TargetKind target);
+
 		// Cards already due, and new cards still allowed today.
 		Task<(int Due, int New)> GetQueueCountsAsync(int userId, int dictionaryId, DateTime dayStartUtc, TargetKind target);
 	}

@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -24,8 +25,46 @@ internal static class Program
 	public static void Main(string[] args)
 	{
 		// First: the setup and the updater start the program with arguments of their own and expect it to end.
-		VelopackApp.Build().Run();
+		var velopack = VelopackApp.Build();
+		if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041))
+			velopack.OnBeforeUninstallFastCallback(_ => WindowsReminders.Unregister());
+		velopack.Run();
+
+		if (args.Contains("--remind"))
+		{
+			Remind(args);
+			return;
+		}
+
+		// A click on a notification: an open window is enough.
+		if (args.Contains("--open") && OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041) && WindowsReminders.ShowRunning())
+			return;
+
 		BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+	}
+
+	private static void Remind(string[] args)
+	{
+		ErrorLog.Folder = ErrorLog.DefaultFolder;
+		try
+		{
+			var offlineOnly = ClientConfig.IsOfflineOnly(AppContext.BaseDirectory);
+			var settings = new UiSettings(DesktopApp.SettingsPath(args, sample: false, offlineOnly));
+			var server = offlineOnly ? null : ClientConfig.ApiAddress(args, AppContext.BaseDirectory);
+			if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041) || (!offlineOnly && server is null && !settings.LocalMode))
+				return;
+
+			ShellViewModel.ApplyLanguage(settings);
+			void Add(IServiceCollection services) => services.AddSingleton<IReminderPlatform>(DesktopApp.Platform(args));
+			using var services = server is null || settings.LocalMode
+				? AppServices.BuildLocal(DesktopApp.DataFolder(args), settings, Add)
+				: AppServices.BuildForServer(server, settings, Add);
+			ReminderRun.CheckAsync(services, DateTime.Now).GetAwaiter().GetResult();
+		}
+		catch (Exception ex)
+		{
+			ErrorLog.Write(ex);
+		}
 	}
 
 	public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<DesktopApp>()
@@ -54,13 +93,7 @@ internal sealed class DesktopApp : App
 		if (!measuring)
 			ErrorLog.Folder = ErrorLog.DefaultFolder;
 
-		var settingsArgument = Array.IndexOf(args, "--settings");
-		var settingsPath = sample
-			? UiSettings.SamplePath
-			: UiSettings.DefaultPath;
-		if (offlineOnly) settingsPath = UiSettings.OfflinePath;
-		if (settingsArgument >= 0 && settingsArgument + 1 < args.Length)
-			settingsPath = args[settingsArgument + 1];
+		var settingsPath = SettingsPath(args, sample, offlineOnly);
 		var settings = new UiSettings(measuring ? null : settingsPath);
 		var window = new Window
 		{
@@ -87,9 +120,16 @@ internal sealed class DesktopApp : App
 			}
 
 			var data = DataFolder(args);
+			void Head(IServiceCollection services, IDataSource source)
+			{
+				services.AddSingleton(source);
+				if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041))
+					services.AddSingleton<IReminderPlatform>(Platform(args));
+			}
+
 			var host = new ModeHost(settings, animator, server is not null, (local, source) => local
-				? AppServices.BuildLocal(data, settings, services => services.AddSingleton(source))
-				: AppServices.BuildForServer(server!, settings, services => services.AddSingleton(source)));
+				? AppServices.BuildLocal(data, settings, services => Head(services, source))
+				: AppServices.BuildForServer(server!, settings, services => Head(services, source)));
 			window.Content = host;
 			CatchTheUnexpected(() => host.Root);
 			var updates = offlineOnly
@@ -145,7 +185,32 @@ internal sealed class DesktopApp : App
 		return window;
 	}
 
-	private static string DataFolder(string[] args)
+	internal static string SettingsPath(string[] args, bool sample, bool offlineOnly)
+	{
+		var at = Array.IndexOf(args, "--settings");
+		if (at >= 0 && at + 1 < args.Length)
+			return args[at + 1];
+		if (offlineOnly)
+			return UiSettings.OfflinePath;
+		return sample ? UiSettings.SamplePath : UiSettings.DefaultPath;
+	}
+
+	[SupportedOSPlatform("windows10.0.19041.0")]
+	internal static WindowsReminders Platform(string[] args)
+	{
+		List<string> kept = [];
+		foreach (var name in (string[])["--api", "--data", "--settings"])
+		{
+			var at = Array.IndexOf(args, name);
+			if (at >= 0 && at + 1 < args.Length)
+				// The task starts elsewhere, so a relative path would name another place.
+				kept.AddRange([name, name == "--api" ? args[at + 1] : Path.GetFullPath(args[at + 1])]);
+		}
+
+		return new WindowsReminders(Environment.ProcessPath!, kept, Path.GetDirectoryName(UiSettings.DefaultPath)!);
+	}
+
+	internal static string DataFolder(string[] args)
 	{
 		var at = Array.IndexOf(args, "--data");
 		return at >= 0 && at + 1 < args.Length ? args[at + 1] : Client.Local.DependencyInjection.DefaultDataFolder;

@@ -7,6 +7,7 @@ namespace VocabularyTrainer.Api.Contract.Dictionaries
         string AlgorithmCode,
         int? ColorRgb = null,
         int? NewWordsPerDay = null,
-        int? CardBack = null
+        int? CardBack = null,
+        string? TranslationLanguageCode = null
     );
 }

@@ -73,13 +73,21 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 			var tokens = await Host.RegisterAsync(client, email);
 			client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
 
-			using var created = await client.PostAsJsonAsync("api/v1/dictionaries", new AddDictionaryRequest("Deck", "en", "Fsrs"));
+			using var created = await client.PostAsJsonAsync("api/v1/dictionaries", new AddDictionaryRequest("Deck", "en", "Leitner"));
 			created.EnsureSuccessStatusCode();
 			var deck = await created.Content.ReadFromJsonAsync<DictionaryResponse>();
 
 			using var added = await client.PostAsJsonAsync("api/v1/words",
 				new AddWordRequest(deck.Id, "house", [new WordTranslationDto("дом")]));
 			added.EnsureSuccessStatusCode();
+			var wordId = (await added.Content.ReadFromJsonAsync<AddWordResponse>()).Id;
+
+			// Scheduling state must not stand in the way of deleting the account.
+			using var reviewed = await client.PostAsJsonAsync($"api/v1/training/review/{wordId}", new { dictionaryId = deck.Id, grade = 2 });
+			reviewed.EnsureSuccessStatusCode();
+
+			using var reminders = await client.PutAsJsonAsync("api/v1/me/reminders", new { enabled = true, time = "08:00", days = new[] { 1 } });
+			reminders.EnsureSuccessStatusCode();
 
 			return (client, tokens.User.Id, email);
 		}
@@ -91,7 +99,7 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 			await connection.OpenAsync(TestContext.Current.CancellationToken);
 			var counts = new List<int>();
 
-			foreach (var query in new[] { "Users WHERE ID", "UserIdentities WHERE UserId", "RefreshTokens WHERE UserId", "Dictionaries WHERE UserId", "Words WHERE UserId" })
+			foreach (var query in new[] { "Users WHERE ID", "UserIdentities WHERE UserId", "RefreshTokens WHERE UserId", "Dictionaries WHERE UserId", "Words WHERE UserId", "ReminderSettings WHERE UserId" })
 			{
 				await using var command = new SqlCommand($"SELECT COUNT(*) FROM {query} = {userId}", connection);
 				counts.Add((int)await command.ExecuteScalarAsync(TestContext.Current.CancellationToken));

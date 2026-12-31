@@ -8,7 +8,7 @@ namespace VocabularyTrainer.Ui.Views;
 /// <summary>What the account page is in the local mode: copies of the words and the way to an account.</summary>
 internal sealed class DataView : UserControl
 {
-	public DataView(DataViewModel model, ShellViewModel shell)
+	public DataView(DataViewModel model, ShellViewModel shell, RemindersViewModel reminders)
 	{
 		var copy = PageCards.Card(Strings.CopyHeading,
 			Widgets.Muted(Strings.CopyDescription, wrap: true),
@@ -26,7 +26,7 @@ internal sealed class DataView : UserControl
 
 		var columns = Widgets.Columns("*,*,*", 16,
 			Widgets.Column(16, copy, restore),
-			Widgets.Column(16, PageCards.Preferences(shell.Settings)),
+			Widgets.Column(16, PageCards.Preferences(shell.Settings), new RemindersCard(reminders)),
 			Widgets.Column(16, account));
 		var page = Widgets.Column(16, Widgets.Heading(Strings.DataPage), columns);
 		page.Margin = new Thickness(28, 24);

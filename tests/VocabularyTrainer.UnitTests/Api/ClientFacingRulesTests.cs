@@ -17,6 +17,7 @@ public class ClientFacingRulesTests
 	public static TheoryData<IWordTrainingAlgorithm> Algorithms => new()
 	{
 		new FsrsAlgorithm(Substitute.For<IWordFsrsParamsRepository>()),
+		new LeitnerAlgorithm(Substitute.For<IWordLeitnerParamsRepository>()),
 		new WeightBasedAlgorithm(Substitute.For<IWordWeightBasedParamsRepository>()),
 	};
 

@@ -10,7 +10,8 @@ namespace VocabularyTrainer.Client.Core.Models
 		int? ColorRgb = null,
 		int NewWordsPerDay = Common.ValidationLimits.DefaultNewWordsPerDay,
 		int? CardBack = null,
-		bool HasSchedule = false
+		bool HasSchedule = false,
+		string? TranslationLanguageCode = null
 	)
 	{
 		public override string ToString()

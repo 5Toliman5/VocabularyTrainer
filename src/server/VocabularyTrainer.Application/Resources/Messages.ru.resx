@@ -63,4 +63,6 @@
   <data name="EmailDeleteAccount" xml:space="preserve"><value>Введите его, чтобы удалить аккаунт и все его слова. Отменить это нельзя.</value></data>
   <data name="UnknownTarget" xml:space="preserve"><value>Такой вид тренировки не поддерживается.</value></data>
   <data name="TargetUnavailable" xml:space="preserve"><value>Это слово пока нельзя тренировать на слух.</value></data>
+  <data name="InvalidReminderSettings" xml:space="preserve"><value>Выберите хотя бы один день недели для напоминания.</value></data>
+  <data name="InvalidDueForecast" xml:space="preserve"><value>Укажите от 1 до {0} моментов и известные учебные цели.</value></data>
 </root>

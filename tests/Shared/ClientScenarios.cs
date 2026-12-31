@@ -5,7 +5,7 @@ using VocabularyTrainer.Client.Core.Services;
 
 namespace VocabularyTrainer.SharedScenarios;
 
-public sealed record Clients(IDictionariesClient Dictionaries, IWordsClient Words, ITrainingClient Training, IAlgorithmCatalog Algorithms);
+public sealed record Clients(IDictionariesClient Dictionaries, IWordsClient Words, ITrainingClient Training, IAlgorithmCatalog Algorithms, IRemindersClient Reminders);
 
 // What the screens may expect of the client interfaces, run against the local database
 // and against ApiClient with the real API: the two modes must not differ.
@@ -13,6 +13,25 @@ public abstract class ClientScenarios
 {
 	// Clients of a user who has nothing yet.
 	protected abstract Task<Clients> NewUserAsync();
+
+	[Fact]
+	public async Task DeckTranslationLanguageIsPreservedForOldUpdatesAndCanBeCleared()
+	{
+		var clients = await NewUserAsync();
+		Failed(await clients.Dictionaries.AddAsync(new AddDictionaryRequest("Invalid", "de", TranslationLanguageCode: "12345678901")), ResultErrorKind.Validation, ErrorCodes.Dictionary.InvalidDetails);
+		var deck = Success(await clients.Dictionaries.AddAsync(new AddDictionaryRequest("Languages", "de", TranslationLanguageCode: "ru")));
+		Assert.Equal("ru", deck.TranslationLanguageCode);
+		Failed(await clients.Dictionaries.UpdateAsync(new UpdateDictionaryRequest(deck.Id, deck.Name, deck.LanguageCode, deck.AlgorithmCode, TranslationLanguageCode: "12345678901")), ResultErrorKind.Validation, ErrorCodes.Dictionary.InvalidDetails);
+
+		Success(await clients.Dictionaries.UpdateAsync(new UpdateDictionaryRequest(deck.Id, deck.Name, deck.LanguageCode, deck.AlgorithmCode)));
+		Assert.Equal("ru", (await clients.Dictionaries.GetByIdAsync(deck.Id))!.TranslationLanguageCode);
+
+		Success(await clients.Dictionaries.UpdateAsync(new UpdateDictionaryRequest(deck.Id, deck.Name, deck.LanguageCode, deck.AlgorithmCode, TranslationLanguageCode: "en")));
+		Assert.Equal("en", (await clients.Dictionaries.GetByIdAsync(deck.Id))!.TranslationLanguageCode);
+
+		Success(await clients.Dictionaries.UpdateAsync(new UpdateDictionaryRequest(deck.Id, deck.Name, deck.LanguageCode, deck.AlgorithmCode, TranslationLanguageCode: "")));
+		Assert.Null((await clients.Dictionaries.GetByIdAsync(deck.Id))!.TranslationLanguageCode);
+	}
 
 	[Fact]
 	public async Task Dictionaries_AreKeptWithTheSameRules()
@@ -105,6 +124,7 @@ public abstract class ClientScenarios
 	[Theory]
 	[InlineData(AlgorithmCodes.WeightBased)]
 	[InlineData(AlgorithmCodes.Fsrs)]
+	[InlineData(AlgorithmCodes.Leitner)]
 	public async Task Training_CountsAReviewOnceAndTakesItBack(string algorithm)
 	{
 		var clients = await NewUserAsync();
@@ -136,11 +156,39 @@ public abstract class ClientScenarios
 	}
 
 	[Fact]
+	public async Task Reminders_AreKeptAndCountOnlyScheduledDecks()
+	{
+		var clients = await NewUserAsync();
+
+		var initial = await clients.Reminders.GetSettingsAsync();
+		Assert.Equal((false, new TimeOnly(19, 0), 7), (initial.Enabled, initial.Time, initial.Days.Count));
+
+		Success(await clients.Reminders.SaveSettingsAsync(new ReminderSettings(true, new TimeOnly(8, 30), [DayOfWeek.Friday, DayOfWeek.Monday])));
+		Success(await clients.Reminders.SaveSettingsAsync(new ReminderSettings(true, new TimeOnly(21, 15), [DayOfWeek.Saturday, DayOfWeek.Sunday])));
+		var saved = await clients.Reminders.GetSettingsAsync();
+		Assert.Equal((true, new TimeOnly(21, 15)), (saved.Enabled, saved.Time));
+		Assert.Equal([DayOfWeek.Sunday, DayOfWeek.Saturday], saved.Days);
+		Failed(await clients.Reminders.SaveSettingsAsync(saved with { Days = [] }), ResultErrorKind.Validation, ErrorCodes.Reminders.InvalidSettings);
+
+		// One answered card in every kind of deck: tomorrow only the scheduled ones wait.
+		foreach (var algorithm in new[] { AlgorithmCodes.Fsrs, AlgorithmCodes.Leitner, AlgorithmCodes.WeightBased })
+		{
+			var deck = Success(await clients.Dictionaries.AddAsync(new AddDictionaryRequest(algorithm, "de", algorithm))).Id;
+			var word = Success(await clients.Words.AddAsync(Word(deck, "Baum", "дерево")));
+			Success(await clients.Words.AddAsync(Word(deck, "Haus", "дом")));
+			Success(await clients.Training.ApplyReviewAsync(new ReviewWordRequest(word, deck, ReviewGrade.Good, Guid.NewGuid())));
+		}
+
+		var forecast = await clients.Reminders.GetForecastAsync([DateTime.UtcNow, DateTime.UtcNow.AddDays(400)]);
+		Assert.Equal([0, 2], forecast.Select(item => item.Due));
+	}
+
+	[Fact]
 	public async Task Algorithms_AreDescribedAlike()
 	{
 		var algorithms = await (await NewUserAsync()).Algorithms.GetAllAsync();
 
-		Assert.Equal([AlgorithmCodes.Fsrs, AlgorithmCodes.WeightBased], algorithms.Select(a => a.Code).Order(StringComparer.Ordinal));
+		Assert.Equal([AlgorithmCodes.Fsrs, AlgorithmCodes.Leitner, AlgorithmCodes.WeightBased], algorithms.Select(a => a.Code).Order(StringComparer.Ordinal));
 		Assert.All(algorithms, a => Assert.NotEmpty(a.SupportedGrades));
 	}
 

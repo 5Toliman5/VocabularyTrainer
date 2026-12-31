@@ -23,6 +23,8 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 			INSERT dbo.UserWords VALUES (1, 1, 1, 7, '2024-01-02', '2024-01-03');
 			""";
 
+		private const string Sm2Removal = "012_remove_sm2.sql";
+
 		private static readonly string[] Migrations =
 		[
 			"001_phase1.sql", "002_auth.sql", "003_words_cascade_on_dictionary_delete.sql",
@@ -32,7 +34,10 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 			"009_review_history.sql",
 			"010_fsrs.sql",
 			"011_listening_targets.sql",
-			"012_remove_sm2.sql",
+			Sm2Removal,
+			"013_leitner.sql",
+			"014_reminders.sql",
+			"015_deck_translation_language.sql",
 		];
 
 		[Fact]
@@ -70,7 +75,7 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 			await MigrateAsync(connectionString);
 
 			var tables = await SqlServerFixture.ScalarAsync<int>(connectionString, "SELECT COUNT(*) FROM sys.tables");
-			Assert.Equal(13, tables);
+			Assert.Equal(15, tables);
 		}
 
 		[Fact]
@@ -78,7 +83,7 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 		{
 			var connectionString = await server.CreateEmptyDatabaseAsync();
 			await SqlServerFixture.ExecuteAsync(connectionString, LegacySchema);
-			foreach (var migration in Migrations.SkipLast(1))
+			foreach (var migration in Migrations.TakeWhile(name => name != Sm2Removal))
 			{
 				await SqlServerFixture.RunScriptAsync(connectionString, Path.Combine("Migrations", migration));
 			}
@@ -87,7 +92,7 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 				UPDATE dbo.Dictionaries SET AlgorithmId = (SELECT ID FROM dbo.Algorithms WHERE Code = N'Sm2');
 				INSERT dbo.WordSm2Params (WordId) SELECT ID FROM dbo.Words;
 				""");
-			await SqlServerFixture.RunScriptAsync(connectionString, Path.Combine("Migrations", Migrations[^1]));
+			await SqlServerFixture.RunScriptAsync(connectionString, Path.Combine("Migrations", Sm2Removal));
 
 			Assert.Equal(1, await SqlServerFixture.ScalarAsync<int>(connectionString,
 				"SELECT COUNT(*) FROM dbo.Dictionaries d JOIN dbo.Algorithms a ON a.ID = d.AlgorithmId WHERE a.Code = N'Fsrs'"));

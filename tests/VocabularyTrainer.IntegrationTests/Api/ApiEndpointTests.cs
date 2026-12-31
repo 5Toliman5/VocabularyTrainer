@@ -39,7 +39,7 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 			var current = await client.GetFromJsonAsync<List<AlgorithmInfoResponse>>("api/v1/algorithms");
 			var legacy = await client.GetFromJsonAsync<List<AlgorithmInfoResponse>>("api/algorithms");
 
-			Assert.Equal(["Fsrs", "WeightBased"], current.Select(a => a.Code).Order());
+			Assert.Equal(["Fsrs", "Leitner", "WeightBased"], current.Select(a => a.Code).Order());
 			Assert.Equal(current.Count, legacy.Count);
 		}
 

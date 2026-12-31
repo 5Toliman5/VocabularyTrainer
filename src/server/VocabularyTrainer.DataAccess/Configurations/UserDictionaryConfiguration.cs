@@ -16,6 +16,7 @@ namespace VocabularyTrainer.DataAccess.Configurations
 			builder.Property(d => d.UserId)       .IsRequired();
 			builder.Property(d => d.Name).HasMaxLength(ValidationLimits.DictionaryNameLength).IsRequired();
 			builder.Property(d => d.LanguageCode).HasMaxLength(ValidationLimits.LanguageCodeLength);
+			builder.Property(d => d.TranslationLanguageCode).HasMaxLength(ValidationLimits.LanguageCodeLength);
 			builder.Property(d => d.AlgorithmId)  .IsRequired();
 			// 0 is a real value, so the database default must not replace it.
 			builder.Property(d => d.NewWordsPerDay).ValueGeneratedNever();

@@ -4,6 +4,8 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-31 | Native language is a device setting; a deck stores its own translation language ([spec](../specs/deck-translation-language.md)) | The preference defaults new decks without rewriting existing decks or requiring account synchronization |
+| 2026-12-30 | First translation suggestions use explicit Wikidata Lexeme sense links on demand, in server mode ([spec](../specs/translation-suggestions.md)) | CC0 structured data and explicit meanings support an initial pilot; coverage and production reliability remain unverified |
 | 2026-12-29 | Listening is a second target of a word: algorithm state is keyed by (word, target), a word is heard only after a review of its text; no local mode ([spec](../specs/audio-cards.md)) | A shared state would let success in reading postpone the listening check; the local mode has no voice |
 | 2026-12-30 | SM-2 is removed from the server and both clients; its decks move to FSRS and its progress is dropped ([spec](../specs/remove-sm2.md)) | Two schedulers asked the user for a choice they cannot judge; there are no real users whose progress would need converting |
 | 2026-12-29 | FSRS is a third algorithm computed by our own port of py-fsrs FSRS-6, default parameters, no minute steps or fuzzing; a deck coming from SM-2 keeps its dates ([spec](../specs/fsrs.md)) | The .NET ports are one-person packages that do not state their FSRS version; replacing SM-2 or restarting words would change schedules without asking |
@@ -70,3 +72,6 @@ What was chosen and why. Add a row when a choice closes off alternatives. To rev
 | 2026-12-26 | On the decks page a deck keeps the back it wears on the table and shows its colour as a paper band; the band is tinted at run time, its gold rules kept | A stack tinted whole would differ from the same deck in training |
 | 2026-12-28 | To the user paper slips and typed sheets are kinds of card, not backs: the kind is picked first, back and face only for playing cards, with an example beside it; a new deck starts as playing cards (stored values unchanged) | Owner: a new paper deck made the choice of face look broken |
 | 2026-12-25 | CI requires a documentation change with every code change, or a stated reason ([script](../tools/check-docs.sh)) | A written rule alone can be forgotten silently; the check cannot judge the text, only its presence |
+| 2026-12-31 | FSRS and Leitner share the queue in `ScheduledParamsRepository`; each adds only its table and how it saves | A copy of due dates, daily limit and early practice would drift apart |
+| 2026-12-31 | Reminder settings live on the account and the server forecasts due cards at moments the client names; each device shows its own notification | Devices agree without push, and the server needs no time zones ([spec](../specs/reminders.md)) |
+| 2026-12-31 | Windows reminders are a daily task that starts the app with `--remind`, which asks the server and shows a WinRT toast; no resident process | The count is fresh and nothing runs in between ([spec](../specs/reminders.md)) |

@@ -19,7 +19,7 @@ public class DependencyInjectionTests
 		Type[] external =
 		[
 			typeof(IWordRepository), typeof(IDictionaryRepository), typeof(IAlgorithmRepository),
-			typeof(IWordWeightBasedParamsRepository), typeof(IWordFsrsParamsRepository), typeof(ITrainingReviewRepository),
+			typeof(IWordWeightBasedParamsRepository), typeof(IWordFsrsParamsRepository), typeof(IWordLeitnerParamsRepository), typeof(ITrainingReviewRepository), typeof(IReminderSettingsRepository),
 		];
 
 		foreach (var type in external)
@@ -32,7 +32,7 @@ public class DependencyInjectionTests
 
 		Type[] used =
 		[
-			typeof(IApiWordService), typeof(IApiDictionaryService), typeof(IApiTrainingService),
+			typeof(IApiWordService), typeof(IApiDictionaryService), typeof(IApiTrainingService), typeof(IApiReminderService),
 			typeof(IApiAlgorithmService), typeof(AlgorithmsSeeder),
 		];
 
@@ -48,7 +48,7 @@ public class DependencyInjectionTests
 		Type[] external =
 		[
 			typeof(IWordRepository), typeof(IDictionaryRepository), typeof(IAlgorithmRepository),
-			typeof(IWordWeightBasedParamsRepository), typeof(IWordFsrsParamsRepository), typeof(ITrainingReviewRepository),
+			typeof(IWordWeightBasedParamsRepository), typeof(IWordFsrsParamsRepository), typeof(IWordLeitnerParamsRepository), typeof(ITrainingReviewRepository), typeof(IReminderSettingsRepository),
 			typeof(IUserRepository), typeof(IUserIdentityRepository), typeof(IRefreshTokenRepository),
 			typeof(IVerificationCodeRepository), typeof(ITokenService), typeof(IEmailSender),
 		];
@@ -63,13 +63,13 @@ public class DependencyInjectionTests
 
 		Type[] used =
 		[
-			typeof(IApiWordService), typeof(IApiDictionaryService), typeof(IApiTrainingService), typeof(IApiAuthService),
+			typeof(IApiWordService), typeof(IApiDictionaryService), typeof(IApiTrainingService), typeof(IApiReminderService), typeof(IApiAuthService),
 			typeof(IApiUserService), typeof(IApiAlgorithmService), typeof(AlgorithmsSeeder), typeof(IAuthMaintenanceService),
 		];
 
 		Assert.All(used, type => Assert.NotNull(scope.ServiceProvider.GetRequiredService(type)));
 
 		var registry = scope.ServiceProvider.GetRequiredService<ITrainingAlgorithmRegistry>();
-		Assert.Equal([FsrsAlgorithm.Code, WeightBasedAlgorithm.Code], registry.All.Select(a => a.Info.Code));
+		Assert.Equal([FsrsAlgorithm.Code, LeitnerAlgorithm.Code, WeightBasedAlgorithm.Code], registry.All.Select(a => a.Info.Code));
 	}
 }

@@ -19,6 +19,8 @@ public sealed class FakeBackend
 
 	/// <summary>Every call fails as if there were no server.</summary>
 	public bool Unreachable { get; set; }
+	public ReminderSettings Reminders { get; set; } = new(false, new TimeOnly(19, 0), Enum.GetValues<DayOfWeek>());
+	public int DueForecast { get; set; }
 
 	internal List<FakeDeck> Decks { get; } = [];
 	internal List<FakeWord> Words { get; } = [];
@@ -58,11 +60,11 @@ public sealed class FakeBackend
 		};
 	}
 
-	internal static IReadOnlyList<ReviewGrade> Grades(string algorithm) => HasSchedule(algorithm)
+	internal static IReadOnlyList<ReviewGrade> Grades(string algorithm) => algorithm is AlgorithmCodes.Fsrs
 		? [ReviewGrade.Again, ReviewGrade.Hard, ReviewGrade.Good, ReviewGrade.Easy]
 		: [ReviewGrade.Again, ReviewGrade.Good];
 
-	internal static bool HasSchedule(string algorithm) => algorithm is AlgorithmCodes.Fsrs;
+	internal static bool HasSchedule(string algorithm) => algorithm is AlgorithmCodes.Fsrs or AlgorithmCodes.Leitner;
 
 	internal static Result<T> Fail<T>(string message, ResultErrorKind kind, string code) => Result<T>.Failure(message, kind, code);
 }
@@ -72,6 +74,7 @@ internal sealed class FakeDeck
 	public int Id { get; init; }
 	public string Name { get; set; } = "";
 	public string? LanguageCode { get; set; }
+	public string? TranslationLanguageCode { get; set; }
 	public string AlgorithmCode { get; set; } = AlgorithmCodes.Default;
 	public int? ColorRgb { get; set; }
 	public int? CardBack { get; set; }

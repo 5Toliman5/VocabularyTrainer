@@ -21,7 +21,7 @@ namespace VocabularyTrainer.IntegrationTests.Support
 
 			await Run<IAlgorithmRepository>(repository => repository.EnsureExistsAsync(AlgorithmCodes.WeightBased));
 			await Run<IAlgorithmRepository>(repository => repository.EnsureExistsAsync(AlgorithmCodes.Fsrs));
-			await Run<IAlgorithmRepository>(repository => repository.EnsureExistsAsync(AlgorithmCodes.Fsrs));
+			await Run<IAlgorithmRepository>(repository => repository.EnsureExistsAsync(AlgorithmCodes.Leitner));
 		}
 
 		public async ValueTask DisposeAsync()

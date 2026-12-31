@@ -45,11 +45,31 @@ internal static class PageCards
 		};
 		defaultLanguage.LostFocus += (_, _) => defaultLanguage.Text = settings.DefaultDeckLanguage is { } code ? LanguageChoice.NameOf(code) : "";
 		Widgets.Tip(defaultLanguage, Strings.DefaultDeckLanguageHint);
+		var nativeLanguage = new AutoCompleteBox
+		{
+			ItemsSource = languageChoices,
+			Text = settings.NativeLanguage is { } native ? LanguageChoice.NameOf(native) : "",
+			FilterMode = AutoCompleteFilterMode.Contains,
+			MinimumPrefixLength = 0,
+			MaxDropDownHeight = 240,
+			PlaceholderText = Strings.NoLanguage,
+		};
+		nativeLanguage.TextChanged += (_, _) =>
+		{
+			var text = nativeLanguage.Text ?? "";
+			var choice = languageChoices.FirstOrDefault(item => string.Equals(item.Name, text, StringComparison.CurrentCultureIgnoreCase));
+			if (choice is not null || text.Length == 0)
+				settings.NativeLanguage = choice?.Code;
+		};
+		nativeLanguage.LostFocus += (_, _) => nativeLanguage.Text = settings.NativeLanguage is { } code ? LanguageChoice.NameOf(code) : "";
+		Widgets.Tip(nativeLanguage, Strings.NativeLanguageHint);
 
 		var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "";
 		return Card(Strings.Preferences,
 			confirm,
 			sounds,
+			Widgets.Field(Strings.NativeLanguage, nativeLanguage),
+			Widgets.Muted(Strings.NativeLanguageHint, 12, wrap: true),
 			Widgets.Field(Strings.DefaultDeckLanguage, defaultLanguage),
 			Widgets.Muted(Strings.DefaultDeckLanguageHint, 12, wrap: true),
 			Widgets.Muted(string.Format(Strings.AppVersion, version)));

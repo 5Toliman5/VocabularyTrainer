@@ -26,6 +26,7 @@ namespace VocabularyTrainer.DataAccess.Sqlite
 			{
 				builder.Property(d => d.Name).UseCollation(SqliteText.Collation);
 				builder.Property(d => d.LanguageCode).UseCollation(AsciiIgnoreCase);
+				builder.Property(d => d.TranslationLanguageCode).UseCollation(AsciiIgnoreCase);
 				builder.ToTable(table =>
 				{
 					table.HasCheckConstraint("CK_Dictionaries_CardBack", "CardBack IS NULL OR CardBack >= 0");
@@ -33,6 +34,15 @@ namespace VocabularyTrainer.DataAccess.Sqlite
 						$"NewWordsPerDay BETWEEN 0 AND {ValidationLimits.MaxNewWordsPerDay}");
 					table.HasCheckConstraint("CK_Dictionaries_ColorRgb", "ColorRgb IS NULL OR ColorRgb BETWEEN 0 AND 16777215");
 				});
+			});
+
+			modelBuilder.Entity<WordLeitnerParams>().ToTable(table =>
+				table.HasCheckConstraint("CK_WordLeitnerParams_Level", "Level BETWEEN 1 AND 5"));
+
+			modelBuilder.Entity<UserReminderSettings>().ToTable(table =>
+			{
+				table.HasCheckConstraint("CK_ReminderSettings_Minutes", "Minutes BETWEEN 0 AND 1439");
+				table.HasCheckConstraint("CK_ReminderSettings_Days", "Days BETWEEN 0 AND 127");
 			});
 
 			modelBuilder.Entity<Word>(builder =>

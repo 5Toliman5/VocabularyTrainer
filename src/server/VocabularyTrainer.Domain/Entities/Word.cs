@@ -30,5 +30,6 @@ namespace VocabularyTrainer.Domain.Entities
 		// At most one of each per TargetKind.
 		public ICollection<WordWeightBasedParams> WeightBasedParams { get; set; } = [];
 		public ICollection<WordFsrsParams> FsrsParams { get; set; } = [];
+		public ICollection<WordLeitnerParams> LeitnerParams { get; set; } = [];
 	}
 }

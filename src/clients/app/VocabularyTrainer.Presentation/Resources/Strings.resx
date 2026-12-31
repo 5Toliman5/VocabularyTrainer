@@ -167,7 +167,7 @@
   <data name="Pin" xml:space="preserve"><value>Pin</value></data>
   <data name="PinRowsHint" xml:space="preserve"><value>Keep the extra rows after adding a word, so the next word starts with the same row layout.</value></data>
   <data name="PracticeNow" xml:space="preserve"><value>Practice now</value></data>
-  <data name="PracticeNowExplanation" xml:space="preserve"><value>Practice now: remembered keeps the schedule; Again resets it.</value></data>
+  <data name="PracticeNowExplanation" xml:space="preserve"><value>Practice now: remembered keeps the schedule; a forgotten word starts over.</value></data>
   <data name="Preferences" xml:space="preserve"><value>Preferences</value></data>
   <data name="QuickDateFilter" xml:space="preserve"><value>Quick added date filter</value></data>
   <data name="RefreshTraining" xml:space="preserve"><value>Refresh</value></data>
@@ -198,7 +198,7 @@
   <data name="SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="SignOutEverywhere" xml:space="preserve"><value>Sign out everywhere</value></data>
   <data name="SignOutEverywhereConfirmation" xml:space="preserve"><value>Sign out on all devices, including this one?</value></data>
-  <data name="FsrsScheduledMessage" xml:space="preserve"><value>FSRS has scheduled these cards for later.</value></data>
+  <data name="ScheduledMessage" xml:space="preserve"><value>These cards are scheduled for later.</value></data>
   <data name="Sounds" xml:space="preserve"><value>Sounds</value></data>
   <data name="StaleWord" xml:space="preserve"><value>The word was changed elsewhere. Open it again.</value></data>
   <data name="StartDictionary" xml:space="preserve"><value>Create your first deck and add a word on the Decks page.</value></data>
@@ -267,14 +267,14 @@ Remember: decrease its weight, so it is less likely to appear. “I remember!”
   <data name="DeckLanguageHint" xml:space="preserve"><value>Language of the words in this deck.</value></data>
   <data name="DeckAlgorithmHint" xml:space="preserve"><value>How words are picked for training. Switching keeps the progress of the other algorithm.</value></data>
   <data name="NewWordsPerDayHint" xml:space="preserve">
-    <value>How many never-reviewed words FSRS introduces each day.</value>
+    <value>How many never-reviewed words are introduced each day.</value>
   </data>
   <data name="Pinned" xml:space="preserve"><value>Pinned</value></data>
   <data name="CustomColor" xml:space="preserve"><value>Custom color</value></data>
   <data name="TableNight" xml:space="preserve"><value>Night</value></data>
   <data name="TableNightHint" xml:space="preserve"><value>A black table and grey cards.</value></data>
   <data name="UndoAnswerHint" xml:space="preserve"><value>Undo the last answer and return to that card (← or Ctrl+Z).</value></data>
-  <data name="PracticeNowHint" xml:space="preserve"><value>Practice before the scheduled date. Correct answers keep the current schedule; Again resets it.</value></data>
+  <data name="PracticeNowHint" xml:space="preserve"><value>Practice before the scheduled date. Correct answers keep the current schedule; a forgotten word starts over.</value></data>
   <data name="AlgorithmHelpHint" xml:space="preserve"><value>Learn about the current algorithm, ratings and controls.</value></data>
   <data name="RevealHint" xml:space="preserve"><value>Reveal the answer without recording a grade.</value></data>
   <data name="RememberedHint" xml:space="preserve"><value>Remembered correctly. Dragging the card to the pile records the same grade, “Good”.</value></data>
@@ -406,4 +406,39 @@ Good: recalled. “I remember!” and the pile record Good.
 Easy: recalled without effort; only by its button or key 4.
 
 “Practise now” lets you study ahead of time without moving the dates, unless you answer Again.</value></data>
+  <data name="TrainingAlgorithmLeitner" xml:space="preserve"><value>Leitner</value></data>
+  <data name="AlgorithmSummaryLeitner" xml:space="preserve"><value>Five boxes with fixed intervals: a remembered word comes back less often, a forgotten one starts over. Two answers and a daily limit of new words.</value></data>
+  <data name="TrainingHelpLeitnerTitle" xml:space="preserve"><value>Leitner · five boxes</value></data>
+  <data name="TrainingHelpLeitner" xml:space="preserve"><value>Each word sits in one of five boxes, and the box sets when it comes back: after 1, 3, 7, 14 or 30 days.
+
+Don&apos;t remember: the word goes back to the first box and stays in this sitting.
+Remember: the word moves one box up. A new word starts in the first box.
+
+“Practise now” lets you study ahead of time without moving cards or dates, unless you answer “Don&apos;t remember”.</value></data>
+  <data name="SuggestionTitle" xml:space="preserve"><value>Translation suggestions</value></data>
+  <data name="SuggestionFind" xml:space="preserve"><value>Find translations</value></data>
+  <data name="SuggestionPrivacy" xml:space="preserve"><value>Search sends this word to Wikidata.</value></data>
+  <data name="SuggestionChooseLanguages" xml:space="preserve"><value>Enter a word and select source and target languages.</value></data>
+  <data name="SuggestionLoading" xml:space="preserve"><value>Searching…</value></data>
+  <data name="SuggestionNone" xml:space="preserve"><value>No translations found.</value></data>
+  <data name="SuggestionSelect" xml:space="preserve"><value>Choose a translation; results are from Wikidata.</value></data>
+  <data name="SuggestionUnavailable" xml:space="preserve"><value>Translation search is unavailable.</value></data>
+  <data name="SuggestionNoRoom" xml:space="preserve"><value>Add an empty translation line or clear one first.</value></data>
+  <data name="SuggestionUnsupported" xml:space="preserve"><value>This language is not supported by translation search.</value></data>
+  <data name="SuggestionApproximate" xml:space="preserve"><value>possible</value></data>
+  <data name="NativeLanguage" xml:space="preserve"><value>Native language</value></data>
+  <data name="NativeLanguageHint" xml:space="preserve"><value>Used as the translation language for new decks. Saved on this device.</value></data>
+  <data name="TranslationLanguage" xml:space="preserve"><value>Translation language</value></data>
+  <data name="RemindersHeading" xml:space="preserve"><value>Reminders</value></data>
+  <data name="RemindersDescription" xml:space="preserve"><value>Once a day, when cards are due for review. Only decks with a schedule (FSRS, Leitner) count.</value></data>
+  <data name="ReminderEnabled" xml:space="preserve"><value>Remind me to review</value></data>
+  <data name="ReminderTime" xml:space="preserve"><value>Time</value></data>
+  <data name="ReminderTimeHint" xml:space="preserve"><value>Hours and minutes, for example 19:00, by the clock of each device</value></data>
+  <data name="ReminderHere" xml:space="preserve"><value>Show on this computer</value></data>
+  <data name="ReminderSaveHint" xml:space="preserve"><value>Save the reminder settings</value></data>
+  <data name="ReminderSaved" xml:space="preserve"><value>Reminder settings saved.</value></data>
+  <data name="ReminderTimeInvalid" xml:space="preserve"><value>Enter the time as hours and minutes, for example 19:00.</value></data>
+  <data name="ReminderDaysRequired" xml:space="preserve"><value>Choose at least one weekday for the reminder.</value></data>
+  <data name="ReminderTitle" xml:space="preserve"><value>Time to review</value></data>
+  <data name="ReminderText" xml:space="preserve"><value>Cards waiting: {0}</value></data>
 </root>

@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using VocabularyTrainer.Domain.Services;
 using VocabularyTrainer.Infrastructure.Email;
 using VocabularyTrainer.Infrastructure.Pronunciation;
+using VocabularyTrainer.Infrastructure.Translations;
 
 namespace VocabularyTrainer.Infrastructure
 {
@@ -15,6 +16,7 @@ namespace VocabularyTrainer.Infrastructure
 			services.Configure<LocalSpeechOptions>(configuration.GetSection("Pronunciation"));
 			services.AddSingleton<IPronunciationProvider, LocalSpeechProvider>();
 			services.AddSingleton<IPronunciationCatalog, LocalSpeechCatalog>();
+			services.AddSingleton<ITranslationSuggestions>(_ => new WikidataTranslationSuggestions(new HttpClient { Timeout = TimeSpan.FromSeconds(10) }));
 
 			return services;
 		}

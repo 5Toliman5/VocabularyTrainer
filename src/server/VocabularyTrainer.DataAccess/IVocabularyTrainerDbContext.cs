@@ -16,6 +16,8 @@ namespace VocabularyTrainer.DataAccess
 		DbSet<WordTranslation> WordTranslations { get; }
 		DbSet<WordWeightBasedParams> WordWeightBasedParams { get; }
 		DbSet<WordFsrsParams> WordFsrsParams { get; }
+		DbSet<WordLeitnerParams> WordLeitnerParams { get; }
+		DbSet<UserReminderSettings> ReminderSettings { get; }
 		DbSet<TrainingReview> TrainingReviews { get; }
 
 		DatabaseFacade Database { get; }

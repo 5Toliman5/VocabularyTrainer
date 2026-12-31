@@ -19,9 +19,6 @@ public abstract class Eraser(Animator animator)
 	public abstract double ButtonWidth { get; }
 	public abstract double LabelDrop { get; }
 
-	/// <summary>Whether that area also lights up under a pointer that drags nothing.</summary>
-	public virtual bool LightsUpOnHover => false;
-
 	/// <summary>Whether it stands where the pile would otherwise take the card.</summary>
 	public virtual bool CrowdsThePile => false;
 
@@ -159,7 +156,6 @@ public sealed class BasketEraser : Eraser
 	public override Size Zone => new(220, 160);
 	public override double ButtonWidth => 180;
 	public override double LabelDrop => 104;
-	public override bool LightsUpOnHover => true;
 	public override bool CrowdsThePile => true;
 	public override Control Prop => _basket;
 	public override IReadOnlyList<string> Pictures => ["paper-ball", "wastebasket"];

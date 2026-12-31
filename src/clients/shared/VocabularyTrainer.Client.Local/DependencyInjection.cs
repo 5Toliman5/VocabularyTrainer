@@ -29,6 +29,7 @@ namespace VocabularyTrainer.Client.Local
 			services.AddScoped<IDictionariesClient, LocalDictionariesClient>();
 			services.AddScoped<ITrainingClient, LocalTrainingClient>();
 			services.AddScoped<IAlgorithmCatalog, LocalAlgorithmCatalog>();
+			services.AddScoped<IRemindersClient, LocalRemindersClient>();
 			services.AddScoped<IWordTrainerService, WordTrainerService>();
 
 			return services;

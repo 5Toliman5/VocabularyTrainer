@@ -40,6 +40,11 @@ internal sealed class DecksView : ScreenView
 	private readonly TextBlock _wordError = Note();
 	private readonly TextBlock _rowsError = Note();
 	private readonly TextBlock _added = Note();
+	private readonly StackPanel _suggestionResults = new() { Spacing = 6 };
+	private ComboBox? _suggestionLanguage;
+	private bool _syncingSuggestionLanguage;
+	private readonly TextBlock _suggestionStatus = Widgets.Muted("", wrap: true);
+	private Button? _findSuggestions;
 	private readonly Button _newDeck;
 	private readonly Button _settings;
 	private readonly Button _add;
@@ -120,9 +125,19 @@ internal sealed class DecksView : ScreenView
 		}, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 		_title.TextWrapping = TextWrapping.Wrap;
 		_title.TextAlignment = _count.TextAlignment = _details.TextAlignment = TextAlignment.Center;
-		var chosen = Widgets.Column(10, _preview, _title, _count, _details, _settings);
-		var right = Widgets.Panel(chosen, 16);
-		right.VerticalAlignment = VerticalAlignment.Top;
+		var language = new ComboBox { ItemsSource = LanguageChoice.All().Where(item => item.Code is "en" or "ru" or "de" or "es").ToArray(), HorizontalAlignment = HorizontalAlignment.Stretch };
+		_suggestionLanguage = language;
+		language.SelectionChanged += (_, _) =>
+		{
+			if (!_syncingSuggestionLanguage)
+				_model.SuggestionLanguage = (language.SelectedItem as LanguageChoice)?.Code ?? "";
+		};
+		_findSuggestions = Widgets.Button(Strings.SuggestionFind, () => _ = _model.Runner.ReportAsync(_model.FindSuggestionsAsync));
+		var suggestions = Widgets.Column(6, Widgets.Text(Strings.SuggestionTitle), language, Widgets.Muted(Strings.SuggestionPrivacy, wrap: true), _findSuggestions, _suggestionStatus, _suggestionResults);
+		suggestions.IsVisible = model.SuggestionsAvailable;
+		var chosen = Widgets.Column(10, _preview, _title, _count, _details, _settings, suggestions);
+		var right = Widgets.Panel(new ScrollViewer { Content = chosen }, 16);
+		right.VerticalAlignment = VerticalAlignment.Stretch;
 
 		var header = Widgets.Column(2, Widgets.Heading(Strings.DecksPage), Widgets.Muted(Strings.DecksSubtitle, wrap: true));
 		var plate = Art.Plate(header, new Thickness(18, 8));
@@ -178,9 +193,39 @@ internal sealed class DecksView : ScreenView
 
 	protected override void Render(string? property)
 	{
+		if (_suggestionLanguage is { } choices && property is null or nameof(DecksViewModel.Selected))
+		{
+			var code = _model.SuggestionLanguage;
+			var supported = LanguageChoice.All().Where(item => item.Code is "en" or "ru" or "de" or "es").ToList();
+			var chosen = supported.FirstOrDefault(item => item.Code.Equals(code, StringComparison.OrdinalIgnoreCase));
+			if (chosen is null && code.Length > 0)
+			{
+				chosen = new LanguageChoice(code, LanguageChoice.NameOf(code));
+				supported.Insert(0, chosen);
+			}
+
+			_syncingSuggestionLanguage = true;
+			choices.ItemsSource = supported;
+			choices.SelectedItem = chosen;
+			_syncingSuggestionLanguage = false;
+		}
+
 		// While the card is in the air the deck still shows what it held before it.
 		if (property is null or nameof(DecksViewModel.Selected) && _flight is null)
 			ShowDecks();
+
+		_suggestionStatus.Text = _model.SuggestionMessage;
+		_suggestionResults.Children.Clear();
+		foreach (var option in _model.Suggestions)
+		{
+			var name = option.IsApproximate ? $"{option.Text} ({Strings.SuggestionApproximate})" : option.Text;
+			var description = option.Meaning is { Length: > 0 } ? $"{name} — {option.Meaning}" : name;
+			var select = Widgets.Button(description, () => _model.UseSuggestion(option));
+			((TextBlock)select.Content!).TextWrapping = TextWrapping.Wrap;
+			ToolTip.SetTip(select, option.SourceUrl);
+			_suggestionResults.Children.Add(select);
+		}
+		if (_findSuggestions is not null) _findSuggestions.IsEnabled = !_model.SuggestionsBusy;
 
 		var wordMissing = string.IsNullOrWhiteSpace(_model.NewWord.Value);
 		Show(_wordError, wordMissing ? _model.AddError : "", Look.Current.Danger);
@@ -429,6 +474,17 @@ internal sealed class DecksView : ScreenView
 		};
 		language.TextChanged += (_, _) => draft.Language = languages
 			.FirstOrDefault(choice => string.Equals(choice.Name, language.Text, StringComparison.CurrentCultureIgnoreCase))?.Code ?? "";
+		var translationLanguage = new AutoCompleteBox
+		{
+			ItemsSource = languages,
+			Text = languages.FirstOrDefault(choice => choice.Code == draft.TranslationLanguage)?.Name ?? "",
+			FilterMode = AutoCompleteFilterMode.Contains,
+			MinimumPrefixLength = 0,
+			MaxDropDownHeight = 240,
+			PlaceholderText = Strings.NoLanguage,
+		};
+		translationLanguage.TextChanged += (_, _) => draft.TranslationLanguage = languages
+			.FirstOrDefault(choice => string.Equals(choice.Name, translationLanguage.Text, StringComparison.CurrentCultureIgnoreCase))?.Code ?? "";
 
 		var scheduled = Widgets.Field(Strings.NewWordsPerDay, NewWords(draft));
 		var algorithm = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
@@ -468,6 +524,7 @@ internal sealed class DecksView : ScreenView
 		var body = Widgets.Column(12,
 			Widgets.Field(Strings.NameLabel, name),
 			Widgets.Field(Strings.LanguageLabel, language),
+			Widgets.Field(Strings.TranslationLanguage, translationLanguage),
 			Widgets.Field(Strings.AlgorithmLabel, algorithm),
 			scheduled,
 			Widgets.Field(Strings.CardKindHeading, new CardStyleChoice(() => draft.Back, back => draft.Back = back, large: false, animator: _animator)),

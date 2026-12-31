@@ -63,4 +63,6 @@
   <data name="EmailDeleteAccount" xml:space="preserve"><value>Enter it to delete your account and all its words. This cannot be undone.</value></data>
   <data name="UnknownTarget" xml:space="preserve"><value>This kind of practice is not supported.</value></data>
   <data name="TargetUnavailable" xml:space="preserve"><value>This word cannot be practised by ear yet.</value></data>
+  <data name="InvalidReminderSettings" xml:space="preserve"><value>Choose at least one weekday for the reminder.</value></data>
+  <data name="InvalidDueForecast" xml:space="preserve"><value>Ask for 1 to {0} moments of known learning targets.</value></data>
 </root>

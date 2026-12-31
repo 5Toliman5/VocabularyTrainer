@@ -76,6 +76,7 @@ public sealed class UiSettings
 			: _data with { ServerDefaultFace = face, DeckFaces = null });
 	}
 	public string? DefaultDeckLanguage { get => _data.DefaultDeckLanguage; set => Save(_data with { DefaultDeckLanguage = string.IsNullOrWhiteSpace(value) ? null : value }); }
+	public string? NativeLanguage { get => _data.NativeLanguage; set => Save(_data with { NativeLanguage = string.IsNullOrWhiteSpace(value) ? null : value }); }
 
 	/// <summary>The words are kept on this computer, without an account.</summary>
 	public bool LocalMode { get => _data.LocalMode; set => Save(_data with { LocalMode = value }); }
@@ -100,6 +101,8 @@ public sealed class UiSettings
 	}
 
 	public bool Sounds { get => _data.Sounds; set => Save(_data with { Sounds = value }); }
+	/// <summary>Whether this computer shows the reminders of the account.</summary>
+	public bool RemindHere { get => _data.RemindHere; set => Save(_data with { RemindHere = value }); }
 	public bool SkipDeleteConfirmation { get => _data.SkipDeleteConfirmation; set => Save(_data with { SkipDeleteConfirmation = value }); }
 
 	/// <summary>False when the last change could not be written.</summary>
@@ -135,10 +138,12 @@ public sealed class UiSettings
 		public Dictionary<int, CardFace>? DeckFaces { get; init; }
 		public Dictionary<int, CardFace>? LocalDeckFaces { get; init; }
 		public string? DefaultDeckLanguage { get; init; }
+		public string? NativeLanguage { get; init; }
 		public Dictionary<int, CardBack>? DeckBacks { get; init; }
 		public bool LocalMode { get; init; }
 		public Dictionary<int, CardBack>? LocalDeckBacks { get; init; }
 		public bool Sounds { get; init; } = true;
+		public bool RemindHere { get; init; } = true;
 		public bool SkipDeleteConfirmation { get; init; }
 	}
 }

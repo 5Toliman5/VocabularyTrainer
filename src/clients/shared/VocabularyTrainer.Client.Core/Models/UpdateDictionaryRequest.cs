@@ -8,6 +8,7 @@ namespace VocabularyTrainer.Client.Core.Models
 		string AlgorithmCode,
 		int? ColorRgb = null,
 		int? NewWordsPerDay = null,
-		int? CardBack = null
+		int? CardBack = null,
+		string? TranslationLanguageCode = null
 	);
 }

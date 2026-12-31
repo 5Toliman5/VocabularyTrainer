@@ -166,6 +166,6 @@ public partial class ArchitectureTests
 	[GeneratedRegex(@"\bTableTheme\.\w")]
 	private static partial Regex ThemePattern();
 
-	[GeneratedRegex(@"==\s*AlgorithmCodes\.(Fsrs|WeightBased)\b|!=\s*AlgorithmCodes\.(Fsrs|WeightBased)\b|""Fsrs""")]
+	[GeneratedRegex(@"==\s*AlgorithmCodes\.(Fsrs|Leitner|WeightBased)\b|!=\s*AlgorithmCodes\.(Fsrs|Leitner|WeightBased)\b|""(Fsrs|Leitner)""")]
 	private static partial Regex AlgorithmPattern();
 }

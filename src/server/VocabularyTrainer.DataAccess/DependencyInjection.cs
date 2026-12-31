@@ -19,6 +19,8 @@ namespace VocabularyTrainer.DataAccess
 			services.AddScoped<IWordRepository, WordRepository>();
 			services.AddScoped<IWordWeightBasedParamsRepository, WordWeightBasedParamsRepository>();
 			services.AddScoped<IWordFsrsParamsRepository, WordFsrsParamsRepository>();
+			services.AddScoped<IWordLeitnerParamsRepository, WordLeitnerParamsRepository>();
+			services.AddScoped<IReminderSettingsRepository, ReminderSettingsRepository>();
 			services.AddScoped<ITrainingReviewRepository, TrainingReviewRepository>();
 
 			return services;

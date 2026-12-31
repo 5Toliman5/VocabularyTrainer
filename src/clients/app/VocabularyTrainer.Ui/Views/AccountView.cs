@@ -13,7 +13,7 @@ internal sealed class AccountView : ScreenView
 	private readonly AccountViewModel _model;
 	private readonly StackPanel _identities = new() { Spacing = 8 };
 
-	public AccountView(AccountViewModel model, ShellViewModel shell)
+	public AccountView(AccountViewModel model, ShellViewModel shell, RemindersViewModel reminders)
 	{
 		_model = model;
 		Watch(model);
@@ -57,7 +57,7 @@ internal sealed class AccountView : ScreenView
 
 		var columns = Widgets.Columns("*,*,*", 16,
 			Widgets.Column(16, profile, preferences),
-			Widgets.Column(16, password, session),
+			Widgets.Column(16, password, session, new RemindersCard(reminders)),
 			Widgets.Column(16, methods, deletion));
 		var page = Widgets.Column(16, Widgets.Heading(Strings.Account), columns);
 		page.Margin = new Thickness(28, 24);

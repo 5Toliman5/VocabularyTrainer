@@ -52,7 +52,8 @@ namespace VocabularyTrainer.Api
 				dictionary.ColorRgb,
 				dictionary.NewWordsPerDay,
 				dictionary.CardBack,
-				dictionary.HasSchedule
+				dictionary.HasSchedule,
+				dictionary.TranslationLanguageCode
 			);
 		}
 

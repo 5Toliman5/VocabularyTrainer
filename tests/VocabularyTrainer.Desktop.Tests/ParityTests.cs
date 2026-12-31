@@ -329,6 +329,25 @@ public sealed class ParityTests
 	});
 
 	[Fact]
+	public Task Account_NativeLanguageDefaultsNewDeckTranslation() => OnApp(async (window, root, shell) =>
+	{
+		shell.GoTo(AppPage.Account);
+		await Headless.SettleAsync();
+		var field = window.GetVisualDescendants().OfType<AutoCompleteBox>()
+			.Single(box => box.IsEffectivelyVisible && AutomationProperties.GetName(box) == Strings.NativeLanguage);
+		field.Text = LanguageChoice.All().First(language => language.Code == "ru").Name;
+		await Headless.SettleAsync();
+		Assert.Equal("ru", shell.Settings.NativeLanguage);
+		var decks = root.Session.GetRequiredService<DecksViewModel>();
+		decks.NewDeck();
+		Assert.Equal("ru", decks.Editing!.TranslationLanguage);
+
+		field.Text = "";
+		await Headless.SettleAsync();
+		Assert.Null(shell.Settings.NativeLanguage);
+	});
+
+	[Fact]
 	public Task Account_DefaultDeckLanguageCanBeSetAndCleared() => OnApp(async (window, root, shell) =>
 	{
 		shell.GoTo(AppPage.Account);

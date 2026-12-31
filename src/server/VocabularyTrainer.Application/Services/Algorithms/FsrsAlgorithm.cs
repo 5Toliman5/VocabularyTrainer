@@ -34,6 +34,9 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 		public Task<DateTime?> GetNextDueAtAsync(int userId, int dictionaryId, TargetKind target)
 			=> fsrsRepository.GetNextDueAtAsync(userId, dictionaryId, target);
 
+		public Task<List<DateTime>> GetDueDatesAsync(int userId, int dictionaryId, DateTime untilUtc, TargetKind target)
+			=> fsrsRepository.GetDueDatesAsync(userId, dictionaryId, untilUtc, target);
+
 		public async Task ApplyReviewAsync(int wordId, ReviewGrade grade, TargetKind target)
 		{
 			var current = await fsrsRepository.GetAsync(wordId, target);

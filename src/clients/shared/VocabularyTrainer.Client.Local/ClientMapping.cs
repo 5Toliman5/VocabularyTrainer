@@ -41,7 +41,7 @@ namespace VocabularyTrainer.Client.Local
 			translations.Select(t => new Server.WordTranslationDto(t.Text, (Server.TranslationKind)t.Kind)).ToList();
 
 		public static Shown.DictionaryDto ToDictionary(Server.DictionaryDto d) =>
-			new(d.Id, d.Name, d.LanguageCode, d.AlgorithmCode, d.WordCount, d.ColorRgb, d.NewWordsPerDay, d.CardBack, d.HasSchedule);
+			new(d.Id, d.Name, d.LanguageCode, d.AlgorithmCode, d.WordCount, d.ColorRgb, d.NewWordsPerDay, d.CardBack, d.HasSchedule, d.TranslationLanguageCode);
 
 		public static Shown.AlgorithmInfo ToAlgorithm(Server.AlgorithmInfo a) =>
 			new(a.Code, a.DisplayName, a.Description, (Shown.AlgorithmCost)a.Cost, a.SupportedGrades.Select(ToGrade).ToList(), a.HasSchedule);

@@ -63,4 +63,6 @@
   <data name="EmailDeleteAccount" xml:space="preserve"><value>Introdúcelo para eliminar tu cuenta y todas sus palabras. No se puede deshacer.</value></data>
   <data name="UnknownTarget" xml:space="preserve"><value>Este tipo de práctica no es compatible.</value></data>
   <data name="TargetUnavailable" xml:space="preserve"><value>Esta palabra todavía no se puede practicar de oído.</value></data>
+  <data name="InvalidReminderSettings" xml:space="preserve"><value>Elige al menos un día de la semana para el recordatorio.</value></data>
+  <data name="InvalidDueForecast" xml:space="preserve"><value>Indica de 1 a {0} momentos y objetivos de aprendizaje conocidos.</value></data>
 </root>

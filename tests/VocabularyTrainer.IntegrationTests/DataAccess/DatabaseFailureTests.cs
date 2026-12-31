@@ -27,6 +27,8 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			var words = Get<IWordRepository>();
 			var weights = Get<IWordWeightBasedParamsRepository>();
 			var fsrs = Get<IWordFsrsParamsRepository>();
+			var leitner = Get<IWordLeitnerParamsRepository>();
+			var reminders = Get<IReminderSettingsRepository>();
 			var reviews = Get<ITrainingReviewRepository>();
 			var hash = DatabaseFixture.NewHash();
 			var now = DateTime.UtcNow;
@@ -75,6 +77,13 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 				() => fsrs.GetNextDueAtAsync(1, 1, TargetKind.Recognition),
 				() => fsrs.GetAsync(1, TargetKind.Recognition),
 				() => fsrs.UpsertAsync(new WordFsrsParams { WordId = 1 }),
+				() => fsrs.DeleteAsync(1, TargetKind.Recognition),
+				() => leitner.GetDueDatesAsync(1, 1, now, TargetKind.Recognition),
+				() => reminders.GetAsync(1),
+				() => reminders.SaveAsync(new UserReminderSettings { UserId = 1 }),
+				() => leitner.GetAsync(1, TargetKind.Recognition),
+				() => leitner.UpsertAsync(new WordLeitnerParams { WordId = 1, Level = 1 }),
+				() => leitner.DeleteAsync(1, TargetKind.Recognition),
 				() => reviews.ApplyOnceAsync(new ReviewWordRequest(1, 1, 1, ReviewGrade.Good), _ => Task.FromResult("state")),
 				() => reviews.UndoAsync(1, Guid.NewGuid(), (_, _, _, _) => Task.CompletedTask),
 				() => reviews.CountSinceAsync(1, null, DateTime.UtcNow.Date, TargetKind.Recognition),
