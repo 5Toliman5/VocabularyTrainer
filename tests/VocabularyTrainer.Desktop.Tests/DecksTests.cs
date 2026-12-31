@@ -392,6 +392,13 @@ public sealed class DecksTests
 		Assert.Equal(AlgorithmCodes.Fsrs, model.Editing!.Algorithm);
 		Assert.Equal(fsrs, AutomationProperties.GetName(Choice(fsrs)));
 		await Headless.SnapshotAsync(window, "deck-algorithm-chosen");
+
+		var leitner = Strings.TrainingAlgorithmLeitner;
+		await Press(fsrs);
+		await Headless.SnapshotAsync(window, "deck-algorithm-leitner-choice");
+		await Press(leitner);
+		Assert.Equal(AlgorithmCodes.Leitner, model.Editing!.Algorithm);
+		await Headless.SnapshotAsync(window, "deck-algorithm-leitner-chosen");
 		window.Close();
 	});
 

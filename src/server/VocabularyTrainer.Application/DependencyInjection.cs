@@ -24,6 +24,7 @@ namespace VocabularyTrainer.Application
 			services.AddVocabularyTrainerCoreScoped();
 			services.AddTrainingAlgorithmsScoped();
 			services.AddScoped<IApiTrainingService, TrainingService>();
+			services.AddScoped<IApiReminderService, ReminderService>();
 			services.AddScoped<AlgorithmsSeeder>();
 			services.AddScoped<IApiAlgorithmService, AlgorithmService>();
 
@@ -42,6 +43,7 @@ namespace VocabularyTrainer.Application
 		{
 			services.AddScoped<IWordTrainingAlgorithm, WeightBasedAlgorithm>();
 			services.AddScoped<IWordTrainingAlgorithm, FsrsAlgorithm>();
+			services.AddScoped<IWordTrainingAlgorithm, LeitnerAlgorithm>();
 			services.AddScoped<ITrainingAlgorithmRegistry, TrainingAlgorithmRegistry>();
 
 			return services;

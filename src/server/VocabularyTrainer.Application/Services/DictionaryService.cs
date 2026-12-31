@@ -26,7 +26,11 @@ namespace VocabularyTrainer.Application.Services
 
 		public async Task<Result<DictionaryDto>> AddAsync(AddDictionaryRequest request)
 		{
-			request = request with { Name = request.Name?.Trim()!, LanguageCode = Trim(request.LanguageCode) };
+			request = request with { Name = request.Name?.Trim()!, LanguageCode = Trim(request.LanguageCode), TranslationLanguageCode = Trim(request.TranslationLanguageCode) };
+			if (request.TranslationLanguageCode?.Length > ValidationLimits.LanguageCodeLength)
+				return Result<DictionaryDto>.Failure(
+					string.Format(Messages.InvalidDictionaryDetails, ValidationLimits.DictionaryNameLength, ValidationLimits.LanguageCodeLength, ValidationLimits.MaxColorRgb),
+					ResultErrorKind.Validation, ErrorCodes.Dictionary.InvalidDetails);
 
 			var algorithm = await ValidateAsync(request.Name, request.LanguageCode, request.AlgorithmCode, request.ColorRgb, request.NewWordsPerDay, request.CardBack);
 
@@ -37,7 +41,7 @@ namespace VocabularyTrainer.Application.Services
 				var dictionaryId = await dictionaryRepository.AddAsync(request, algorithm.Value);
 				return Result<DictionaryDto>.Success(Describe(new DictionaryDto(
 					dictionaryId, request.Name, request.LanguageCode, request.AlgorithmCode, 0, request.ColorRgb,
-					request.NewWordsPerDay ?? ValidationLimits.DefaultNewWordsPerDay, request.CardBack)));
+					request.NewWordsPerDay ?? ValidationLimits.DefaultNewWordsPerDay, request.CardBack, request.TranslationLanguageCode)));
 			}
 			catch (DuplicateKeyException)
 			{
@@ -55,7 +59,11 @@ namespace VocabularyTrainer.Application.Services
 
 		public async Task<Result> UpdateAsync(UpdateDictionaryRequest request)
 		{
-			request = request with { Name = request.Name?.Trim()!, LanguageCode = Trim(request.LanguageCode) };
+			request = request with { Name = request.Name?.Trim()!, LanguageCode = Trim(request.LanguageCode), TranslationLanguageCode = request.TranslationLanguageCode?.Trim() };
+			if (request.TranslationLanguageCode?.Length > ValidationLimits.LanguageCodeLength)
+				return Result.Failure(
+					string.Format(Messages.InvalidDictionaryDetails, ValidationLimits.DictionaryNameLength, ValidationLimits.LanguageCodeLength, ValidationLimits.MaxColorRgb),
+					ResultErrorKind.Validation, ErrorCodes.Dictionary.InvalidDetails);
 
 			var algorithm = await ValidateAsync(request.Name, request.LanguageCode, request.AlgorithmCode, request.ColorRgb, request.NewWordsPerDay, request.CardBack);
 

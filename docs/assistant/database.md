@@ -35,9 +35,13 @@ Migrations already in `develop` are never edited. A rule about text or order bel
 - `RefreshTokens` (PK `ID`, FK `UserId → Users ON DELETE CASCADE`, unique `TokenHash binary(32)`, `RevokedAt`, `ReplacedById`).
 - `VerificationCodes` (PK `ID`, `Channel`, `Target`, `Purpose`, `CodeHash binary(32)`, `ExpiresAt`, `AttemptCount`, `ConsumedAt`).
 - `Algorithms` (PK `ID`, unique `Code`). Lookup table; rows are auto-seeded by the API on startup from the in-process algorithm registry.
+- `Dictionaries.TranslationLanguageCode` is nullable; SQL Server migration 015 and the SQLite migration add it. On update, omitted/null preserves it; an empty string clears it.
+
 - `Dictionaries` (PK `ID`, FK `UserId → Users`, FK `AlgorithmId → Algorithms`, unique `(UserId, Name)`, `LanguageCode`).
 - `Words` (PK `ID`, FK `UserId → Users`, FK `DictionaryId → Dictionaries`, `Value`, `NormalizedText`, `LanguageCode`, `DateAdded`, `DateModified`, unique `(UserId, DictionaryId, NormalizedText)`). Words are now **per-user** — there is no global word table and no `UserWords` junction. There is no `Notes` column — explanations and mnemonics live as separate `WordTranslations` rows with the appropriate `Kind`.
 - `WordTranslations` (PK `ID`, FK `WordId → Words ON DELETE CASCADE`, `Text`, `Kind` enum: `Translation`/`Explanation`/`Mnemonic`). One word can have multiple translations or hint rows; the first `Translation` is treated as the primary translation in UI.
 - `WordWeightBasedParams` (PK/FK `WordId → Words ON DELETE CASCADE`, `Weight`).
 - `WordFsrsParams` (PK/FK `WordId → Words ON DELETE CASCADE`, FSRS state). Requires migration 010.
+- `WordLeitnerParams` (PK/FK `WordId → Words ON DELETE CASCADE`, `Level` 1–5, `NextDueAt`). Requires migration 013.
+- `ReminderSettings` (PK/FK `UserId → Users ON DELETE CASCADE`, `Enabled`, `Minutes`, `Days` bit mask). Requires migration 014 ([spec](../../specs/reminders.md)).
 - The three state tables are keyed by (`WordId`, `TargetKind`): 0 recognition, 1 listening. Requires migration 011.

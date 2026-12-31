@@ -45,8 +45,11 @@ namespace VocabularyTrainer.ApiClient
 			services.AddScoped<IWordsClient, HttpWordsClient>();
 			services.AddScoped<IDictionariesClient, HttpDictionariesClient>();
 
+			services.AddScoped<ITranslationSuggestionsClient, HttpTranslationSuggestionsClient>();
+
 			services.AddScoped<ITrainingClient, HttpTrainingClient>();
 			services.AddScoped<IAlgorithmCatalog, HttpAlgorithmCatalog>();
+			services.AddScoped<IRemindersClient, HttpRemindersClient>();
 			services.AddScoped<IWordTrainerService, WordTrainerService>();
 
 			return services;

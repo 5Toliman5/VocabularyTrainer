@@ -62,10 +62,11 @@ internal static class Pages
 		new(AppPage.Account, () => Strings.Account, "M12 3 C9 3 7 5 7 8 C7 11 9 13 12 13 C15 13 17 11 17 8 C17 5 15 3 12 3 Z M4 22 C4 17 8 15 12 15 C16 15 20 17 20 22", (services, _) =>
 		{
 			var model = services.GetRequiredService<AccountViewModel>();
-			return new OpenPage(new AccountView(model, services.GetRequiredService<ShellViewModel>()), model.EnterAsync);
+			return new OpenPage(new AccountView(model, services.GetRequiredService<ShellViewModel>(), services.GetRequiredService<RemindersViewModel>()), model.EnterAsync);
 		}) { SetApart = true, Offered = services => services.GetService<ILocalData>() is null },
 		new(AppPage.Data, () => Strings.DataPage, "M4 6 C4 2 20 2 20 6 C20 10 4 10 4 6 V18 C4 22 20 22 20 18 V6 M4 12 C4 16 20 16 20 12", (services, _) =>
-			new OpenPage(new DataView(services.GetRequiredService<DataViewModel>(), services.GetRequiredService<ShellViewModel>())))
+			new OpenPage(new DataView(services.GetRequiredService<DataViewModel>(), services.GetRequiredService<ShellViewModel>(),
+				services.GetRequiredService<RemindersViewModel>())))
 		{ SetApart = true, Offered = services => services.GetService<ILocalData>() is not null },
 	];
 

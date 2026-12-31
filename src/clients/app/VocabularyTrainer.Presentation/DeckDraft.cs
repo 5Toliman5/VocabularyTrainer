@@ -8,15 +8,16 @@ namespace VocabularyTrainer.Presentation;
 /// <summary>The settings of a deck while its window is open.</summary>
 public sealed partial class DeckDraft : ObservableObject
 {
-	private (string, string, string, int, int, CardBack, CardFace) _original;
+	private (string, string, string, string, int, int, CardBack, CardFace) _original;
 
-	public DeckDraft(DictionaryDto? deck, CardBack back = CardBack.Classic, string? defaultLanguage = null, CardFace face = CardFace.Medallions)
+	public DeckDraft(DictionaryDto? deck, CardBack back = CardBack.Classic, string? defaultLanguage = null, CardFace face = CardFace.Medallions, string? defaultTranslationLanguage = null)
 	{
 		Back = back;
 		Face = face;
 		Id = deck?.Id;
 		Name = deck?.Name ?? "";
 		Language = deck is null ? defaultLanguage ?? "" : deck.LanguageCode ?? "";
+		TranslationLanguage = deck is null ? defaultTranslationLanguage ?? "" : deck.TranslationLanguageCode ?? "";
 		Algorithm = deck?.AlgorithmCode ?? AlgorithmCodes.Default;
 		Color = deck?.ColorRgb ?? DecksViewModel.Palette[0];
 		NewWordsPerDay = deck?.NewWordsPerDay ?? ValidationLimits.DefaultNewWordsPerDay;
@@ -35,6 +36,9 @@ public sealed partial class DeckDraft : ObservableObject
 	/// <summary>A culture code; empty for none.</summary>
 	[ObservableProperty]
 	private string _language = "";
+
+	[ObservableProperty]
+	private string _translationLanguage = "";
 
 	[ObservableProperty]
 	private string _algorithm = AlgorithmCodes.Default;
@@ -56,5 +60,5 @@ public sealed partial class DeckDraft : ObservableObject
 
 	public bool Changed => Snapshot() != _original;
 
-	private (string, string, string, int, int, CardBack, CardFace) Snapshot() => (Name, Language, Algorithm, Color, NewWordsPerDay, Back, Face);
+	private (string, string, string, string, int, int, CardBack, CardFace) Snapshot() => (Name, Language, TranslationLanguage, Algorithm, Color, NewWordsPerDay, Back, Face);
 }

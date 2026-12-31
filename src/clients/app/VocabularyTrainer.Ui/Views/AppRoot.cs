@@ -95,11 +95,29 @@ public sealed class AppRoot : Panel
 		var dialogs = services.GetRequiredService<DialogHost>();
 		Children.Clear();
 		Children.AddRange([view, dialogs]);
+		_ = SyncRemindersAsync(services);
+	}
+
+	// Beside the screens: the settings may have been changed on another device, and a failure says nothing to the user.
+	private static async Task SyncRemindersAsync(IServiceProvider services)
+	{
+		if (services.GetService<Reminders>() is not { } reminders)
+			return;
+
+		try
+		{
+			await reminders.SyncAsync();
+		}
+		catch (Exception ex)
+		{
+			ErrorLog.Write(ex);
+		}
 	}
 
 	private void SignOut(string? reason)
 	{
 		_scope!.ServiceProvider.GetRequiredService<DialogHost>().Dismiss();
+		_scope.ServiceProvider.GetService<IReminderPlatform>()?.Cancel();
 		var model = ShowSignIn(NewScope());
 		model.Error = reason ?? "";
 	}

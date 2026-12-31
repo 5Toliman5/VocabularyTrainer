@@ -63,4 +63,6 @@
   <data name="EmailDeleteAccount" xml:space="preserve"><value>Geben Sie ihn ein, um Ihr Konto und alle Wörter darin zu löschen. Das lässt sich nicht rückgängig machen.</value></data>
   <data name="UnknownTarget" xml:space="preserve"><value>Diese Art des Übens wird nicht unterstützt.</value></data>
   <data name="TargetUnavailable" xml:space="preserve"><value>Dieses Wort kann noch nicht nach Gehör geübt werden.</value></data>
+  <data name="InvalidReminderSettings" xml:space="preserve"><value>Wählen Sie mindestens einen Wochentag für die Erinnerung.</value></data>
+  <data name="InvalidDueForecast" xml:space="preserve"><value>Geben Sie 1 bis {0} Zeitpunkte und bekannte Lernziele an.</value></data>
 </root>

@@ -202,6 +202,11 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                     b.Property<int>("NewWordsPerDay")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("TranslationLanguageCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT")
+                        .UseCollation("NOCASE");
+
                     b.Property<int>("UserId")
                         .HasColumnType("INTEGER");
 
@@ -259,6 +264,30 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                         .HasDatabaseName("UQ_UserIdentities_Provider_ProviderKey");
 
                     b.ToTable("UserIdentities", (string)null);
+                });
+
+            modelBuilder.Entity("VocabularyTrainer.Domain.Entities.UserReminderSettings", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Days")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Minutes")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("ReminderSettings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ReminderSettings_Days", "Days BETWEEN 0 AND 127");
+
+                            t.HasCheckConstraint("CK_ReminderSettings_Minutes", "Minutes BETWEEN 0 AND 1439");
+                        });
                 });
 
             modelBuilder.Entity("VocabularyTrainer.Domain.Entities.VerificationCode", b =>
@@ -399,6 +428,31 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                     b.ToTable("WordFsrsParams", (string)null);
                 });
 
+            modelBuilder.Entity("VocabularyTrainer.Domain.Entities.WordLeitnerParams", b =>
+                {
+                    b.Property<int>("WordId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TargetKind")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("NextDueAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("WordId", "TargetKind");
+
+                    b.HasIndex("NextDueAt")
+                        .HasDatabaseName("IX_WordLeitnerParams_NextDueAt");
+
+                    b.ToTable("WordLeitnerParams", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_WordLeitnerParams_Level", "Level BETWEEN 1 AND 5");
+                        });
+                });
+
             modelBuilder.Entity("VocabularyTrainer.Domain.Entities.WordTranslation", b =>
                 {
                     b.Property<int>("Id")
@@ -504,6 +558,15 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("VocabularyTrainer.Domain.Entities.UserReminderSettings", b =>
+                {
+                    b.HasOne("VocabularyTrainer.Domain.Entities.User", null)
+                        .WithOne()
+                        .HasForeignKey("VocabularyTrainer.Domain.Entities.UserReminderSettings", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("VocabularyTrainer.Domain.Entities.Word", b =>
                 {
                     b.HasOne("VocabularyTrainer.Domain.Entities.UserDictionary", "Dictionary")
@@ -527,6 +590,17 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                 {
                     b.HasOne("VocabularyTrainer.Domain.Entities.Word", "Word")
                         .WithMany("FsrsParams")
+                        .HasForeignKey("WordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Word");
+                });
+
+            modelBuilder.Entity("VocabularyTrainer.Domain.Entities.WordLeitnerParams", b =>
+                {
+                    b.HasOne("VocabularyTrainer.Domain.Entities.Word", "Word")
+                        .WithMany("LeitnerParams")
                         .HasForeignKey("WordId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -578,6 +652,8 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
             modelBuilder.Entity("VocabularyTrainer.Domain.Entities.Word", b =>
                 {
                     b.Navigation("FsrsParams");
+
+                    b.Navigation("LeitnerParams");
 
                     b.Navigation("Translations");
 

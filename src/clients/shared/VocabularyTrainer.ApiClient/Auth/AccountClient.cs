@@ -123,6 +123,8 @@ namespace VocabularyTrainer.ApiClient.Auth
 				using var lease = await tokenStore.AcquireAsync(cancellationToken);
 				var stored = tokenStore.Load();
 
+				int? expectedUser = null;
+
 				if (rejectedToken is null)
 				{
 					_refreshToken = stored;
@@ -130,9 +132,15 @@ namespace VocabularyTrainer.ApiClient.Auth
 				}
 				else if (_persisted && stored != _refreshToken)
 				{
-					// Another process may have signed into a different account. Never replay a request as that user.
-					ResetMemory();
-					return null;
+					// Another process rotated the token, signed out or signed into a different account.
+					if (string.IsNullOrEmpty(stored))
+					{
+						ResetMemory();
+						return null;
+					}
+
+					expectedUser = CurrentUser?.Id;
+					_refreshToken = stored;
 				}
 
 				if (string.IsNullOrEmpty(_refreshToken)) return null;
@@ -149,6 +157,15 @@ namespace VocabularyTrainer.ApiClient.Auth
 				response.EnsureSuccessStatusCode();
 
 				var tokens = await response.Content.ReadFromJsonAsync<CAuthTokensResponse>(cancellationToken);
+
+				// Never replay a request as another user. Their session stays saved for them.
+				if (expectedUser is { } id && tokens!.User.Id != id)
+				{
+					tokenStore.Save(tokens.RefreshToken);
+					ResetMemory();
+					return null;
+				}
+
 				ApplyTokens(tokens!);
 
 				return _accessToken;

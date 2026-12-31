@@ -641,14 +641,11 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		delete.PointerEntered += (_, _) =>
 		{
 			_eraser.Hover(true);
-			_eraserZone.Opacity = 1;
-			_eraserZone.IsVisible = _eraser.LightsUpOnHover;
 			_eraser.Greet();
 		};
 		delete.PointerExited += (_, _) =>
 		{
 			_eraser.Hover(false);
-			_eraserZone.IsVisible = false;
 		};
 		delete.Click += (_, _) => _ = DeleteAsync();
 		ToolTip.SetTip(delete, Strings.DeleteWordHint);

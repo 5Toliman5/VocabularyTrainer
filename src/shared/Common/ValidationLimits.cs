@@ -8,6 +8,7 @@ namespace Common
 		public const int LanguageCodeLength = 10;
 		public const int DisplayNameLength = 64;
 		public const int MaxColorRgb = 0xFFFFFF;
+		public const int MaxForecastMoments = 14;
 		public const int MaxCandidateLimit = 200;
 		public const int DefaultNewWordsPerDay = 20;
 		public const int MaxNewWordsPerDay = 1000;

@@ -16,6 +16,7 @@ public sealed class LiveApiTests
 	[Theory]
 	[InlineData(AlgorithmCodes.WeightBased)]
 	[InlineData(AlgorithmCodes.Fsrs)]
+	[InlineData(AlgorithmCodes.Leitner)]
 	public async Task CardsAndProgress_SurviveARestart(string algorithm)
 	{
 		var address = Environment.GetEnvironmentVariable("VT_LIVE_API");
@@ -81,6 +82,42 @@ public sealed class LiveApiTests
 			if (deck is { } id && (await again.LoginAsync(login!, password!)).Successful)
 				Assert.True((await scope.ServiceProvider.GetRequiredService<IDictionariesClient>().DeleteAsync(id)).Successful);
 			await again.LogoutAsync();
+		}
+	}
+
+	/// <summary>Changes the reminder settings of the account and puts them back.</summary>
+	[Fact]
+	public async Task Reminders_AreSavedAndForecast()
+	{
+		var address = Environment.GetEnvironmentVariable("VT_LIVE_API");
+		var login = Environment.GetEnvironmentVariable("VT_LIVE_LOGIN");
+		var password = Environment.GetEnvironmentVariable("VT_LIVE_PASSWORD");
+		Assert.SkipWhen(address is null || login is null || password is null, "No live API is configured.");
+
+		var server = ClientConfig.ApiAddress(["--api", address!], "")!;
+		using var services = AppServices.BuildForServer(server, new UiSettings(null), registrations => registrations.AddScoped<ITokenStore>(_ => new MemoryTokenStore()));
+		using var session = services.CreateScope();
+		var account = session.ServiceProvider.GetRequiredService<IAccountClient>();
+		var signedIn = await account.LoginAsync(login!, password!);
+		Assert.True(signedIn.Successful, signedIn.ErrorMessage);
+		var reminders = session.ServiceProvider.GetRequiredService<IRemindersClient>();
+		var before = await reminders.GetSettingsAsync();
+
+		try
+		{
+			var saved = await reminders.SaveSettingsAsync(new ReminderSettings(true, new TimeOnly(8, 30), [DayOfWeek.Monday]));
+			Assert.True(saved.Successful, saved.ErrorMessage);
+			var read = await reminders.GetSettingsAsync();
+			Assert.Equal((true, new TimeOnly(8, 30), DayOfWeek.Monday), (read.Enabled, read.Time, Assert.Single(read.Days)));
+
+			var forecast = await reminders.GetForecastAsync([DateTime.UtcNow, DateTime.UtcNow.AddDays(30)]);
+			Assert.Equal(2, forecast.Count);
+			Assert.True(forecast[0].Due <= forecast[1].Due);
+		}
+		finally
+		{
+			Assert.True((await reminders.SaveSettingsAsync(before)).Successful);
+			await account.LogoutAsync();
 		}
 	}
 }

@@ -2,6 +2,7 @@ using VocabularyTrainer.Ui;
 using VocabularyTrainer.Presentation.Resources;
 using System.Runtime.InteropServices;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -372,11 +373,21 @@ public sealed class LookTests
 		var basket = root.Table.GetVisualDescendants().OfType<Button>()
 			.Single(button => AutomationProperties.GetName(button) == Strings.DeleteWordButton);
 		var zone = root.Table.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Ellipse>().Single();
-		window.MouseMove(basket.TranslatePoint(new Point(basket.Bounds.Width / 2, basket.Bounds.Height / 2), window)!.Value);
+		var overBasket = basket.TranslatePoint(new Point(basket.Bounds.Width / 2, basket.Bounds.Height / 2), window)!.Value;
+		window.MouseMove(overBasket);
+		await Headless.SettleAsync();
+		// The lit area says where to drop a card, so it waits until one is carried.
+		Assert.False(zone.IsVisible);
+		await Headless.SnapshotAsync(window, "table-typewriter-basket");
+		var card = new Point(680, 406);
+		window.MouseDown(card, MouseButton.Left);
+		window.MouseMove(new Point(card.X, card.Y + 20));
+		window.MouseMove(overBasket);
 		await Headless.SettleAsync();
 		Assert.True(zone.IsVisible);
-		await Headless.SnapshotAsync(window, "table-typewriter-basket");
-		window.MouseMove(new Point(5, 400));
+		await Headless.SnapshotAsync(window, "table-typewriter-basket-drag");
+		window.MouseMove(card);
+		window.MouseUp(card, MouseButton.Left);
 		await Headless.SettleAsync();
 		Assert.False(zone.IsVisible);
 		await training.FlipAsync();

@@ -4,6 +4,7 @@ CREATE TABLE [dbo].[Dictionaries]
 	[UserId]       [int] NOT NULL FOREIGN KEY REFERENCES Users(ID),
 	[Name]         [nvarchar](50) NOT NULL,
 	[LanguageCode] [nvarchar](10) NULL,
+	[TranslationLanguageCode] [nvarchar](10) NULL,
 	[AlgorithmId]  [int] NOT NULL FOREIGN KEY REFERENCES Algorithms(ID),
 	[ColorRgb]     [int] NULL,
 	[NewWordsPerDay] [int] NOT NULL CONSTRAINT [DF_Dictionaries_NewWordsPerDay] DEFAULT 20,

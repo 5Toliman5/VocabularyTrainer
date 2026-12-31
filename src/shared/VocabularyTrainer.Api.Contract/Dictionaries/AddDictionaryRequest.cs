@@ -9,6 +9,7 @@ namespace VocabularyTrainer.Api.Contract.Dictionaries
         string AlgorithmCode = "WeightBased",
         int? ColorRgb = null,
         int? NewWordsPerDay = null,
-        int? CardBack = null
+        int? CardBack = null,
+        string? TranslationLanguageCode = null
     );
 }

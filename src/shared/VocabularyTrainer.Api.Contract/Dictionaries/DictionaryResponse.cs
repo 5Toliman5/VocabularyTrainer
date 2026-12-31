@@ -10,6 +10,7 @@ namespace VocabularyTrainer.Api.Contract.Dictionaries
         int? ColorRgb = null,
         int NewWordsPerDay = 20,
         int? CardBack = null,
-        bool HasSchedule = false
+        bool HasSchedule = false,
+        string? TranslationLanguageCode = null
     );
 }

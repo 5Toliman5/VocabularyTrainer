@@ -2,7 +2,7 @@ using VocabularyTrainer.Domain.Models;
 
 namespace VocabularyTrainer.Domain.Entities
 {
-	public class WordFsrsParams
+	public class WordFsrsParams : IScheduledCardState
 	{
 		public int WordId { get; set; }
 		public TargetKind TargetKind { get; set; }

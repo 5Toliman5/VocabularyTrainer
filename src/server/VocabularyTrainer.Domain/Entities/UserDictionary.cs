@@ -15,6 +15,9 @@ namespace VocabularyTrainer.Domain.Entities
 		[MaxLength(ValidationLimits.LanguageCodeLength)]
 		public string? LanguageCode { get; set; }
 
+		[MaxLength(ValidationLimits.LanguageCodeLength)]
+		public string? TranslationLanguageCode { get; set; }
+
 		public int? ColorRgb { get; set; }
 
 		// The clients own the set of designs; the server only keeps the number.

@@ -9,7 +9,8 @@ namespace VocabularyTrainer.Domain.Models
 		int WordCount = 0,
 		int? ColorRgb = null,
 		int NewWordsPerDay = Common.ValidationLimits.DefaultNewWordsPerDay,
-		int? CardBack = null
+		int? CardBack = null,
+		string? TranslationLanguageCode = null
 	)
 	{
 		public bool HasSchedule { get; init; }

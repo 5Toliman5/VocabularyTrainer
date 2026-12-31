@@ -30,6 +30,8 @@
 
 | Спецификация | О чём | Состояние |
 | --- | --- | --- |
+| [deck-translation-language.md](deck-translation-language.md) | Язык перевода колоды и родной язык | Реализовано; миграция и живой клиент не проверены |
+| [translation-suggestions.md](translation-suggestions.md) | Подсказки перевода при добавлении карточки | Первый вариант; реальный клиент/API и покрытие не проверены |
 | [deck-card-faces.md](deck-card-faces.md) | Лицо карточки для каждой колоды | Реализовано; ручная визуальная проверка не проводилась |
 | [flashcards-product.md](flashcards-product.md) | Карточный модуль: текст и произношение, затем аудиокарточки | Последовательность этапов принята |
 | [desktop-pronunciation.md](desktop-pronunciation.md) | Произношение в Desktop и миграция общего хранилища | Реализовано; проверки подтверждены владельцем |
@@ -38,6 +40,8 @@
 | [learning-targets-history.md](learning-targets-history.md) | Учебная цель и расширенная история ответов | Реализовано |
 | [desktop-algorithm-choice.md](desktop-algorithm-choice.md) | Desktop: выбор алгоритма колоды с пояснениями | Реализовано |
 | [fsrs.md](fsrs.md) | Алгоритм FSRS | Реализовано |
+| [leitner.md](leitner.md) | Алгоритм Лейтнера: правила и план | Реализовано |
+| [reminders.md](reminders.md) | Напоминания о повторении на всех устройствах | Этапы 1–2 реализованы; установленная версия не проверена |
 | [remove-sm2.md](remove-sm2.md) | Удаление SM-2 и перевод его колод на FSRS | Реализовано |
 | [audio-cards.md](audio-cards.md) | Аудиокарточки: понимание на слух | Сервер готов, Desktop не начат |
 | [client-architecture.md](client-architecture.md) | Папки, общие библиотеки клиентов, SOLID и его проверка | Реализовано |

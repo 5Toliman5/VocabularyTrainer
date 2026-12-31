@@ -167,7 +167,7 @@
   <data name="Pin" xml:space="preserve"><value>Закрепить</value></data>
   <data name="PinRowsHint" xml:space="preserve"><value>Сохранять дополнительные строки после добавления слова, чтобы следующее начиналось с тем же набором.</value></data>
   <data name="PracticeNow" xml:space="preserve"><value>Повторить сейчас</value></data>
-  <data name="PracticeNowExplanation" xml:space="preserve"><value>Повторить сейчас: верный ответ сохраняет расписание; «Снова» сбрасывает его.</value></data>
+  <data name="PracticeNowExplanation" xml:space="preserve"><value>Повторить сейчас: верный ответ сохраняет расписание; забытое слово начинает заново.</value></data>
   <data name="Preferences" xml:space="preserve"><value>Настройки</value></data>
   <data name="QuickDateFilter" xml:space="preserve"><value>Быстрый фильтр по дате добавления</value></data>
   <data name="RefreshTraining" xml:space="preserve"><value>Обновить</value></data>
@@ -198,7 +198,7 @@
   <data name="SignOut" xml:space="preserve"><value>Выйти</value></data>
   <data name="SignOutEverywhere" xml:space="preserve"><value>Выйти везде</value></data>
   <data name="SignOutEverywhereConfirmation" xml:space="preserve"><value>Выйти на всех устройствах, включая это?</value></data>
-  <data name="FsrsScheduledMessage" xml:space="preserve"><value>FSRS запланировал эти карточки на потом.</value></data>
+  <data name="ScheduledMessage" xml:space="preserve"><value>Эти карточки запланированы на потом.</value></data>
   <data name="Sounds" xml:space="preserve"><value>Звуки</value></data>
   <data name="StaleWord" xml:space="preserve"><value>Слово изменили в другом месте. Откройте его заново.</value></data>
   <data name="StartDictionary" xml:space="preserve"><value>Создайте первую колоду и добавьте слово на странице «Колоды».</value></data>
@@ -267,14 +267,14 @@
   <data name="DeckLanguageHint" xml:space="preserve"><value>Язык слов в этой колоде.</value></data>
   <data name="DeckAlgorithmHint" xml:space="preserve"><value>Как выбираются слова для тренировки. При смене прогресс другого алгоритма сохраняется.</value></data>
   <data name="NewWordsPerDayHint" xml:space="preserve">
-    <value>Сколько ещё не изученных слов FSRS вводит за день.</value>
+    <value>Сколько ещё не изученных слов вводится за день.</value>
   </data>
   <data name="Pinned" xml:space="preserve"><value>Закреплено</value></data>
   <data name="CustomColor" xml:space="preserve"><value>Свой цвет</value></data>
   <data name="TableNight" xml:space="preserve"><value>Ночь</value></data>
   <data name="TableNightHint" xml:space="preserve"><value>Чёрный стол и серые карты.</value></data>
   <data name="UndoAnswerHint" xml:space="preserve"><value>Отменить последний ответ и вернуться к той карточке (← или Ctrl+Z).</value></data>
-  <data name="PracticeNowHint" xml:space="preserve"><value>Повторение раньше срока. Верные ответы сохраняют расписание; «Снова» сбрасывает его.</value></data>
+  <data name="PracticeNowHint" xml:space="preserve"><value>Повторение раньше срока. Верные ответы сохраняют расписание; забытое слово начинает заново.</value></data>
   <data name="AlgorithmHelpHint" xml:space="preserve"><value>О текущем алгоритме, оценках и управлении.</value></data>
   <data name="RevealHint" xml:space="preserve"><value>Показать ответ без записи оценки.</value></data>
   <data name="RememberedHint" xml:space="preserve"><value>Помню правильно. Перетаскивание карты в отбой ставит ту же оценку «Хорошо».</value></data>
@@ -406,4 +406,39 @@
 Легко: вспомнилось без усилий; только кнопкой или клавишей 4.
 
 «Повторить сейчас» позволяет заниматься досрочно: сроки не сдвигаются, если не ответить «Снова».</value></data>
+  <data name="TrainingAlgorithmLeitner" xml:space="preserve"><value>Лейтнер</value></data>
+  <data name="AlgorithmSummaryLeitner" xml:space="preserve"><value>Пять коробок с постоянными интервалами: слово, которое вы помните, возвращается всё реже, забытое начинает заново. Два ответа и лимит новых слов в день.</value></data>
+  <data name="TrainingHelpLeitnerTitle" xml:space="preserve"><value>Лейтнер · пять коробок</value></data>
+  <data name="TrainingHelpLeitner" xml:space="preserve"><value>Каждое слово лежит в одной из пяти коробок, и коробка задаёт, когда оно вернётся: через 1, 3, 7, 14 или 30 дней.
+
+«Не помню»: слово возвращается в первую коробку и остаётся в этой тренировке.
+«Помню»: слово переходит в следующую коробку. Новое слово начинает с первой.
+
+«Повторить сейчас» позволяет заниматься досрочно: коробки и сроки не меняются, если не ответить «Не помню».</value></data>
+  <data name="SuggestionTitle" xml:space="preserve"><value>Подсказки перевода</value></data>
+  <data name="SuggestionFind" xml:space="preserve"><value>Найти переводы</value></data>
+  <data name="SuggestionPrivacy" xml:space="preserve"><value>Для поиска слово отправляется в Wikidata.</value></data>
+  <data name="SuggestionChooseLanguages" xml:space="preserve"><value>Введите слово и выберите язык слова и перевода.</value></data>
+  <data name="SuggestionLoading" xml:space="preserve"><value>Поиск…</value></data>
+  <data name="SuggestionNone" xml:space="preserve"><value>Переводы не найдены.</value></data>
+  <data name="SuggestionSelect" xml:space="preserve"><value>Выберите перевод; источник — Wikidata.</value></data>
+  <data name="SuggestionUnavailable" xml:space="preserve"><value>Поиск переводов недоступен.</value></data>
+  <data name="SuggestionNoRoom" xml:space="preserve"><value>Добавьте пустую строку перевода или очистите одну из них.</value></data>
+  <data name="SuggestionUnsupported" xml:space="preserve"><value>Поиск переводов для этого языка пока не поддерживается.</value></data>
+  <data name="SuggestionApproximate" xml:space="preserve"><value>возможно</value></data>
+  <data name="NativeLanguage" xml:space="preserve"><value>Родной язык</value></data>
+  <data name="NativeLanguageHint" xml:space="preserve"><value>Подставляется как язык перевода новых колод. Сохраняется на этом устройстве.</value></data>
+  <data name="TranslationLanguage" xml:space="preserve"><value>Язык перевода</value></data>
+  <data name="RemindersHeading" xml:space="preserve"><value>Напоминания</value></data>
+  <data name="RemindersDescription" xml:space="preserve"><value>Раз в день, когда есть что повторить. Считаются только колоды с расписанием (FSRS, Лейтнер).</value></data>
+  <data name="ReminderEnabled" xml:space="preserve"><value>Напоминать о повторении</value></data>
+  <data name="ReminderTime" xml:space="preserve"><value>Время</value></data>
+  <data name="ReminderTimeHint" xml:space="preserve"><value>Часы и минуты, например 19:00, по часам каждого устройства</value></data>
+  <data name="ReminderHere" xml:space="preserve"><value>Показывать на этом компьютере</value></data>
+  <data name="ReminderSaveHint" xml:space="preserve"><value>Сохранить настройки напоминаний</value></data>
+  <data name="ReminderSaved" xml:space="preserve"><value>Настройки напоминаний сохранены.</value></data>
+  <data name="ReminderTimeInvalid" xml:space="preserve"><value>Введите время в часах и минутах, например 19:00.</value></data>
+  <data name="ReminderDaysRequired" xml:space="preserve"><value>Выберите хотя бы один день недели для напоминания.</value></data>
+  <data name="ReminderTitle" xml:space="preserve"><value>Пора повторить</value></data>
+  <data name="ReminderText" xml:space="preserve"><value>Карточек ждёт повторения: {0}</value></data>
 </root>

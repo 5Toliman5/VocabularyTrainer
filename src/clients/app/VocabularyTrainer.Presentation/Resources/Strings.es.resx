@@ -167,7 +167,7 @@
   <data name="Pin" xml:space="preserve"><value>Fijar</value></data>
   <data name="PinRowsHint" xml:space="preserve"><value>Conserva las filas adicionales al añadir una palabra, para que la siguiente empiece con la misma disposición.</value></data>
   <data name="PracticeNow" xml:space="preserve"><value>Practicar ahora</value></data>
-  <data name="PracticeNowExplanation" xml:space="preserve"><value>Practicar ahora: si la recuerdas, el calendario no cambia; Otra vez lo reinicia.</value></data>
+  <data name="PracticeNowExplanation" xml:space="preserve"><value>Practicar ahora: si la recuerdas, el calendario no cambia; una palabra olvidada empieza de nuevo.</value></data>
   <data name="Preferences" xml:space="preserve"><value>Preferencias</value></data>
   <data name="QuickDateFilter" xml:space="preserve"><value>Filtro rápido por fecha de alta</value></data>
   <data name="RefreshTraining" xml:space="preserve"><value>Actualizar</value></data>
@@ -198,7 +198,7 @@
   <data name="SignOut" xml:space="preserve"><value>Cerrar sesión</value></data>
   <data name="SignOutEverywhere" xml:space="preserve"><value>Cerrar sesión en todas partes</value></data>
   <data name="SignOutEverywhereConfirmation" xml:space="preserve"><value>¿Cerrar la sesión en todos los dispositivos, incluido este?</value></data>
-  <data name="FsrsScheduledMessage" xml:space="preserve"><value>FSRS ha programado estas tarjetas para más adelante.</value></data>
+  <data name="ScheduledMessage" xml:space="preserve"><value>Estas tarjetas están programadas para más adelante.</value></data>
   <data name="Sounds" xml:space="preserve"><value>Sonidos</value></data>
   <data name="StaleWord" xml:space="preserve"><value>La palabra se ha modificado en otro sitio. Ábrela de nuevo.</value></data>
   <data name="StartDictionary" xml:space="preserve"><value>Crea tu primer mazo y añade una palabra en la página Mazos.</value></data>
@@ -267,14 +267,14 @@ La recuerdo: reduce su peso, así aparece con menos probabilidad. «La recuerdo�
   <data name="DeckLanguageHint" xml:space="preserve"><value>Idioma de las palabras de este mazo.</value></data>
   <data name="DeckAlgorithmHint" xml:space="preserve"><value>Cómo se eligen las palabras para estudiar. Al cambiar se conserva el progreso del otro algoritmo.</value></data>
   <data name="NewWordsPerDayHint" xml:space="preserve">
-    <value>Cuántas palabras que nunca has repasado introduce FSRS cada día.</value>
+    <value>Cuántas palabras que nunca has repasado se introducen cada día.</value>
   </data>
   <data name="Pinned" xml:space="preserve"><value>Fijadas</value></data>
   <data name="CustomColor" xml:space="preserve"><value>Color personalizado</value></data>
   <data name="TableNight" xml:space="preserve"><value>Noche</value></data>
   <data name="TableNightHint" xml:space="preserve"><value>Mesa negra y tarjetas grises.</value></data>
   <data name="UndoAnswerHint" xml:space="preserve"><value>Deshaz la última respuesta y vuelve a esa tarjeta (← o Ctrl+Z).</value></data>
-  <data name="PracticeNowHint" xml:space="preserve"><value>Practica antes de la fecha prevista. Los aciertos conservan el calendario; Otra vez lo reinicia.</value></data>
+  <data name="PracticeNowHint" xml:space="preserve"><value>Practica antes de la fecha prevista. Los aciertos conservan el calendario; una palabra olvidada empieza de nuevo.</value></data>
   <data name="AlgorithmHelpHint" xml:space="preserve"><value>Información sobre el algoritmo actual, las notas y los controles.</value></data>
   <data name="RevealHint" xml:space="preserve"><value>Muestra la respuesta sin registrar una nota.</value></data>
   <data name="RememberedHint" xml:space="preserve"><value>La recordaste bien. Arrastrar la tarjeta a la pila registra la misma nota, «Bien».</value></data>
@@ -406,4 +406,39 @@ Bien: recordada. «La recuerdo» y la pila usan Bien.
 Fácil: recordada sin esfuerzo; solo con su botón o la tecla 4.
 
 «Practicar ahora» permite estudiar antes de tiempo sin mover las fechas, salvo que respondas «Otra vez».</value></data>
+  <data name="TrainingAlgorithmLeitner" xml:space="preserve"><value>Leitner</value></data>
+  <data name="AlgorithmSummaryLeitner" xml:space="preserve"><value>Cinco cajas con intervalos fijos: una palabra que recuerdas vuelve cada vez menos y una olvidada empieza de nuevo. Dos respuestas y un límite diario de palabras nuevas.</value></data>
+  <data name="TrainingHelpLeitnerTitle" xml:space="preserve"><value>Leitner · cinco cajas</value></data>
+  <data name="TrainingHelpLeitner" xml:space="preserve"><value>Cada palabra está en una de cinco cajas, y la caja fija cuándo vuelve: a los 1, 3, 7, 14 o 30 días.
+
+No la recuerdo: la palabra vuelve a la primera caja y sigue en esta sesión.
+La recuerdo: la palabra pasa a la caja siguiente. Una palabra nueva empieza en la primera.
+
+«Practicar ahora» permite estudiar antes de tiempo sin mover cajas ni fechas, salvo si respondes «No la recuerdo».</value></data>
+  <data name="SuggestionTitle" xml:space="preserve"><value>Sugerencias de traducción</value></data>
+  <data name="SuggestionFind" xml:space="preserve"><value>Buscar traducciones</value></data>
+  <data name="SuggestionPrivacy" xml:space="preserve"><value>La palabra se envía a Wikidata para buscarla.</value></data>
+  <data name="SuggestionChooseLanguages" xml:space="preserve"><value>Escribe una palabra y elige los idiomas de origen y destino.</value></data>
+  <data name="SuggestionLoading" xml:space="preserve"><value>Buscando…</value></data>
+  <data name="SuggestionNone" xml:space="preserve"><value>No se encontraron traducciones.</value></data>
+  <data name="SuggestionSelect" xml:space="preserve"><value>Elige una traducción; fuente: Wikidata.</value></data>
+  <data name="SuggestionUnavailable" xml:space="preserve"><value>La búsqueda no está disponible.</value></data>
+  <data name="SuggestionNoRoom" xml:space="preserve"><value>Añade o vacía una línea de traducción.</value></data>
+  <data name="SuggestionUnsupported" xml:space="preserve"><value>La búsqueda de traducciones aún no admite este idioma.</value></data>
+  <data name="SuggestionApproximate" xml:space="preserve"><value>posible</value></data>
+  <data name="NativeLanguage" xml:space="preserve"><value>Idioma materno</value></data>
+  <data name="NativeLanguageHint" xml:space="preserve"><value>Se usa como idioma de traducción para mazos nuevos. Se guarda en este dispositivo.</value></data>
+  <data name="TranslationLanguage" xml:space="preserve"><value>Idioma de traducción</value></data>
+  <data name="RemindersHeading" xml:space="preserve"><value>Recordatorios</value></data>
+  <data name="RemindersDescription" xml:space="preserve"><value>Una vez al día, cuando hay tarjetas para repasar. Solo cuentan los mazos con calendario (FSRS, Leitner).</value></data>
+  <data name="ReminderEnabled" xml:space="preserve"><value>Recordarme repasar</value></data>
+  <data name="ReminderTime" xml:space="preserve"><value>Hora</value></data>
+  <data name="ReminderTimeHint" xml:space="preserve"><value>Horas y minutos, por ejemplo 19:00, según el reloj de cada dispositivo</value></data>
+  <data name="ReminderHere" xml:space="preserve"><value>Mostrar en este ordenador</value></data>
+  <data name="ReminderSaveHint" xml:space="preserve"><value>Guardar los ajustes de recordatorios</value></data>
+  <data name="ReminderSaved" xml:space="preserve"><value>Ajustes de recordatorios guardados.</value></data>
+  <data name="ReminderTimeInvalid" xml:space="preserve"><value>Indica la hora en horas y minutos, por ejemplo 19:00.</value></data>
+  <data name="ReminderDaysRequired" xml:space="preserve"><value>Elige al menos un día de la semana para el recordatorio.</value></data>
+  <data name="ReminderTitle" xml:space="preserve"><value>Hora de repasar</value></data>
+  <data name="ReminderText" xml:space="preserve"><value>Tarjetas pendientes: {0}</value></data>
 </root>

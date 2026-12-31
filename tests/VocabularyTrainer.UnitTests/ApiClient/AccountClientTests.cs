@@ -151,10 +151,32 @@ public class AccountClientTests
 	{
 		await SignInAsync();
 		_store.Value = "someone-else";
+		_http.Reply(json: Tokens("b1", "s2") with { User = new UserResponse(2, "Bob") });
 
 		Assert.Null(await _client.RefreshAccessTokenAsync("a1", default));
 		Assert.Null(_client.CurrentUser);
-		Assert.Equal("someone-else", _store.Value);
+		Assert.Equal("s2", _store.Value);
+	}
+
+	[Fact]
+	public async Task Refresh_ContinuesWithTheTokenAnotherProcessRotated()
+	{
+		await SignInAsync();
+		_store.Value = "r2";
+		_http.Reply(json: Tokens("a3", "r3"));
+
+		Assert.Equal("a3", await _client.RefreshAccessTokenAsync("a1", default));
+		Assert.Contains("r2", _http.Requests[1].Body);
+		Assert.Equal("r3", _store.Value);
+	}
+
+	[Fact]
+	public async Task Refresh_StopsWhenAnotherProcessSignedOut()
+	{
+		await SignInAsync();
+		_store.Value = null;
+
+		Assert.Null(await _client.RefreshAccessTokenAsync("a1", default));
 		Assert.Single(_http.Requests);
 	}
 

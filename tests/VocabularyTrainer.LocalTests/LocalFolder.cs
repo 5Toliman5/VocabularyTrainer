@@ -36,7 +36,8 @@ public sealed class LocalFolder : IAsyncDisposable
 			provider.GetRequiredService<IDictionariesClient>(),
 			provider.GetRequiredService<IWordsClient>(),
 			provider.GetRequiredService<ITrainingClient>(),
-			provider.GetRequiredService<IAlgorithmCatalog>());
+			provider.GetRequiredService<IAlgorithmCatalog>(),
+			provider.GetRequiredService<IRemindersClient>());
 	}
 
 	public async Task CloseAsync()

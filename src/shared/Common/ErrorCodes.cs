@@ -36,6 +36,12 @@ namespace Common
 			public const string TargetUnavailable = "training.target_unavailable";
 		}
 
+		public static class Reminders
+		{
+			public const string InvalidSettings = "reminders.invalid_settings";
+			public const string InvalidForecast = "reminders.invalid_forecast";
+		}
+
 		public static class Auth
 		{
 			public const string CodeRateLimited = "auth.code_rate_limited";

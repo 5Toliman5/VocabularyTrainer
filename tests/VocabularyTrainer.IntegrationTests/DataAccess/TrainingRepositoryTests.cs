@@ -55,6 +55,32 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		}
 
 		[Fact]
+		public async Task LeitnerParams_AreStoredQueuedAndDeletedWithTheWord()
+		{
+			var (userId, dictionaryId, wordId) = await SeedWordAsync(AlgorithmCodes.Leitner);
+
+			Task SaveAsync(int level, int days) => db.Run<IWordLeitnerParamsRepository>(leitner => leitner.UpsertAsync(
+				new WordLeitnerParams { WordId = wordId, Level = level, NextDueAt = DateTime.UtcNow.AddDays(days) }));
+
+			await SaveAsync(1, 1);
+			await SaveAsync(5, -1);
+
+			var stored = await db.Run<IWordLeitnerParamsRepository, WordLeitnerParams>(leitner => leitner.GetAsync(wordId, TargetKind.Recognition));
+			var due = await db.Run<IWordLeitnerParamsRepository, List<int>>(leitner =>
+				leitner.GetDueIdsAsync(userId, dictionaryId, 10, DateTime.UtcNow.Date, TargetKind.Recognition));
+			var next = await db.Run<IWordLeitnerParamsRepository, DateTime?>(leitner =>
+				leitner.GetNextDueAtAsync(userId, dictionaryId, TargetKind.Recognition));
+			Assert.Equal(5, stored.Level);
+			Assert.Equal([wordId], due);
+			Assert.NotNull(next);
+
+			await Assert.ThrowsAsync<DatabaseException>(() => SaveAsync(6, 1));
+
+			await SqlServerFixture.ExecuteAsync(db.ConnectionString, $"DELETE FROM dbo.Words WHERE ID = {wordId}");
+			Assert.Equal(0, await SqlServerFixture.ScalarAsync<int>(db.ConnectionString, "SELECT COUNT(*) FROM dbo.WordLeitnerParams"));
+		}
+
+		[Fact]
 		public async Task DueIds_PutOverdueWordsFirstAndSkipFutureOnes()
 		{
 			var (userId, dictionaryId, fresh) = await SeedWordAsync();

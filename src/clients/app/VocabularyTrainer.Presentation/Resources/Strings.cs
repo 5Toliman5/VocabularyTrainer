@@ -5,7 +5,33 @@ namespace VocabularyTrainer.Presentation.Resources;
 /// <summary>Every visible text, in the language of the current UI culture. A new one also goes into the four resx files.</summary>
 internal static class Strings
 {
+	public static string RemindersHeading => Get(nameof(RemindersHeading));
+	public static string RemindersDescription => Get(nameof(RemindersDescription));
+	public static string ReminderEnabled => Get(nameof(ReminderEnabled));
+	public static string ReminderTime => Get(nameof(ReminderTime));
+	public static string ReminderTimeHint => Get(nameof(ReminderTimeHint));
+	public static string ReminderHere => Get(nameof(ReminderHere));
+	public static string ReminderSaveHint => Get(nameof(ReminderSaveHint));
+	public static string ReminderSaved => Get(nameof(ReminderSaved));
+	public static string ReminderTimeInvalid => Get(nameof(ReminderTimeInvalid));
+	public static string ReminderDaysRequired => Get(nameof(ReminderDaysRequired));
+	public static string ReminderTitle => Get(nameof(ReminderTitle));
+	public static string ReminderText => Get(nameof(ReminderText));
+	public static string NativeLanguage => Get(nameof(NativeLanguage));
+	public static string NativeLanguageHint => Get(nameof(NativeLanguageHint));
+	public static string TranslationLanguage => Get(nameof(TranslationLanguage));
+	public static string SuggestionApproximate => Get(nameof(SuggestionApproximate));
 	private static readonly ResourceManager Manager = new("VocabularyTrainer.Presentation.Resources.Strings", typeof(Strings).Assembly);
+	public static string SuggestionUnsupported => Get(nameof(SuggestionUnsupported));
+	public static string SuggestionTitle => Get(nameof(SuggestionTitle));
+	public static string SuggestionFind => Get(nameof(SuggestionFind));
+	public static string SuggestionPrivacy => Get(nameof(SuggestionPrivacy));
+	public static string SuggestionChooseLanguages => Get(nameof(SuggestionChooseLanguages));
+	public static string SuggestionLoading => Get(nameof(SuggestionLoading));
+	public static string SuggestionNone => Get(nameof(SuggestionNone));
+	public static string SuggestionSelect => Get(nameof(SuggestionSelect));
+	public static string SuggestionUnavailable => Get(nameof(SuggestionUnavailable));
+	public static string SuggestionNoRoom => Get(nameof(SuggestionNoRoom));
 	public static string PronunciationPlay => Get(nameof(PronunciationPlay));
 	public static string PronunciationStop => Get(nameof(PronunciationStop));
 	public static string PronunciationLoading => Get(nameof(PronunciationLoading));
@@ -120,6 +146,10 @@ internal static class Strings
 	public static string TrainingAlgorithmFsrs => Get(nameof(TrainingAlgorithmFsrs));
 	public static string TrainingHelpFsrsTitle => Get(nameof(TrainingHelpFsrsTitle));
 	public static string TrainingHelpFsrs => Get(nameof(TrainingHelpFsrs));
+	public static string TrainingAlgorithmLeitner => Get(nameof(TrainingAlgorithmLeitner));
+	public static string AlgorithmSummaryLeitner => Get(nameof(AlgorithmSummaryLeitner));
+	public static string TrainingHelpLeitnerTitle => Get(nameof(TrainingHelpLeitnerTitle));
+	public static string TrainingHelpLeitner => Get(nameof(TrainingHelpLeitner));
 	public static string AlgorithmSummaryWeight => Get(nameof(AlgorithmSummaryWeight));
 	public static string DeleteAccount => Get(nameof(DeleteAccount));
 	public static string DeleteAccountDescription => Get(nameof(DeleteAccountDescription));
@@ -255,7 +285,7 @@ internal static class Strings
 	public static string SignOut => Get(nameof(SignOut));
 	public static string SignOutEverywhere => Get(nameof(SignOutEverywhere));
 	public static string SignOutEverywhereConfirmation => Get(nameof(SignOutEverywhereConfirmation));
-	public static string FsrsScheduledMessage => Get(nameof(FsrsScheduledMessage));
+	public static string ScheduledMessage => Get(nameof(ScheduledMessage));
 	public static string Sounds => Get(nameof(Sounds));
 	public static string StaleWord => Get(nameof(StaleWord));
 	public static string StartDictionary => Get(nameof(StartDictionary));

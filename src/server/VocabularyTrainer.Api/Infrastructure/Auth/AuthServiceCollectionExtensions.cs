@@ -12,6 +12,7 @@ namespace VocabularyTrainer.Api.Infrastructure.Auth
 	public static class AuthServiceCollectionExtensions
 	{
 		public const string AuthRateLimitPolicy = "auth";
+		public const string TranslationRateLimitPolicy = "translation";
 
 		public static IServiceCollection AddApiAuthentication(this IServiceCollection services, IConfiguration configuration)
 		{
@@ -51,6 +52,7 @@ namespace VocabularyTrainer.Api.Infrastructure.Auth
 			{
 				options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 				options.AddPolicy(AuthRateLimitPolicy, context => CreateAuthPartition(context, authOptions.AuthRequestsPerMinutePerIp));
+				options.AddPolicy(TranslationRateLimitPolicy, context => CreateAuthPartition(context, 20));
 			});
 
 			return services;

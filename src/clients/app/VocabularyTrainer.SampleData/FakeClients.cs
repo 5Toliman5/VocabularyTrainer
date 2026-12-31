@@ -34,6 +34,7 @@ public sealed class FakeDictionariesClient(FakeBackend backend) : IDictionariesC
 			Id = ++backend.LastDeckId,
 			Name = name,
 			LanguageCode = request.LanguageCode,
+			TranslationLanguageCode = string.IsNullOrWhiteSpace(request.TranslationLanguageCode) ? null : request.TranslationLanguageCode.Trim(),
 			AlgorithmCode = request.AlgorithmCode,
 			ColorRgb = request.ColorRgb,
 			CardBack = request.CardBack,
@@ -56,6 +57,8 @@ public sealed class FakeDictionariesClient(FakeBackend backend) : IDictionariesC
 
 		deck.Name = name;
 		deck.LanguageCode = request.LanguageCode;
+		if (request.TranslationLanguageCode is not null)
+			deck.TranslationLanguageCode = string.IsNullOrWhiteSpace(request.TranslationLanguageCode) ? null : request.TranslationLanguageCode.Trim();
 		deck.AlgorithmCode = request.AlgorithmCode;
 		deck.ColorRgb = request.ColorRgb ?? deck.ColorRgb;
 		deck.CardBack = request.CardBack ?? deck.CardBack;
@@ -79,7 +82,7 @@ public sealed class FakeDictionariesClient(FakeBackend backend) : IDictionariesC
 		backend.Decks.Any(deck => deck.Id != except && string.Equals(deck.Name, name, StringComparison.CurrentCultureIgnoreCase));
 
 	private DictionaryDto ToDto(FakeDeck deck) => new(deck.Id, deck.Name, deck.LanguageCode, deck.AlgorithmCode,
-		backend.Words.Count(word => word.DeckId == deck.Id), deck.ColorRgb, deck.NewWordsPerDay, deck.CardBack, FakeBackend.HasSchedule(deck.AlgorithmCode));
+		backend.Words.Count(word => word.DeckId == deck.Id), deck.ColorRgb, deck.NewWordsPerDay, deck.CardBack, FakeBackend.HasSchedule(deck.AlgorithmCode), deck.TranslationLanguageCode);
 }
 
 public sealed class FakeWordsClient(FakeBackend backend) : IWordsClient
@@ -325,6 +328,32 @@ public sealed class FakeAlgorithmCatalog(FakeBackend backend) : IAlgorithmCatalo
 		[
 			new(AlgorithmCodes.WeightBased, Strings.TrainingAlgorithmWeight, "", AlgorithmCost.Free, FakeBackend.Grades(AlgorithmCodes.WeightBased)),
 			new(AlgorithmCodes.Fsrs, Strings.TrainingAlgorithmFsrs, "", AlgorithmCost.Free, FakeBackend.Grades(AlgorithmCodes.Fsrs), HasSchedule: true),
+			new(AlgorithmCodes.Leitner, Strings.TrainingAlgorithmLeitner, "", AlgorithmCost.Free, FakeBackend.Grades(AlgorithmCodes.Leitner), HasSchedule: true),
 		];
+	}
+}
+
+public sealed class FakeRemindersClient(FakeBackend backend) : IRemindersClient
+{
+	public async Task<ReminderSettings> GetSettingsAsync()
+	{
+		await backend.CallAsync();
+		return backend.Reminders;
+	}
+
+	public async Task<Result> SaveSettingsAsync(ReminderSettings settings)
+	{
+		await backend.CallAsync();
+		if (settings.Enabled && settings.Days.Count == 0)
+			return Result.Failure(Strings.ReminderDaysRequired, ResultErrorKind.Validation, ErrorCodes.Reminders.InvalidSettings);
+
+		backend.Reminders = settings;
+		return Result.Success();
+	}
+
+	public async Task<IReadOnlyList<DueForecast>> GetForecastAsync(IReadOnlyList<DateTime> momentsUtc)
+	{
+		await backend.CallAsync();
+		return [.. momentsUtc.Select(at => new DueForecast(at, backend.DueForecast))];
 	}
 }

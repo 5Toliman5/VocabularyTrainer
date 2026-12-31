@@ -13,6 +13,8 @@ public sealed record AlgorithmPresentation(string Code, Func<string> Name, Func<
 			() => Strings.DontRememberGrade, () => Strings.RememberGrade),
 		new(AlgorithmCodes.Fsrs, () => Strings.TrainingAlgorithmFsrs, () => Strings.AlgorithmSummaryFsrs, () => Strings.TrainingHelpFsrsTitle, () => Strings.TrainingHelpFsrs,
 			() => Strings.AgainGrade, () => Strings.GoodGrade),
+		new(AlgorithmCodes.Leitner, () => Strings.TrainingAlgorithmLeitner, () => Strings.AlgorithmSummaryLeitner, () => Strings.TrainingHelpLeitnerTitle, () => Strings.TrainingHelpLeitner,
+			() => Strings.DontRememberGrade, () => Strings.RememberGrade),
 	];
 
 	public static AlgorithmPresentation? Find(string? code) =>

@@ -19,6 +19,7 @@ public static class SampleDataServices
 		services.AddScoped<IDictionariesClient, FakeDictionariesClient>();
 		services.AddScoped<ITrainingClient, FakeTrainingClient>();
 		services.AddScoped<IAlgorithmCatalog, FakeAlgorithmCatalog>();
+		services.AddScoped<IRemindersClient, FakeRemindersClient>();
 		services.AddScoped<IWordTrainerService, WordTrainerService>();
 	}
 }

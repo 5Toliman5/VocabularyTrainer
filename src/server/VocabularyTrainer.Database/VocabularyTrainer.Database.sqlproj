@@ -67,7 +67,9 @@
     <Build Include="Words.sql" />
     <Build Include="WordTranslations.sql" />
     <Build Include="WordWeightBasedParams.sql" />
+    <Build Include="WordLeitnerParams.sql" />
     <Build Include="TrainingReviews.sql" />
+    <Build Include="ReminderSettings.sql" />
     <Build Include="PronunciationAssets.sql" />
     <Build Include="PronunciationRequests.sql" />
   </ItemGroup>
