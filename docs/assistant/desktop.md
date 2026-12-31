@@ -21,6 +21,7 @@ dotnet test --project tests/VocabularyTrainer.Desktop.Tests
 ```
 
 - `VocabularyTrainer.Desktop.exe --demo <file>` plays flips, answers, Back and a restart of the deck, writes frame intervals to the file and closes. It asks for an off-screen window, but the owner saw it over their work: ask before running it on their machine.
+- The tests run one at a time: Avalonia's UI thread is process-wide, and a test running beside a headless one could take it over (an intermittent "different thread owns it" failure).
 - `ServerSessionTests` run the real HTTP clients against `StubApi` on a local port: they prove the client, not the server or what SQL Server keeps.
 - `LiveApiTests` run against a real API when `VT_LIVE_API`, `VT_LIVE_LOGIN` and `VT_LIVE_PASSWORD` are set; they create a deck and delete it.
 - With `VT_SNAPSHOTS=<folder>` the tests save a picture of each scene there: look at it after visual changes.
@@ -81,7 +82,7 @@ Rendered with Cycles by `design/blender/casino.py` into `src/clients/app/Vocabul
 
 - Without names after `--` everything is rendered (it takes the GPU). While the owner is using the GPU set `VT_CPU=1`: the processor renders it, the three tables taking the longest.
 - The tables, decks and buttons are rendered through the seated camera and placed by the same numbers as `Projection.cs`: change both together. Card faces, back and scissors are flat and get their perspective in the app.
-- Each theme has its table and its buttons (chips, computer keys for evening and night, paper tags, board squares); tables are rendered larger than the design surface (`CLOTH`), so no window shape shows an edge.
+- Each theme has its table and its buttons (chips, computer keys for evening and night, paper tags, board squares); tables are rendered larger than the design surface (`CLOTH`), and `CasinoTable` enlarges the picture for a window it still does not cover, so no window shape shows an edge.
 - The card backs are our own designs in the manner of a classic poker deck; do not copy a real brand's artwork. `VT_BACKS=wheels,gold` renders only those of `card-back`, `deck`, `night` and `evening`; a new back also goes to `BACKS` in casino.py, the end of `CardBack` (stored as a number), `Art.BackPicture` and the deck settings.
 - Frame measurements mean nothing while something else loads the GPU: check `nvidia-smi` first.
 

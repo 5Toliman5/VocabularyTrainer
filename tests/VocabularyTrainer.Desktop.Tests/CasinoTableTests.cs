@@ -89,6 +89,24 @@ public sealed class CasinoTableTests
 	});
 
 	// The table alone in a window of its own size, on the first deck, with motion off.
+	// A maximized window, an ultrawide one and a tall one: no strip of the page behind may show round the table.
+	[Theory]
+	[InlineData(1440, 900)]
+	[InlineData(2000, 1060)]
+	[InlineData(2560, 1000)]
+	[InlineData(1000, 1100)]
+	public Task Cloth_CoversTheWindowOfAnyShape(int width, int height) => OnTable(async (window, table, _, _) =>
+	{
+		window.Width = width;
+		window.Height = height;
+		await Headless.SettleAsync();
+
+		var cloth = table.GetVisualDescendants().OfType<Image>().Single(image => image.Name == "Cloth");
+		var covered = new Rect(cloth.Bounds.Size).TransformToAABB(cloth.TransformToVisual(table)!.Value);
+		Assert.True(covered.Contains(new Rect(table.Bounds.Size)), $"cloth {covered}, table {table.Bounds.Size}");
+		await Headless.SnapshotAsync(window, $"table-cloth-{width}x{height}");
+	});
+
 	private static Task OnTable(Func<Window, CasinoTable, TrainingViewModel, DialogHost, Task> test, int deck = 1) => Headless.Run(async () =>
 	{
 		var services = Headless.Services().CreateScope().ServiceProvider;

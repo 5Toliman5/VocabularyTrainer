@@ -9,7 +9,7 @@ Read this first when the task is "continue", "what's next" or anything that depe
 - WinForms is complete per the owner and frozen; `winforms-v1.0.0` is not tagged. Server-based WinForms is at `v0.9.0`.
 - Avalonia Desktop has server and local modes, pronunciation (server mode) and en, ru, de, es.
 - Code is under `src/`, split for other platforms ([architecture](assistant/architecture.md)).
-- API and database run only on the owner's machine (local IIS, `http://localhost:8080`, SQL Server), with migrations up to 014; migration 015 is pending.
+- API and database run only on the owner's machine (local IIS, `http://localhost:8080`, SQL Server), with migrations up to 015.
 - The owner reports text cards with pronunciation, real API and live interface checks complete; spec checkboxes were not rechecked one by one.
 - A reset code reached Gmail via personal Gmail SMTP on 2026-12-29; other mail providers are unchecked.
 - Version 1.0 is for other people on a hosted server; not started.
