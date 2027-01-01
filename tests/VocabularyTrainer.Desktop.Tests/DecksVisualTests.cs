@@ -68,11 +68,11 @@ public sealed class DecksVisualTests
 		var size = model.Selected.WordCount > 6 ? "full" : model.Selected.WordCount > 1 ? "half" : "last";
 		Assert.Same(Art.Load(Art.DeckPicture(size, back)), stack.GetVisualDescendants().OfType<Image>().Single().Source);
 		var previous = Assert.Single(controls.OfType<ChipButton>(), button => AutomationProperties.GetName(button) == Strings.CardPrevious);
-		var next = Assert.Single(controls.OfType<ChipButton>(), button => AutomationProperties.GetName(button) == Strings.CardNext);
+		var next = Assert.Single(controls.OfType<ChipButton>(), button => AutomationProperties.GetName(button) == Strings.CardEdit);
 		Assert.Contains(next.GetVisualDescendants().OfType<Image>(), image => image.RenderTransform is ScaleTransform { ScaleX: -1 });
-		var hint = Assert.Single(controls.OfType<TextBlock>(), text => text.Text == Strings.CardBrowsingHint);
-		double Centre(Control item) => item.TranslatePoint(new Point(item.Bounds.Width / 2, 0), window)!.Value.X;
-		Assert.InRange(Math.Abs(Centre(hint) - (Centre(previous) + Centre(next)) / 2), 0, 2);
+
+		Assert.Equal(Strings.CardBrowsingHint, ToolTip.GetTip(previous));
+		Assert.Equal(Strings.CardBrowsingHint, ToolTip.GetTip(next));
 		Assert.Single(details.GetVisualDescendants().OfType<AutoCompleteBox>(), input => AutomationProperties.GetName(input) == Strings.LanguageLabel);
 		Assert.Single(details.GetVisualDescendants().OfType<AutoCompleteBox>(), input => AutomationProperties.GetName(input) == Strings.TranslationLanguage);
 		Assert.DoesNotContain(details.GetVisualDescendants().OfType<Button>(), button => AutomationProperties.GetName(button) == Strings.SuggestionFind);

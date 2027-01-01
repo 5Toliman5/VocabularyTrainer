@@ -89,7 +89,7 @@ public sealed class DeckCardEditingTests
 		animator.Instant = false;
 		frames.Clear();
 		var button = window.GetVisualDescendants().OfType<Button>()
-			.Single(item => AutomationProperties.GetName(item) == Strings.CardNext);
+			.Single(item => AutomationProperties.GetName(item) == Strings.CardEdit);
 		var card = (Control)root.GetVisualDescendants().OfType<PaperCard>().Single().Parent!.Parent!;
 		button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 		var moving = root.GetVisualDescendants().OfType<DeckCardMotion>().Single();
@@ -213,7 +213,7 @@ public sealed class DeckCardEditingTests
 		root.Session.GetRequiredService<ShellViewModel>().GoTo(AppPage.Decks);
 		await Headless.SettleAsync();
 		var button = window.GetVisualDescendants().OfType<Button>()
-			.Single(item => AutomationProperties.GetName(item) == Strings.CardNext);
+			.Single(item => AutomationProperties.GetName(item) == Strings.CardEdit);
 		button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 		await Headless.SettleAsync();
 
