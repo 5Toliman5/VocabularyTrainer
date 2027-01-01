@@ -8,7 +8,7 @@ namespace VocabularyTrainer.Desktop.Session;
 
 /// <summary>The refresh token, encrypted with the DPAPI key of the Windows user.</summary>
 [SupportedOSPlatform("windows")]
-public sealed class DpapiTokenStore(string filePath) : ITokenStore
+public sealed class DpapiTokenStore(string filePath, IErrorLog log) : ITokenStore
 {
 	private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("VocabularyTrainer.Desktop.RefreshToken");
 
@@ -43,7 +43,7 @@ public sealed class DpapiTokenStore(string filePath) : ITokenStore
 			}
 			catch (Exception ex) when (IsStorageError(ex))
 			{
-				ErrorLog.Write(ex);
+				log.Write(ex);
 				return null;
 			}
 		}
@@ -61,7 +61,7 @@ public sealed class DpapiTokenStore(string filePath) : ITokenStore
 		}
 		catch (Exception ex) when (IsStorageError(ex))
 		{
-			ErrorLog.Write(ex);
+			log.Write(ex);
 			return null;
 		}
 	}
@@ -81,7 +81,7 @@ public sealed class DpapiTokenStore(string filePath) : ITokenStore
 		catch (Exception ex) when (IsStorageError(ex))
 		{
 			// Signing in again after a restart is better than keeping the spent token.
-			ErrorLog.Write(ex);
+			log.Write(ex);
 			Clear();
 		}
 	}
@@ -94,7 +94,7 @@ public sealed class DpapiTokenStore(string filePath) : ITokenStore
 		}
 		catch (Exception ex) when (IsStorageError(ex))
 		{
-			ErrorLog.Write(ex);
+			log.Write(ex);
 		}
 	}
 

@@ -1,6 +1,5 @@
 using VocabularyTrainer.Client.Core.Services;
 using Common.Wrappers;
-using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.Client.Core.Models.Auth;
 using VocabularyTrainer.Presentation;

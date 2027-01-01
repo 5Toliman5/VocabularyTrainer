@@ -10,8 +10,8 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		public async Task WordCreationAndEditingEnqueueAndDeletionCascades()
 		{
 			var userId = await db.CreateUserAsync();
-			var dictionaryId = await db.CreateDictionaryAsync(userId, language: "en-US");
-			var wordId = await db.CreateWordAsync(userId, dictionaryId, "book");
+			var deckId = await db.CreateDeckAsync(userId, language: "en-US");
+			var wordId = await db.CreateWordAsync(userId, deckId, "book");
 			var count = await SqlServerFixture.ScalarAsync<int>(db.ConnectionString,
 				$"SELECT COUNT(*) FROM dbo.PronunciationRequests WHERE WordId = {wordId} AND Revision = 1 AND Status = 0");
 			Assert.Equal(1, count);

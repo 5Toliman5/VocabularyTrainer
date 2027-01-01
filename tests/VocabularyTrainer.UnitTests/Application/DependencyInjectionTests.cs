@@ -18,7 +18,7 @@ public class DependencyInjectionTests
 
 		Type[] external =
 		[
-			typeof(IWordRepository), typeof(IDictionaryRepository), typeof(IAlgorithmRepository),
+			typeof(IWordRepository), typeof(IDeckRepository), typeof(IAlgorithmRepository),
 			typeof(IWordWeightBasedParamsRepository), typeof(IWordFsrsParamsRepository), typeof(IWordLeitnerParamsRepository), typeof(ITrainingReviewRepository), typeof(IReminderSettingsRepository),
 		];
 
@@ -32,7 +32,7 @@ public class DependencyInjectionTests
 
 		Type[] used =
 		[
-			typeof(IApiWordService), typeof(IApiDictionaryService), typeof(IApiTrainingService), typeof(IApiReminderService),
+			typeof(IApiWordService), typeof(IApiDeckService), typeof(IApiTrainingService), typeof(IApiReminderService),
 			typeof(IApiAlgorithmService), typeof(AlgorithmsSeeder),
 		];
 
@@ -47,7 +47,7 @@ public class DependencyInjectionTests
 
 		Type[] external =
 		[
-			typeof(IWordRepository), typeof(IDictionaryRepository), typeof(IAlgorithmRepository),
+			typeof(IWordRepository), typeof(IDeckRepository), typeof(IAlgorithmRepository),
 			typeof(IWordWeightBasedParamsRepository), typeof(IWordFsrsParamsRepository), typeof(IWordLeitnerParamsRepository), typeof(ITrainingReviewRepository), typeof(IReminderSettingsRepository),
 			typeof(IUserRepository), typeof(IUserIdentityRepository), typeof(IRefreshTokenRepository),
 			typeof(IVerificationCodeRepository), typeof(ITokenService), typeof(IEmailSender),
@@ -63,7 +63,7 @@ public class DependencyInjectionTests
 
 		Type[] used =
 		[
-			typeof(IApiWordService), typeof(IApiDictionaryService), typeof(IApiTrainingService), typeof(IApiReminderService), typeof(IApiAuthService),
+			typeof(IApiWordService), typeof(IApiDeckService), typeof(IApiTrainingService), typeof(IApiReminderService), typeof(IApiAuthService),
 			typeof(IApiUserService), typeof(IApiAlgorithmService), typeof(AlgorithmsSeeder), typeof(IAuthMaintenanceService),
 		];
 

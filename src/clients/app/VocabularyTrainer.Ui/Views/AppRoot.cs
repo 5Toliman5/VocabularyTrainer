@@ -3,7 +3,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Microsoft.Extensions.DependencyInjection;
-using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.Presentation;
 using VocabularyTrainer.Presentation.Resources;
 using VocabularyTrainer.Presentation.Settings;
@@ -57,14 +56,14 @@ public sealed class AppRoot : Panel
 		}
 		catch (LocalDataException ex)
 		{
-			ErrorLog.Write(ex);
+			services.GetRequiredService<IErrorLog>().Write(ex);
 			Children.Clear();
 			Children.AddRange([Cloth(), new LocalFailureView(services.GetRequiredService<DataViewModel>(), LocalDataMessages.Of(ex)), services.GetRequiredService<DialogHost>()]);
 		}
 		catch (Exception ex)
 		{
 			// Something else answers at the address, or the saved session cannot be used now.
-			ErrorLog.Write(ex);
+			services.GetRequiredService<IErrorLog>().Write(ex);
 			ShowSignIn(services).OfferRestore(string.Format(Strings.UnexpectedError, ex.Message));
 		}
 	}
@@ -110,7 +109,7 @@ public sealed class AppRoot : Panel
 		}
 		catch (Exception ex)
 		{
-			ErrorLog.Write(ex);
+			services.GetRequiredService<IErrorLog>().Write(ex);
 		}
 	}
 

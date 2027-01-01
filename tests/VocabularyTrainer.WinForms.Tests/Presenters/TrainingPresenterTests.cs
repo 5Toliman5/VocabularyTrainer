@@ -16,14 +16,14 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 
 		private static readonly WordDto Word = new()
 		{
-			Id = 5, DictionaryId = 1, DictionaryName = "English", Value = "house",
+			Id = 5, DeckId = 1, DeckName = "English", Value = "house",
 			Translations = [new("note", TranslationKind.Mnemonic), new("дом"), new("building", TranslationKind.Explanation)],
 			SupportedGrades = [ReviewGrade.Again, ReviewGrade.Good, ReviewGrade.Easy],
 		};
 
 		public TrainingPresenterTests()
 		{
-			_view.SelectedTrainingDictionaryId.Returns((int?)null);
+			_view.SelectedTrainingDeckId.Returns((int?)null);
 			_trainer.ReviewCurrentWordAsync(Arg.Any<ReviewGrade>()).Returns(Result.Success());
 			_trainer.DeleteCurrentWordAsync().Returns(Result.Success());
 			_trainer.GetStatusAsync().Returns(new TrainingStatus(null));
@@ -39,7 +39,7 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 			Enter();
 
 			_view.Received().DisplayNewWord("house");
-			_view.Received().SetCurrentWordDictionary("English");
+			_view.Received().SetCurrentWordDeck("English");
 			_view.Received().SetTrainingAlgorithm(AlgorithmCodes.WeightBased);
 			_view.Received().SetTrainingDeckRemaining(2);
 			_view.Received().SetGrades(Word.SupportedGrades);
@@ -60,23 +60,23 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		[Fact]
 		public void ChangingTheDeck_ResetsTheTableOnlyForANewScope()
 		{
-			_view.TrainingDictionaryChanged += Raise.Event<EventHandler<int?>>(_view, (int?)1);
+			_view.TrainingDeckChanged += Raise.Event<EventHandler<int?>>(_view, (int?)1);
 			_view.DidNotReceive().ResetTrainingTable();
 
-			_trainer.SetScope(DictionaryScope.Single(1)).Returns(true);
-			_view.TrainingDictionaryChanged += Raise.Event<EventHandler<int?>>(_view, (int?)1);
+			_trainer.SetScope(DeckScope.Single(1)).Returns(true);
+			_view.TrainingDeckChanged += Raise.Event<EventHandler<int?>>(_view, (int?)1);
 
 			_view.Received(1).ResetTrainingTable();
 		}
 
 		[Theory]
-		[InlineData(0, "StartDictionary")]
+		[InlineData(0, "StartDeck")]
 		[InlineData(1, "StartWords")]
 		[InlineData(2, "NoCards")]
 		public void AnEmptyQueue_ExplainsWhy(int situation, string expected)
 		{
 			if (situation == 0) _context.HasDecks();
-			if (situation == 1) _context.HasDecks(new DictionaryDto(1, "Empty", "en", AlgorithmCodes.WeightBased));
+			if (situation == 1) _context.HasDecks(new DeckDto(1, "Empty", "en", AlgorithmCodes.WeightBased));
 
 			Enter();
 
@@ -89,7 +89,7 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		public void AnEmptyScheduledDeck_ShowsTheNextReviewAndOffersEarlyPractice()
 		{
 			var due = DateTime.UtcNow.AddDays(1);
-			_context.HasDecks(new DictionaryDto(1, "English", "en", AlgorithmCodes.Fsrs, 4));
+			_context.HasDecks(new DeckDto(1, "English", "en", AlgorithmCodes.Fsrs, 4));
 			_trainer.GetStatusAsync().Returns(new TrainingStatus(due));
 
 			Enter();
@@ -207,7 +207,7 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		[Fact]
 		public void TheEndOfARound_SummarisesTheSession()
 		{
-			_context.HasDecks(new DictionaryDto(1, "English", "en", AlgorithmCodes.WeightBased, 1));
+			_context.HasDecks(new DeckDto(1, "English", "en", AlgorithmCodes.WeightBased, 1));
 			_trainer.GetCurrentWord().Returns(Word);
 			Reveal();
 

@@ -88,7 +88,7 @@ internal static class Strings
 	public static string DefaultDeckLanguageHint => Get(nameof(DefaultDeckLanguageHint));
 	public static string Add => Get(nameof(Add));
 	public static string AddCard => Get(nameof(AddCard));
-	public static string AddDictionaryDialogTitle => Get(nameof(AddDictionaryDialogTitle));
+	public static string AddDeckDialogTitle => Get(nameof(AddDeckDialogTitle));
 	public static string AddedColumn => Get(nameof(AddedColumn));
 	public static string AddedFromDate => Get(nameof(AddedFromDate));
 	public static string AddedOn => Get(nameof(AddedOn));
@@ -119,7 +119,7 @@ internal static class Strings
 	public static string BackEmerald => Get(nameof(BackEmerald));
 	public static string BackToSignIn => Get(nameof(BackToSignIn));
 	public static string Cancel => Get(nameof(Cancel));
-	public static string CannotDeleteLastDictionary => Get(nameof(CannotDeleteLastDictionary));
+	public static string CannotDeleteLastDeck => Get(nameof(CannotDeleteLastDeck));
 	public static string Cards_Few => Get(nameof(Cards_Few));
 	public static string Cards_Many => Get(nameof(Cards_Many));
 	public static string Cards_One => Get(nameof(Cards_One));
@@ -146,7 +146,7 @@ internal static class Strings
 	public static string Delete => Get(nameof(Delete));
 	public static string DeleteCardTitle => Get(nameof(DeleteCardTitle));
 	public static string DeleteDeckTitle => Get(nameof(DeleteDeckTitle));
-	public static string DeleteDictionaryConfirmation => Get(nameof(DeleteDictionaryConfirmation));
+	public static string DeleteDeckConfirmation => Get(nameof(DeleteDeckConfirmation));
 	public static string DeleteKey => Get(nameof(DeleteKey));
 	public static string DeleteSelected => Get(nameof(DeleteSelected));
 	public static string DeleteWordButton => Get(nameof(DeleteWordButton));
@@ -170,7 +170,7 @@ internal static class Strings
 	public static string DeletionCodeSent => Get(nameof(DeletionCodeSent));
 	public static string DeletionNeedsConfirmation => Get(nameof(DeletionNeedsConfirmation));
 	public static string AccountDeleted => Get(nameof(AccountDeleted));
-	public static string DictionaryNameRequired => Get(nameof(DictionaryNameRequired));
+	public static string DeckNameRequired => Get(nameof(DeckNameRequired));
 	public static string Discard => Get(nameof(Discard));
 	public static string DiscardDeckSettings => Get(nameof(DiscardDeckSettings));
 	public static string DisplayNameHint => Get(nameof(DisplayNameHint));
@@ -180,7 +180,7 @@ internal static class Strings
 	public static string DontAskForWordDeletion => Get(nameof(DontAskForWordDeletion));
 	public static string DontRememberGrade => Get(nameof(DontRememberGrade));
 	public static string DueCounter => Get(nameof(DueCounter));
-	public static string DuplicateDictionaryName => Get(nameof(DuplicateDictionaryName));
+	public static string DuplicateDeckName => Get(nameof(DuplicateDeckName));
 	public static string DuplicateWord => Get(nameof(DuplicateWord));
 	public static string EasyGrade => Get(nameof(EasyGrade));
 	public static string EditWord => Get(nameof(EditWord));
@@ -255,7 +255,7 @@ internal static class Strings
 	public static string NextReview => Get(nameof(NextReview));
 	public static string NoCards => Get(nameof(NoCards));
 	public static string NoCardsTitle => Get(nameof(NoCardsTitle));
-	public static string NoDictionaryAvailable => Get(nameof(NoDictionaryAvailable));
+	public static string NoDeckAvailable => Get(nameof(NoDeckAvailable));
 	public static string NoLanguage => Get(nameof(NoLanguage));
 	public static string NoWordsTitle => Get(nameof(NoWordsTitle));
 	public static string PasswordChanged => Get(nameof(PasswordChanged));
@@ -302,7 +302,7 @@ internal static class Strings
 	public static string ScheduledMessage => Get(nameof(ScheduledMessage));
 	public static string Sounds => Get(nameof(Sounds));
 	public static string StaleWord => Get(nameof(StaleWord));
-	public static string StartDictionary => Get(nameof(StartDictionary));
+	public static string StartDeck => Get(nameof(StartDeck));
 	public static string StartWords => Get(nameof(StartWords));
 	public static string TableCasino => Get(nameof(TableCasino));
 	public static string TableCasinoHint => Get(nameof(TableCasinoHint));

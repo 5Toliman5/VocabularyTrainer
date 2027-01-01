@@ -1,5 +1,6 @@
 using Velopack;
 using Velopack.Sources;
+using VocabularyTrainer.Presentation;
 
 namespace VocabularyTrainer.Desktop;
 
@@ -7,12 +8,17 @@ namespace VocabularyTrainer.Desktop;
 internal sealed class AppUpdates
 {
 	private readonly UpdateManager _manager;
+	private readonly IErrorLog _log;
 	private VelopackAsset? _ready;
 
-	private AppUpdates(UpdateManager manager) => _manager = manager;
+	private AppUpdates(UpdateManager manager, IErrorLog log)
+	{
+		_manager = manager;
+		_log = log;
+	}
 
 	/// <param name="source">A GitHub repository, or an address or folder that holds the release files.</param>
-	public static AppUpdates? From(string? source)
+	public static AppUpdates? From(string? source, IErrorLog log)
 	{
 		if (string.IsNullOrWhiteSpace(source))
 			return null;
@@ -20,7 +26,7 @@ internal sealed class AppUpdates
 		var manager = source.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase)
 			? new UpdateManager(new GithubSource(source, null, false))
 			: new UpdateManager(source);
-		return manager.IsInstalled ? new AppUpdates(manager) : null;
+		return manager.IsInstalled ? new AppUpdates(manager, log) : null;
 	}
 
 	/// <summary>True when a newer version is downloaded and waits for the application to close.</summary>
@@ -39,7 +45,7 @@ internal sealed class AppUpdates
 		catch (Exception ex)
 		{
 			// No network or no release yet: the application works on, and the next start asks again.
-			Presentation.ErrorLog.Write(ex);
+			_log.Write(ex);
 			return false;
 		}
 	}

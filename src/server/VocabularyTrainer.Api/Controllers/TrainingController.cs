@@ -20,7 +20,7 @@ namespace VocabularyTrainer.Api.Controllers
 		[HttpGet("candidates")]
 		[ProducesResponseType(200, Type = typeof(IEnumerable<WordResponse>))]
 		public async Task<IActionResult> GetCandidates(
-			[FromQuery] DictionaryScope scope,
+			[FromQuery] DeckScope scope,
 			[FromQuery, Range(1, ValidationLimits.MaxCandidateLimit)] int limit = WordConstants.DefaultCandidateBatchSize,
 			[FromQuery] bool includeEarly = false,
 			[FromQuery, Range(0, int.MaxValue)] int afterWordId = 0,
@@ -36,7 +36,7 @@ namespace VocabularyTrainer.Api.Controllers
 
 		[HttpGet("status")]
 		[ProducesResponseType(200, Type = typeof(VocabularyTrainer.Api.Contract.Words.TrainingStatusResponse))]
-		public async Task<IActionResult> GetStatus([FromQuery] DictionaryScope scope, [FromQuery] DateTimeOffset? dayStart = null, [FromQuery] TargetKind target = TargetKind.Recognition)
+		public async Task<IActionResult> GetStatus([FromQuery] DeckScope scope, [FromQuery] DateTimeOffset? dayStart = null, [FromQuery] TargetKind target = TargetKind.Recognition)
 		{
 			var result = await service.GetStatusAsync(CurrentUserId, scope, dayStart?.UtcDateTime, (DomainTargetKind)target);
 			if (!result.Successful) return ResolveFailure(result);
@@ -73,7 +73,7 @@ namespace VocabularyTrainer.Api.Controllers
 			var domainRequest = new VocabularyTrainer.Domain.Models.ReviewWordRequest(
 				wordId,
 				CurrentUserId,
-				request.DictionaryId,
+				request.DeckId,
 				(DomainReviewGrade)request.Grade,
 				request.ReviewId,
 				request.AnswerShown,
@@ -90,9 +90,9 @@ namespace VocabularyTrainer.Api.Controllers
 
 		[HttpGet("supported-grades")]
 		[ProducesResponseType(200, Type = typeof(IEnumerable<ReviewGrade>))]
-		public async Task<IActionResult> GetSupportedGrades([FromQuery] int dictionaryId)
+		public async Task<IActionResult> GetSupportedGrades([FromQuery] int deckId)
 		{
-			var result = await service.GetSupportedGradesAsync(dictionaryId, CurrentUserId);
+			var result = await service.GetSupportedGradesAsync(deckId, CurrentUserId);
 
 			if (!result.Successful) return ResolveFailure(result);
 

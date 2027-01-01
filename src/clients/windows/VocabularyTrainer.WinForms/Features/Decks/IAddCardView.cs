@@ -12,6 +12,6 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 
 		bool ValidateAddWordInput();
 		Task ClearAddWordInputAsync();
-		void ShowAddingDictionaryError(string message);
+		void ShowAddingDeckError(string message);
 	}
 }

@@ -8,8 +8,8 @@ public class PronunciationBackfillTests(DatabaseFixture db) : IClassFixture<Data
 	public async Task BackfillQueuesMissingAndFailedWithoutDisturbingReadyOrActiveWork()
 	{
 		var user = await db.CreateUserAsync();
-		var english = await db.CreateDictionaryAsync(user, language: "en");
-		var french = await db.CreateDictionaryAsync(user, language: "fr");
+		var english = await db.CreateDeckAsync(user, language: "en");
+		var french = await db.CreateDeckAsync(user, language: "fr");
 		var missing = await db.CreateWordAsync(user, english, "missing");
 		var failed = await db.CreateWordAsync(user, english, "failed");
 		var evicted = await db.CreateWordAsync(user, english, "evicted");

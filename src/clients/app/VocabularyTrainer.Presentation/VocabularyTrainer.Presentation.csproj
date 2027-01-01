@@ -14,7 +14,6 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\shared\VocabularyTrainer.Client.Core\VocabularyTrainer.Client.Core.csproj" />
-		<ProjectReference Include="..\..\shared\VocabularyTrainer.ApiClient\VocabularyTrainer.ApiClient.csproj" />
 		<ProjectReference Include="..\..\..\shared\Common\Common.csproj" />
 	</ItemGroup>
 

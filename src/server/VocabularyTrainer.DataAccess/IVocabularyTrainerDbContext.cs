@@ -11,7 +11,7 @@ namespace VocabularyTrainer.DataAccess
 		DbSet<RefreshToken> RefreshTokens { get; }
 		DbSet<VerificationCode> VerificationCodes { get; }
 		DbSet<Algorithm> Algorithms { get; }
-		DbSet<UserDictionary> Dictionaries { get; }
+		DbSet<UserDeck> Decks { get; }
 		DbSet<Word> Words { get; }
 		DbSet<WordTranslation> WordTranslations { get; }
 		DbSet<WordWeightBasedParams> WordWeightBasedParams { get; }

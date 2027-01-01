@@ -10,14 +10,14 @@ namespace VocabularyTrainer.DataAccess.Repositories
 	public class WordWeightBasedParamsRepository(IVocabularyTrainerDbContext dbContext)
 		: IWordWeightBasedParamsRepository
 	{
-		public async Task<List<(int WordId, int? Weight)>> GetCandidatePoolAsync(int userId, int? dictionaryId, TargetKind target)
+		public async Task<List<(int WordId, int? Weight)>> GetCandidatePoolAsync(int userId, int? deckId, TargetKind target)
 		{
 			try
 			{
 				IQueryable<Word> q = dbContext.Words.AsNoTracking().Where(w => w.UserId == userId).For(dbContext, target);
-				if (dictionaryId.HasValue)
+				if (deckId.HasValue)
 				{
-					q = q.Where(w => w.DictionaryId == dictionaryId.Value);
+					q = q.Where(w => w.DeckId == deckId.Value);
 				}
 
 				var rows = await q

@@ -1,7 +1,6 @@
 using VocabularyTrainer.Client.Core.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Common.Wrappers;
-using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.Client.Core.Models.Auth;
 using VocabularyTrainer.Presentation.Resources;
 
@@ -148,7 +147,7 @@ public sealed partial class AccountViewModel(IAccountClient account, IAccountSet
 
 public enum SignInStep { SignIn, Register, Reset }
 
-public sealed partial class SignInViewModel(IAccountClient account, Action signedIn, IDemoHint? demo = null, IDataSource? source = null) : ObservableObject
+public sealed partial class SignInViewModel(IAccountClient account, Action signedIn, IClientFailures failures, IDemoHint? demo = null, IDataSource? source = null) : ObservableObject
 {
 	public string? DemoHint => demo?.Text;
 
@@ -299,7 +298,7 @@ public sealed partial class SignInViewModel(IAccountClient account, Action signe
 		{
 			await action();
 		}
-		catch (Exception ex) when (ServerFailures.IsTemporary(ex))
+		catch (Exception ex) when (failures.IsTemporary(ex))
 		{
 			Error = Strings.ServerUnavailable;
 		}

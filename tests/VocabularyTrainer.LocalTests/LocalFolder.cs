@@ -33,7 +33,7 @@ public sealed class LocalFolder : IAsyncDisposable
 		await provider.GetRequiredService<IAccountClient>().TryRestoreSessionAsync();
 
 		return new Clients(
-			provider.GetRequiredService<IDictionariesClient>(),
+			provider.GetRequiredService<IDecksClient>(),
 			provider.GetRequiredService<IWordsClient>(),
 			provider.GetRequiredService<ITrainingClient>(),
 			provider.GetRequiredService<IAlgorithmCatalog>(),

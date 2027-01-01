@@ -22,20 +22,20 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			RepeatGrades = [ReviewGrade.Again],
 		};
 
-		public Task<List<int>> GetCandidateIdsAsync(int userId, int dictionaryId, int limit, DateTime dayStartUtc, TargetKind target)
-			=> fsrsRepository.GetDueIdsAsync(userId, dictionaryId, limit, dayStartUtc, target);
+		public Task<List<int>> GetCandidateIdsAsync(int userId, int deckId, int limit, DateTime dayStartUtc, TargetKind target)
+			=> fsrsRepository.GetDueIdsAsync(userId, deckId, limit, dayStartUtc, target);
 
-		public Task<(int Due, int New)> GetQueueCountsAsync(int userId, int dictionaryId, DateTime dayStartUtc, TargetKind target)
-			=> fsrsRepository.GetQueueCountsAsync(userId, dictionaryId, dayStartUtc, target);
+		public Task<(int Due, int New)> GetQueueCountsAsync(int userId, int deckId, DateTime dayStartUtc, TargetKind target)
+			=> fsrsRepository.GetQueueCountsAsync(userId, deckId, dayStartUtc, target);
 
-		public Task<List<int>> GetEarlyCandidateIdsAsync(int userId, int dictionaryId, int limit, int afterWordId, TargetKind target)
-			=> fsrsRepository.GetEarlyIdsAsync(userId, dictionaryId, limit, afterWordId, target);
+		public Task<List<int>> GetEarlyCandidateIdsAsync(int userId, int deckId, int limit, int afterWordId, TargetKind target)
+			=> fsrsRepository.GetEarlyIdsAsync(userId, deckId, limit, afterWordId, target);
 
-		public Task<DateTime?> GetNextDueAtAsync(int userId, int dictionaryId, TargetKind target)
-			=> fsrsRepository.GetNextDueAtAsync(userId, dictionaryId, target);
+		public Task<DateTime?> GetNextDueAtAsync(int userId, int deckId, TargetKind target)
+			=> fsrsRepository.GetNextDueAtAsync(userId, deckId, target);
 
-		public Task<List<DateTime>> GetDueDatesAsync(int userId, int dictionaryId, DateTime untilUtc, TargetKind target)
-			=> fsrsRepository.GetDueDatesAsync(userId, dictionaryId, untilUtc, target);
+		public Task<List<DateTime>> GetDueDatesAsync(int userId, int deckId, DateTime untilUtc, TargetKind target)
+			=> fsrsRepository.GetDueDatesAsync(userId, deckId, untilUtc, target);
 
 		public async Task ApplyReviewAsync(int wordId, ReviewGrade grade, TargetKind target)
 		{

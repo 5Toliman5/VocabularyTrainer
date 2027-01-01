@@ -11,12 +11,12 @@ namespace VocabularyTrainer.Application.Services
 {
 	public class TrainingService(
 		ITrainingAlgorithmRegistry registry,
-		IDictionaryRepository dictionaries,
+		IDeckRepository decks,
 		IWordRepository words,
 		ITrainingReviewRepository reviews)
 		: IApiTrainingService
 	{
-		public async Task<Result<List<WordDto>>> GetCandidatesAsync(int userId, DictionaryScope scope, int limit, bool includeEarly = false, int afterWordId = 0, DateTime? dayStartUtc = null, TargetKind target = TargetKind.Recognition)
+		public async Task<Result<List<WordDto>>> GetCandidatesAsync(int userId, DeckScope scope, int limit, bool includeEarly = false, int afterWordId = 0, DateTime? dayStartUtc = null, TargetKind target = TargetKind.Recognition)
 		{
 			if (limit is < 1 or > ValidationLimits.MaxCandidateLimit)
 			{
@@ -33,21 +33,21 @@ namespace VocabularyTrainer.Application.Services
 
 			if (scope.IsAll)
 			{
-				var available = (await dictionaries.GetAllAsync(userId)).ToArray();
+				var available = (await decks.GetAllAsync(userId)).ToArray();
 
-				// Randomize first pick so later dictionaries can appear even when limit is small.
+				// Randomize first pick so later decks can appear even when limit is small.
 				Random.Shared.Shuffle(available);
 
-				foreach (var dictionary in available)
+				foreach (var deck in available)
 				{
-					if (!registry.IsKnown(dictionary.AlgorithmCode)) continue;
+					if (!registry.IsKnown(deck.AlgorithmCode)) continue;
 
-					algorithms.Add(dictionary.Id, registry.GetByCode(dictionary.AlgorithmCode));
+					algorithms.Add(deck.Id, registry.GetByCode(deck.AlgorithmCode));
 				}
 			}
 			else
 			{
-				var id = scope.DictionaryId!.Value;
+				var id = scope.DeckId!.Value;
 				var resolved = await ResolveAlgorithmAsync(id, userId);
 
 				if (!resolved.Successful) return Result<List<WordDto>>.Failure(resolved);
@@ -64,7 +64,7 @@ namespace VocabularyTrainer.Application.Services
 			foreach (var id in ids)
 			{
 				if (!byId.TryGetValue(id, out var word)) continue;
-				if (!algorithms.TryGetValue(word.DictionaryId, out var algorithm)) continue;
+				if (!algorithms.TryGetValue(word.DeckId, out var algorithm)) continue;
 
 				cards.Add(word with
 				{
@@ -89,11 +89,11 @@ namespace VocabularyTrainer.Application.Services
 			if (includeEarly)
 			{
 				List<int> earlyIds = [];
-				foreach (var (dictionaryId, algorithm) in algorithms)
+				foreach (var (deckId, algorithm) in algorithms)
 				{
 					if (algorithm is not IScheduledTrainingAlgorithm scheduled) continue;
 
-					var ids = await scheduled.GetEarlyCandidateIdsAsync(userId, dictionaryId, limit, afterWordId, target);
+					var ids = await scheduled.GetEarlyCandidateIdsAsync(userId, deckId, limit, afterWordId, target);
 					earlyIds.AddRange(ids);
 				}
 
@@ -103,9 +103,9 @@ namespace VocabularyTrainer.Application.Services
 			Queue<Queue<int>> batches = new();
 
 			// Algorithms share a scoped DbContext and must run sequentially.
-			foreach (var (dictionaryId, algorithm) in algorithms)
+			foreach (var (deckId, algorithm) in algorithms)
 			{
-				var ids = await algorithm.GetCandidateIdsAsync(userId, dictionaryId, limit, dayStartUtc, target);
+				var ids = await algorithm.GetCandidateIdsAsync(userId, deckId, limit, dayStartUtc, target);
 
 				if (ids.Count == 0) continue;
 
@@ -126,36 +126,36 @@ namespace VocabularyTrainer.Application.Services
 			return selected;
 		}
 
-		public async Task<Result<TrainingStatus>> GetStatusAsync(int userId, DictionaryScope scope, DateTime? dayStartUtc = null, TargetKind target = TargetKind.Recognition)
+		public async Task<Result<TrainingStatus>> GetStatusAsync(int userId, DeckScope scope, DateTime? dayStartUtc = null, TargetKind target = TargetKind.Recognition)
 		{
 			if (!Enum.IsDefined(target)) return Result<TrainingStatus>.Failure(UnknownTarget());
 
-			var available = await dictionaries.GetAllAsync(userId);
-			if (!scope.IsAll && !available.Any(dictionary => dictionary.Id == scope.DictionaryId))
+			var available = await decks.GetAllAsync(userId);
+			if (!scope.IsAll && !available.Any(deck => deck.Id == scope.DeckId))
 			{
-				return Result<TrainingStatus>.Failure(Messages.DictionaryNotFound, ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
+				return Result<TrainingStatus>.Failure(Messages.DeckNotFound, ResultErrorKind.NotFound, ErrorCodes.Deck.NotFound);
 			}
 
 			var dayStart = ResolveDayStart(dayStartUtc);
 			DateTime? next = null;
 			var dueCount = 0;
 			var newCount = 0;
-			var scoped = available.Where(dictionary => scope.IsAll || dictionary.Id == scope.DictionaryId);
+			var scoped = available.Where(deck => scope.IsAll || deck.Id == scope.DeckId);
 
-			foreach (var dictionary in scoped)
+			foreach (var deck in scoped)
 			{
-				if (!registry.IsKnown(dictionary.AlgorithmCode)) continue;
-				if (registry.GetByCode(dictionary.AlgorithmCode) is not IScheduledTrainingAlgorithm scheduled) continue;
+				if (!registry.IsKnown(deck.AlgorithmCode)) continue;
+				if (registry.GetByCode(deck.AlgorithmCode) is not IScheduledTrainingAlgorithm scheduled) continue;
 
-				var due = await scheduled.GetNextDueAtAsync(userId, dictionary.Id, target);
+				var due = await scheduled.GetNextDueAtAsync(userId, deck.Id, target);
 				if (due.HasValue && (!next.HasValue || due < next)) next = due;
 
-				var counts = await scheduled.GetQueueCountsAsync(userId, dictionary.Id, dayStart, target);
+				var counts = await scheduled.GetQueueCountsAsync(userId, deck.Id, dayStart, target);
 				dueCount += counts.Due;
 				newCount += counts.New;
 			}
 
-			var reviewed = await reviews.CountSinceAsync(userId, scope.DictionaryId, dayStart, target);
+			var reviewed = await reviews.CountSinceAsync(userId, scope.DeckId, dayStart, target);
 
 			return Result<TrainingStatus>.Success(new TrainingStatus(next, dueCount, newCount, reviewed));
 		}
@@ -260,9 +260,9 @@ namespace VocabularyTrainer.Application.Services
 			}
 		}
 
-		public async Task<Result<IReadOnlyList<ReviewGrade>>> GetSupportedGradesAsync(int dictionaryId, int userId)
+		public async Task<Result<IReadOnlyList<ReviewGrade>>> GetSupportedGradesAsync(int deckId, int userId)
 		{
-			var algorithmResult = await ResolveAlgorithmAsync(dictionaryId, userId);
+			var algorithmResult = await ResolveAlgorithmAsync(deckId, userId);
 
 			if (!algorithmResult.Successful)
 			{
@@ -272,23 +272,23 @@ namespace VocabularyTrainer.Application.Services
 			return Result<IReadOnlyList<ReviewGrade>>.Success(algorithmResult.Value.Info.SupportedGrades);
 		}
 
-		private async Task<Result<IWordTrainingAlgorithm>> ResolveAlgorithmAsync(int dictionaryId, int userId)
+		private async Task<Result<IWordTrainingAlgorithm>> ResolveAlgorithmAsync(int deckId, int userId)
 		{
-			var dictionary = await dictionaries.GetByIdAsync(dictionaryId, userId);
+			var deck = await decks.GetByIdAsync(deckId, userId);
 
-			if (dictionary is null)
+			if (deck is null)
 			{
 				return Result<IWordTrainingAlgorithm>.Failure(
-					Messages.DictionaryNotFound, ResultErrorKind.NotFound);
+					Messages.DeckNotFound, ResultErrorKind.NotFound);
 			}
 
-			if (!registry.IsKnown(dictionary.AlgorithmCode))
+			if (!registry.IsKnown(deck.AlgorithmCode))
 			{
 				return Result<IWordTrainingAlgorithm>.Failure(
-					string.Format(Messages.UnknownAlgorithm, dictionary.AlgorithmCode), ResultErrorKind.Validation);
+					string.Format(Messages.UnknownAlgorithm, deck.AlgorithmCode), ResultErrorKind.Validation);
 			}
 
-			return Result<IWordTrainingAlgorithm>.Success(registry.GetByCode(dictionary.AlgorithmCode));
+			return Result<IWordTrainingAlgorithm>.Success(registry.GetByCode(deck.AlgorithmCode));
 		}
 	}
 }

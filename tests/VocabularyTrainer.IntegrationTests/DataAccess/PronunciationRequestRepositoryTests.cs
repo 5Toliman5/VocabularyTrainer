@@ -12,8 +12,8 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		{
 			await SqlServerFixture.ExecuteAsync(db.ConnectionString, "ALTER DATABASE CURRENT SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE");
 			var userId = await db.CreateUserAsync();
-			var dictionaryId = await db.CreateDictionaryAsync(userId, language: "en-US");
-			var wordId = await db.CreateWordAsync(userId, dictionaryId, "book");
+			var deckId = await db.CreateDeckAsync(userId, language: "en-US");
+			var wordId = await db.CreateWordAsync(userId, deckId, "book");
 			var first = db.Run<IPronunciationRequestRepository, PronunciationRequestLease?>(repo => repo.ClaimAsync(default));
 			var second = db.Run<IPronunciationRequestRepository, PronunciationRequestLease?>(repo => repo.ClaimAsync(default));
 			var results = await Task.WhenAll(first, second);

@@ -25,11 +25,11 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 		}
 
-		public async Task<List<WordDto>> GetAllAsync(int userId, int? dictionaryId = null)
+		public async Task<List<WordDto>> GetAllAsync(int userId, int? deckId = null)
 		{
 			try
 			{
-				return await BaseQuery(dbContext, userId, dictionaryId)
+				return await BaseQuery(dbContext, userId, deckId)
 					.Select(WordProjections.ToDto)
 					.ToListAsync();
 			}
@@ -43,7 +43,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 		{
 			try
 			{
-				var query = BaseQuery(dbContext, request.UserId, request.DictionaryId);
+				var query = BaseQuery(dbContext, request.UserId, request.DeckId);
 
 				if (!string.IsNullOrWhiteSpace(request.Language))
 				{
@@ -110,18 +110,18 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			{
 				await using var transaction = await dbContext.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead);
 
-				var dictionary = await dbContext.Dictionaries.AsNoTracking()
-					.SingleOrDefaultAsync(item => item.Id == request.DictionaryId && item.UserId == request.UserId);
+				var deck = await dbContext.Decks.AsNoTracking()
+					.SingleOrDefaultAsync(item => item.Id == request.DeckId && item.UserId == request.UserId);
 
-				if (dictionary is null) throw new EntityNotFoundException("Dictionary not found.");
+				if (deck is null) throw new EntityNotFoundException("Deck not found.");
 
 				var entity = new Word
 				{
 					UserId = request.UserId,
-					DictionaryId = request.DictionaryId,
+					DeckId = request.DeckId,
 					Value = request.Value,
 					NormalizedText = normalizedText,
-					LanguageCode = WordConstants.ResolveLanguage(dictionary.LanguageCode),
+					LanguageCode = WordConstants.ResolveLanguage(deck.LanguageCode),
 					Translations = request.Translations
 						.Select(t => new WordTranslation { Text = t.Text, Kind = t.Kind })
 						.ToList(),
@@ -137,7 +137,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			catch (DbUpdateException ex) when (dialect.IsUniqueViolation(ex))
 			{
 				throw new DuplicateKeyException(
-					"A word with this text already exists in this dictionary.", ex);
+					"A word with this text already exists in this deck.", ex);
 			}
 			catch (DbException ex)
 			{
@@ -185,7 +185,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 			catch (DbUpdateException ex) when (dialect.IsUniqueViolation(ex))
 			{
-				throw new DuplicateKeyException("A word with this text already exists in this dictionary.", ex);
+				throw new DuplicateKeyException("A word with this text already exists in this deck.", ex);
 			}
 			catch (Exception ex) when (ex is DbException or DbUpdateException)
 			{
@@ -207,12 +207,12 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 		}
 
-		private static IQueryable<Word> BaseQuery(IVocabularyTrainerDbContext dbContext, int userId, int? dictionaryId)
+		private static IQueryable<Word> BaseQuery(IVocabularyTrainerDbContext dbContext, int userId, int? deckId)
 		{
 			IQueryable<Word> q = dbContext.Words.AsNoTracking().Where(w => w.UserId == userId);
-			if (dictionaryId.HasValue)
+			if (deckId.HasValue)
 			{
-				q = q.Where(w => w.DictionaryId == dictionaryId.Value);
+				q = q.Where(w => w.DeckId == deckId.Value);
 			}
 
 			return q;
@@ -223,7 +223,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			{
 				WordSortBy.Value => desc ? query.OrderByDescending(w => w.Value) : query.OrderBy(w => w.Value),
 				WordSortBy.Translation => dialect.SortByTranslation(query, desc),
-				WordSortBy.DictionaryName => desc ? query.OrderByDescending(w => w.Dictionary.Name) : query.OrderBy(w => w.Dictionary.Name),
+				WordSortBy.DeckName => desc ? query.OrderByDescending(w => w.Deck.Name) : query.OrderBy(w => w.Deck.Name),
 				WordSortBy.Language => desc ? query.OrderByDescending(w => w.LanguageCode) : query.OrderBy(w => w.LanguageCode),
 				WordSortBy.DateAdded => desc ? query.OrderByDescending(w => w.DateAdded) : query.OrderBy(w => w.DateAdded),
 				_ => query.OrderByDescending(w => w.DateAdded),

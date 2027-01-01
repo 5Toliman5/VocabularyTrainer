@@ -8,9 +8,9 @@ namespace VocabularyTrainer.Client.Core.Services
 		// Includes the current word when it belongs to the loaded candidate batch.
 		int GetWordsCount();
 		// Returns false, without touching the current word/session, when scope is unchanged.
-		bool SetScope(DictionaryScope scope);
+		bool SetScope(DeckScope scope);
 
-		// Drops the queued and current words, e.g. after their dictionary was deleted.
+		// Drops the queued and current words, e.g. after their deck was deleted.
 		void ResetWords();
 
 		Task LoadWordsAsync();

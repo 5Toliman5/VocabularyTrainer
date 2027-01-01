@@ -9,7 +9,7 @@ namespace VocabularyTrainer.Api.Contract.Words
 
 		[Range(1, 200)]
 		public int PageSize { get; init; } = 10;
-		public int? DictionaryId { get; init; }
+		public int? DeckId { get; init; }
 		public string? Language { get; init; }
 		public string? Search { get; init; }
 		public DateTime? DateFrom { get; init; }

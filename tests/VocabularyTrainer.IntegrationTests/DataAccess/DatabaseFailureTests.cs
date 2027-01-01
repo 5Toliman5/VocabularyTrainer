@@ -23,7 +23,7 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			var tokens = Get<IRefreshTokenRepository>();
 			var codes = Get<IVerificationCodeRepository>();
 			var algorithms = Get<IAlgorithmRepository>();
-			var dictionaries = Get<IDictionaryRepository>();
+			var decks = Get<IDeckRepository>();
 			var words = Get<IWordRepository>();
 			var weights = Get<IWordWeightBasedParamsRepository>();
 			var fsrs = Get<IWordFsrsParamsRepository>();
@@ -58,10 +58,10 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 				() => codes.IncrementAttemptsAsync(1, 1),
 				() => codes.ConsumeAsync(1, 1),
 				() => algorithms.GetIdByCodeAsync("Fsrs"),
-				() => dictionaries.GetAllAsync(1),
-				() => dictionaries.GetByIdAsync(1, 1),
-				() => dictionaries.UpdateAsync(new UpdateDictionaryRequest(1, 1, "n", null, "Fsrs"), 1),
-				() => dictionaries.DeleteAsync(1, 1),
+				() => decks.GetAllAsync(1),
+				() => decks.GetByIdAsync(1, 1),
+				() => decks.UpdateAsync(new UpdateDeckRequest(1, 1, "n", null, "Fsrs"), 1),
+				() => decks.DeleteAsync(1, 1),
 				() => words.GetByIdAsync(1, 1),
 				() => words.GetAllAsync(1),
 				() => words.GetPagedAsync(new GetWordsPagedRequest { UserId = 1 }),

@@ -22,17 +22,17 @@ namespace VocabularyTrainer.DataAccess.Sqlite
 			modelBuilder.HasDbFunction(typeof(SqliteText).GetMethod(nameof(SqliteText.Contains))!)
 				.HasName(SqliteText.ContainsFunction);
 
-			modelBuilder.Entity<UserDictionary>(builder =>
+			modelBuilder.Entity<UserDeck>(builder =>
 			{
 				builder.Property(d => d.Name).UseCollation(SqliteText.Collation);
 				builder.Property(d => d.LanguageCode).UseCollation(AsciiIgnoreCase);
 				builder.Property(d => d.TranslationLanguageCode).UseCollation(AsciiIgnoreCase);
 				builder.ToTable(table =>
 				{
-					table.HasCheckConstraint("CK_Dictionaries_CardBack", "CardBack IS NULL OR CardBack >= 0");
-					table.HasCheckConstraint("CK_Dictionaries_NewWordsPerDay",
+					table.HasCheckConstraint("CK_Decks_CardBack", "CardBack IS NULL OR CardBack >= 0");
+					table.HasCheckConstraint("CK_Decks_NewWordsPerDay",
 						$"NewWordsPerDay BETWEEN 0 AND {ValidationLimits.MaxNewWordsPerDay}");
-					table.HasCheckConstraint("CK_Dictionaries_ColorRgb", "ColorRgb IS NULL OR ColorRgb BETWEEN 0 AND 16777215");
+					table.HasCheckConstraint("CK_Decks_ColorRgb", "ColorRgb IS NULL OR ColorRgb BETWEEN 0 AND 16777215");
 				});
 			});
 

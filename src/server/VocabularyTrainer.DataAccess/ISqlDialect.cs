@@ -4,7 +4,7 @@ using VocabularyTrainer.Domain.Models;
 
 namespace VocabularyTrainer.DataAccess
 {
-	// What the word, dictionary and training repositories cannot express in provider-neutral EF Core.
+	// What the word, deck and training repositories cannot express in provider-neutral EF Core.
 	// Each database has its own implementation.
 	public interface ISqlDialect
 	{
@@ -19,7 +19,7 @@ namespace VocabularyTrainer.DataAccess
 		// Call inside a transaction: the locks are held until it ends.
 		Task LockUserAsync(IVocabularyTrainerDbContext db, int userId);
 
-		// Returns the dictionary's algorithm code, or null when the word is not in that user's dictionary.
+		// Returns the deck's algorithm code, or null when the word is not in that user's deck.
 		Task<string?> LockWordForReviewAsync(IVocabularyTrainerDbContext db, ReviewWordRequest request);
 	}
 }

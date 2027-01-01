@@ -11,11 +11,11 @@ public class ReminderServiceTests
 {
 	private static readonly DateTime Now = new(2026, 3, 4, 19, 0, 0, DateTimeKind.Utc);
 
-	private readonly IDictionaryRepository _dictionaries = Substitute.For<IDictionaryRepository>();
+	private readonly IDeckRepository _decks = Substitute.For<IDeckRepository>();
 	private readonly ITrainingAlgorithmRegistry _registry = Substitute.For<ITrainingAlgorithmRegistry>();
 	private readonly IScheduledTrainingAlgorithm _scheduled = Substitute.For<IScheduledTrainingAlgorithm>();
 
-	private ReminderService Service => new(Substitute.For<IReminderSettingsRepository>(), _dictionaries, _registry);
+	private ReminderService Service => new(Substitute.For<IReminderSettingsRepository>(), _decks, _registry);
 
 	[Theory]
 	[InlineData(0)]
@@ -38,7 +38,7 @@ public class ReminderServiceTests
 	[Fact]
 	public async Task Forecast_AddsUpTheAskedTargetsUpToEachMoment()
 	{
-		_dictionaries.GetAllAsync(1).Returns([new DictionaryDto(5, "Deck", "de", "Scheduled")]);
+		_decks.GetAllAsync(1).Returns([new DeckDto(5, "Deck", "de", "Scheduled")]);
 		_registry.IsKnown("Scheduled").Returns(true);
 		_registry.GetByCode("Scheduled").Returns(_scheduled);
 		_scheduled.GetDueDatesAsync(1, 5, Now.AddDays(1), TargetKind.Recognition).Returns([Now.AddHours(-1), Now.AddHours(2)]);

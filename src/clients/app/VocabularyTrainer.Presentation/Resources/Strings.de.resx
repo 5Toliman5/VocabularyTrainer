@@ -7,7 +7,7 @@
   <data name="Account" xml:space="preserve"><value>Konto</value></data>
   <data name="Add" xml:space="preserve"><value>Hinzufügen</value></data>
   <data name="AddCard" xml:space="preserve"><value>Hinzufügen</value></data>
-  <data name="AddDictionaryDialogTitle" xml:space="preserve"><value>Stapel hinzufügen</value></data>
+  <data name="AddDeckDialogTitle" xml:space="preserve"><value>Stapel hinzufügen</value></data>
   <data name="AddedColumn" xml:space="preserve"><value>Datum</value></data>
   <data name="AddedFromDate" xml:space="preserve"><value>Hinzugefügt ab</value></data>
   <data name="AddedOn" xml:space="preserve"><value>Hinzugefügt: {0:d}</value></data>
@@ -38,7 +38,7 @@
   <data name="BackEmerald" xml:space="preserve"><value>Smaragd</value></data>
   <data name="BackToSignIn" xml:space="preserve"><value>Zurück zur Anmeldung</value></data>
   <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
-  <data name="CannotDeleteLastDictionary" xml:space="preserve"><value>Der letzte Stapel kann nicht gelöscht werden.</value></data>
+  <data name="CannotDeleteLastDeck" xml:space="preserve"><value>Der letzte Stapel kann nicht gelöscht werden.</value></data>
   <data name="Cards_Few" xml:space="preserve"><value>{0} Karten</value></data>
   <data name="Cards_Many" xml:space="preserve"><value>{0} Karten</value></data>
   <data name="Cards_One" xml:space="preserve"><value>{0} Karte</value></data>
@@ -65,13 +65,13 @@
   <data name="Delete" xml:space="preserve"><value>Löschen</value></data>
   <data name="DeleteCardTitle" xml:space="preserve"><value>Diese Karte löschen?</value></data>
   <data name="DeleteDeckTitle" xml:space="preserve"><value>Stapel löschen?</value></data>
-  <data name="DeleteDictionaryConfirmation" xml:space="preserve"><value>Stapel „{0}“ mit allen Wörtern ({1}) löschen? Auch der Lernfortschritt geht verloren. Dies kann nicht rückgängig gemacht werden.</value></data>
+  <data name="DeleteDeckConfirmation" xml:space="preserve"><value>Stapel „{0}“ mit allen Wörtern ({1}) löschen? Auch der Lernfortschritt geht verloren. Dies kann nicht rückgängig gemacht werden.</value></data>
   <data name="DeleteKey" xml:space="preserve"><value>Entf</value></data>
   <data name="DeleteSelected" xml:space="preserve"><value>Auswahl löschen</value></data>
   <data name="DeleteWordButton" xml:space="preserve"><value>Wort löschen</value></data>
   <data name="DeleteWordWarning" xml:space="preserve"><value>Dieses Wort und sein Lernverlauf werden endgültig gelöscht.</value></data>
   <data name="DemoHint" xml:space="preserve"><value>Demomodus: Jede Anmeldung funktioniert, der Code aus der E-Mail ist {0}.</value></data>
-  <data name="DictionaryNameRequired" xml:space="preserve"><value>Der Stapelname darf nicht leer sein.</value></data>
+  <data name="DeckNameRequired" xml:space="preserve"><value>Der Stapelname darf nicht leer sein.</value></data>
   <data name="Discard" xml:space="preserve"><value>Verwerfen</value></data>
   <data name="DiscardDeckSettings" xml:space="preserve"><value>Nicht gespeicherte Stapeleinstellungen verwerfen?</value></data>
   <data name="DisplayNameHint" xml:space="preserve"><value>So begrüßt Sie die App. Nur für Sie sichtbar; 1–{0} Zeichen.</value></data>
@@ -81,7 +81,7 @@
   <data name="DontAskForWordDeletion" xml:space="preserve"><value>Beim Löschen von Wörtern nicht mehr fragen</value></data>
   <data name="DontRememberGrade" xml:space="preserve"><value>Nicht gewusst</value></data>
   <data name="DueCounter" xml:space="preserve"><value>fällig</value></data>
-  <data name="DuplicateDictionaryName" xml:space="preserve"><value>Ein Stapel mit diesem Namen existiert bereits.</value></data>
+  <data name="DuplicateDeckName" xml:space="preserve"><value>Ein Stapel mit diesem Namen existiert bereits.</value></data>
   <data name="DuplicateWord" xml:space="preserve"><value>Dieses Wort ist bereits im Stapel.</value></data>
   <data name="EasyGrade" xml:space="preserve"><value>Leicht</value></data>
   <data name="EditWord" xml:space="preserve"><value>Wort bearbeiten</value></data>
@@ -156,7 +156,7 @@
   <data name="NextReview" xml:space="preserve"><value>Nächste Wiederholung: {0:g}.</value></data>
   <data name="NoCards" xml:space="preserve"><value>Zurzeit sind keine Karten fällig. Wählen Sie einen anderen Stapel oder fügen Sie ein Wort hinzu.</value></data>
   <data name="NoCardsTitle" xml:space="preserve"><value>Gerade keine Karten</value></data>
-  <data name="NoDictionaryAvailable" xml:space="preserve"><value>Keine Stapel gefunden. Bitte erstellen Sie zuerst einen Stapel.</value></data>
+  <data name="NoDeckAvailable" xml:space="preserve"><value>Keine Stapel gefunden. Bitte erstellen Sie zuerst einen Stapel.</value></data>
   <data name="NoLanguage" xml:space="preserve"><value>Keine Sprache</value></data>
   <data name="NoWordsTitle" xml:space="preserve"><value>Noch keine Wörter</value></data>
   <data name="PasswordChanged" xml:space="preserve"><value>Passwort geändert. Hier bleiben Sie angemeldet; andere Geräte wurden abgemeldet.</value></data>
@@ -203,7 +203,7 @@
   <data name="ScheduledMessage" xml:space="preserve"><value>Diese Karten sind für später eingeplant.</value></data>
   <data name="Sounds" xml:space="preserve"><value>Töne</value></data>
   <data name="StaleWord" xml:space="preserve"><value>Das Wort wurde anderswo geändert. Bitte erneut öffnen.</value></data>
-  <data name="StartDictionary" xml:space="preserve"><value>Legen Sie auf der Seite „Stapel“ den ersten Stapel an und fügen Sie ein Wort hinzu.</value></data>
+  <data name="StartDeck" xml:space="preserve"><value>Legen Sie auf der Seite „Stapel“ den ersten Stapel an und fügen Sie ein Wort hinzu.</value></data>
   <data name="StartWords" xml:space="preserve"><value>Diese Auswahl ist leer. Fügen Sie auf der Seite „Stapel“ ein Wort hinzu.</value></data>
   <data name="TableCasino" xml:space="preserve"><value>Casino</value></data>
   <data name="TableCasinoHint" xml:space="preserve"><value>Bube, Dame, König, Wort.</value></data>

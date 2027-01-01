@@ -17,8 +17,8 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		public async Task NeutralEnglishPreviouslyMarkedUnsupportedIsRequeuedOnRead()
 		{
 			var userId = await db.CreateUserAsync();
-			var dictionaryId = await db.CreateDictionaryAsync(userId, language: "en");
-			var wordId = await db.CreateWordAsync(userId, dictionaryId, "legacy-book");
+			var deckId = await db.CreateDeckAsync(userId, language: "en");
+			var wordId = await db.CreateWordAsync(userId, deckId, "legacy-book");
 			await SqlServerFixture.ExecuteAsync(db.ConnectionString, $"UPDATE dbo.PronunciationRequests SET Status=3, LastErrorCode='pronunciation.language_unsupported' WHERE WordId={wordId}");
 
 			var identity = PronunciationIdentity.Create("legacy-book", "en-US", "kokoro", "af_heart", "1", "wav-24k");
@@ -51,8 +51,8 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		public async Task UnavailableSourceDoesNotBlockWordAndRecoversAfterRetry()
 		{
 			var userId = await db.CreateUserAsync();
-			var dictionaryId = await db.CreateDictionaryAsync(userId, language: "en-US");
-			var wordId = await db.CreateWordAsync(userId, dictionaryId, "book");
+			var deckId = await db.CreateDeckAsync(userId, language: "en-US");
+			var wordId = await db.CreateWordAsync(userId, deckId, "book");
 			var identity = PronunciationIdentity.Create("book", "en-US", "kokoro", "af_heart", "1", "wav-24k");
 			var descriptor = new PronunciationAssetDescriptor(identity, "en-US", "kokoro", "af_heart", "1", "wav-24k");
 			var catalog = Substitute.For<IPronunciationCatalog>();

@@ -28,7 +28,7 @@ namespace VocabularyTrainer.WinForms.Features.Words
 			SuspendLayout();
 			AutoScaleDimensions = new SizeF(96, 96);
 			_original = word;
-			Text = $"{Constants.EditWord} — {word.DictionaryName}";
+			Text = $"{Constants.EditWord} — {word.DeckName}";
 			StartPosition = FormStartPosition.CenterParent;
 
 			AutoScaleMode = AutoScaleMode.Dpi;

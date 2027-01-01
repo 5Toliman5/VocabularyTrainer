@@ -7,7 +7,7 @@
   <data name="Account" xml:space="preserve"><value>Cuenta</value></data>
   <data name="Add" xml:space="preserve"><value>Añadir</value></data>
   <data name="AddCard" xml:space="preserve"><value>Añadir tarjeta</value></data>
-  <data name="AddDictionaryDialogTitle" xml:space="preserve"><value>Añadir mazo</value></data>
+  <data name="AddDeckDialogTitle" xml:space="preserve"><value>Añadir mazo</value></data>
   <data name="AddedColumn" xml:space="preserve"><value>Fecha</value></data>
   <data name="AddedFromDate" xml:space="preserve"><value>Añadidas desde la fecha</value></data>
   <data name="AddedOn" xml:space="preserve"><value>Añadida: {0:d}</value></data>
@@ -38,7 +38,7 @@
   <data name="BackEmerald" xml:space="preserve"><value>Esmeralda</value></data>
   <data name="BackToSignIn" xml:space="preserve"><value>Volver al inicio de sesión</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
-  <data name="CannotDeleteLastDictionary" xml:space="preserve"><value>No se puede eliminar el último mazo.</value></data>
+  <data name="CannotDeleteLastDeck" xml:space="preserve"><value>No se puede eliminar el último mazo.</value></data>
   <data name="Cards_Few" xml:space="preserve"><value>{0} tarjetas</value></data>
   <data name="Cards_Many" xml:space="preserve"><value>{0} tarjetas</value></data>
   <data name="Cards_One" xml:space="preserve"><value>{0} tarjeta</value></data>
@@ -65,13 +65,13 @@
   <data name="Delete" xml:space="preserve"><value>Eliminar</value></data>
   <data name="DeleteCardTitle" xml:space="preserve"><value>¿Eliminar esta tarjeta?</value></data>
   <data name="DeleteDeckTitle" xml:space="preserve"><value>¿Eliminar este mazo?</value></data>
-  <data name="DeleteDictionaryConfirmation" xml:space="preserve"><value>¿Eliminar el mazo «{0}» y todas sus palabras ({1})? También se perderá su progreso. Esta acción no se puede deshacer.</value></data>
+  <data name="DeleteDeckConfirmation" xml:space="preserve"><value>¿Eliminar el mazo «{0}» y todas sus palabras ({1})? También se perderá su progreso. Esta acción no se puede deshacer.</value></data>
   <data name="DeleteKey" xml:space="preserve"><value>Supr</value></data>
   <data name="DeleteSelected" xml:space="preserve"><value>Eliminar selección</value></data>
   <data name="DeleteWordButton" xml:space="preserve"><value>Eliminar palabra</value></data>
   <data name="DeleteWordWarning" xml:space="preserve"><value>Esta palabra y su historial de estudio se eliminarán para siempre.</value></data>
   <data name="DemoHint" xml:space="preserve"><value>Modo de demostración: cualquier acceso funciona; el código del correo es {0}.</value></data>
-  <data name="DictionaryNameRequired" xml:space="preserve"><value>El nombre del mazo no puede estar vacío.</value></data>
+  <data name="DeckNameRequired" xml:space="preserve"><value>El nombre del mazo no puede estar vacío.</value></data>
   <data name="Discard" xml:space="preserve"><value>Descartar cambios</value></data>
   <data name="DiscardDeckSettings" xml:space="preserve"><value>¿Descartar los ajustes del mazo sin guardar?</value></data>
   <data name="DisplayNameHint" xml:space="preserve"><value>Cómo te saluda la aplicación. Solo tú lo ves; de 1 a {0} caracteres.</value></data>
@@ -81,7 +81,7 @@
   <data name="DontAskForWordDeletion" xml:space="preserve"><value>No volver a preguntar al eliminar palabras</value></data>
   <data name="DontRememberGrade" xml:space="preserve"><value>No la recuerdo</value></data>
   <data name="DueCounter" xml:space="preserve"><value>pendientes</value></data>
-  <data name="DuplicateDictionaryName" xml:space="preserve"><value>Ya existe un mazo con este nombre.</value></data>
+  <data name="DuplicateDeckName" xml:space="preserve"><value>Ya existe un mazo con este nombre.</value></data>
   <data name="DuplicateWord" xml:space="preserve"><value>Este mazo ya tiene esta palabra.</value></data>
   <data name="EasyGrade" xml:space="preserve"><value>Fácil</value></data>
   <data name="EditWord" xml:space="preserve"><value>Editar palabra</value></data>
@@ -156,7 +156,7 @@
   <data name="NextReview" xml:space="preserve"><value>Próximo repaso: {0:g}.</value></data>
   <data name="NoCards" xml:space="preserve"><value>Ahora no hay tarjetas pendientes. Elige otro mazo o añade una palabra.</value></data>
   <data name="NoCardsTitle" xml:space="preserve"><value>No hay tarjetas ahora</value></data>
-  <data name="NoDictionaryAvailable" xml:space="preserve"><value>No hay mazos. Crea primero un mazo.</value></data>
+  <data name="NoDeckAvailable" xml:space="preserve"><value>No hay mazos. Crea primero un mazo.</value></data>
   <data name="NoLanguage" xml:space="preserve"><value>Sin idioma</value></data>
   <data name="NoWordsTitle" xml:space="preserve"><value>Todavía no hay palabras</value></data>
   <data name="PasswordChanged" xml:space="preserve"><value>Contraseña cambiada. Sigues conectado aquí; se ha cerrado la sesión en los demás dispositivos.</value></data>
@@ -203,7 +203,7 @@
   <data name="ScheduledMessage" xml:space="preserve"><value>Estas tarjetas están programadas para más adelante.</value></data>
   <data name="Sounds" xml:space="preserve"><value>Sonidos</value></data>
   <data name="StaleWord" xml:space="preserve"><value>La palabra se ha modificado en otro sitio. Ábrela de nuevo.</value></data>
-  <data name="StartDictionary" xml:space="preserve"><value>Crea tu primer mazo y añade una palabra en la página Mazos.</value></data>
+  <data name="StartDeck" xml:space="preserve"><value>Crea tu primer mazo y añade una palabra en la página Mazos.</value></data>
   <data name="StartWords" xml:space="preserve"><value>Esta selección está vacía. Añade una palabra en la página Mazos.</value></data>
   <data name="TableCasino" xml:space="preserve"><value>Casino</value></data>
   <data name="TableCasinoHint" xml:space="preserve"><value>Terciopelo verde y fichas.</value></data>

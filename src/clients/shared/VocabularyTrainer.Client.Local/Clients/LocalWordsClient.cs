@@ -12,9 +12,9 @@ namespace VocabularyTrainer.Client.Local.Clients
 		private const int MaxPage = 10_000_000;
 		private const int MaxPageSize = 200;
 
-		public Task<List<WordDto>> GetAllAsync(int? dictionaryId = null) =>
+		public Task<List<WordDto>> GetAllAsync(int? deckId = null) =>
 			session.RunAsync<IApiWordService, List<WordDto>>(async (service, userId) =>
-				(await service.GetAllAsync(userId, dictionaryId)).Select(ClientMapping.ToWord).ToList());
+				(await service.GetAllAsync(userId, deckId)).Select(ClientMapping.ToWord).ToList());
 
 		public Task<WordDto?> GetByIdAsync(int wordId) =>
 			session.RunAsync<IApiWordService, WordDto?>(async (service, userId) =>
@@ -34,7 +34,7 @@ namespace VocabularyTrainer.Client.Local.Clients
 					UserId = userId,
 					Page = request.Page,
 					PageSize = request.PageSize,
-					DictionaryId = request.DictionaryId,
+					DeckId = request.DeckId,
 					Language = request.Language,
 					Search = request.Search,
 					DateFrom = request.DateFrom?.ToUniversalTime(),
@@ -52,7 +52,7 @@ namespace VocabularyTrainer.Client.Local.Clients
 		public Task<Result<int>> AddAsync(AddWordRequest request) =>
 			session.RunAsync<IApiWordService, Result<int>>(async (service, userId) =>
 				(await service.AddAsync(new Server.AddWordRequest(
-					request.Value, ClientMapping.ToDomain(request.Translations), userId, request.DictionaryId))).Coded());
+					request.Value, ClientMapping.ToDomain(request.Translations), userId, request.DeckId))).Coded());
 
 		public Task<Result> UpdateAsync(UpdateWordRequest request) =>
 			session.RunAsync<IApiWordService, Result>(async (service, userId) =>

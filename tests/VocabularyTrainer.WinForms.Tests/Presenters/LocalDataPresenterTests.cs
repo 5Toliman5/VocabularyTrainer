@@ -23,8 +23,8 @@ public sealed class LocalDataPresenterTests
 			using var scope = provider.CreateScope();
 			Assert.True(await scope.ServiceProvider.GetRequiredService<IAccountClient>().TryRestoreSessionAsync());
 
-			var decks = scope.ServiceProvider.GetRequiredService<IDictionariesClient>();
-			var deck = await decks.AddAsync(new AddDictionaryRequest("Test", "en"));
+			var decks = scope.ServiceProvider.GetRequiredService<IDecksClient>();
+			var deck = await decks.AddAsync(new AddDeckRequest("Test", "en"));
 			Assert.True(deck.Successful, deck.ErrorMessage);
 			var words = scope.ServiceProvider.GetRequiredService<IWordsClient>();
 			var first = await words.AddAsync(new AddWordRequest("first", [new WordTranslationDto("one")], deck.Value.Id));

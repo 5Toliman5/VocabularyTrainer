@@ -5,6 +5,6 @@ namespace VocabularyTrainer.Domain.Models
 		string Value,
 		IReadOnlyList<WordTranslationDto> Translations,
 		int UserId,
-		int DictionaryId
+		int DeckId
 	);
 }

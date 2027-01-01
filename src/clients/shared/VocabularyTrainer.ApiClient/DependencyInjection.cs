@@ -11,6 +11,7 @@ namespace VocabularyTrainer.ApiClient
 		// Create one scope per signed-in session. The host supplies an ITokenStore isolated to that user.
 		public static IServiceCollection AddApiClient(this IServiceCollection services, string baseUrl, string clientType)
 		{
+			services.AddSingleton<IClientFailures, HttpClientFailures>();
 			var address = new Uri(baseUrl);
 			var info = new ClientInfoDto(clientType, Environment.MachineName);
 
@@ -43,7 +44,7 @@ namespace VocabularyTrainer.ApiClient
 
 			services.AddScoped<IAccountSettingsClient, AccountSettingsClient>();
 			services.AddScoped<IWordsClient, HttpWordsClient>();
-			services.AddScoped<IDictionariesClient, HttpDictionariesClient>();
+			services.AddScoped<IDecksClient, HttpDecksClient>();
 
 			services.AddScoped<ITranslationSuggestionsClient, HttpTranslationSuggestionsClient>();
 

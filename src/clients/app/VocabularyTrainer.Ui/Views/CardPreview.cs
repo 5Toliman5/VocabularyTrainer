@@ -31,7 +31,7 @@ internal sealed class CardPreview : UserControl
 	/// <summary>Stands in for a deck without words.</summary>
 	public static WordDto Sample(int deck) => new()
 	{
-		DictionaryId = deck,
+		DeckId = deck,
 		Value = Strings.PreviewSampleWord,
 		LanguageCode = "en",
 		Translations = [new WordTranslationDto(Strings.PreviewSampleTranslation)],

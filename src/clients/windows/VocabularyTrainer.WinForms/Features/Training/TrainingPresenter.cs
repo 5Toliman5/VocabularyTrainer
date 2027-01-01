@@ -31,7 +31,7 @@ namespace VocabularyTrainer.WinForms.Features.Training
 			_view.GradeRequested += OnGradeRequested;
 			_view.DiscardRequested += OnDiscardRequested;
 			_view.EarlyPracticeRequested += OnEarlyPracticeRequested;
-			_view.TrainingDictionaryChanged += OnTrainingDictionaryChanged;
+			_view.TrainingDeckChanged += OnTrainingDeckChanged;
 			_view.ShowNextWordRequested += OnShowNextWordRequested;
 			_view.ShowTranslationRequested += OnShowTranslationRequested;
 			_view.DeleteWordRequested += OnDeleteWordRequested;
@@ -81,7 +81,7 @@ namespace VocabularyTrainer.WinForms.Features.Training
 		{
 			await _decks.RefreshAsync();
 
-			if (_wordTrainerService.SetScope(DictionaryScope.FromNullableId(_view.SelectedTrainingDictionaryId)))
+			if (_wordTrainerService.SetScope(DeckScope.FromNullableId(_view.SelectedTrainingDeckId)))
 			{
 				_view.ResetTrainingTable();
 			}
@@ -96,14 +96,14 @@ namespace VocabularyTrainer.WinForms.Features.Training
 			}
 		}
 
-		private async void OnTrainingDictionaryChanged(object? sender, int? dictionaryId)
+		private async void OnTrainingDeckChanged(object? sender, int? deckId)
 		{
-			await _runner.RunAsync(() => ChangeScopeAsync(dictionaryId));
+			await _runner.RunAsync(() => ChangeScopeAsync(deckId));
 		}
 
-		private async Task ChangeScopeAsync(int? dictionaryId)
+		private async Task ChangeScopeAsync(int? deckId)
 		{
-			if (!_wordTrainerService.SetScope(DictionaryScope.FromNullableId(dictionaryId))) return;
+			if (!_wordTrainerService.SetScope(DeckScope.FromNullableId(deckId))) return;
 
 			_view.ResetTrainingTable();
 			await ShowNextWordAsync();
@@ -236,12 +236,12 @@ namespace VocabularyTrainer.WinForms.Features.Training
 
 		private string EmptyTrainingMessage()
 		{
-			if (_decks.Decks.Count == 0) return Constants.StartDictionary;
+			if (_decks.Decks.Count == 0) return Constants.StartDeck;
 
-			var id = _view.SelectedTrainingDictionaryId;
-			var selected = _decks.Decks.Where(dictionary => id is null || dictionary.Id == id);
+			var id = _view.SelectedTrainingDeckId;
+			var selected = _decks.Decks.Where(deck => id is null || deck.Id == id);
 
-			return selected.Any(dictionary => dictionary.WordCount > 0)
+			return selected.Any(deck => deck.WordCount > 0)
 				? Constants.NoCards
 				: Constants.StartWords;
 		}
@@ -259,8 +259,8 @@ namespace VocabularyTrainer.WinForms.Features.Training
 
 		private void ShowCard(WordDto word)
 		{
-			_view.SetCurrentWordDictionary(word.DictionaryName);
-			var algorithmCode = word.AlgorithmCode ?? _decks.Find(word.DictionaryId)?.AlgorithmCode;
+			_view.SetCurrentWordDeck(word.DeckName);
+			var algorithmCode = word.AlgorithmCode ?? _decks.Find(word.DeckId)?.AlgorithmCode;
 			_view.SetTrainingAlgorithm(algorithmCode);
 			_view.DisplayNewWord(word.Value);
 
@@ -271,11 +271,11 @@ namespace VocabularyTrainer.WinForms.Features.Training
 
 		private AlgorithmPresentation? ScheduledAlgorithmInScope()
 		{
-			var id = _view.SelectedTrainingDictionaryId;
+			var id = _view.SelectedTrainingDeckId;
 
 			return _decks.Decks
-				.Where(dictionary => (id is null || dictionary.Id == id) && dictionary.WordCount > 0)
-				.Select(dictionary => AlgorithmPresentation.Find(dictionary.AlgorithmCode))
+				.Where(deck => (id is null || deck.Id == id) && deck.WordCount > 0)
+				.Select(deck => AlgorithmPresentation.Find(deck.AlgorithmCode))
 				.FirstOrDefault(algorithm => algorithm?.HasSchedule == true);
 		}
 

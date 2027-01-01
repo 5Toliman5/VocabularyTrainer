@@ -6,7 +6,7 @@ namespace VocabularyTrainer.Domain.Repositories
 	{
 		Task<WordDto?> GetByIdAsync(int wordId, int userId);
 
-		Task<List<WordDto>> GetAllAsync(int userId, int? dictionaryId = null);
+		Task<List<WordDto>> GetAllAsync(int userId, int? deckId = null);
 
 		Task<PagedResult<WordDto>> GetPagedAsync(GetWordsPagedRequest request);
 

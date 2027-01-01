@@ -14,13 +14,13 @@ namespace Common
 			public const string TranslationRequired = "word.translation_required";
 		}
 
-		public static class Dictionary
+		public static class Deck
 		{
-			public const string NotFound = "dictionary.not_found";
-			public const string AlreadyExists = "dictionary.already_exists";
-			public const string LastRemaining = "dictionary.last_remaining";
-			public const string InvalidDetails = "dictionary.invalid_details";
-			public const string UnknownAlgorithm = "dictionary.unknown_algorithm";
+			public const string NotFound = "deck.not_found";
+			public const string AlreadyExists = "deck.already_exists";
+			public const string LastRemaining = "deck.last_remaining";
+			public const string InvalidDetails = "deck.invalid_details";
+			public const string UnknownAlgorithm = "deck.unknown_algorithm";
 		}
 
 		public static class Training

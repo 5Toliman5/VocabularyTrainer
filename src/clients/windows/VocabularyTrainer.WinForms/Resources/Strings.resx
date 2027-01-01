@@ -42,17 +42,17 @@
   <data name="RememberGrade" xml:space="preserve"><value>Remember</value></data>
   <data name="DontRememberGrade" xml:space="preserve"><value>Don't remember</value></data>
   <data name="ChangedShowNextButtonText" xml:space="preserve"><value>Next word</value></data>
-  <data name="StartDictionary" xml:space="preserve"><value>Create your first deck and add a word in Add Words &amp; Decks.</value></data>
+  <data name="StartDeck" xml:space="preserve"><value>Create your first deck and add a word in Add Words &amp; Decks.</value></data>
   <data name="StartWords" xml:space="preserve"><value>This selection is empty. Add a word in Add new words.</value></data>
   <data name="RefreshTraining" xml:space="preserve"><value>Refresh</value></data>
-  <data name="DictionaryNameRequired" xml:space="preserve"><value>Deck name cannot be empty.</value></data>
-  <data name="AddDictionaryDialogTitle" xml:space="preserve"><value>Add deck</value></data>
+  <data name="DeckNameRequired" xml:space="preserve"><value>Deck name cannot be empty.</value></data>
+  <data name="AddDeckDialogTitle" xml:space="preserve"><value>Add deck</value></data>
   <data name="ValidationCaption" xml:space="preserve"><value>Validation</value></data>
-  <data name="DuplicateDictionaryName" xml:space="preserve"><value>A deck with this name already exists.</value></data>
-  <data name="CannotDeleteLastDictionary" xml:space="preserve"><value>Cannot delete the last deck.</value></data>
+  <data name="DuplicateDeckName" xml:space="preserve"><value>A deck with this name already exists.</value></data>
+  <data name="CannotDeleteLastDeck" xml:space="preserve"><value>Cannot delete the last deck.</value></data>
   <data name="DeckNotFound" xml:space="preserve"><value>Deck not found.</value></data>
   <data name="UnsupportedDeckGrade" xml:space="preserve"><value>This grade is not supported by the deck's algorithm.</value></data>
-  <data name="DeleteDictionaryConfirmation" xml:space="preserve"><value>Delete deck '{0}' and all its words ({1})? Their training progress is lost too. This cannot be undone.</value></data>
+  <data name="DeleteDeckConfirmation" xml:space="preserve"><value>Delete deck '{0}' and all its words ({1})? Their training progress is lost too. This cannot be undone.</value></data>
   <data name="HardGrade" xml:space="preserve"><value>Hard</value></data>
   <data name="EasyGrade" xml:space="preserve"><value>Easy</value></data>
   <data name="HardHint" xml:space="preserve"><value>Remembered with difficulty. Record Hard and continue.</value></data>
@@ -91,7 +91,7 @@ Practice now allows early review without moving the dates, unless you answer Aga
   <data name="TrainingHelpAlgorithmTitle" xml:space="preserve"><value>Current algorithm</value></data>
   <data name="TrainingHelpAllAlgorithmsTitle" xml:space="preserve"><value>Algorithms</value></data>
   <data name="UnexpectedError" xml:space="preserve"><value>An unexpected error occurred: {0}</value></data>
-  <data name="NoDictionaryAvailable" xml:space="preserve"><value>No decks found. Please create a deck first.</value></data>
+  <data name="NoDeckAvailable" xml:space="preserve"><value>No decks found. Please create a deck first.</value></data>
   <data name="DeleteCardTitle" xml:space="preserve"><value>Delete this card?</value></data>
   <data name="DeleteWordWarning" xml:space="preserve"><value>This word and its training history will be permanently deleted.</value></data>
   <data name="DontAskForWordDeletion" xml:space="preserve"><value>Don't ask again when deleting words</value></data>

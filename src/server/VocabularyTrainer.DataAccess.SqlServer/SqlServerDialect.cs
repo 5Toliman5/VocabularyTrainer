@@ -43,10 +43,10 @@ namespace VocabularyTrainer.DataAccess.SqlServer
 			FormattableString query = $"""
 				SELECT a.Code AS [Value]
 				FROM dbo.Words AS w WITH (UPDLOCK)
-				JOIN dbo.Dictionaries AS d WITH (HOLDLOCK) ON d.ID = w.DictionaryId
+				JOIN dbo.Decks AS d WITH (HOLDLOCK) ON d.ID = w.DeckId
 				JOIN dbo.Algorithms AS a ON a.ID = d.AlgorithmId
 				WHERE w.ID = {request.WordId} AND w.UserId = {request.UserId}
-					AND d.ID = {request.DictionaryId} AND d.UserId = {request.UserId}
+					AND d.ID = {request.DeckId} AND d.UserId = {request.UserId}
 				""";
 
 			return db.Database.SqlQuery<string>(query).SingleOrDefaultAsync();

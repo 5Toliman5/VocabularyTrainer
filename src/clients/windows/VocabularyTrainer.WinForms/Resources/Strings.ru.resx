@@ -42,17 +42,17 @@
   <data name="RememberGrade" xml:space="preserve"><value>Помню</value></data>
   <data name="DontRememberGrade" xml:space="preserve"><value>Не помню</value></data>
   <data name="ChangedShowNextButtonText" xml:space="preserve"><value>Следующее слово</value></data>
-  <data name="StartDictionary" xml:space="preserve"><value>Создайте первую колоду и добавьте слово в разделе «Добавить слова и колоды».</value></data>
+  <data name="StartDeck" xml:space="preserve"><value>Создайте первую колоду и добавьте слово в разделе «Добавить слова и колоды».</value></data>
   <data name="StartWords" xml:space="preserve"><value>Эта подборка пуста. Добавьте слово в разделе «Добавить слова и колоды».</value></data>
   <data name="RefreshTraining" xml:space="preserve"><value>Обновить</value></data>
-  <data name="DictionaryNameRequired" xml:space="preserve"><value>Название колоды не может быть пустым.</value></data>
-  <data name="AddDictionaryDialogTitle" xml:space="preserve"><value>Новая колода</value></data>
+  <data name="DeckNameRequired" xml:space="preserve"><value>Название колоды не может быть пустым.</value></data>
+  <data name="AddDeckDialogTitle" xml:space="preserve"><value>Новая колода</value></data>
   <data name="ValidationCaption" xml:space="preserve"><value>Проверьте данные</value></data>
-  <data name="DuplicateDictionaryName" xml:space="preserve"><value>Колода с таким названием уже есть.</value></data>
-  <data name="CannotDeleteLastDictionary" xml:space="preserve"><value>Нельзя удалить последнюю колоду.</value></data>
+  <data name="DuplicateDeckName" xml:space="preserve"><value>Колода с таким названием уже есть.</value></data>
+  <data name="CannotDeleteLastDeck" xml:space="preserve"><value>Нельзя удалить последнюю колоду.</value></data>
   <data name="DeckNotFound" xml:space="preserve"><value>Колода не найдена.</value></data>
   <data name="UnsupportedDeckGrade" xml:space="preserve"><value>Алгоритм колоды не поддерживает эту оценку.</value></data>
-  <data name="DeleteDictionaryConfirmation" xml:space="preserve"><value>Удалить колоду «{0}» и все её слова ({1})? Прогресс их изучения тоже будет потерян. Это нельзя отменить.</value></data>
+  <data name="DeleteDeckConfirmation" xml:space="preserve"><value>Удалить колоду «{0}» и все её слова ({1})? Прогресс их изучения тоже будет потерян. Это нельзя отменить.</value></data>
   <data name="HardGrade" xml:space="preserve"><value>Трудно</value></data>
   <data name="EasyGrade" xml:space="preserve"><value>Легко</value></data>
   <data name="HardHint" xml:space="preserve"><value>Вспомнил с трудом. Записать «Трудно» и продолжить.</value></data>
@@ -91,7 +91,7 @@
   <data name="TrainingHelpAlgorithmTitle" xml:space="preserve"><value>Текущий алгоритм</value></data>
   <data name="TrainingHelpAllAlgorithmsTitle" xml:space="preserve"><value>Алгоритмы</value></data>
   <data name="UnexpectedError" xml:space="preserve"><value>Произошла непредвиденная ошибка: {0}</value></data>
-  <data name="NoDictionaryAvailable" xml:space="preserve"><value>Колод нет. Сначала создайте колоду.</value></data>
+  <data name="NoDeckAvailable" xml:space="preserve"><value>Колод нет. Сначала создайте колоду.</value></data>
   <data name="DeleteCardTitle" xml:space="preserve"><value>Удалить эту карточку?</value></data>
   <data name="DeleteWordWarning" xml:space="preserve"><value>Слово и история его изучения будут удалены безвозвратно.</value></data>
   <data name="DontAskForWordDeletion" xml:space="preserve"><value>Больше не спрашивать при удалении слов</value></data>

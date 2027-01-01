@@ -28,10 +28,10 @@
   <data name="AlreadyLinked" xml:space="preserve"><value>Este {0} ya está vinculado a una cuenta.</value></data>
   <data name="IdentityNotFound" xml:space="preserve"><value>No se ha encontrado el método de acceso.</value></data>
   <data name="LastIdentity" xml:space="preserve"><value>No se puede quitar el último método de acceso.</value></data>
-  <data name="DictionaryExists" xml:space="preserve"><value>Ya existe un mazo con este nombre.</value></data>
-  <data name="DictionaryNotFound" xml:space="preserve"><value>No se ha encontrado el mazo.</value></data>
-  <data name="LastDictionary" xml:space="preserve"><value>No se puede eliminar el último mazo.</value></data>
-  <data name="InvalidDictionaryDetails" xml:space="preserve"><value>Indica un nombre de 1 a {0} caracteres, un código de idioma de {1} caracteres como máximo y un color RGB entre 0 y {2}.</value></data>
+  <data name="DeckExists" xml:space="preserve"><value>Ya existe un mazo con este nombre.</value></data>
+  <data name="DeckNotFound" xml:space="preserve"><value>No se ha encontrado el mazo.</value></data>
+  <data name="LastDeck" xml:space="preserve"><value>No se puede eliminar el último mazo.</value></data>
+  <data name="InvalidDeckDetails" xml:space="preserve"><value>Indica un nombre de 1 a {0} caracteres, un código de idioma de {1} caracteres como máximo y un color RGB entre 0 y {2}.</value></data>
   <data name="UnknownAlgorithm" xml:space="preserve"><value>Algoritmo de estudio desconocido: «{0}».</value></data>
   <data name="InvalidTrainingLimit" xml:space="preserve"><value>El límite de estudio debe estar entre 1 y {0}.</value></data>
   <data name="EmptyReviewId" xml:space="preserve"><value>ReviewId no puede estar vacío.</value></data>

@@ -11,16 +11,16 @@ namespace VocabularyTrainer.WinForms.Tests.Support
 		public PresenterContext()
 		{
 			Runner = new ViewActionRunner(Shell, NullLogger<ViewActionRunner>.Instance);
-			Decks = new DeckCatalog(Dictionaries, Shell);
-			HasDecks(new DictionaryDto(1, "English", "en", AlgorithmCodes.WeightBased, 2));
+			Decks = new DeckCatalog(DecksClient, Shell);
+			HasDecks(new DeckDto(1, "English", "en", AlgorithmCodes.WeightBased, 2));
 		}
 
 		public IShellView Shell { get; } = Substitute.For<IShellView>();
-		public IDictionariesClient Dictionaries { get; } = Substitute.For<IDictionariesClient>();
+		public IDecksClient DecksClient { get; } = Substitute.For<IDecksClient>();
 		public ViewActionRunner Runner { get; }
 		public DeckCatalog Decks { get; }
 
-		public void HasDecks(params DictionaryDto[] decks) => Dictionaries.GetAllAsync().Returns(decks.ToList());
+		public void HasDecks(params DeckDto[] decks) => DecksClient.GetAllAsync().Returns(decks.ToList());
 
 		public static LocalDataException Busy() => new(LocalDataError.Busy);
 	}

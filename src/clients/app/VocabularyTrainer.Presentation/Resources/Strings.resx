@@ -7,7 +7,7 @@
   <data name="Account" xml:space="preserve"><value>Account</value></data>
   <data name="Add" xml:space="preserve"><value>Add</value></data>
   <data name="AddCard" xml:space="preserve"><value>Add card</value></data>
-  <data name="AddDictionaryDialogTitle" xml:space="preserve"><value>Add deck</value></data>
+  <data name="AddDeckDialogTitle" xml:space="preserve"><value>Add deck</value></data>
   <data name="AddedColumn" xml:space="preserve"><value>Added</value></data>
   <data name="AddedFromDate" xml:space="preserve"><value>Added from date</value></data>
   <data name="AddedOn" xml:space="preserve"><value>Added: {0:d}</value></data>
@@ -38,7 +38,7 @@
   <data name="BackEmerald" xml:space="preserve"><value>Emerald</value></data>
   <data name="BackToSignIn" xml:space="preserve"><value>Back to sign in</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="CannotDeleteLastDictionary" xml:space="preserve"><value>Cannot delete the last deck.</value></data>
+  <data name="CannotDeleteLastDeck" xml:space="preserve"><value>Cannot delete the last deck.</value></data>
   <data name="Cards_Few" xml:space="preserve"><value>{0} cards</value></data>
   <data name="Cards_Many" xml:space="preserve"><value>{0} cards</value></data>
   <data name="Cards_One" xml:space="preserve"><value>{0} card</value></data>
@@ -65,13 +65,13 @@
   <data name="Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="DeleteCardTitle" xml:space="preserve"><value>Delete this card?</value></data>
   <data name="DeleteDeckTitle" xml:space="preserve"><value>Delete this deck?</value></data>
-  <data name="DeleteDictionaryConfirmation" xml:space="preserve"><value>Delete deck &apos;{0}&apos; and all its words ({1})? Their training progress is lost too. This cannot be undone.</value></data>
+  <data name="DeleteDeckConfirmation" xml:space="preserve"><value>Delete deck &apos;{0}&apos; and all its words ({1})? Their training progress is lost too. This cannot be undone.</value></data>
   <data name="DeleteKey" xml:space="preserve"><value>Del</value></data>
   <data name="DeleteSelected" xml:space="preserve"><value>Delete selected</value></data>
   <data name="DeleteWordButton" xml:space="preserve"><value>Delete word</value></data>
   <data name="DeleteWordWarning" xml:space="preserve"><value>This word and its training history will be permanently deleted.</value></data>
   <data name="DemoHint" xml:space="preserve"><value>Demo mode: any sign-in works, the code from the email is {0}.</value></data>
-  <data name="DictionaryNameRequired" xml:space="preserve"><value>Deck name cannot be empty.</value></data>
+  <data name="DeckNameRequired" xml:space="preserve"><value>Deck name cannot be empty.</value></data>
   <data name="Discard" xml:space="preserve"><value>Discard changes</value></data>
   <data name="DiscardDeckSettings" xml:space="preserve"><value>Discard unsaved deck settings?</value></data>
   <data name="DisplayNameHint" xml:space="preserve"><value>How the app greets you. Visible only to you; 1–{0} characters.</value></data>
@@ -81,7 +81,7 @@
   <data name="DontAskForWordDeletion" xml:space="preserve"><value>Don&apos;t ask again when deleting words</value></data>
   <data name="DontRememberGrade" xml:space="preserve"><value>Don&apos;t remember</value></data>
   <data name="DueCounter" xml:space="preserve"><value>due</value></data>
-  <data name="DuplicateDictionaryName" xml:space="preserve"><value>A deck with this name already exists.</value></data>
+  <data name="DuplicateDeckName" xml:space="preserve"><value>A deck with this name already exists.</value></data>
   <data name="DuplicateWord" xml:space="preserve"><value>This deck already has this word.</value></data>
   <data name="EasyGrade" xml:space="preserve"><value>Easy</value></data>
   <data name="EditWord" xml:space="preserve"><value>Edit word</value></data>
@@ -156,7 +156,7 @@
   <data name="NextReview" xml:space="preserve"><value>Next review: {0:g}.</value></data>
   <data name="NoCards" xml:space="preserve"><value>No cards due right now. Choose another deck or add a word.</value></data>
   <data name="NoCardsTitle" xml:space="preserve"><value>No cards right now</value></data>
-  <data name="NoDictionaryAvailable" xml:space="preserve"><value>No decks found. Please create a deck first.</value></data>
+  <data name="NoDeckAvailable" xml:space="preserve"><value>No decks found. Please create a deck first.</value></data>
   <data name="NoLanguage" xml:space="preserve"><value>No language</value></data>
   <data name="NoWordsTitle" xml:space="preserve"><value>No words here yet</value></data>
   <data name="PasswordChanged" xml:space="preserve"><value>Password changed. You stay signed in here; other devices were signed out.</value></data>
@@ -203,7 +203,7 @@
   <data name="ScheduledMessage" xml:space="preserve"><value>These cards are scheduled for later.</value></data>
   <data name="Sounds" xml:space="preserve"><value>Sounds</value></data>
   <data name="StaleWord" xml:space="preserve"><value>The word was changed elsewhere. Open it again.</value></data>
-  <data name="StartDictionary" xml:space="preserve"><value>Create your first deck and add a word on the Decks page.</value></data>
+  <data name="StartDeck" xml:space="preserve"><value>Create your first deck and add a word on the Decks page.</value></data>
   <data name="StartWords" xml:space="preserve"><value>This selection is empty. Add a word on the Decks page.</value></data>
   <data name="TableCasino" xml:space="preserve"><value>Casino</value></data>
   <data name="TableCasinoHint" xml:space="preserve"><value>Lock, stock and two smoking words.</value></data>

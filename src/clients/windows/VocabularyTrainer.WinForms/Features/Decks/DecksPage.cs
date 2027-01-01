@@ -22,9 +22,9 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 		private readonly Button AddMoreInfoButton = new DarkButton { Name = nameof(AddMoreInfoButton), Text = Constants.AddShort };
 		private readonly CheckBox PinTranslationsButton = new DarkCheckBox { Name = nameof(PinTranslationsButton), Text = Constants.Pin, AutoSize = true };
 		private readonly Button AddDataButton = new DarkButton { Name = nameof(AddDataButton), Text = Constants.AddWord };
-		private readonly ListBox DictionariesListBox = new() { Name = nameof(DictionariesListBox), IntegralHeight = false, HorizontalScrollbar = true };
+		private readonly ListBox DecksListBox = new() { Name = nameof(DecksListBox), IntegralHeight = false, HorizontalScrollbar = true };
 		private readonly Label WordCountLabel = new() { Name = nameof(WordCountLabel) };
-		private readonly Button AddDictionaryButton = new DarkButton { Name = nameof(AddDictionaryButton), Text = Constants.AddNewDeck };
+		private readonly Button AddDeckButton = new DarkButton { Name = nameof(AddDeckButton), Text = Constants.AddNewDeck };
 
 		public DecksPage(DeckColors deckColors)
 		{
@@ -34,53 +34,53 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 				.OrderBy(c => c.DisplayName)
 				.ToArray();
 			_settings = new DeckSettingsEditor((CultureInfo[])NeutralCultures, deckColors, _toolTip);
-			_settings.SaveRequested += (_, _) => UpdateDictionaryRequested?.Invoke(this, EventArgs.Empty);
-			_settings.DeleteRequested += (_, _) => DeleteDictionaryRequested?.Invoke(this, EventArgs.Empty);
+			_settings.SaveRequested += (_, _) => UpdateDeckRequested?.Invoke(this, EventArgs.Empty);
+			_settings.DeleteRequested += (_, _) => DeleteDeckRequested?.Invoke(this, EventArgs.Empty);
 			_rows = new TranslationRowsEditor(TranslationsPanel, PinTranslationsButton, AddMoreInfoButton, _toolTip,
 				() => InputWordTextBox.Font, () => AddDataButton.Font, ApplyEditorTheme);
 			_errors = new ErrorProvider(components) { ContainerControl = this };
 
 			AddDataButton.Click += (_, _) => AddWordRequested?.Invoke(this, EventArgs.Empty);
-			AddDictionaryButton.Click += (_, _) => AddDictionaryClickRequested?.Invoke(this, EventArgs.Empty);
-			DictionariesListBox.SelectedIndexChanged += DictionariesListBox_SelectedIndexChanged;
+			AddDeckButton.Click += (_, _) => AddDeckClickRequested?.Invoke(this, EventArgs.Empty);
+			DecksListBox.SelectedIndexChanged += DecksListBox_SelectedIndexChanged;
 
 			_toolTip.SetToolTip(InputWordTextBox, Constants.InputWordHint);
 			_toolTip.SetToolTip(TranslationsPanel, Constants.TranslationsHint);
 			_toolTip.SetToolTip(AddMoreInfoButton, Constants.AddRowHint);
 			_toolTip.SetToolTip(PinTranslationsButton, Constants.PinRowsHint);
 			_toolTip.SetToolTip(AddDataButton, Constants.AddDataHint);
-			_toolTip.SetToolTip(DictionariesListBox, Constants.DeckListHint);
-			_toolTip.SetToolTip(AddDictionaryButton, Constants.NewDeckHint);
+			_toolTip.SetToolTip(DecksListBox, Constants.DeckListHint);
+			_toolTip.SetToolTip(AddDeckButton, Constants.NewDeckHint);
 		}
 
-		public override IReadOnlyList<Button> PrimaryButtons => [AddDataButton, AddDictionaryButton];
+		public override IReadOnlyList<Button> PrimaryButtons => [AddDataButton, AddDeckButton];
 
 		public IWin32Window DialogOwner => FindForm();
 		public IReadOnlyList<CultureInfo> NeutralCultures { get; }
 		public IReadOnlyList<WordTranslationDto> InputTranslations => _rows.InputTranslations;
-		public string InputDictionaryName => _settings.InputDictionaryName;
+		public string InputDeckName => _settings.InputDeckName;
 		public string InputLanguageCode => _settings.InputLanguageCode;
-		public string SelectedDictionaryAlgorithmCode => _settings.SelectedDictionaryAlgorithmCode;
-		public int SelectedDictionaryColorRgb => _settings.SelectedDictionaryColorRgb;
+		public string SelectedDeckAlgorithmCode => _settings.SelectedDeckAlgorithmCode;
+		public int SelectedDeckColorRgb => _settings.SelectedDeckColorRgb;
 		public int? SelectedNewWordsPerDay => _settings.SelectedNewWordsPerDay;
 
-		private DictionaryDto? SelectedDeck => DictionariesListBox.SelectedItem as DictionaryDto;
+		private DeckDto? SelectedDeck => DecksListBox.SelectedItem as DeckDto;
 
 		public override void ApplyStyles()
 		{
-			DictionariesListBox.BackColor = UiTheme.Canvas;
-			DictionariesListBox.BorderStyle = BorderStyle.None;
-			AddDictionaryButton.BackColor = UiTheme.Canvas;
-			AddDictionaryButton.ForeColor = UiTheme.Ink;
-			AddDictionaryButton.FlatAppearance.BorderColor = UiTheme.Accent;
+			DecksListBox.BackColor = UiTheme.Canvas;
+			DecksListBox.BorderStyle = BorderStyle.None;
+			AddDeckButton.BackColor = UiTheme.Canvas;
+			AddDeckButton.ForeColor = UiTheme.Ink;
+			AddDeckButton.FlatAppearance.BorderColor = UiTheme.Accent;
 			_deckSettingsButton.FlatAppearance.BorderColor = UiTheme.Accent;
 			AddDataButton.BackColor = UiTheme.Palette.Action;
 			AddDataButton.ForeColor = UiTheme.OnPrimary;
 			AddDataButton.FlatAppearance.BorderColor = UiTheme.Palette.ActionBorder;
 			AddDataButton.EnabledChanged += UpdateDeckButtonStyle;
-			AddDictionaryButton.EnabledChanged += UpdateDeckButtonStyle;
+			AddDeckButton.EnabledChanged += UpdateDeckButtonStyle;
 			_deckSettingsButton.EnabledChanged += UpdateDeckButtonStyle;
-			foreach (var button in new[] { AddDictionaryButton, AddDataButton, AddMoreInfoButton, _deckSettingsButton })
+			foreach (var button in new[] { AddDeckButton, AddDataButton, AddMoreInfoButton, _deckSettingsButton })
 			{
 				if (button is DarkButton dark) dark.RoundedStyle = true;
 			}
@@ -97,7 +97,7 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 			_cardEditorHost.ResetSurface();
 		}
 
-		public override void OnPageActivated() => MyDictionariesPageEntered?.Invoke(this, EventArgs.Empty);
+		public override void OnPageActivated() => MyDecksPageEntered?.Invoke(this, EventArgs.Empty);
 
 		public void SetBusy(bool busy)
 		{
@@ -119,7 +119,7 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 			if (SelectedDeck is not { } deck) return;
 
 			_settings.ShowDialog(deck, FindForm());
-			DictionariesListBox_SelectedIndexChanged(this, EventArgs.Empty);
+			DecksListBox_SelectedIndexChanged(this, EventArgs.Empty);
 		}
 
 		private bool _busy;
@@ -144,13 +144,13 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 
 		private bool _refreshingDeckList;
 
-		public event EventHandler? AddDictionaryClickRequested;
+		public event EventHandler? AddDeckClickRequested;
 
-		public event EventHandler? UpdateDictionaryRequested;
+		public event EventHandler? UpdateDeckRequested;
 
-		public event EventHandler? DeleteDictionaryRequested;
+		public event EventHandler? DeleteDeckRequested;
 
-		public event EventHandler? MyDictionariesPageEntered;
+		public event EventHandler? MyDecksPageEntered;
 
 		public event EventHandler? AddWordRequested;
 
@@ -175,9 +175,9 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 
 			var list = Stack(new RowStyle(SizeType.Percent, 100), new RowStyle(SizeType.Absolute, 48));
 			list.BackColor = UiTheme.Canvas;
-			AddDictionaryButton.Text = Constants.NewDeckButton;
-			Put(list, DictionariesListBox, 0, 0, new Padding(0, 0, 0, 8));
-			Put(list, AddDictionaryButton, 0, 1, new Padding(4, 4, 4, 4));
+			AddDeckButton.Text = Constants.NewDeckButton;
+			Put(list, DecksListBox, 0, 0, new Padding(0, 0, 0, 8));
+			Put(list, AddDeckButton, 0, 1, new Padding(4, 4, 4, 4));
 			InitializeDeckList();
 
 			var card = Stack(
@@ -346,24 +346,24 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 
 		private void InitializeDeckList()
 		{
-			DictionariesListBox.DrawMode = DrawMode.OwnerDrawFixed;
-			DictionariesListBox.HorizontalScrollbar = false;
-			DictionariesListBox.ItemHeight = 140 * DeviceDpi / 96;
-			DictionariesListBox.SizeChanged += ResizeDeckItems;
-			DictionariesListBox.DrawItem += DrawDeckItem;
-			DictionariesListBox.AccessibleName = Constants.ChooseDeckForCard;
+			DecksListBox.DrawMode = DrawMode.OwnerDrawFixed;
+			DecksListBox.HorizontalScrollbar = false;
+			DecksListBox.ItemHeight = 140 * DeviceDpi / 96;
+			DecksListBox.SizeChanged += ResizeDeckItems;
+			DecksListBox.DrawItem += DrawDeckItem;
+			DecksListBox.AccessibleName = Constants.ChooseDeckForCard;
 		}
 
 		private void ResizeDeckItems(object sender, EventArgs args)
 		{
 			var scale = DeviceDpi / 96f;
-			var width = DictionariesListBox.Width - SystemInformation.VerticalScrollBarWidth;
+			var width = DecksListBox.Width - SystemInformation.VerticalScrollBarWidth;
 			var height = Math.Min(250, (int)Math.Clamp(width * .85f, 85 * scale, 220 * scale));
-			if (DictionariesListBox.ItemHeight != height) DictionariesListBox.ItemHeight = height;
+			if (DecksListBox.ItemHeight != height) DecksListBox.ItemHeight = height;
 
 			var factor = DeckVisuals.LayoutFactor(width, 180, DeviceDpi);
-			AddDictionaryButton.Font = DeckVisuals.ScaledFont(UiTheme.Small, factor);
-			if (DictionariesListBox.Parent is TableLayoutPanel list) SetRowHeight(list, 1, 48 * scale * factor);
+			AddDeckButton.Font = DeckVisuals.ScaledFont(UiTheme.Small, factor);
+			if (DecksListBox.Parent is TableLayoutPanel list) SetRowHeight(list, 1, 48 * scale * factor);
 		}
 
 		private void UpdateDeckButtonStyle(object sender, EventArgs args)
@@ -387,7 +387,7 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 		private void DrawDeckItem(object sender, DrawItemEventArgs e)
 		{
 			e.DrawBackground();
-			if (e.Index < 0 || DictionariesListBox.Items[e.Index] is not DictionaryDto deck) return;
+			if (e.Index < 0 || DecksListBox.Items[e.Index] is not DeckDto deck) return;
 
 			var selected = (e.State & DrawItemState.Selected) != 0;
 			using var background = new SolidBrush(UiTheme.Canvas);
@@ -406,7 +406,7 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 			e.DrawFocusRectangle();
 		}
 
-		private void UpdateDeckPreview(DictionaryDto deck)
+		private void UpdateDeckPreview(DeckDto deck)
 		{
 			if (_deckPreview is null) return;
 
@@ -438,11 +438,11 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 
 		public void SelectDeck(int id)
 		{
-			for (var index = 0; index < DictionariesListBox.Items.Count; index++)
+			for (var index = 0; index < DecksListBox.Items.Count; index++)
 			{
-				if (DictionariesListBox.Items[index] is not DictionaryDto deck || deck.Id != id) continue;
+				if (DecksListBox.Items[index] is not DeckDto deck || deck.Id != id) continue;
 
-				DictionariesListBox.SelectedIndex = index;
+				DecksListBox.SelectedIndex = index;
 				return;
 			}
 		}
@@ -456,8 +456,8 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 			_rows.SetLocked(_deckWorkspaceLocked);
 
 			AddDataButton.Enabled = !_deckWorkspaceLocked && SelectedDeckId.HasValue;
-			DictionariesListBox.Enabled = !_deckWorkspaceLocked;
-			AddDictionaryButton.Enabled = !_deckWorkspaceLocked;
+			DecksListBox.Enabled = !_deckWorkspaceLocked;
+			AddDeckButton.Enabled = !_deckWorkspaceLocked;
 			_deckSettingsButton.Enabled = !_deckWorkspaceLocked && SelectedDeckId.HasValue;
 			_settings.SetBusy(busy);
 			if (!busy && _savedAnimation is null && _focusAfterCardSave)
@@ -527,7 +527,7 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 		{
 			get
 			{
-				return DictionariesListBox.SelectedItem is DictionaryDto dto
+				return DecksListBox.SelectedItem is DeckDto dto
 					? dto.Id
 					: null;
 			}
@@ -535,57 +535,57 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 
 		public void EnsureDeckSelected()
 		{
-			if (DictionariesListBox.Items.Count > 0 && DictionariesListBox.SelectedIndex < 0)
+			if (DecksListBox.Items.Count > 0 && DecksListBox.SelectedIndex < 0)
 			{
-				DictionariesListBox.SelectedIndex = 0;
+				DecksListBox.SelectedIndex = 0;
 			}
 		}
 
-		public void LoadDictionaries(IReadOnlyList<DictionaryDto> dictionaries)
+		public void LoadDecks(IReadOnlyList<DeckDto> decks)
 		{
-			if (DictionariesListBox.Items.Cast<DictionaryDto>().SequenceEqual(dictionaries)) return;
+			if (DecksListBox.Items.Cast<DeckDto>().SequenceEqual(decks)) return;
 
 			var previousId = SelectedDeckId;
-			var topIndex = DictionariesListBox.TopIndex;
+			var topIndex = DecksListBox.TopIndex;
 			_refreshingDeckList = true;
-			DictionariesListBox.BeginUpdate();
+			DecksListBox.BeginUpdate();
 			try
 			{
-				var sameOrder = DictionariesListBox.Items.Cast<DictionaryDto>().Select(deck => deck.Id).SequenceEqual(dictionaries.Select(deck => deck.Id));
+				var sameOrder = DecksListBox.Items.Cast<DeckDto>().Select(deck => deck.Id).SequenceEqual(decks.Select(deck => deck.Id));
 				if (sameOrder)
 				{
-					for (var index = 0; index < dictionaries.Count; index++)
+					for (var index = 0; index < decks.Count; index++)
 					{
-						if (!Equals(DictionariesListBox.Items[index], dictionaries[index])) DictionariesListBox.Items[index] = dictionaries[index];
+						if (!Equals(DecksListBox.Items[index], decks[index])) DecksListBox.Items[index] = decks[index];
 					}
 				}
 				else
 				{
-					DictionariesListBox.Items.Clear();
-					foreach (var dictionary in dictionaries)
+					DecksListBox.Items.Clear();
+					foreach (var deck in decks)
 					{
-						DictionariesListBox.Items.Add(dictionary);
+						DecksListBox.Items.Add(deck);
 					}
 				}
 
-				if (DictionariesListBox.Items.Count > 0)
+				if (DecksListBox.Items.Count > 0)
 				{
-					var selected = dictionaries.ToList().FindIndex(deck => deck.Id == previousId);
-					DictionariesListBox.SelectedIndex = Math.Max(0, selected);
-					DictionariesListBox.TopIndex = Math.Clamp(topIndex, 0, DictionariesListBox.Items.Count - 1);
+					var selected = decks.ToList().FindIndex(deck => deck.Id == previousId);
+					DecksListBox.SelectedIndex = Math.Max(0, selected);
+					DecksListBox.TopIndex = Math.Clamp(topIndex, 0, DecksListBox.Items.Count - 1);
 				}
 			}
 			finally
 			{
 				_refreshingDeckList = false;
-				ResizeDeckItems(DictionariesListBox, EventArgs.Empty);
-				DictionariesListBox.EndUpdate();
+				ResizeDeckItems(DecksListBox, EventArgs.Empty);
+				DecksListBox.EndUpdate();
 			}
 
-			DictionariesListBox_SelectedIndexChanged(this, EventArgs.Empty);
+			DecksListBox_SelectedIndexChanged(this, EventArgs.Empty);
 		}
 
-		private void DictionariesListBox_SelectedIndexChanged(object sender, EventArgs e)
+		private void DecksListBox_SelectedIndexChanged(object sender, EventArgs e)
 		{
 			if (_refreshingDeckList) return;
 
@@ -638,9 +638,9 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 			if (!_busy) SetDeckWorkspaceBusy(false);
 		}
 
-		public void ShowAddingDictionaryError(string message)
+		public void ShowAddingDeckError(string message)
 		{
-			_errors.SetError(AddDictionaryButton, message);
+			_errors.SetError(AddDeckButton, message);
 		}
 
 		private void ApplyEditorTheme()

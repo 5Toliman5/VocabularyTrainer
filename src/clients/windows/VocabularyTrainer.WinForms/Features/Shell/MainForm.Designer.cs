@@ -33,16 +33,16 @@ namespace VocabularyTrainer.WinForms.Features.Shell
 
 			MainTabControl = new PageTabs { Name = nameof(MainTabControl), Dock = DockStyle.Fill, TabStop = false };
 			TrainYourselfPage = new TabPage(Constants.TrainingTitle) { Name = nameof(TrainYourselfPage) };
-			MyDictionariesPage = new TabPage(Constants.MyDecks) { Name = nameof(MyDictionariesPage) };
+			MyDecksPage = new TabPage(Constants.MyDecks) { Name = nameof(MyDecksPage) };
 			MyWordsPage = new TabPage(Constants.MyWordsTitle) { Name = nameof(MyWordsPage) };
 			DataPage = new TabPage(Constants.DataPage) { Name = nameof(DataPage) };
 			AppearancePage = new TabPage(Constants.Appearance) { Name = nameof(AppearancePage) };
-			MainTabControl.TabPages.AddRange([TrainYourselfPage, MyDictionariesPage, MyWordsPage, AppearancePage, DataPage]);
+			MainTabControl.TabPages.AddRange([TrainYourselfPage, MyDecksPage, MyWordsPage, AppearancePage, DataPage]);
 		}
 
 		private PageTabs MainTabControl;
 		private TabPage TrainYourselfPage;
-		private TabPage MyDictionariesPage;
+		private TabPage MyDecksPage;
 		private TabPage MyWordsPage;
 		private TabPage DataPage;
 		private TabPage AppearancePage;

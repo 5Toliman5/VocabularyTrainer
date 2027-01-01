@@ -9,7 +9,7 @@ namespace VocabularyTrainer.WinForms.Features.Shell
 		void ShowInfo(string message);
 		bool Confirm(string message);
 		void SetBusy(bool busy);
-		void LoadDictionaries(IReadOnlyList<DictionaryDto> dictionaries);
+		void LoadDecks(IReadOnlyList<DeckDto> decks);
 		void SetCurrentUser(UserModel user);
 		void ShowDatabasePath(string path);
 

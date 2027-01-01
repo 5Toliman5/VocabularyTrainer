@@ -12,25 +12,25 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		[Fact]
 		public async Task WeightParams_AreInsertedThenUpdated()
 		{
-			var (userId, dictionaryId, wordId) = await SeedWordAsync();
+			var (userId, deckId, wordId) = await SeedWordAsync();
 
 			Assert.Null(await WeightAsync(wordId));
 			await db.Run<IWordWeightBasedParamsRepository>(weights => weights.UpsertAsync(wordId, 3, TargetKind.Recognition));
 			await db.Run<IWordWeightBasedParamsRepository>(weights => weights.UpsertAsync(wordId, 5, TargetKind.Recognition));
 
 			Assert.Equal(5, (await WeightAsync(wordId)).Weight);
-			Assert.Equal((wordId, (int?)5), Assert.Single(await PoolAsync(userId, dictionaryId)));
+			Assert.Equal((wordId, (int?)5), Assert.Single(await PoolAsync(userId, deckId)));
 		}
 
 		[Fact]
 		public async Task CandidatePool_IncludesWordsWithoutWeightsAndRespectsTheScope()
 		{
 			var (userId, _, wordId) = await SeedWordAsync();
-			var otherDictionary = await db.CreateDictionaryAsync(userId);
-			var otherWord = await db.CreateWordAsync(userId, otherDictionary, "other");
+			var otherDeck = await db.CreateDeckAsync(userId);
+			var otherWord = await db.CreateWordAsync(userId, otherDeck, "other");
 
 			var everything = await PoolAsync(userId, null);
-			var scoped = await PoolAsync(userId, otherDictionary);
+			var scoped = await PoolAsync(userId, otherDeck);
 
 			Assert.Equal([wordId, otherWord], everything.Select(entry => entry.WordId).Order());
 			Assert.Equal((otherWord, (int?)null), Assert.Single(scoped));
@@ -57,7 +57,7 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		[Fact]
 		public async Task LeitnerParams_AreStoredQueuedAndDeletedWithTheWord()
 		{
-			var (userId, dictionaryId, wordId) = await SeedWordAsync(AlgorithmCodes.Leitner);
+			var (userId, deckId, wordId) = await SeedWordAsync(AlgorithmCodes.Leitner);
 
 			Task SaveAsync(int level, int days) => db.Run<IWordLeitnerParamsRepository>(leitner => leitner.UpsertAsync(
 				new WordLeitnerParams { WordId = wordId, Level = level, NextDueAt = DateTime.UtcNow.AddDays(days) }));
@@ -67,9 +67,9 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 
 			var stored = await db.Run<IWordLeitnerParamsRepository, WordLeitnerParams>(leitner => leitner.GetAsync(wordId, TargetKind.Recognition));
 			var due = await db.Run<IWordLeitnerParamsRepository, List<int>>(leitner =>
-				leitner.GetDueIdsAsync(userId, dictionaryId, 10, DateTime.UtcNow.Date, TargetKind.Recognition));
+				leitner.GetDueIdsAsync(userId, deckId, 10, DateTime.UtcNow.Date, TargetKind.Recognition));
 			var next = await db.Run<IWordLeitnerParamsRepository, DateTime?>(leitner =>
-				leitner.GetNextDueAtAsync(userId, dictionaryId, TargetKind.Recognition));
+				leitner.GetNextDueAtAsync(userId, deckId, TargetKind.Recognition));
 			Assert.Equal(5, stored.Level);
 			Assert.Equal([wordId], due);
 			Assert.NotNull(next);
@@ -83,16 +83,16 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		[Fact]
 		public async Task DueIds_PutOverdueWordsFirstAndSkipFutureOnes()
 		{
-			var (userId, dictionaryId, fresh) = await SeedWordAsync();
-			var overdue = await db.CreateWordAsync(userId, dictionaryId, "overdue");
-			var mostOverdue = await db.CreateWordAsync(userId, dictionaryId, "most overdue");
-			var future = await db.CreateWordAsync(userId, dictionaryId, "future");
+			var (userId, deckId, fresh) = await SeedWordAsync();
+			var overdue = await db.CreateWordAsync(userId, deckId, "overdue");
+			var mostOverdue = await db.CreateWordAsync(userId, deckId, "most overdue");
+			var future = await db.CreateWordAsync(userId, deckId, "future");
 			await UpsertFsrsAsync(overdue, DateTime.UtcNow.AddDays(-1));
 			await UpsertFsrsAsync(mostOverdue, DateTime.UtcNow.AddDays(-5));
 			await UpsertFsrsAsync(future, DateTime.UtcNow.AddDays(5));
 
-			var due = await db.Run<IWordFsrsParamsRepository, List<int>>(fsrs => fsrs.GetDueIdsAsync(userId, dictionaryId, 10, DateTime.UtcNow.Date, TargetKind.Recognition));
-			var limited = await db.Run<IWordFsrsParamsRepository, List<int>>(fsrs => fsrs.GetDueIdsAsync(userId, dictionaryId, 1, DateTime.UtcNow.Date, TargetKind.Recognition));
+			var due = await db.Run<IWordFsrsParamsRepository, List<int>>(fsrs => fsrs.GetDueIdsAsync(userId, deckId, 10, DateTime.UtcNow.Date, TargetKind.Recognition));
+			var limited = await db.Run<IWordFsrsParamsRepository, List<int>>(fsrs => fsrs.GetDueIdsAsync(userId, deckId, 1, DateTime.UtcNow.Date, TargetKind.Recognition));
 
 			Assert.Equal([mostOverdue, overdue, fresh], due);
 			Assert.Equal([mostOverdue], limited);
@@ -101,12 +101,12 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		[Fact]
 		public async Task EarlyIds_ContinueAfterTheGivenWord()
 		{
-			var (userId, dictionaryId, first) = await SeedWordAsync();
-			var second = await db.CreateWordAsync(userId, dictionaryId, "second");
-			var third = await db.CreateWordAsync(userId, dictionaryId, "third");
+			var (userId, deckId, first) = await SeedWordAsync();
+			var second = await db.CreateWordAsync(userId, deckId, "second");
+			var third = await db.CreateWordAsync(userId, deckId, "third");
 
-			var next = await db.Run<IWordFsrsParamsRepository, List<int>>(fsrs => fsrs.GetEarlyIdsAsync(userId, dictionaryId, 1, first, TargetKind.Recognition));
-			var rest = await db.Run<IWordFsrsParamsRepository, List<int>>(fsrs => fsrs.GetEarlyIdsAsync(userId, dictionaryId, 10, second, TargetKind.Recognition));
+			var next = await db.Run<IWordFsrsParamsRepository, List<int>>(fsrs => fsrs.GetEarlyIdsAsync(userId, deckId, 1, first, TargetKind.Recognition));
+			var rest = await db.Run<IWordFsrsParamsRepository, List<int>>(fsrs => fsrs.GetEarlyIdsAsync(userId, deckId, 10, second, TargetKind.Recognition));
 
 			Assert.Equal([second], next);
 			Assert.Equal([third], rest);
@@ -115,23 +115,23 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		[Fact]
 		public async Task NextDueAt_IsTheEarliestScheduledDate()
 		{
-			var (userId, dictionaryId, first) = await SeedWordAsync();
-			var second = await db.CreateWordAsync(userId, dictionaryId, "second");
+			var (userId, deckId, first) = await SeedWordAsync();
+			var second = await db.CreateWordAsync(userId, deckId, "second");
 
-			Assert.Null(await NextDueAsync(userId, dictionaryId));
+			Assert.Null(await NextDueAsync(userId, deckId));
 
 			var earliest = DateTime.UtcNow.AddDays(1);
 			await UpsertFsrsAsync(first, earliest.AddDays(3));
 			await UpsertFsrsAsync(second, earliest);
 
-			Assert.Equal(earliest, await NextDueAsync(userId, dictionaryId));
+			Assert.Equal(earliest, await NextDueAsync(userId, deckId));
 		}
 
 		[Fact]
 		public async Task Review_IsAppliedOnceForARepeatedId()
 		{
-			var (userId, dictionaryId, wordId) = await SeedWordAsync(AlgorithmCodes.Fsrs);
-			var request = new ReviewWordRequest(wordId, userId, dictionaryId, ReviewGrade.Good, Guid.NewGuid());
+			var (userId, deckId, wordId) = await SeedWordAsync(AlgorithmCodes.Fsrs);
+			var request = new ReviewWordRequest(wordId, userId, deckId, ReviewGrade.Good, Guid.NewGuid());
 			var applied = new List<string>();
 
 			await ApplyAsync(request, applied);
@@ -144,8 +144,8 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		[Fact]
 		public async Task Review_ReusingAnIdForADifferentAnswer_ThrowsDuplicateKey()
 		{
-			var (userId, dictionaryId, wordId) = await SeedWordAsync();
-			var request = new ReviewWordRequest(wordId, userId, dictionaryId, ReviewGrade.Good, Guid.NewGuid());
+			var (userId, deckId, wordId) = await SeedWordAsync();
+			var request = new ReviewWordRequest(wordId, userId, deckId, ReviewGrade.Good, Guid.NewGuid());
 			await ApplyAsync(request, []);
 
 			await Assert.ThrowsAsync<DuplicateKeyException>(() => ApplyAsync(request with { Grade = ReviewGrade.Again }, []));
@@ -154,8 +154,8 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		[Fact]
 		public async Task Review_WithoutAnId_IsRecordedEveryTime()
 		{
-			var (userId, dictionaryId, wordId) = await SeedWordAsync();
-			var request = new ReviewWordRequest(wordId, userId, dictionaryId, ReviewGrade.Good);
+			var (userId, deckId, wordId) = await SeedWordAsync();
+			var request = new ReviewWordRequest(wordId, userId, deckId, ReviewGrade.Good);
 
 			await ApplyAsync(request, []);
 			await ApplyAsync(request, []);
@@ -166,8 +166,8 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		[Fact]
 		public async Task Review_ThatIsRejected_RollsBackStateAndHistory()
 		{
-			var (userId, dictionaryId, wordId) = await SeedWordAsync();
-			var request = new ReviewWordRequest(wordId, userId, dictionaryId, ReviewGrade.Good, Guid.NewGuid());
+			var (userId, deckId, wordId) = await SeedWordAsync();
+			var request = new ReviewWordRequest(wordId, userId, deckId, ReviewGrade.Good, Guid.NewGuid());
 			await using var services = DatabaseFixture.BuildServices(db.ConnectionString);
 			await using var scope = services.CreateAsyncScope();
 			var reviews = scope.ServiceProvider.GetRequiredService<ITrainingReviewRepository>();
@@ -184,24 +184,24 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		}
 
 		[Fact]
-		public async Task Review_OfAWordOutsideTheDictionaryOrAccount_ThrowsNotFound()
+		public async Task Review_OfAWordOutsideTheDeckOrAccount_ThrowsNotFound()
 		{
-			var (userId, dictionaryId, wordId) = await SeedWordAsync();
-			var otherDictionary = await db.CreateDictionaryAsync(userId);
+			var (userId, deckId, wordId) = await SeedWordAsync();
+			var otherDeck = await db.CreateDeckAsync(userId);
 			var stranger = await db.CreateUserAsync();
 
 			await Assert.ThrowsAsync<EntityNotFoundException>(() =>
-				ApplyAsync(new ReviewWordRequest(wordId, userId, otherDictionary, ReviewGrade.Good), []));
+				ApplyAsync(new ReviewWordRequest(wordId, userId, otherDeck, ReviewGrade.Good), []));
 			await Assert.ThrowsAsync<EntityNotFoundException>(() =>
-				ApplyAsync(new ReviewWordRequest(wordId, stranger, dictionaryId, ReviewGrade.Good), []));
+				ApplyAsync(new ReviewWordRequest(wordId, stranger, deckId, ReviewGrade.Good), []));
 		}
 
 		[Fact]
 		public async Task Undo_RemovesOnlyTheLatestReviewOfTheUsersWord()
 		{
-			var (userId, dictionaryId, wordId) = await SeedWordAsync();
+			var (userId, deckId, wordId) = await SeedWordAsync();
 			var stranger = await db.CreateUserAsync();
-			var first = new ReviewWordRequest(wordId, userId, dictionaryId, ReviewGrade.Good, Guid.NewGuid());
+			var first = new ReviewWordRequest(wordId, userId, deckId, ReviewGrade.Good, Guid.NewGuid());
 			var second = first with { ReviewId = Guid.NewGuid() };
 			await ApplyAsync(first, []);
 			await ApplyAsync(second, []);
@@ -216,29 +216,29 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		[Fact]
 		public async Task DueIds_LimitNewWordsPerDayAndReturnTheSlotAfterUndo()
 		{
-			var (userId, dictionaryId, first) = await SeedWordAsync(AlgorithmCodes.Fsrs);
-			await db.CreateWordAsync(userId, dictionaryId, "second");
+			var (userId, deckId, first) = await SeedWordAsync(AlgorithmCodes.Fsrs);
+			await db.CreateWordAsync(userId, deckId, "second");
 			await SqlServerFixture.ScalarAsync<int>(db.ConnectionString,
-				$"UPDATE dbo.Dictionaries SET NewWordsPerDay = 1 WHERE Id = {dictionaryId}; SELECT 1");
-			var request = new ReviewWordRequest(first, userId, dictionaryId, ReviewGrade.Good, Guid.NewGuid());
+				$"UPDATE dbo.Decks SET NewWordsPerDay = 1 WHERE Id = {deckId}; SELECT 1");
+			var request = new ReviewWordRequest(first, userId, deckId, ReviewGrade.Good, Guid.NewGuid());
 
-			Assert.Single(await DueAsync(userId, dictionaryId));
+			Assert.Single(await DueAsync(userId, deckId));
 
 			await db.Run<ITrainingReviewRepository>(reviews => reviews.ApplyOnceAsync(request, async _ => AlgorithmStates.None));
 			await UpsertFsrsAsync(first, DateTime.UtcNow.AddDays(1));
 
-			Assert.Empty(await DueAsync(userId, dictionaryId));
+			Assert.Empty(await DueAsync(userId, deckId));
 
 			await UndoAsync(userId, request.ReviewId!.Value);
 
-			Assert.Single(await DueAsync(userId, dictionaryId));
+			Assert.Single(await DueAsync(userId, deckId));
 		}
 
 		[Fact]
 		public async Task AReview_StoresHowItWasAnswered()
 		{
-			var (userId, dictionaryId, wordId) = await SeedWordAsync();
-			var request = new ReviewWordRequest(wordId, userId, dictionaryId, ReviewGrade.Good, Guid.NewGuid(), false, GradeSource.Quick);
+			var (userId, deckId, wordId) = await SeedWordAsync();
+			var request = new ReviewWordRequest(wordId, userId, deckId, ReviewGrade.Good, Guid.NewGuid(), false, GradeSource.Quick);
 
 			await db.Run<ITrainingReviewRepository>(reviews => reviews.ApplyOnceAsync(request, async _ => AlgorithmStates.None));
 
@@ -248,33 +248,33 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 				"""));
 		}
 
-		private Task<List<int>> DueAsync(int userId, int dictionaryId) =>
-			db.Run<IWordFsrsParamsRepository, List<int>>(fsrs => fsrs.GetDueIdsAsync(userId, dictionaryId, 10, DateTime.UtcNow.Date, TargetKind.Recognition));
+		private Task<List<int>> DueAsync(int userId, int deckId) =>
+			db.Run<IWordFsrsParamsRepository, List<int>>(fsrs => fsrs.GetDueIdsAsync(userId, deckId, 10, DateTime.UtcNow.Date, TargetKind.Recognition));
 
 		private Task<UndoOutcome> UndoAsync(int userId, Guid reviewId) =>
 			db.Run<ITrainingReviewRepository, UndoOutcome>(reviews => reviews.UndoAsync(userId, reviewId, (_, _, _, _) => Task.CompletedTask));
 
-		private async Task<(int UserId, int DictionaryId, int WordId)> SeedWordAsync(string algorithm = AlgorithmCodes.WeightBased)
+		private async Task<(int UserId, int DeckId, int WordId)> SeedWordAsync(string algorithm = AlgorithmCodes.WeightBased)
 		{
 			var userId = await db.CreateUserAsync();
-			var dictionaryId = await db.CreateDictionaryAsync(userId, algorithm: algorithm);
-			var wordId = await db.CreateWordAsync(userId, dictionaryId, "word");
+			var deckId = await db.CreateDeckAsync(userId, algorithm: algorithm);
+			var wordId = await db.CreateWordAsync(userId, deckId, "word");
 
-			return (userId, dictionaryId, wordId);
+			return (userId, deckId, wordId);
 		}
 
 		private Task<WordWeightBasedParams> WeightAsync(int wordId) =>
 			db.Run<IWordWeightBasedParamsRepository, WordWeightBasedParams>(weights => weights.GetAsync(wordId, TargetKind.Recognition));
 
-		private Task<List<(int WordId, int? Weight)>> PoolAsync(int userId, int? dictionaryId) =>
+		private Task<List<(int WordId, int? Weight)>> PoolAsync(int userId, int? deckId) =>
 			db.Run<IWordWeightBasedParamsRepository, List<(int WordId, int? Weight)>>(weights =>
-				weights.GetCandidatePoolAsync(userId, dictionaryId, TargetKind.Recognition));
+				weights.GetCandidatePoolAsync(userId, deckId, TargetKind.Recognition));
 
 		private Task UpsertFsrsAsync(int wordId, DateTime nextDueAt) =>
 			db.Run<IWordFsrsParamsRepository>(fsrs => fsrs.UpsertAsync(new WordFsrsParams { WordId = wordId, NextDueAt = nextDueAt }));
 
-		private Task<DateTime?> NextDueAsync(int userId, int dictionaryId) =>
-			db.Run<IWordFsrsParamsRepository, DateTime?>(fsrs => fsrs.GetNextDueAtAsync(userId, dictionaryId, TargetKind.Recognition));
+		private Task<DateTime?> NextDueAsync(int userId, int deckId) =>
+			db.Run<IWordFsrsParamsRepository, DateTime?>(fsrs => fsrs.GetNextDueAtAsync(userId, deckId, TargetKind.Recognition));
 
 		private Task ApplyAsync(ReviewWordRequest request, List<string> applied) =>
 			db.Run<ITrainingReviewRepository>(reviews => reviews.ApplyOnceAsync(request, code =>

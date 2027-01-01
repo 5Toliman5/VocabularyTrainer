@@ -9,7 +9,7 @@ namespace VocabularyTrainer.Domain.Entities
 		public Guid ReviewId { get; set; }
 
 		public int WordId { get; set; }
-		public int DictionaryId { get; set; }
+		public int DeckId { get; set; }
 
 		public string AlgorithmCode { get; set; }
 		public ReviewGrade Grade { get; set; }

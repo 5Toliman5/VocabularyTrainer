@@ -1,6 +1,6 @@
 using VocabularyTrainer.Api.Contract.Algorithms;
 using VocabularyTrainer.Api.Contract.Auth;
-using VocabularyTrainer.Api.Contract.Dictionaries;
+using VocabularyTrainer.Api.Contract.Decks;
 using VocabularyTrainer.Api.Contract.Users;
 using VocabularyTrainer.Domain.Models;
 using VocabularyTrainer.Domain.Models.Auth;
@@ -41,19 +41,19 @@ namespace VocabularyTrainer.Api
 			);
 		}
 
-		public static DictionaryResponse ToResponse(this DictionaryDto dictionary)
+		public static DeckResponse ToResponse(this DeckDto deck)
 		{
-			return new DictionaryResponse(
-				dictionary.Id,
-				dictionary.Name,
-				dictionary.LanguageCode,
-				dictionary.AlgorithmCode,
-				dictionary.WordCount,
-				dictionary.ColorRgb,
-				dictionary.NewWordsPerDay,
-				dictionary.CardBack,
-				dictionary.HasSchedule,
-				dictionary.TranslationLanguageCode
+			return new DeckResponse(
+				deck.Id,
+				deck.Name,
+				deck.LanguageCode,
+				deck.AlgorithmCode,
+				deck.WordCount,
+				deck.ColorRgb,
+				deck.NewWordsPerDay,
+				deck.CardBack,
+				deck.HasSchedule,
+				deck.TranslationLanguageCode
 			);
 		}
 
@@ -76,7 +76,7 @@ namespace VocabularyTrainer.Api
 				UserId = userId,
 				Page = query.Page,
 				PageSize = query.PageSize,
-				DictionaryId = query.DictionaryId,
+				DeckId = query.DeckId,
 				Language = query.Language,
 				Search = query.Search,
 				DateFrom = query.DateFrom,
@@ -102,8 +102,8 @@ namespace VocabularyTrainer.Api
 		{
 			return new Words.WordResponse(
 				word.Id,
-				word.DictionaryId,
-				word.DictionaryName,
+				word.DeckId,
+				word.DeckName,
 				word.Value,
 				word.LanguageCode,
 				word.Translations.Select(ToResponse).ToList(),
@@ -119,8 +119,8 @@ namespace VocabularyTrainer.Api
 		{
 			return new Words.WordPageItem(
 				word.Id,
-				word.DictionaryId,
-				word.DictionaryName,
+				word.DeckId,
+				word.DeckName,
 				word.Value,
 				word.PrimaryTranslation,
 				word.LanguageCode,

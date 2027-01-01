@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using NSubstitute;
-using VocabularyTrainer.Api.Contract.Dictionaries;
+using VocabularyTrainer.Api.Contract.Decks;
 using VocabularyTrainer.Api.Contract.Words;
 using VocabularyTrainer.Domain.Models.Pronunciation;
 using VocabularyTrainer.Domain.Services;
@@ -80,10 +80,10 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 
 		internal static async Task<int> AddWordAsync(HttpClient client, string language = "en-US")
 		{
-			using var dictionaryResponse = await client.PostAsJsonAsync("api/v1/dictionaries", new AddDictionaryRequest("English", language));
-			dictionaryResponse.EnsureSuccessStatusCode();
-			var dictionary = await dictionaryResponse.Content.ReadFromJsonAsync<DictionaryResponse>();
-			using var wordResponse = await client.PostAsJsonAsync("api/v1/words", new AddWordRequest(dictionary!.Id, "book", [new("книга")]));
+			using var deckResponse = await client.PostAsJsonAsync("api/v1/decks", new AddDeckRequest("English", language));
+			deckResponse.EnsureSuccessStatusCode();
+			var deck = await deckResponse.Content.ReadFromJsonAsync<DeckResponse>();
+			using var wordResponse = await client.PostAsJsonAsync("api/v1/words", new AddWordRequest(deck!.Id, "book", [new("книга")]));
 			wordResponse.EnsureSuccessStatusCode();
 			return (await wordResponse.Content.ReadFromJsonAsync<AddWordResponse>())!.Id;
 		}

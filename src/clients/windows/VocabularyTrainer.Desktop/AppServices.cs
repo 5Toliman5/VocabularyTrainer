@@ -67,5 +67,5 @@ public static class AppServices
 
 	[SupportedOSPlatform("windows")]
 	private static void AddProtectedTokenStore(IServiceCollection services, Uri server) =>
-		services.AddScoped<ITokenStore>(_ => new DpapiTokenStore(DpapiTokenStore.PathFor(server)));
+		services.AddScoped<ITokenStore>(sp => new DpapiTokenStore(DpapiTokenStore.PathFor(server), sp.GetRequiredService<IErrorLog>()));
 }

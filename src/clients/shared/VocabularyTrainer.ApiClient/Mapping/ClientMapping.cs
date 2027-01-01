@@ -1,5 +1,5 @@
 using VocabularyTrainer.Api.Contract.Algorithms;
-using VocabularyTrainer.Api.Contract.Dictionaries;
+using VocabularyTrainer.Api.Contract.Decks;
 using VocabularyTrainer.Api.Contract.Users;
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.Client.Core.Models.Auth;
@@ -14,8 +14,8 @@ namespace VocabularyTrainer.ApiClient
 			return new WordDto
 			{
 				Id = item.Id,
-				DictionaryId = item.DictionaryId,
-				DictionaryName = item.DictionaryName,
+				DeckId = item.DeckId,
+				DeckName = item.DeckName,
 				Value = item.Value,
 				LanguageCode = item.LanguageCode,
 				Translations = item.Translations.Select(ToTranslation).ToList(),
@@ -39,8 +39,8 @@ namespace VocabularyTrainer.ApiClient
 			return new WordDto
 			{
 				Id = item.Id,
-				DictionaryId = item.DictionaryId,
-				DictionaryName = item.DictionaryName,
+				DeckId = item.DeckId,
+				DeckName = item.DeckName,
 				Value = item.Value,
 				LanguageCode = item.LanguageCode,
 				Translations = translations,
@@ -74,9 +74,9 @@ namespace VocabularyTrainer.ApiClient
 			return new UserIdentityDto(item.Id, item.Provider, item.ProviderKey, item.CreatedAt, item.LastLoginAt);
 		}
 
-		public static DictionaryDto ToDictionary(DictionaryResponse item)
+		public static DeckDto ToDeck(DeckResponse item)
 		{
-			return new DictionaryDto(item.Id, item.Name, item.LanguageCode, item.AlgorithmCode, item.WordCount, item.ColorRgb, item.NewWordsPerDay, item.CardBack, item.HasSchedule, item.TranslationLanguageCode);
+			return new DeckDto(item.Id, item.Name, item.LanguageCode, item.AlgorithmCode, item.WordCount, item.ColorRgb, item.NewWordsPerDay, item.CardBack, item.HasSchedule, item.TranslationLanguageCode);
 		}
 
 		public static AlgorithmInfo ToAlgorithm(AlgorithmInfoResponse item)

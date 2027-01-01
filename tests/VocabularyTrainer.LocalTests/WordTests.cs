@@ -13,7 +13,7 @@ public class WordTests
 		await using var database = await LocalDatabase.CreateAsync();
 		var before = DateTime.UtcNow;
 
-		var id = (await database.AddWordAsync(await database.NewDictionaryAsync(), "book")).Value;
+		var id = (await database.AddWordAsync(await database.NewDeckAsync(), "book")).Value;
 		var word = await database.WordAsync(id);
 
 		Assert.Equal(DateTimeKind.Utc, word.DateAdded.Kind);
@@ -29,7 +29,7 @@ public class WordTests
 	public async Task Update_RejectsAnEditOfAnOlderVersion()
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		var id = (await database.AddWordAsync(await database.NewDictionaryAsync(), "book")).Value;
+		var id = (await database.AddWordAsync(await database.NewDeckAsync(), "book")).Value;
 		var loaded = await database.WordAsync(id);
 
 		Task<Result> Save(string value, DateTime version) => database.Run<IApiWordService, Result>(service =>
@@ -46,15 +46,15 @@ public class WordTests
 	}
 
 	[Fact]
-	public async Task Dictionaries_CanDeleteTheLastOneAndDeleteWords()
+	public async Task Decks_CanDeleteTheLastOneAndDeleteWords()
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		var kept = await database.NewDictionaryAsync("Kept");
-		var removed = await database.NewDictionaryAsync("Removed");
+		var kept = await database.NewDeckAsync("Kept");
+		var removed = await database.NewDeckAsync("Removed");
 		var word = (await database.AddWordAsync(removed, "book")).Value;
 
 		Task<Result> Delete(int id) =>
-			database.Run<IApiDictionaryService, Result>(service => service.DeleteAsync(id, database.UserId));
+			database.Run<IApiDeckService, Result>(service => service.DeleteAsync(id, database.UserId));
 
 		Assert.True((await Delete(removed)).Successful);
 		Assert.True((await Delete(kept)).Successful);
@@ -65,10 +65,10 @@ public class WordTests
 	public async Task SimultaneousWrites_AllSucceed()
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		var dictionary = await database.NewDictionaryAsync();
+		var deck = await database.NewDeckAsync();
 
 		var added = await Task.WhenAll(Enumerable.Range(0, 20)
-			.Select(number => Task.Run(() => database.AddWordAsync(dictionary, $"word {number}"))));
+			.Select(number => Task.Run(() => database.AddWordAsync(deck, $"word {number}"))));
 
 		Assert.All(added, result => Assert.True(result.Successful, result.ErrorMessage));
 	}

@@ -1,6 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Common;
-using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.Client.Core.Services;
 using VocabularyTrainer.Presentation.Resources;
@@ -43,7 +42,7 @@ public sealed partial class WordsViewModel : ObservableObject
 	}
 
 	public ActionRunner Runner { get; }
-	public IReadOnlyList<DictionaryDto> Decks => _decks.Decks;
+	public IReadOnlyList<DeckDto> Decks => _decks.Decks;
 
 	public IReadOnlyList<string> Languages => [.. _decks.Decks
 		.Select(deck => deck.LanguageCode ?? "")
@@ -118,7 +117,7 @@ public sealed partial class WordsViewModel : ObservableObject
 			var chips = new List<(WordFilter, string)>();
 			if (!string.IsNullOrEmpty(_applied.Search))
 				chips.Add((WordFilter.Search, string.Format(Strings.SearchChip, _applied.Search)));
-			if (_applied.DictionaryId is { } deck)
+			if (_applied.DeckId is { } deck)
 				chips.Add((WordFilter.Deck, string.Format(Strings.DeckChip, _decks.Find(deck)?.Name)));
 			if (!string.IsNullOrEmpty(_applied.Language))
 				chips.Add((WordFilter.Language, string.Format(Strings.LanguageChip, LanguageChoice.NameOf(_applied.Language))));
@@ -141,7 +140,7 @@ public sealed partial class WordsViewModel : ObservableObject
 		get
 		{
 			var search = Search.Trim();
-			var changed = (search.Length == 0 ? null : search) != _applied.Search || DeckId != _applied.DictionaryId
+			var changed = (search.Length == 0 ? null : search) != _applied.Search || DeckId != _applied.DeckId
 				|| (Language.Length == 0 ? null : Language) != _applied.Language
 				|| DateFrom?.Date != _applied.DateFrom || DateTo?.Date != _applied.DateTo?.Date;
 			return changed ? Strings.MyWordsDraftFilters
@@ -166,9 +165,9 @@ public sealed partial class WordsViewModel : ObservableObject
 			throw;
 		}
 
-		if (_applied.DictionaryId is { } id && _decks.Find(id) is null)
+		if (_applied.DeckId is { } id && _decks.Find(id) is null)
 		{
-			_applied = _applied with { DictionaryId = null };
+			_applied = _applied with { DeckId = null };
 			DeckId = null;
 			_dialogs.ShowError(Strings.MyWordsDeckUnavailable);
 		}
@@ -186,7 +185,7 @@ public sealed partial class WordsViewModel : ObservableObject
 		_applied = new GetWordsPagedRequest
 		{
 			Search = search.Length == 0 ? null : search,
-			DictionaryId = DeckId,
+			DeckId = DeckId,
 			Language = Language.Length == 0 ? null : Language,
 			DateFrom = DateFrom?.Date,
 			// The server compares moments, so the chosen day lasts until its last tick.
@@ -219,7 +218,7 @@ public sealed partial class WordsViewModel : ObservableObject
 				break;
 			case WordFilter.Deck:
 				DeckId = null;
-				_applied = _applied with { DictionaryId = null };
+				_applied = _applied with { DeckId = null };
 				break;
 			case WordFilter.Language:
 				Language = "";
@@ -296,7 +295,7 @@ public sealed partial class WordsViewModel : ObservableObject
 		}
 		catch (Exception ex)
 		{
-			ErrorLog.Write(ex);
+			Runner.Log(ex);
 			if (version != _detailsVersion)
 				return;
 
@@ -426,7 +425,7 @@ public sealed partial class WordsViewModel : ObservableObject
 		}
 		catch (Exception ex)
 		{
-			ErrorLog.Write(ex);
+			Runner.Log(ex);
 			_retryAppend = append;
 			State = WordsState.Failed;
 			Failure = append ? Strings.MyWordsLoadMoreFailed : Strings.MyWordsStaleResults;

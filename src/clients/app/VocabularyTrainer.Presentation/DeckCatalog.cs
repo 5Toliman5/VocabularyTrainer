@@ -5,14 +5,14 @@ using VocabularyTrainer.Client.Core.Services;
 namespace VocabularyTrainer.Presentation;
 
 /// <summary>The deck list the screens share.</summary>
-public sealed partial class DeckCatalog(IDictionariesClient client) : ObservableObject
+public sealed partial class DeckCatalog(IDecksClient client) : ObservableObject
 {
 	[ObservableProperty]
-	private IReadOnlyList<DictionaryDto> _decks = [];
+	private IReadOnlyList<DeckDto> _decks = [];
 
-	public DictionaryDto? Find(int? id) => Decks.FirstOrDefault(deck => deck.Id == id);
+	public DeckDto? Find(int? id) => Decks.FirstOrDefault(deck => deck.Id == id);
 
 	public async Task RefreshAsync() => Decks = await client.GetAllAsync();
 
-	public void Replace(DictionaryDto changed) => Decks = [.. Decks.Select(deck => deck.Id == changed.Id ? changed : deck)];
+	public void Replace(DeckDto changed) => Decks = [.. Decks.Select(deck => deck.Id == changed.Id ? changed : deck)];
 }

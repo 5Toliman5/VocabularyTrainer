@@ -5,7 +5,7 @@ using VocabularyTrainer.Presentation.Settings;
 namespace VocabularyTrainer.Presentation;
 
 /// <summary>The back each deck wears. The server keeps it; what was chosen on this computer counts until it does.</summary>
-public sealed class DeckBacks(UiSettings settings, DeckCatalog decks, IDictionariesClient client)
+public sealed class DeckBacks(UiSettings settings, DeckCatalog decks, IDecksClient client)
 {
 	public CardBack Of(int? deck) => decks.Find(deck)?.CardBack is { } stored
 		// A design this build does not know is shown as the default one.
@@ -13,15 +13,15 @@ public sealed class DeckBacks(UiSettings settings, DeckCatalog decks, IDictionar
 		: settings.DeckBack(deck);
 
 	/// <summary>Takes the choice at once, so that it can be shown before the server has answered.</summary>
-	public void Show(DictionaryDto deck, CardBack back)
+	public void Show(DeckDto deck, CardBack back)
 	{
 		settings.SetDeckBack(deck.Id, back);
 		decks.Replace(deck with { CardBack = (int)back });
 	}
 
-	public async Task SaveAsync(DictionaryDto deck, CardBack back)
+	public async Task SaveAsync(DeckDto deck, CardBack back)
 	{
-		var result = await client.UpdateAsync(new UpdateDictionaryRequest(deck.Id, deck.Name, deck.LanguageCode, deck.AlgorithmCode, CardBack: (int)back));
+		var result = await client.UpdateAsync(new UpdateDeckRequest(deck.Id, deck.Name, deck.LanguageCode, deck.AlgorithmCode, CardBack: (int)back));
 		if (!result.Successful)
 			throw new InvalidOperationException(Messages.Of(result));
 	}

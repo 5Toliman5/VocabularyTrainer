@@ -63,7 +63,7 @@
     <Build Include="RefreshTokens.sql" />
     <Build Include="VerificationCodes.sql" />
     <Build Include="Algorithms.sql" />
-    <Build Include="Dictionaries.sql" />
+    <Build Include="Decks.sql" />
     <Build Include="Words.sql" />
     <Build Include="WordTranslations.sql" />
     <Build Include="WordWeightBasedParams.sql" />

@@ -21,7 +21,7 @@ internal static class ReminderRun
 			if (!provider.GetRequiredService<IAccountClient>().RestoreUnavailable)
 				platform.Cancel();
 			else
-				ErrorLog.Write(new HttpRequestException("The reminder could not reach the server."));
+				provider.GetRequiredService<IErrorLog>().Write(new HttpRequestException("The reminder could not reach the server."));
 			return;
 		}
 

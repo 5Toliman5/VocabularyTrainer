@@ -34,7 +34,7 @@ public partial class ArchitectureTests
 		["VocabularyTrainer.Client.Local"] = ["Common", "VocabularyTrainer.Client.Core", "VocabularyTrainer.Domain", "VocabularyTrainer.Application",
 			"VocabularyTrainer.DataAccess.Sqlite"],
 
-		["VocabularyTrainer.Presentation"] = ["Common", "VocabularyTrainer.Client.Core", "VocabularyTrainer.ApiClient"],
+		["VocabularyTrainer.Presentation"] = ["Common", "VocabularyTrainer.Client.Core"],
 		["VocabularyTrainer.Ui"] = ["VocabularyTrainer.Presentation"],
 		["VocabularyTrainer.SampleData"] = ["Common", "VocabularyTrainer.Client.Core", "VocabularyTrainer.ApiClient", "VocabularyTrainer.Presentation"],
 
@@ -98,6 +98,14 @@ public partial class ArchitectureTests
 	public void SharedClientCode_UsesNothingOfOnePlatform(string folder) =>
 		AssertNowhere(folder, PlatformPattern());
 
+	[Fact]
+	public void Presentation_DoesNotKnowHttpOrApiClient() =>
+		AssertNowhere("src/clients/app/VocabularyTrainer.Presentation", HttpPattern());
+
+	[Fact]
+	public void Presentation_DoesNotWriteLogFilesDirectly() =>
+		AssertNowhere("src/clients/app/VocabularyTrainer.Presentation", LogFilePattern());
+
 	// A theme is a descriptor; code that asks which one it is would have to be edited for every new theme.
 	[Fact]
 	public void OnlyTheThemeDescriptors_NameAThemeInCode() =>
@@ -118,12 +126,24 @@ public partial class ArchitectureTests
 		var unexplained = Sources("src")
 			.Where(source => !source.Replace('\\', '/').Contains("/Migrations/"))
 			.Where(source => File.ReadLines(source).Count() > LongFile)
-			.Select(source => Path.GetFileName(source))
-			.Where(name => !register.Contains($"`{name}`"))
+			.Select(source => Path.GetRelativePath(Root, source).Replace('\\', '/'))
+			.Where(path => !HasLongFileException(register, path))
 			.ToList();
 
 		Assert.True(unexplained.Count == 0, $"Split these or give the reason in {Exceptions}: {string.Join(", ", unexplained)}");
 	}
+
+	[Fact]
+	public void LongFileException_DoesNotApplyToAnotherPathWithTheSameName()
+	{
+		const string register = "| `src/a/Example.cs` | reason | revisit |";
+
+		Assert.True(HasLongFileException(register, "src/a/Example.cs"));
+		Assert.False(HasLongFileException(register, "src/b/Example.cs"));
+	}
+
+	private static bool HasLongFileException(string register, string path) =>
+		register.Contains($"`{path}`", StringComparison.Ordinal);
 
 	private static void AssertNowhere(string folder, Regex pattern, params string[] allowed)
 	{
@@ -162,6 +182,12 @@ public partial class ArchitectureTests
 
 	[GeneratedRegex(@"\[DllImport|\[LibraryImport|\bProtectedData\b|\bMicrosoft\.Win32\b|\bSystem\.Windows\b")]
 	private static partial Regex PlatformPattern();
+
+	[GeneratedRegex(@"\bVocabularyTrainer\.ApiClient\b|\bSystem\.Net\b|\bHttpClient\b|\bHttpRequestException\b|\bHttpStatusCode\b")]
+	private static partial Regex HttpPattern();
+
+	[GeneratedRegex(@"\bFile\.AppendAllText(?:Async)?\s*\(")]
+	private static partial Regex LogFilePattern();
 
 	[GeneratedRegex(@"\bTableTheme\.\w")]
 	private static partial Regex ThemePattern();

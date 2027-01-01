@@ -21,12 +21,12 @@ namespace VocabularyTrainer.DataAccess.Repositories
 		// Updates the card's row and returns how many rows there were.
 		protected abstract Task<int> UpdateAsync(IQueryable<TParams> row, TParams @params);
 
-		public async Task<List<int>> GetDueIdsAsync(int userId, int dictionaryId, int limit, DateTime dayStartUtc, TargetKind target)
+		public async Task<List<int>> GetDueIdsAsync(int userId, int deckId, int limit, DateTime dayStartUtc, TargetKind target)
 		{
 			try
 			{
 				var states = States;
-				var ids = await Due(userId, dictionaryId, target)
+				var ids = await Due(userId, deckId, target)
 					.OrderBy(w => states.Where(p => p.WordId == w.Id && p.TargetKind == target).Select(p => p.NextDueAt).FirstOrDefault())
 					.ThenBy(w => w.Id)
 					.Take(limit)
@@ -35,8 +35,8 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				if (ids.Count == limit) return ids;
 
-				var allowed = await GetNewAllowanceAsync(userId, dictionaryId, dayStartUtc, target);
-				var newIds = await New(userId, dictionaryId, target)
+				var allowed = await GetNewAllowanceAsync(userId, deckId, dayStartUtc, target);
+				var newIds = await New(userId, deckId, target)
 					.OrderBy(w => w.Id)
 					.Take(Math.Min(allowed, limit - ids.Count))
 					.Select(w => w.Id)
@@ -51,13 +51,13 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 		}
 
-		public async Task<(int Due, int New)> GetQueueCountsAsync(int userId, int dictionaryId, DateTime dayStartUtc, TargetKind target)
+		public async Task<(int Due, int New)> GetQueueCountsAsync(int userId, int deckId, DateTime dayStartUtc, TargetKind target)
 		{
 			try
 			{
-				var due = await Due(userId, dictionaryId, target).CountAsync();
-				var allowed = await GetNewAllowanceAsync(userId, dictionaryId, dayStartUtc, target);
-				var fresh = await New(userId, dictionaryId, target).CountAsync();
+				var due = await Due(userId, deckId, target).CountAsync();
+				var allowed = await GetNewAllowanceAsync(userId, deckId, dayStartUtc, target);
+				var fresh = await New(userId, deckId, target).CountAsync();
 
 				return (due, Math.Min(allowed, fresh));
 			}
@@ -67,11 +67,11 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 		}
 
-		public async Task<List<int>> GetEarlyIdsAsync(int userId, int dictionaryId, int limit, int afterWordId, TargetKind target)
+		public async Task<List<int>> GetEarlyIdsAsync(int userId, int deckId, int limit, int afterWordId, TargetKind target)
 		{
 			try
 			{
-				return await Owned(userId, dictionaryId, target)
+				return await Owned(userId, deckId, target)
 					.Where(word => word.Id > afterWordId)
 					.OrderBy(word => word.Id)
 					.Take(limit)
@@ -84,13 +84,13 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 		}
 
-		public async Task<DateTime?> GetNextDueAtAsync(int userId, int dictionaryId, TargetKind target)
+		public async Task<DateTime?> GetNextDueAtAsync(int userId, int deckId, TargetKind target)
 		{
 			try
 			{
 				var states = States;
 
-				return await Owned(userId, dictionaryId, target)
+				return await Owned(userId, deckId, target)
 					.MinAsync(w => states.Where(p => p.WordId == w.Id && p.TargetKind == target).Select(p => p.NextDueAt).FirstOrDefault());
 			}
 			catch (DbException ex)
@@ -99,13 +99,13 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			}
 		}
 
-		public async Task<List<DateTime>> GetDueDatesAsync(int userId, int dictionaryId, DateTime untilUtc, TargetKind target)
+		public async Task<List<DateTime>> GetDueDatesAsync(int userId, int deckId, DateTime untilUtc, TargetKind target)
 		{
 			try
 			{
 				var states = States;
 
-				return await Owned(userId, dictionaryId, target)
+				return await Owned(userId, deckId, target)
 					.SelectMany(w => states.Where(p => p.WordId == w.Id && p.TargetKind == target && p.NextDueAt <= untilUtc))
 					.Select(p => p.NextDueAt!.Value)
 					.ToListAsync();
@@ -161,40 +161,40 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			return States.Where(p => p.WordId == wordId && p.TargetKind == target);
 		}
 
-		private IQueryable<Word> Owned(int userId, int dictionaryId, TargetKind target)
+		private IQueryable<Word> Owned(int userId, int deckId, TargetKind target)
 		{
 			return DbContext.Words.AsNoTracking()
-				.Where(w => w.UserId == userId && w.DictionaryId == dictionaryId)
+				.Where(w => w.UserId == userId && w.DeckId == deckId)
 				.For(DbContext, target);
 		}
 
-		private IQueryable<Word> Due(int userId, int dictionaryId, TargetKind target)
+		private IQueryable<Word> Due(int userId, int deckId, TargetKind target)
 		{
 			var nowUtc = DateTime.UtcNow;
 			var states = States;
 
-			return Owned(userId, dictionaryId, target)
+			return Owned(userId, deckId, target)
 				.Where(w => states.Any(p => p.WordId == w.Id && p.TargetKind == target && p.NextDueAt <= nowUtc));
 		}
 
-		private IQueryable<Word> New(int userId, int dictionaryId, TargetKind target)
+		private IQueryable<Word> New(int userId, int deckId, TargetKind target)
 		{
 			var states = States;
 
-			return Owned(userId, dictionaryId, target)
+			return Owned(userId, deckId, target)
 				.Where(w => !states.Any(p => p.WordId == w.Id && p.TargetKind == target));
 		}
 
-		private async Task<int> GetNewAllowanceAsync(int userId, int dictionaryId, DateTime dayStartUtc, TargetKind target)
+		private async Task<int> GetNewAllowanceAsync(int userId, int deckId, DateTime dayStartUtc, TargetKind target)
 		{
-			var perDay = await DbContext.Dictionaries
-				.Where(d => d.Id == dictionaryId && d.UserId == userId)
+			var perDay = await DbContext.Decks
+				.Where(d => d.Id == deckId && d.UserId == userId)
 				.Select(d => d.NewWordsPerDay)
 				.SingleOrDefaultAsync();
 
 			var code = AlgorithmCode;
 			var introduced = await DbContext.TrainingReviews
-				.Where(r => r.UserId == userId && r.DictionaryId == dictionaryId && r.ReviewedAt >= dayStartUtc)
+				.Where(r => r.UserId == userId && r.DeckId == deckId && r.ReviewedAt >= dayStartUtc)
 				.Of(target)
 				.Where(r => r.AlgorithmCode == code && r.PreviousState == AlgorithmStates.None)
 				.Select(r => r.WordId)

@@ -42,17 +42,17 @@
   <data name="RememberGrade" xml:space="preserve"><value>Gewusst</value></data>
   <data name="DontRememberGrade" xml:space="preserve"><value>Nicht gewusst</value></data>
   <data name="ChangedShowNextButtonText" xml:space="preserve"><value>Nächstes Wort</value></data>
-  <data name="StartDictionary" xml:space="preserve"><value>Erstellen Sie Ihren ersten Stapel und fügen Sie unter „Wörter &amp; Stapel“ ein Wort hinzu.</value></data>
+  <data name="StartDeck" xml:space="preserve"><value>Erstellen Sie Ihren ersten Stapel und fügen Sie unter „Wörter &amp; Stapel“ ein Wort hinzu.</value></data>
   <data name="StartWords" xml:space="preserve"><value>Diese Auswahl ist leer. Fügen Sie unter „Wörter &amp; Stapel“ ein Wort hinzu.</value></data>
   <data name="RefreshTraining" xml:space="preserve"><value>Aktualisieren</value></data>
-  <data name="DictionaryNameRequired" xml:space="preserve"><value>Der Stapelname darf nicht leer sein.</value></data>
-  <data name="AddDictionaryDialogTitle" xml:space="preserve"><value>Stapel hinzufügen</value></data>
+  <data name="DeckNameRequired" xml:space="preserve"><value>Der Stapelname darf nicht leer sein.</value></data>
+  <data name="AddDeckDialogTitle" xml:space="preserve"><value>Stapel hinzufügen</value></data>
   <data name="ValidationCaption" xml:space="preserve"><value>Überprüfung</value></data>
-  <data name="DuplicateDictionaryName" xml:space="preserve"><value>Ein Stapel mit diesem Namen existiert bereits.</value></data>
-  <data name="CannotDeleteLastDictionary" xml:space="preserve"><value>Der letzte Stapel kann nicht gelöscht werden.</value></data>
+  <data name="DuplicateDeckName" xml:space="preserve"><value>Ein Stapel mit diesem Namen existiert bereits.</value></data>
+  <data name="CannotDeleteLastDeck" xml:space="preserve"><value>Der letzte Stapel kann nicht gelöscht werden.</value></data>
   <data name="DeckNotFound" xml:space="preserve"><value>Stapel nicht gefunden.</value></data>
   <data name="UnsupportedDeckGrade" xml:space="preserve"><value>Der Algorithmus des Stapels unterstützt diese Bewertung nicht.</value></data>
-  <data name="DeleteDictionaryConfirmation" xml:space="preserve"><value>Stapel „{0}“ mit allen Wörtern ({1}) löschen? Auch der Lernfortschritt geht verloren. Dies kann nicht rückgängig gemacht werden.</value></data>
+  <data name="DeleteDeckConfirmation" xml:space="preserve"><value>Stapel „{0}“ mit allen Wörtern ({1}) löschen? Auch der Lernfortschritt geht verloren. Dies kann nicht rückgängig gemacht werden.</value></data>
   <data name="HardGrade" xml:space="preserve"><value>Schwer</value></data>
   <data name="EasyGrade" xml:space="preserve"><value>Leicht</value></data>
   <data name="HardHint" xml:space="preserve"><value>Nur mit Mühe erinnert. „Schwer“ speichern und weiter.</value></data>
@@ -91,7 +91,7 @@ Mit „Jetzt üben“ lernen Sie vorab, ohne die Termine zu verschieben, außer 
   <data name="TrainingHelpAlgorithmTitle" xml:space="preserve"><value>Aktueller Algorithmus</value></data>
   <data name="TrainingHelpAllAlgorithmsTitle" xml:space="preserve"><value>Algorithmen</value></data>
   <data name="UnexpectedError" xml:space="preserve"><value>Ein unerwarteter Fehler ist aufgetreten: {0}</value></data>
-  <data name="NoDictionaryAvailable" xml:space="preserve"><value>Keine Stapel gefunden. Bitte erstellen Sie zuerst einen Stapel.</value></data>
+  <data name="NoDeckAvailable" xml:space="preserve"><value>Keine Stapel gefunden. Bitte erstellen Sie zuerst einen Stapel.</value></data>
   <data name="DeleteCardTitle" xml:space="preserve"><value>Diese Karte löschen?</value></data>
   <data name="DeleteWordWarning" xml:space="preserve"><value>Dieses Wort und sein Lernverlauf werden endgültig gelöscht.</value></data>
   <data name="DontAskForWordDeletion" xml:space="preserve"><value>Beim Löschen von Wörtern nicht mehr fragen</value></data>

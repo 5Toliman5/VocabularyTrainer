@@ -2,7 +2,7 @@ namespace VocabularyTrainer.Client.Core.Models
 {
 	public static class WordConstants
 	{
-		// Default placeholder used when a dictionary has no LanguageCode set.
+		// Default placeholder used when a deck has no LanguageCode set.
 		public const string UnknownLanguage = "unknown";
 
 		// Default size of the in-memory training session candidate batch

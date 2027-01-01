@@ -22,9 +22,9 @@ namespace VocabularyTrainer.Application.Services.Algorithms
 			AlgorithmCost.Free,
 			[ReviewGrade.Again, ReviewGrade.Good]);
 
-		public async Task<List<int>> GetCandidateIdsAsync(int userId, int dictionaryId, int limit, DateTime dayStartUtc, TargetKind target)
+		public async Task<List<int>> GetCandidateIdsAsync(int userId, int deckId, int limit, DateTime dayStartUtc, TargetKind target)
 		{
-			var pool = await weightRepository.GetCandidatePoolAsync(userId, dictionaryId, target);
+			var pool = await weightRepository.GetCandidatePoolAsync(userId, deckId, target);
 
 			var samples = new PriorityQueue<int, double>();
 

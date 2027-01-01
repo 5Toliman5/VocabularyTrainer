@@ -13,8 +13,8 @@ namespace VocabularyTrainer.Application.Services
 		public Task<WordDto?> GetByIdAsync(int wordId, int userId)
 			=> wordRepository.GetByIdAsync(wordId, userId);
 
-		public Task<List<WordDto>> GetAllAsync(int userId, int? dictionaryId = null)
-			=> wordRepository.GetAllAsync(userId, dictionaryId);
+		public Task<List<WordDto>> GetAllAsync(int userId, int? deckId = null)
+			=> wordRepository.GetAllAsync(userId, deckId);
 
 		public Task<PagedResult<WordDto>> GetPagedAsync(GetWordsPagedRequest request)
 			=> wordRepository.GetPagedAsync(request);
@@ -39,7 +39,7 @@ namespace VocabularyTrainer.Application.Services
 			}
 			catch (EntityNotFoundException)
 			{
-				return Result<int>.Failure(Messages.DictionaryNotFound, ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
+				return Result<int>.Failure(Messages.DeckNotFound, ResultErrorKind.NotFound, ErrorCodes.Deck.NotFound);
 			}
 			catch (DomainValidationException ex)
 			{

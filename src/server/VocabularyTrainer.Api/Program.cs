@@ -51,7 +51,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
 	options.DocInclusionPredicate((version, api) => api.RelativePath?.StartsWith($"api/{version}/") == true);
-	options.MapType<DictionaryScope>(() => new OpenApiSchema { Type = "string", Description = "all or a positive dictionary id" });
+	options.MapType<DeckScope>(() => new OpenApiSchema { Type = "string", Description = "all or a positive deck id" });
 	options.OperationFilter<ApiOperationFilter>();
 	options.OperationFilter<PronunciationOperationFilter>();
 	options.SchemaFilter<ContractSchemaFilter>();

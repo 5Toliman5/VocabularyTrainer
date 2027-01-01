@@ -13,16 +13,16 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 	{
 		private readonly DeckColors _deckColors;
 		private readonly Label DictNameLabel = new() { Name = nameof(DictNameLabel), Text = Constants.NameLabel };
-		private readonly TextBox DictionaryNameInputTextBox = new() { Name = nameof(DictionaryNameInputTextBox), MaxLength = ValidationLimits.DictionaryNameLength };
+		private readonly TextBox DeckNameInputTextBox = new() { Name = nameof(DeckNameInputTextBox), MaxLength = ValidationLimits.DeckNameLength };
 		private readonly Label DictLanguageLabel = new() { Name = nameof(DictLanguageLabel), Text = Constants.LanguageLabel };
 		private readonly ComboBox LanguageComboBox = new() { Name = nameof(LanguageComboBox) };
 		private readonly Label DictAlgorithmLabel = new() { Name = nameof(DictAlgorithmLabel), Text = Constants.AlgorithmLabel };
-		private readonly ComboBox MyDictionariesAlgorithmComboBox = new() { Name = nameof(MyDictionariesAlgorithmComboBox), DropDownStyle = ComboBoxStyle.DropDownList };
-		private readonly Button UpdateDictionaryButton = new DarkButton { Name = nameof(UpdateDictionaryButton), Text = Constants.Save, Enabled = false };
-		private readonly Button DeleteDictionaryButton = new DarkButton { Name = nameof(DeleteDictionaryButton), Text = Constants.Delete, Enabled = false };
+		private readonly ComboBox MyDecksAlgorithmComboBox = new() { Name = nameof(MyDecksAlgorithmComboBox), DropDownStyle = ComboBoxStyle.DropDownList };
+		private readonly Button UpdateDeckButton = new DarkButton { Name = nameof(UpdateDeckButton), Text = Constants.Save, Enabled = false };
+		private readonly Button DeleteDeckButton = new DarkButton { Name = nameof(DeleteDeckButton), Text = Constants.Delete, Enabled = false };
 		private readonly Label NewWordsLabel = new() { Name = nameof(NewWordsLabel), Text = Constants.NewWordsPerDay };
 		private readonly NumericUpDown NewWordsInput = new() { Name = nameof(NewWordsInput), Maximum = ValidationLimits.MaxNewWordsPerDay };
-		private DictionaryDto? _editedDeck;
+		private DeckDto? _editedDeck;
 		private bool _busy;
 
 		public DeckSettingsEditor(CultureInfo[] neutralCultures, DeckColors deckColors, ToolTip toolTip)
@@ -30,27 +30,27 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 			_neutralCultures = neutralCultures;
 			_deckColors = deckColors;
 			InitializeLanguageComboBox();
-			UpdateDictionaryButton.Click += (_, _) => SaveRequested?.Invoke(this, EventArgs.Empty);
-			DeleteDictionaryButton.Click += (_, _) => DeleteRequested?.Invoke(this, EventArgs.Empty);
-			toolTip.SetToolTip(DictionaryNameInputTextBox, Constants.DeckNameHint);
+			UpdateDeckButton.Click += (_, _) => SaveRequested?.Invoke(this, EventArgs.Empty);
+			DeleteDeckButton.Click += (_, _) => DeleteRequested?.Invoke(this, EventArgs.Empty);
+			toolTip.SetToolTip(DeckNameInputTextBox, Constants.DeckNameHint);
 			toolTip.SetToolTip(LanguageComboBox, Constants.DeckLanguageHint);
-			toolTip.SetToolTip(MyDictionariesAlgorithmComboBox, Constants.DeckAlgorithmHint);
-			toolTip.SetToolTip(UpdateDictionaryButton, Constants.UpdateDeckHint);
-			toolTip.SetToolTip(DeleteDictionaryButton, Constants.DeleteDeckHint);
+			toolTip.SetToolTip(MyDecksAlgorithmComboBox, Constants.DeckAlgorithmHint);
+			toolTip.SetToolTip(UpdateDeckButton, Constants.UpdateDeckHint);
+			toolTip.SetToolTip(DeleteDeckButton, Constants.DeleteDeckHint);
 			toolTip.SetToolTip(NewWordsInput, Constants.NewWordsPerDayHint);
-			MyDictionariesAlgorithmComboBox.SelectedIndexChanged += (_, _) => ShowNewWordsInput();
+			MyDecksAlgorithmComboBox.SelectedIndexChanged += (_, _) => ShowNewWordsInput();
 		}
 
 		public event EventHandler? SaveRequested;
 		public event EventHandler? DeleteRequested;
 
-		public void Show(DictionaryDto? selected)
+		public void Show(DeckDto? selected)
 		{
-			UpdateDictionaryButton.Enabled = selected is not null;
-			DeleteDictionaryButton.Enabled = selected is not null;
+			UpdateDeckButton.Enabled = selected is not null;
+			DeleteDeckButton.Enabled = selected is not null;
 			if (selected is null) return;
 
-			DictionaryNameInputTextBox.Text = selected.Name;
+			DeckNameInputTextBox.Text = selected.Name;
 			LanguageComboBox.Text = Array.Find(_neutralCultures, c => c.Name == selected.LanguageCode)?.DisplayName ?? string.Empty;
 			SelectAlgorithmByCode(selected.AlgorithmCode);
 			NewWordsInput.Value = selected.NewWordsPerDay;
@@ -58,7 +58,7 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 
 		private void ShowNewWordsInput()
 		{
-			var scheduled = AlgorithmPresentation.Find(SelectedDictionaryAlgorithmCode)?.HasSchedule == true;
+			var scheduled = AlgorithmPresentation.Find(SelectedDeckAlgorithmCode)?.HasSchedule == true;
 			NewWordsLabel.Visible = NewWordsInput.Visible = scheduled;
 		}
 
@@ -78,17 +78,17 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 
 		private Color _settingsColor;
 
-		public int SelectedDictionaryColorRgb => _settingsColor.ToArgb() & 0xFFFFFF;
+		public int SelectedDeckColorRgb => _settingsColor.ToArgb() & 0xFFFFFF;
 
 		public int SelectedNewWordsPerDay => (int)NewWordsInput.Value;
 
-		public string InputDictionaryName => DictionaryNameInputTextBox.Text;
+		public string InputDeckName => DeckNameInputTextBox.Text;
 
-		public string SelectedDictionaryAlgorithmCode
+		public string SelectedDeckAlgorithmCode
 		{
 			get
 			{
-				return MyDictionariesAlgorithmComboBox.SelectedItem is AlgorithmComboItem item
+				return MyDecksAlgorithmComboBox.SelectedItem is AlgorithmComboItem item
 					? item.Code
 					: null;
 			}
@@ -123,13 +123,13 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 		public void LoadAlgorithms(IReadOnlyList<AlgorithmInfo> algorithms, string? deckAlgorithmCode)
 		{
 			// The deck may have been selected before the algorithms arrived.
-			var previousCode = SelectedDictionaryAlgorithmCode ?? deckAlgorithmCode;
+			var previousCode = SelectedDeckAlgorithmCode ?? deckAlgorithmCode;
 
-			MyDictionariesAlgorithmComboBox.Items.Clear();
+			MyDecksAlgorithmComboBox.Items.Clear();
 
 			foreach (var algorithm in algorithms)
 			{
-				MyDictionariesAlgorithmComboBox.Items.Add(new AlgorithmComboItem(algorithm.Code, AlgorithmPresentation.Find(algorithm.Code)?.Name ?? algorithm.DisplayName));
+				MyDecksAlgorithmComboBox.Items.Add(new AlgorithmComboItem(algorithm.Code, AlgorithmPresentation.Find(algorithm.Code)?.Name ?? algorithm.DisplayName));
 			}
 
 			if (previousCode is not null)
@@ -140,17 +140,17 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 
 		private void SelectAlgorithmByCode(string code)
 		{
-			for (int i = 0; i < MyDictionariesAlgorithmComboBox.Items.Count; i++)
+			for (int i = 0; i < MyDecksAlgorithmComboBox.Items.Count; i++)
 			{
-				if (MyDictionariesAlgorithmComboBox.Items[i] is AlgorithmComboItem item
+				if (MyDecksAlgorithmComboBox.Items[i] is AlgorithmComboItem item
 					&& string.Equals(item.Code, code, StringComparison.OrdinalIgnoreCase))
 				{
-					MyDictionariesAlgorithmComboBox.SelectedIndex = i;
+					MyDecksAlgorithmComboBox.SelectedIndex = i;
 					return;
 				}
 			}
 
-			MyDictionariesAlgorithmComboBox.SelectedIndex = -1;
+			MyDecksAlgorithmComboBox.SelectedIndex = -1;
 		}
 
 		private void InitializeLanguageComboBox()
@@ -164,7 +164,7 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 			LanguageComboBox.AutoCompleteSource = AutoCompleteSource.ListItems;
 		}
 
-		public void ShowDialog(DictionaryDto deck, IWin32Window owner)
+		public void ShowDialog(DeckDto deck, IWin32Window owner)
 		{
 			_editedDeck = deck;
 			_settingsSaved = false;
@@ -188,9 +188,9 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 				new RowStyle(SizeType.Absolute, 48), new RowStyle(SizeType.Percent, 100)
 			);
 			content.Padding = new Padding(20);
-			PageControl.PutField(content, DictNameLabel, DictionaryNameInputTextBox, 0);
+			PageControl.PutField(content, DictNameLabel, DeckNameInputTextBox, 0);
 			PageControl.PutField(content, DictLanguageLabel, LanguageComboBox, 2);
-			PageControl.PutField(content, DictAlgorithmLabel, MyDictionariesAlgorithmComboBox, 4);
+			PageControl.PutField(content, DictAlgorithmLabel, MyDecksAlgorithmComboBox, 4);
 			var colorLabel = new Label { Text = Constants.DeckColor };
 			var colorButton = new DarkButton { Text = ColorLabel(_settingsColor) };
 			colorButton.Click += ChooseDeckSettingsColor;
@@ -201,28 +201,28 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 			NewWordsInput.ForeColor = UiTheme.Ink;
 			ShowNewWordsInput();
 			var actions = new FlowLayoutPanel { Dock = DockStyle.Fill };
-			UpdateDictionaryButton.Size = DeleteDictionaryButton.Size = new Size(110, 38);
-			actions.Controls.AddRange([UpdateDictionaryButton, DeleteDictionaryButton]);
+			UpdateDeckButton.Size = DeleteDeckButton.Size = new Size(110, 38);
+			actions.Controls.AddRange([UpdateDeckButton, DeleteDeckButton]);
 			PageControl.Put(content, actions, 0, 10);
 			dialog.Controls.Add(content);
 			dialog.FormClosing += ConfirmSettingsClose;
 			if (!_settingsStyled)
 			{
-				UiTheme.StyleControls(dialog, [UpdateDictionaryButton], [DeleteDictionaryButton]);
+				UiTheme.StyleControls(dialog, [UpdateDeckButton], [DeleteDeckButton]);
 				_settingsStyled = true;
 			}
 			dialog.ShowDialog(owner);
 			_deckSettings = null;
 			content.Controls.Remove(DictNameLabel);
-			content.Controls.Remove(DictionaryNameInputTextBox);
+			content.Controls.Remove(DeckNameInputTextBox);
 			content.Controls.Remove(DictLanguageLabel);
 			content.Controls.Remove(LanguageComboBox);
 			content.Controls.Remove(DictAlgorithmLabel);
-			content.Controls.Remove(MyDictionariesAlgorithmComboBox);
+			content.Controls.Remove(MyDecksAlgorithmComboBox);
 			content.Controls.Remove(NewWordsLabel);
 			content.Controls.Remove(NewWordsInput);
-			actions.Controls.Remove(UpdateDictionaryButton);
-			actions.Controls.Remove(DeleteDictionaryButton);
+			actions.Controls.Remove(UpdateDeckButton);
+			actions.Controls.Remove(DeleteDeckButton);
 		}
 
 		private static string ColorLabel(Color color) => string.Format(Constants.ColorButton, $"#{color.R:X2}{color.G:X2}{color.B:X2}…");
@@ -246,10 +246,10 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 
 			if (_settingsSaved || _editedDeck is not { } deck) return;
 
-			var changed = InputDictionaryName != deck.Name || InputLanguageCode != deck.LanguageCode
-				|| SelectedDictionaryAlgorithmCode != deck.AlgorithmCode
+			var changed = InputDeckName != deck.Name || InputLanguageCode != deck.LanguageCode
+				|| SelectedDeckAlgorithmCode != deck.AlgorithmCode
 				|| SelectedNewWordsPerDay != deck.NewWordsPerDay
-				|| SelectedDictionaryColorRgb != (_deckColors.Get(deck.Id).ToArgb() & 0xFFFFFF);
+				|| SelectedDeckColorRgb != (_deckColors.Get(deck.Id).ToArgb() & 0xFFFFFF);
 			if (!changed) return;
 
 			args.Cancel = MessageBox.Show(_deckSettings, Constants.DiscardDeckSettings, Constants.DeckSettings,

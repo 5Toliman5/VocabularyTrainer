@@ -4,7 +4,7 @@ namespace VocabularyTrainer.Client.Core.Models
 	{
 		Value,
 		Translation,
-		DictionaryName,
+		DeckName,
 		Language,
 		DateAdded,
 	}

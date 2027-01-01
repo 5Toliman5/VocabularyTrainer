@@ -21,7 +21,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				if (algorithmCode is null)
 				{
-					throw new EntityNotFoundException("Word not found in this dictionary.");
+					throw new EntityNotFoundException("Word not found in this deck.");
 				}
 
 				if (request.ReviewId.HasValue && await IsReplayAsync(request)) return;
@@ -31,7 +31,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 					ReviewId = request.ReviewId ?? Guid.NewGuid(),
 					UserId = request.UserId,
 					WordId = request.WordId,
-					DictionaryId = request.DictionaryId,
+					DeckId = request.DeckId,
 					AlgorithmCode = algorithmCode,
 					Grade = request.Grade,
 					ReviewedAt = DateTime.UtcNow,
@@ -71,7 +71,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 				if (review is null) return UndoOutcome.NotFound;
 
-				var request = new ReviewWordRequest(review.WordId, userId, review.DictionaryId, review.Grade, reviewId);
+				var request = new ReviewWordRequest(review.WordId, userId, review.DeckId, review.Grade, reviewId);
 
 				if (await dialect.LockWordForReviewAsync(db, request) is null) return UndoOutcome.NotFound;
 
@@ -102,15 +102,15 @@ namespace VocabularyTrainer.DataAccess.Repositories
 			return await db.Words.Where(w => w.Id == wordId).For(db, target).AnyAsync();
 		}
 
-		public async Task<int> CountSinceAsync(int userId, int? dictionaryId, DateTime sinceUtc, TargetKind target)
+		public async Task<int> CountSinceAsync(int userId, int? deckId, DateTime sinceUtc, TargetKind target)
 		{
 			try
 			{
 				var reviews = db.TrainingReviews.Where(r => r.UserId == userId && r.ReviewedAt >= sinceUtc).Of(target);
 
-				if (dictionaryId.HasValue)
+				if (deckId.HasValue)
 				{
-					reviews = reviews.Where(r => r.DictionaryId == dictionaryId.Value);
+					reviews = reviews.Where(r => r.DeckId == deckId.Value);
 				}
 
 				return await reviews.CountAsync();
@@ -135,7 +135,7 @@ namespace VocabularyTrainer.DataAccess.Repositories
 
 			if (previous is null) return false;
 
-			if (previous.WordId != request.WordId || previous.DictionaryId != request.DictionaryId
+			if (previous.WordId != request.WordId || previous.DeckId != request.DeckId
 				|| previous.Grade != request.Grade
 				|| (previous.TargetKind ?? TargetKind.Recognition) != request.Target)
 			{

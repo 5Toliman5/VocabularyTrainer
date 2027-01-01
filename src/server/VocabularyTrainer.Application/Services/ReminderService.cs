@@ -11,7 +11,7 @@ namespace VocabularyTrainer.Application.Services
 {
 	public class ReminderService(
 		IReminderSettingsRepository settingsRepository,
-		IDictionaryRepository dictionaries,
+		IDeckRepository decks,
 		ITrainingAlgorithmRegistry registry)
 		: IApiReminderService
 	{
@@ -59,14 +59,14 @@ namespace VocabularyTrainer.Application.Services
 			List<DateTime> dueDates = [];
 
 			// Algorithms share a scoped DbContext and must run sequentially.
-			foreach (var dictionary in await dictionaries.GetAllAsync(userId))
+			foreach (var deck in await decks.GetAllAsync(userId))
 			{
-				if (!registry.IsKnown(dictionary.AlgorithmCode)) continue;
-				if (registry.GetByCode(dictionary.AlgorithmCode) is not IScheduledTrainingAlgorithm scheduled) continue;
+				if (!registry.IsKnown(deck.AlgorithmCode)) continue;
+				if (registry.GetByCode(deck.AlgorithmCode) is not IScheduledTrainingAlgorithm scheduled) continue;
 
 				foreach (var target in asked)
 				{
-					dueDates.AddRange(await scheduled.GetDueDatesAsync(userId, dictionary.Id, until, target));
+					dueDates.AddRange(await scheduled.GetDueDatesAsync(userId, deck.Id, until, target));
 				}
 			}
 

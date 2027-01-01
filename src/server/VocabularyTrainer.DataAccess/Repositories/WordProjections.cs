@@ -10,8 +10,8 @@ namespace VocabularyTrainer.DataAccess.Repositories
 		{
 			Id = w.Id,
 			UserId = w.UserId,
-			DictionaryId = w.DictionaryId,
-			DictionaryName = w.Dictionary.Name,
+			DeckId = w.DeckId,
+			DeckName = w.Deck.Name,
 			Value = w.Value,
 			LanguageCode = w.LanguageCode,
 			DateAdded = w.DateAdded,

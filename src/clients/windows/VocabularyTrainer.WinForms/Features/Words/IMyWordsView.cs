@@ -25,7 +25,7 @@ namespace VocabularyTrainer.WinForms.Features.Words
 		event EventHandler? RetryMyWordsRequested;
 		event EventHandler<WordFilter>? RemoveMyWordsFilterRequested;
 
-		int? MyWordsDictionaryId { get; }
+		int? MyWordsDeckId { get; }
 		string MyWordsLanguage { get; }
 		string MyWordsSearch { get; }
 		DateTime? MyWordsDateFrom { get; }

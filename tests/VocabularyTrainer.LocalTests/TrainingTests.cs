@@ -15,9 +15,9 @@ public class TrainingTests
 	public async Task WeightBased_AppliesAReviewOnceAndUndoesIt()
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		var dictionary = await database.NewDictionaryAsync();
-		var word = (await database.AddWordAsync(dictionary, "book")).Value;
-		var review = new ReviewWordRequest(word, database.UserId, dictionary, ReviewGrade.Again, Guid.NewGuid());
+		var deck = await database.NewDeckAsync();
+		var word = (await database.AddWordAsync(deck, "book")).Value;
+		var review = new ReviewWordRequest(word, database.UserId, deck, ReviewGrade.Again, Guid.NewGuid());
 
 		Task<int?> Weight() => database.Run<IWordWeightBasedParamsRepository, int?>(async repository =>
 			(await repository.GetAsync(word, TargetKind.Recognition))?.Weight);
@@ -43,9 +43,9 @@ public class TrainingTests
 	public async Task Fsrs_CountsTheQueueAndSchedulesTheNextReview()
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		var dictionary = await database.NewDictionaryAsync(algorithm: AlgorithmCodes.Fsrs);
-		var word = (await database.AddWordAsync(dictionary, "book")).Value;
-		var scope = DictionaryScope.Single(dictionary);
+		var deck = await database.NewDeckAsync(algorithm: AlgorithmCodes.Fsrs);
+		var word = (await database.AddWordAsync(deck, "book")).Value;
+		var scope = DeckScope.Single(deck);
 
 		Task<TrainingStatus> Status() => database.Run<IApiTrainingService, TrainingStatus>(async service =>
 			(await service.GetStatusAsync(database.UserId, scope)).Value);
@@ -56,7 +56,7 @@ public class TrainingTests
 		Assert.Equal(word, Assert.Single(await Cards()).Id);
 		Assert.Equal(1, (await Status()).NewCount);
 
-		Assert.True((await ReviewAsync(database, new ReviewWordRequest(word, database.UserId, dictionary, ReviewGrade.Good, Guid.NewGuid()))).Successful);
+		Assert.True((await ReviewAsync(database, new ReviewWordRequest(word, database.UserId, deck, ReviewGrade.Good, Guid.NewGuid()))).Successful);
 		var after = await Status();
 
 		Assert.Empty(await Cards());
@@ -69,9 +69,9 @@ public class TrainingTests
 	public async Task Undo_OfAnAnswerGivenUnderARemovedAlgorithm_Succeeds()
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		var dictionary = await database.NewDictionaryAsync(algorithm: AlgorithmCodes.Fsrs);
-		var word = (await database.AddWordAsync(dictionary, "book")).Value;
-		var review = new ReviewWordRequest(word, database.UserId, dictionary, ReviewGrade.Good, Guid.NewGuid());
+		var deck = await database.NewDeckAsync(algorithm: AlgorithmCodes.Fsrs);
+		var word = (await database.AddWordAsync(deck, "book")).Value;
+		var review = new ReviewWordRequest(word, database.UserId, deck, ReviewGrade.Good, Guid.NewGuid());
 		Assert.True((await ReviewAsync(database, review)).Successful);
 		await database.Run<VocabularyTrainerDbContext>(context =>
 			context.Database.ExecuteSqlRawAsync("UPDATE TrainingReviews SET AlgorithmCode = 'Sm2'"));
@@ -86,9 +86,9 @@ public class TrainingTests
 	public async Task History_KeepsWhatWasAnsweredAndHow()
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		var dictionary = await database.NewDictionaryAsync();
-		var word = (await database.AddWordAsync(dictionary, "book")).Value;
-		var first = new ReviewWordRequest(word, database.UserId, dictionary, ReviewGrade.Good, Guid.NewGuid(), true, GradeSource.Chosen);
+		var deck = await database.NewDeckAsync();
+		var word = (await database.AddWordAsync(deck, "book")).Value;
+		var first = new ReviewWordRequest(word, database.UserId, deck, ReviewGrade.Good, Guid.NewGuid(), true, GradeSource.Chosen);
 
 		Task<List<TrainingReview>> History() => database.Run<VocabularyTrainerDbContext, List<TrainingReview>>(context =>
 			context.TrainingReviews.AsNoTracking().OrderBy(review => review.Id).ToListAsync());
@@ -104,7 +104,7 @@ public class TrainingTests
 		var edited = await database.Run<IApiWordService, Result>(service =>
 			service.UpdateAsync(new UpdateWordRequest(word, database.UserId, "books", [new WordTranslationDto("translation")], asked)));
 		Assert.True(edited.Successful, edited.ErrorMessage);
-		Assert.True((await ReviewAsync(database, new ReviewWordRequest(word, database.UserId, dictionary, ReviewGrade.Good, Guid.NewGuid(), GradeSource: (GradeSource)99))).Successful);
+		Assert.True((await ReviewAsync(database, new ReviewWordRequest(word, database.UserId, deck, ReviewGrade.Good, Guid.NewGuid(), GradeSource: (GradeSource)99))).Successful);
 
 		var history = await History();
 		Assert.Equal(asked, history[0].ContentDate);
@@ -119,13 +119,13 @@ public class TrainingTests
 	public async Task Listening_HasItsOwnStateAndCounters(string algorithm)
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		var dictionary = await database.NewDictionaryAsync(algorithm: algorithm);
-		var word = (await database.AddWordAsync(dictionary, "book")).Value;
-		await database.AddWordAsync(dictionary, "never read");
-		var scope = DictionaryScope.Single(dictionary);
+		var deck = await database.NewDeckAsync(algorithm: algorithm);
+		var word = (await database.AddWordAsync(deck, "book")).Value;
+		await database.AddWordAsync(deck, "never read");
+		var scope = DeckScope.Single(deck);
 
 		ReviewWordRequest Answer(ReviewGrade grade, TargetKind target) =>
-			new(word, database.UserId, dictionary, grade, Guid.NewGuid(), Target: target);
+			new(word, database.UserId, deck, grade, Guid.NewGuid(), Target: target);
 
 		// Not heard before it was read.
 		Assert.Empty(await Heard());

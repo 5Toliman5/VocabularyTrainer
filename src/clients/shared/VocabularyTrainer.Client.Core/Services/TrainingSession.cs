@@ -10,7 +10,7 @@ namespace VocabularyTrainer.Client.Core.Services
 		public bool EarlyBatch { get; set; }
 		public Stack<AnsweredCard> Answered { get; } = [];
 
-		public DictionaryScope Scope { get; set; } = DictionaryScope.All;
+		public DeckScope Scope { get; set; } = DeckScope.All;
 	}
 
 	internal sealed record AnsweredCard(WordDto Card, Guid ReviewId, bool Requeued);

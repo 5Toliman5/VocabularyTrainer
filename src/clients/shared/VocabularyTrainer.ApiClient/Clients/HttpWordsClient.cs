@@ -15,13 +15,13 @@ namespace VocabularyTrainer.ApiClient.Clients
 {
 	internal class HttpWordsClient(HttpClient httpClient) : IWordsClient
 	{
-		public async Task<List<WordDto>> GetAllAsync(int? dictionaryId = null)
+		public async Task<List<WordDto>> GetAllAsync(int? deckId = null)
 		{
 			var url = "api/v1/words";
 
-			if (dictionaryId.HasValue)
+			if (deckId.HasValue)
 			{
-				url += $"?dictionaryId={dictionaryId}";
+				url += $"?deckId={deckId}";
 			}
 
 			var response = await httpClient.GetFromJsonAsync<List<CWordResponse>>(url);
@@ -58,7 +58,7 @@ namespace VocabularyTrainer.ApiClient.Clients
 		public async Task<Result<int>> AddAsync(AddWordRequest request)
 		{
 			var translations = request.Translations.Select(ClientMapping.ToContract).ToList();
-			var body = new CAddWordRequest(request.DictionaryId, request.Value, translations);
+			var body = new CAddWordRequest(request.DeckId, request.Value, translations);
 
 			using var response = await httpClient.PostAsJsonAsync("api/v1/words", body);
 			var failure = await ApiFailures.ToFailureAsync(response);
@@ -99,9 +99,9 @@ namespace VocabularyTrainer.ApiClient.Clients
 		{
 			var sb = new StringBuilder($"api/v1/words/paged?page={request.Page}&pageSize={request.PageSize}");
 
-			if (request.DictionaryId.HasValue)
+			if (request.DeckId.HasValue)
 			{
-				sb.Append($"&dictionaryId={request.DictionaryId}");
+				sb.Append($"&deckId={request.DeckId}");
 			}
 
 			if (request.Language != null)

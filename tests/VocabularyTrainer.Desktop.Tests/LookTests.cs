@@ -36,9 +36,9 @@ public sealed class LookTests
 		shell.CardsRestyled();
 		var card = new CardControl();
 		var cardWindow = Headless.Show(card, 600, 400);
-		card.Show(new VocabularyTrainer.Client.Core.Models.WordDto { DictionaryId = 1001, Value = "first", LanguageCode = "en" }, false);
+		card.Show(new VocabularyTrainer.Client.Core.Models.WordDto { DeckId = 1001, Value = "first", LanguageCode = "en" }, false);
 		Assert.Contains(card.GetVisualDescendants().OfType<Image>(), image => ReferenceEquals(image.Source, Art.Load("card-face-royal")));
-		card.Show(new VocabularyTrainer.Client.Core.Models.WordDto { DictionaryId = 1002, Value = "second", LanguageCode = "en" }, false);
+		card.Show(new VocabularyTrainer.Client.Core.Models.WordDto { DeckId = 1002, Value = "second", LanguageCode = "en" }, false);
 		Assert.Contains(card.GetVisualDescendants().OfType<Image>(), image => ReferenceEquals(image.Source, Art.Load("card-face-silver")));
 		cardWindow.Close();
 		window.Close();
@@ -142,8 +142,8 @@ public sealed class LookTests
 		decks.EditDeck();
 		await Headless.SettleAsync();
 		await Headless.SnapshotAsync(window, "deck-settings-back");
-		decks.Editing!.Back = CardBack.Cube;
-		await decks.SaveDeckAsync();
+		decks.Editor.Editing!.Back = CardBack.Cube;
+		await decks.Editor.SaveAsync();
 		shell.SetFace(CardFace.Royal);
 		shell.GoTo(AppPage.Training);
 		await Headless.SettleAsync();
@@ -245,8 +245,8 @@ public sealed class LookTests
 		for (var i = 0; i < 8; i++)
 		{
 			// The batch puts all cards of a deck together, so mixed piles need other decks' turns.
-			Assert.Equal(Expected(training.Current!.DictionaryId), root.Table!.CardBackShown);
-			thrown.Add(training.Current.DictionaryId);
+			Assert.Equal(Expected(training.Current!.DeckId), root.Table!.CardBackShown);
+			thrown.Add(training.Current.DeckId);
 			await training.DiscardAsync();
 			await Headless.SettleAsync();
 		}

@@ -87,17 +87,17 @@ namespace VocabularyTrainer.WinForms.Features.Shell
 			_data.ShowWordDeletionPreference();
 		}
 
-		public void LoadDictionaries(IReadOnlyList<DictionaryDto> dictionaries)
+		public void LoadDecks(IReadOnlyList<DeckDto> decks)
 		{
 			_deckColors.Reset();
-			foreach (var dictionary in dictionaries)
+			foreach (var deck in decks)
 			{
-				if (dictionary.ColorRgb.HasValue) _deckColors.SetColor(dictionary.Id, dictionary.ColorRgb.Value);
+				if (deck.ColorRgb.HasValue) _deckColors.SetColor(deck.Id, deck.ColorRgb.Value);
 			}
 
-			_training.LoadDictionaries(dictionaries);
-			_decks.LoadDictionaries(dictionaries);
-			_myWords.LoadDictionaries(dictionaries);
+			_training.LoadDecks(decks);
+			_decks.LoadDecks(decks);
+			_myWords.LoadDecks(decks);
 		}
 
 		public void SetBusy(bool busy)

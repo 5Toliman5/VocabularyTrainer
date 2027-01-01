@@ -58,7 +58,7 @@ public class ContractParityTests
 		Assert.Equal(
 			Constants(typeof(VocabularyTrainer.Domain.Models.Auth.IdentityProviders)),
 			Constants(typeof(ClientModels.Auth.IdentityProviders)));
-		Assert.Equal(DomainModels.AlgorithmCodes.Default, new Contracts.Dictionaries.AddDictionaryRequest("n", null).AlgorithmCode);
+		Assert.Equal(DomainModels.AlgorithmCodes.Default, new Contracts.Decks.AddDeckRequest("n", null).AlgorithmCode);
 		Assert.Equal(DomainModels.WordConstants.DefaultCandidateBatchSize, ClientModels.WordConstants.DefaultCandidateBatchSize);
 		Assert.Equal(DomainModels.WordConstants.UnknownLanguage, ClientModels.WordConstants.UnknownLanguage);
 	}

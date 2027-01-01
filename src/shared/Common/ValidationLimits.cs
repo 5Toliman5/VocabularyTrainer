@@ -4,7 +4,7 @@ namespace Common
 	{
 		public const int WordLength = 200;
 		public const int TranslationLength = 500;
-		public const int DictionaryNameLength = 50;
+		public const int DeckNameLength = 50;
 		public const int LanguageCodeLength = 10;
 		public const int DisplayNameLength = 64;
 		public const int MaxColorRgb = 0xFFFFFF;

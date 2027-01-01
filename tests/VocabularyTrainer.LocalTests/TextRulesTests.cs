@@ -11,28 +11,28 @@ public class TextRulesTests
 	[InlineData("Verbs", "VERBS")]
 	[InlineData("Глаголы", "глаголы")]
 	[InlineData("Übung", "übung")]
-	public async Task DictionaryNames_AreUniqueIgnoringCase(string first, string second)
+	public async Task DeckNames_AreUniqueIgnoringCase(string first, string second)
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		await database.NewDictionaryAsync(first);
+		await database.NewDeckAsync(first);
 
-		var repeated = await database.AddDictionaryAsync(second);
+		var repeated = await database.AddDeckAsync(second);
 
-		Assert.Equal(ErrorCodes.Dictionary.AlreadyExists, repeated.ErrorCode);
+		Assert.Equal(ErrorCodes.Deck.AlreadyExists, repeated.ErrorCode);
 	}
 
 	[Fact]
-	public async Task DictionaryNames_KeepAccentsApartAndSortByAlphabet()
+	public async Task DeckNames_KeepAccentsApartAndSortByAlphabet()
 	{
 		await using var database = await LocalDatabase.CreateAsync();
 
 		foreach (var name in new[] { "яблоко", "zebra", "Арбуз", "éclair", "Eclair", "ёлка", "Apfel" })
 		{
-			Assert.True((await database.AddDictionaryAsync(name)).Successful, name);
+			Assert.True((await database.AddDeckAsync(name)).Successful, name);
 		}
 
-		var names = await database.Run<IApiDictionaryService, List<string>>(async service =>
-			(await service.GetAllAsync(database.UserId)).Select(dictionary => dictionary.Name).ToList());
+		var names = await database.Run<IApiDeckService, List<string>>(async service =>
+			(await service.GetAllAsync(database.UserId)).Select(deck => deck.Name).ToList());
 
 		Assert.Equal(["Apfel", "Eclair", "éclair", "zebra", "Арбуз", "ёлка", "яблоко"], names);
 	}
@@ -41,10 +41,10 @@ public class TextRulesTests
 	public async Task Words_AreUniqueIgnoringCase()
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		var dictionary = await database.NewDictionaryAsync();
-		Assert.True((await database.AddWordAsync(dictionary, "Дом")).Successful);
+		var deck = await database.NewDeckAsync();
+		Assert.True((await database.AddWordAsync(deck, "Дом")).Successful);
 
-		var repeated = await database.AddWordAsync(dictionary, "дом");
+		var repeated = await database.AddWordAsync(deck, "дом");
 
 		Assert.Equal(ErrorCodes.Word.AlreadyExists, repeated.ErrorCode);
 	}
@@ -58,9 +58,9 @@ public class TextRulesTests
 	public async Task Search_IgnoresCaseInWordsAndTranslations(string search, int found)
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		var dictionary = await database.NewDictionaryAsync();
-		await database.AddWordAsync(dictionary, "дом", "House");
-		await database.AddWordAsync(dictionary, "Über", "над");
+		var deck = await database.NewDeckAsync();
+		await database.AddWordAsync(deck, "дом", "House");
+		await database.AddWordAsync(deck, "Über", "над");
 
 		var page = await database.Run<IApiWordService, PagedResult<WordDto>>(service =>
 			service.GetPagedAsync(new GetWordsPagedRequest { UserId = database.UserId, Search = search }));
@@ -74,11 +74,11 @@ public class TextRulesTests
 	public async Task Words_SortByAlphabet(WordSortBy sort)
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		var dictionary = await database.NewDictionaryAsync();
+		var deck = await database.NewDeckAsync();
 
 		foreach (var word in new[] { "яма", "Арка", "ёж", "ель" })
 		{
-			await database.AddWordAsync(dictionary, word, word);
+			await database.AddWordAsync(deck, word, word);
 		}
 
 		var page = await database.Run<IApiWordService, PagedResult<WordDto>>(service =>

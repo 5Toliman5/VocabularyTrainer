@@ -47,8 +47,8 @@ public sealed class DecksTests
 			.Single(button => AutomationProperties.GetName(button) == Strings.BackCube);
 		back.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 		Assert.DoesNotContain(modal.GetVisualDescendants().OfType<CheckBox>(), box => Equals(box.Content, Strings.ApplyFaceToAll));
-		Assert.Equal(CardFace.Royal, decks.Editing!.Face);
-		Assert.Equal(CardBack.Cube, decks.Editing.Back);
+		Assert.Equal(CardFace.Royal, decks.Editor.Editing!.Face);
+		Assert.Equal(CardBack.Cube, decks.Editor.Editing.Back);
 		var save = modal.GetVisualDescendants().OfType<Button>().Single(button => AutomationProperties.GetName(button) == Strings.Add);
 		var savePosition = save.TranslatePoint(default, window)!.Value;
 		Assert.InRange(savePosition.Y + save.Bounds.Height, 0, height);
@@ -205,20 +205,20 @@ public sealed class DecksTests
 		var second = decks.Decks[1].Id;
 		decks.Select(first);
 		decks.EditDeck();
-		decks.Editing!.Face = CardFace.Royal;
+		decks.Editor.Editing!.Face = CardFace.Royal;
 		Assert.Equal(CardFace.Medallions, shell.Settings.DeckFace(first));
-		await decks.SaveDeckAsync();
+		await decks.Editor.SaveAsync();
 		Assert.Equal(CardFace.Royal, shell.Settings.DeckFace(first));
 		Assert.Equal(CardFace.Medallions, shell.Settings.DeckFace(second));
 		decks.NewDeck();
-		decks.Editing!.Name = "Face test";
-		decks.Editing.Face = CardFace.Silver;
-		await decks.SaveDeckAsync();
+		decks.Editor.Editing!.Name = "Face test";
+		decks.Editor.Editing.Face = CardFace.Silver;
+		await decks.Editor.SaveAsync();
 		Assert.Equal(CardFace.Silver, shell.Settings.DeckFace(decks.Selected!.Id));
 		decks.Select(second);
 		decks.EditDeck();
-		decks.Editing!.Face = CardFace.Blueprint;
-		await decks.SaveDeckAsync();
+		decks.Editor.Editing!.Face = CardFace.Blueprint;
+		await decks.Editor.SaveAsync();
 		Assert.Equal(CardFace.Blueprint, shell.Settings.DeckFace(second));
 		Assert.Equal(CardFace.Royal, shell.Settings.DeckFace(first));
 		window.Close();
@@ -235,12 +235,12 @@ public sealed class DecksTests
 		var model = root.Session.GetRequiredService<DecksViewModel>();
 		model.EditDeck();
 		await Headless.SettleAsync();
-		Assert.NotNull(model.Editing);
+		Assert.NotNull(model.Editor.Editing);
 		await Headless.SnapshotAsync(window, "deck-settings-expanded");
 		window.MouseDown(new Point(5, 200), MouseButton.Left);
 		window.MouseUp(new Point(5, 200), MouseButton.Left);
 		await Headless.SettleAsync();
-		Assert.Null(model.Editing);
+		Assert.Null(model.Editor.Editing);
 		model.EditDeck();
 		await Headless.SettleAsync();
 		var modal = Assert.Single(window.GetVisualDescendants().OfType<Modal>());
@@ -248,7 +248,7 @@ public sealed class DecksTests
 			Avalonia.Automation.AutomationProperties.GetName(button) == Strings.TrainingHelpClose);
 		close.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 		await Headless.SettleAsync();
-		Assert.Null(model.Editing);
+		Assert.Null(model.Editor.Editing);
 		window.Close();
 	});
 
@@ -271,7 +271,7 @@ public sealed class DecksTests
 		await Headless.SettleAsync();
 
 		Assert.Equal(target.Id, model.Selected!.Id);
-		Assert.Equal(target.Id, model.Editing!.Id);
+		Assert.Equal(target.Id, model.Editor.Editing!.Id);
 		Assert.NotEmpty(page.GetVisualDescendants().OfType<Modal>());
 		window.Close();
 	});
@@ -367,7 +367,7 @@ public sealed class DecksTests
 		backs.Show(first, CardBack.Classic);
 		backs.Show(second, CardBack.Paper);
 		backs.Show(third, CardBack.Sheets);
-		model.NewWord.Value = "draft";
+		model.Cards.NewWord.Value = "draft";
 
 		model.Select(first.Id);
 		await Headless.SettleAsync();
@@ -377,12 +377,12 @@ public sealed class DecksTests
 		model.Select(second.Id);
 		await Headless.SettleAsync();
 		Assert.Single(page.GetVisualDescendants().OfType<PaperScrap>());
-		Assert.Equal("draft", model.NewWord.Value);
+		Assert.Equal("draft", model.Cards.NewWord.Value);
 		await Headless.SnapshotAsync(window, "input-card-paper");
 		model.Select(third.Id);
 		await Headless.SettleAsync();
 		Assert.Equal("card-face-typewriter", Assert.Single(page.GetVisualDescendants().OfType<PaperCard>()).Face);
-		Assert.Equal("draft", model.NewWord.Value);
+		Assert.Equal("draft", model.Cards.NewWord.Value);
 		await Headless.SnapshotAsync(window, "input-card-sheets");
 		window.Close();
 	});
@@ -413,11 +413,11 @@ public sealed class DecksTests
 		await Press(weight);
 		await Headless.SnapshotAsync(window, "deck-algorithm-choice");
 		await Press(Strings.Cancel);
-		Assert.Equal(AlgorithmCodes.WeightBased, model.Editing!.Algorithm);
+		Assert.Equal(AlgorithmCodes.WeightBased, model.Editor.Editing!.Algorithm);
 
 		await Press(weight);
 		await Press(fsrs);
-		Assert.Equal(AlgorithmCodes.Fsrs, model.Editing!.Algorithm);
+		Assert.Equal(AlgorithmCodes.Fsrs, model.Editor.Editing!.Algorithm);
 		Assert.Equal(fsrs, AutomationProperties.GetName(Choice(fsrs)));
 		await Headless.SnapshotAsync(window, "deck-algorithm-chosen");
 
@@ -425,7 +425,7 @@ public sealed class DecksTests
 		await Press(fsrs);
 		await Headless.SnapshotAsync(window, "deck-algorithm-leitner-choice");
 		await Press(leitner);
-		Assert.Equal(AlgorithmCodes.Leitner, model.Editing!.Algorithm);
+		Assert.Equal(AlgorithmCodes.Leitner, model.Editor.Editing!.Algorithm);
 		await Headless.SnapshotAsync(window, "deck-algorithm-leitner-chosen");
 		window.Close();
 	});
@@ -466,21 +466,21 @@ public sealed class DecksTests
 		root.Session.GetRequiredService<ShellViewModel>().GoTo(AppPage.Decks);
 		await Headless.SettleAsync();
 
-		decks.NewWord.Value = "wanderlust abroad";
-		decks.NewWord.Entries[0].Text = "счастливая находка";
-		decks.NewWord.AddEntry(TranslationKind.Mnemonic);
-		decks.NewWord.Entries[1].Text = "Serendip";
-		decks.PinEntries = true;
+		decks.Cards.NewWord.Value = "wanderlust abroad";
+		decks.Cards.NewWord.Entries[0].Text = "счастливая находка";
+		decks.Cards.NewWord.AddEntry(TranslationKind.Mnemonic);
+		decks.Cards.NewWord.Entries[1].Text = "Serendip";
+		decks.Cards.PinEntries = true;
 		await Headless.SnapshotAsync(window, "decks-rows");
-		await decks.AddWordAsync();
+		await decks.Cards.AddAsync();
 
-		Assert.Equal("", decks.AddError);
-		Assert.Equal("", decks.NewWord.Value);
-		Assert.Equal([TranslationKind.Translation, TranslationKind.Mnemonic], decks.NewWord.Entries.Select(entry => entry.Kind));
-		Assert.All(decks.NewWord.Entries, entry => Assert.Equal("", entry.Text));
+		Assert.Equal("", decks.Cards.AddError);
+		Assert.Equal("", decks.Cards.NewWord.Value);
+		Assert.Equal([TranslationKind.Translation, TranslationKind.Mnemonic], decks.Cards.NewWord.Entries.Select(entry => entry.Kind));
+		Assert.All(decks.Cards.NewWord.Entries, entry => Assert.Equal("", entry.Text));
 
-		decks.NewWord.Entries.RemoveAt(1);
-		Assert.False(decks.PinEntries);
+		decks.Cards.NewWord.Entries.RemoveAt(1);
+		Assert.False(decks.Cards.PinEntries);
 		window.Close();
 	});
 
@@ -526,19 +526,19 @@ public sealed class DecksTests
 		var card = (Control)root.GetVisualDescendants().OfType<Control>().Single(control => control.GetType().Name == "PaperCard").Parent!.Parent!;
 		var standard = card.Bounds.Size;
 
-		decks.NewWord.AddEntry();
-		decks.NewWord.AddEntry();
+		decks.Cards.NewWord.AddEntry();
+		decks.Cards.NewWord.AddEntry();
 		await Headless.SettleAsync();
 		Assert.Equal(standard, card.Bounds.Size);
 		await Headless.SnapshotAsync(window, $"decks-three-lines-{width}");
 
-		decks.NewWord.AddEntry(TranslationKind.Explanation);
-		decks.NewWord.AddEntry(TranslationKind.Mnemonic);
+		decks.Cards.NewWord.AddEntry(TranslationKind.Explanation);
+		decks.Cards.NewWord.AddEntry(TranslationKind.Mnemonic);
 		await Headless.SettleAsync();
 		Assert.Equal(standard, card.Bounds.Size);
 		await Headless.SnapshotAsync(window, $"decks-five-lines-{width}");
 
-		decks.NewWord.Clear();
+		decks.Cards.NewWord.Clear();
 		await Headless.SettleAsync();
 		Assert.Equal(standard, card.Bounds.Size);
 		window.Close();
@@ -561,9 +561,9 @@ public sealed class DecksTests
 		await PlayAsync(3000);
 		var before = decks.Selected!.WordCount;
 
-		decks.NewWord.Value = "wanderlust abroad";
-		decks.NewWord.Entries[0].Text = "a happy accident";
-		await decks.AddWordAsync();
+		decks.Cards.NewWord.Value = "wanderlust abroad";
+		decks.Cards.NewWord.Entries[0].Text = "a happy accident";
+		await decks.Cards.AddAsync();
 		var view = root.GetVisualDescendants().Single(visual => visual.GetType().Name == "DecksView");
 		bool Flying() => view.GetVisualDescendants().Any(visual => visual.GetType().Name == "DeckCardMotion");
 		Assert.True(Flying());

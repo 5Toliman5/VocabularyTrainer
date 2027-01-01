@@ -37,8 +37,8 @@ namespace VocabularyTrainer.DataAccess.Sqlite
 		public Task<string> LockWordForReviewAsync(IVocabularyTrainerDbContext db, ReviewWordRequest request) =>
 			db.Words.AsNoTracking()
 				.Where(w => w.Id == request.WordId && w.UserId == request.UserId)
-				.Where(w => w.DictionaryId == request.DictionaryId && w.Dictionary.UserId == request.UserId)
-				.Select(w => w.Dictionary.Algorithm.Code)
+				.Where(w => w.DeckId == request.DeckId && w.Deck.UserId == request.UserId)
+				.Select(w => w.Deck.Algorithm.Code)
 				.SingleOrDefaultAsync();
 	}
 }

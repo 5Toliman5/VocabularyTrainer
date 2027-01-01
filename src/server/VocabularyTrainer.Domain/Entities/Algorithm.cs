@@ -7,6 +7,6 @@ namespace VocabularyTrainer.Domain.Entities
 		[Required, MaxLength(20)]
 		public string Code { get; set; } = null!;
 
-		public ICollection<UserDictionary> Dictionaries { get; set; } = [];
+		public ICollection<UserDeck> Decks { get; set; } = [];
 	}
 }

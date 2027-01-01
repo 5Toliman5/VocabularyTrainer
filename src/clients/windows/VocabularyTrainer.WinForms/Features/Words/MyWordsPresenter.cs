@@ -59,12 +59,12 @@ namespace VocabularyTrainer.WinForms.Features.Words
 		{
 			await _runner.RunAsync(async () =>
 			{
-				if (!_retryMyWordsAppend) await RefreshMyWordsDictionariesAsync();
+				if (!_retryMyWordsAppend) await RefreshMyWordsDecksAsync();
 				await LoadMyWordsPageAsync(_retryMyWordsAppend);
 			});
 		}
 
-		private async Task RefreshMyWordsDictionariesAsync()
+		private async Task RefreshMyWordsDecksAsync()
 		{
 			try
 			{
@@ -84,7 +84,7 @@ namespace VocabularyTrainer.WinForms.Features.Words
 				_myWordsFilters = filter switch
 				{
 					WordFilter.Search => _myWordsFilters with { Search = null },
-					WordFilter.Deck => _myWordsFilters with { DictionaryId = null },
+					WordFilter.Deck => _myWordsFilters with { DeckId = null },
 					WordFilter.Language => _myWordsFilters with { Language = null },
 					WordFilter.From => _myWordsFilters with { DateFrom = null },
 					WordFilter.To => _myWordsFilters with { DateTo = null },
@@ -130,11 +130,11 @@ namespace VocabularyTrainer.WinForms.Features.Words
 		{
 			await _runner.RunAsync(async () =>
 			{
-				await RefreshMyWordsDictionariesAsync();
+				await RefreshMyWordsDecksAsync();
 
-				if (_myWordsFilters.DictionaryId is int dictionaryId && _decks.Find(dictionaryId) is null)
+				if (_myWordsFilters.DeckId is int deckId && _decks.Find(deckId) is null)
 				{
-					_myWordsFilters = _myWordsFilters with { DictionaryId = null };
+					_myWordsFilters = _myWordsFilters with { DeckId = null };
 					_shell.ShowError(Constants.MyWordsDeckUnavailable);
 				}
 
@@ -165,7 +165,7 @@ namespace VocabularyTrainer.WinForms.Features.Words
 
 				_myWordsFilters = _myWordsFilters with
 				{
-					DictionaryId = _view.MyWordsDictionaryId,
+					DeckId = _view.MyWordsDeckId,
 					Language = _view.MyWordsLanguage,
 					Search = _view.MyWordsSearch,
 					DateFrom = _view.MyWordsDateFrom,

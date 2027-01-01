@@ -11,6 +11,21 @@ namespace VocabularyTrainer.UnitTests.ApiClientTests;
 public class ApiFailuresTests
 {
 	[Fact]
+	public void ClientFailureClassification_PreservesRetryAndRequestSemantics()
+	{
+		var failures = new HttpClientFailures();
+		var missing = new HttpRequestException("missing", null, HttpStatusCode.NotFound);
+		var unavailable = new HttpRequestException("unavailable", null, HttpStatusCode.ServiceUnavailable);
+
+		Assert.True(failures.IsTemporary(new HttpRequestException("offline")));
+		Assert.True(failures.IsTemporary(new TimeoutException()));
+		Assert.True(failures.IsTemporary(unavailable));
+		Assert.False(failures.IsTemporary(missing));
+		Assert.True(failures.IsRequestFailure(missing));
+		Assert.False(failures.IsRequestFailure(new TimeoutException()));
+	}
+
+	[Fact]
 	public void Classification()
 	{
 		var noResponse = new HttpRequestException("refused");
