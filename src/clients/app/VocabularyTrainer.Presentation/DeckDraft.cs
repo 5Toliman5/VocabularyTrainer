@@ -10,7 +10,7 @@ public sealed partial class DeckDraft : ObservableObject
 {
 	private (string, string, string, string, int, int, CardBack, CardFace) _original;
 
-	public DeckDraft(DictionaryDto? deck, CardBack back = CardBack.Classic, string? defaultLanguage = null, CardFace face = CardFace.Medallions, string? defaultTranslationLanguage = null)
+	public DeckDraft(DeckDto? deck, CardBack back = CardBack.Classic, string? defaultLanguage = null, CardFace face = CardFace.Medallions, string? defaultTranslationLanguage = null)
 	{
 		Back = back;
 		Face = face;

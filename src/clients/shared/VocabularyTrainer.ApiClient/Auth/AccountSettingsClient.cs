@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using Common.Wrappers;
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.Client.Core.Models.Auth;
+using VocabularyTrainer.Client.Core.Services;
 using CChangePasswordRequest = VocabularyTrainer.Api.Contract.Users.ChangePasswordRequest;
 using CDeleteAccountRequest = VocabularyTrainer.Api.Contract.Users.DeleteAccountRequest;
 using CLinkIdentityRequest = VocabularyTrainer.Api.Contract.Users.LinkIdentityRequest;

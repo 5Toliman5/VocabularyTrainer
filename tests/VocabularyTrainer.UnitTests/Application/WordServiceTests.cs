@@ -116,7 +116,7 @@ public class WordServiceTests
 	public static TheoryData<Exception, ResultErrorKind, string?> AddFailures => new()
 	{
 		{ new DuplicateKeyException("dup"), ResultErrorKind.Conflict, ErrorCodes.Word.AlreadyExists },
-		{ new EntityNotFoundException("gone"), ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound },
+		{ new EntityNotFoundException("gone"), ResultErrorKind.NotFound, ErrorCodes.Deck.NotFound },
 		{ new DomainValidationException("bad"), ResultErrorKind.Validation, null },
 	};
 

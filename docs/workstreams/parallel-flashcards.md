@@ -1,77 +1,77 @@
-# Два независимых потока первого этапа
+# Two independent streams of the first stage
 
-Обновлено: 2026-12-29. Оба потока выполнены и слиты; документ и два промпта оставлены как история.
+Updated: 2026-12-29. Both streams are done and merged; the document and the two prompts are kept as history.
 
-## Разделение
+## Split
 
-| Поток | Результат | Самодостаточный промпт |
+| Stream | Result | Self-contained prompt |
 | --- | --- | --- |
-| A — Avalonia и настоящий API | Сессия, защищённое хранение refresh token, настоящие карточки/прогресс и восстановление после перезапуска | [Агент A](agent-a-desktop-api.md) |
-| B — сервер произношения | Исследованный источник, работающая серверная возможность озвучить собственное слово и клиентский HTTP-адаптер без UI | [Агент B](agent-b-pronunciation.md) |
+| A: Avalonia and the real API | Session, protected storage of the refresh token, real cards and progress, restore after restart | [Agent A](agent-a-desktop-api.md) |
+| B: pronunciation server | A researched source, a working server ability to voice one's own word and a client HTTP adapter without UI | [Agent B](agent-b-pronunciation.md) |
 
-Поток A соответствует пункту 1 и ограниченной проверке пункта 2 [плана этапа](../../specs/flashcards-stage-one.md). Поток B заранее выполняет исследование и серверную часть пункта 5. Он не меняет очередь продуктовых этапов: аудиокарточки остаются вторым этапом.
+Stream A corresponds to item 1 and the limited check of item 2 of the [stage plan](../../specs/flashcards-stage-one.md). Stream B does the research and server part of item 5 in advance. It does not change the order of product stages: audio cards remain the second stage.
 
-Такое разделение предпочтительнее одновременной разработки подключения, жестов и учебных целей: последние затрагивают общие модели, историю и тренировочный UI. Сейчас ни одному агенту не поручены новый scheduler, миграция учебных целей или изменение оценки ответов.
+This split is preferable to developing connection, gestures and learning targets at once: the latter touch shared models, history and training UI. No agent is now assigned a new scheduler, a learning target migration or a change of answer grading.
 
-## Изоляция сессий
+## Session isolation
 
-Нужны **два отдельных git worktree**, а не две ветки в одной папке. Текущая ветка, индекс, исходники, `bin/obj`, тестовые отчёты и конфигурация сборки у каждой сессии свои. Общими у worktree остаются история и refs, поэтому нельзя force-push чужую ветку, переключать основную рабочую копию или менять общий git config.
+**Two separate git worktrees** are needed, not two branches in one folder. Current branch, index, sources, `bin/obj`, test reports and build configuration are each session's own. History and refs stay shared between worktrees, so one must not force-push another's branch, switch the main working copy or change the shared git config.
 
-В каждой новой сессии выбрать режим Worktree и базу актуального `develop`. Имена веток: `feature/desktop-api-session` и `feature/pronunciation-backend`. Если worktree создаётся вручную, сначала проверить, что имя/путь не заняты. Не удалять существующие рабочие копии ради совпадения имени. Существующий worktree текущей сессии повторно использовать, если он подходит.
+In every new session choose Worktree mode and the current `develop` as base. Branch names: `feature/desktop-api-session` and `feature/pronunciation-backend`. If a worktree is created by hand, first check the name and path are free. Do not delete existing working copies because of a name clash. Reuse the current session's worktree if it is suitable.
 
-Каждый агент читает только нужные ссылки AGENTS.md и свою задачу; полное повторное исследование обучения не нужно. Если эти подготовительные документы ещё не закоммичены в базу, скопированный целиком промпт самодостаточен. Не копировать всё незакоммиченное рабочее дерево основной сессии в новые ветки.
+Every agent reads only the needed AGENTS.md links and its task; a full repeat of the learning research is not needed. If these preparatory documents are not yet committed to the base, the prompt copied whole is self-contained. Do not copy the main session's whole uncommitted working tree into new branches.
 
-## Владение кодом
+## Code ownership
 
-| Область | A | B |
+| Area | A | B |
 | --- | --- | --- |
-| Desktop: Program, AppServices, AppRoot, авторизация, настройки, ресурсы, проект | Изменяет для реального подключения | Не изменяет |
-| Desktop: тренировочный стол, жесты, модель оценок, визуальный дизайн | Сохраняет поведение; только точечная необходимая интеграционная правка | Не изменяет |
-| ApiClient: существующие Auth/, AuthHeaderHandler, DependencyInjection | При необходимости меняет, сохраняя текущие контракты | Не изменяет |
-| ApiClient: новые файлы произношения | Не создаёт и не подключает | Новый HTTP-клиент и отдельное opt-in расширение регистрации; не правит существующий AddApiClient |
-| Client.Core | Существующие интерфейсы/тренировка — только чтение | Только новые интерфейс/модели произношения в отдельном пространстве имён; существующие модели не меняет |
-| Api, Api.Contract, Application, Domain, Infrastructure | Только чтение | Добавления для произношения; никакой переработки auth, review или алгоритмов |
-| DataAccess, Database, SQL миграции | Не изменяет | В первой итерации не изменяет; новая схема требует отдельного обоснования и согласования границы |
-| Тесты | Desktop.Tests и существующая auth-часть UnitTests | Новые pronunciation-тесты в UnitTests/IntegrationTests; текущие auth-тесты и Desktop.Tests не меняет |
+| Desktop: Program, AppServices, AppRoot, authorization, settings, resources, project | Changes for the real connection | Does not change |
+| Desktop: training table, gestures, grading model, visual design | Keeps behaviour; only a pointwise necessary integration edit | Does not change |
+| ApiClient: existing Auth/, AuthHeaderHandler, DependencyInjection | Changes if needed, keeping current contracts | Does not change |
+| ApiClient: new pronunciation files | Does not create or connect | New HTTP client and a separate opt-in registration extension; does not edit the existing AddApiClient |
+| Client.Core | Existing interfaces and training: read only | Only new pronunciation interface and models in a separate namespace; does not change existing models |
+| Api, Api.Contract, Application, Domain, Infrastructure | Read only | Additions for pronunciation; no rework of auth, review or algorithms |
+| DataAccess, Database, SQL migrations | Does not change | Does not change in the first iteration; a new schema needs a separate justification and an agreed boundary |
+| Tests | Desktop.Tests and the existing auth part of UnitTests | New pronunciation tests in UnitTests and IntegrationTests; does not change current auth tests and Desktop.Tests |
 
-Если нужен выход за границу, сначала описать конкретный блокер в собственной спецификации. Изолированная локальная альтернатива предпочтительна автоматической правке чужих файлов. Соседний дефект вне задачи передать отдельным finding; не исправлять попутно.
+If a boundary must be crossed, first describe the concrete blocker in one's own specification. An isolated local alternative is preferable to automatically editing others' files. A neighbouring defect outside the task is passed on as a separate finding; do not fix it along the way.
 
-## Стыковка
+## Joining
 
-A не регистрирует и не потребляет произношение; B не добавляет speaker, player и UI-настройки в Desktop. Поэтому они не ждут будущего контракта друг друга.
+A registers and consumes no pronunciation; B adds no speaker, player or UI settings to Desktop. So they do not wait for each other's future contract.
 
-B до реализации фиксирует новый wire-контракт в своей спецификации: метод/маршрут, формат успеха, MIME, ошибки, поддерживаемые языки, отмена/таймауты, политика повторов и кеша. Получает пользователя из CurrentUserId, проверяет владение словом и читает текст/язык на сервере. Текущие DTO слов/колод/review остаются совместимыми. Новая озвучка не пишет TrainingReview и не меняет память.
+B fixes the new wire contract in its specification before implementation: method and route, success format, MIME, errors, supported languages, cancellation and timeouts, retry and cache policy. It takes the user from CurrentUserId, checks word ownership and reads text and language on the server. Current DTOs of words, decks and review stay compatible. New voicing writes no TrainingReview and does not change memory.
 
-Новый ApiClient-адаптер B может иметь отдельный opt-in метод регистрации, принимающий уже зарегистрированный scoped HttpClient. B не создаёт второй механизм токенов. Это граница интеграции, а не указание использовать конкретного TTS-провайдера или уже выбранный маршрут.
+B's new ApiClient adapter may have a separate opt-in registration method taking the already registered scoped HttpClient. B creates no second token mechanism. This is the integration boundary, not an instruction to use a particular TTS provider or an already chosen route.
 
-В handoff B обязательно описывает, как будущему Desktop использовать контракт. Provider credentials, платные возможности и реальная проверка голоса имеют отдельный статус: тест с подменённым HTTP не выдаётся за проверенный настоящий звук.
+In the handoff B must describe how a future Desktop uses the contract. Provider credentials, paid capabilities and a real voice check have a separate status: a test with substituted HTTP is not passed off as checked real sound.
 
-## Документация и PR
+## Documentation and PRs
 
-До кода A создаёт `specs/desktop-api-session.md`, B — `specs/pronunciation-backend.md`. Каждый обновляет свою спецификацию и относящийся к своей работе справочник; наличие этих изменений выполняет требование документации в CI.
+Before code A creates `specs/desktop-api-session.md`, B creates `specs/pronunciation-backend.md`. Each updates its specification and the reference relating to its work; these changes satisfy the documentation requirement in CI.
 
-Пока оба пишут код, A владеет общими `docs/status.md`, `docs/decisions.md`, `specs/README.md` и отмечает только свой прогресс; B записывает свои решения/результаты в собственной спецификации и новом `docs/assistant/pronunciation.md`. Для полноты финальной документации B обновляет общие файлы **после слияния A и обновления своей ветки**. Это последовательность завершения, не постоянное исключение из AGENTS.md.
+While both write code, A owns the shared `docs/status.md`, `docs/decisions.md`, `specs/README.md` and marks only its own progress; B records its decisions and results in its own specification and the new `docs/assistant/pronunciation.md`. For complete final documentation B updates the shared files **after A is merged and its own branch updated**. This is the order of completion, not a permanent exception from AGENTS.md.
 
-B может заранее создать draft PR с явно незавершённой общей документацией. До Ready должны существовать его строка в индексе, запись принятого решения об источнике и актуальный статус. Если A ещё не слит, B заканчивает независимую реализацию и передаёт её как готовую к интеграции; не блокирует инструментом ожидания свою сессию на часы и не отмечает приёмку/PR готовыми ложно. Мержить B до A можно только после явного перераспределения общих файлов координатором.
+B may create a draft PR early with explicitly unfinished shared documentation. Before Ready its index line, the record of the accepted source decision and a current status must exist. If A is not merged yet, B finishes the independent implementation and hands it over as ready for integration; it does not block its session for hours with a waiting tool and does not falsely mark acceptance or the PR ready. B may be merged before A only after the coordinator explicitly redistributes the shared files.
 
-В промптах явно поручены ветка, реализация, коммит, push и отдельный PR в develop; разрешение получает агент той сессии, в которую владелец отправит промпт. Самостоятельный merge не поручен. Две задачи — два PR, не один смешанный; текущая подготовка документов сама по себе не публикуется автоматически.
+The prompts explicitly assign branch, implementation, commit, push and a separate PR into develop; the permission is received by the agent of the session the owner sends the prompt to. Merging on one's own is not assigned. Two tasks are two PRs, not one mixed; the current preparation of documents is not published automatically.
 
-## Порядок интеграции и следующий шаг
+## Integration order and next step
 
-1. A проходит собственную приёмку и сливается в develop.
-2. B обновляет свою ветку от develop обычным merge без переписывания опубликованной истории, проверяет совместимость со scoped HttpClient, обновляет общие документы и проходит финальные проверки. Затем сливается B.
-3. Новая последовательная задача, в сессии A или отдельной сессии: speaker/player в тренировке и подробностях слова, opt-in регистрация клиента произношения, состояния загрузки/ошибки/остановки, отмена старого звука при смене карточки, локализация и совместная приёмка с настоящим API. Только здесь один владелец меняет AppServices и UI для аудио.
+1. A passes its own acceptance and merges into develop.
+2. B updates its branch from develop with an ordinary merge without rewriting published history, checks compatibility with the scoped HttpClient, updates the shared documents and passes final checks. Then B merges.
+3. A new following task, in session A or a separate one: speaker and player in training and word details, opt-in registration of the pronunciation client, loading, error and stop states, cancelling the old sound on card change, localization and joint acceptance with the real API. Only here one owner changes AppServices and UI for audio.
 
-Третья задача обязательна для завершения пользовательского произношения. Два первых PR сами по себе не закрывают этап «текстовые карточки и произношение». Ещё потребуются предусмотренные планом постепенные итерации оценивания, целей и FSRS.
+The third task is mandatory to complete user pronunciation. The first two PRs alone do not close the "text cards and pronunciation" stage. The gradual iterations of grading, targets and FSRS provided by the plan are still needed.
 
-## Общие ресурсы компьютера
+## Shared computer resources
 
-- Собирать и запускать тесты только из своего worktree. Не очищать чужие `bin/obj`, NuGet cache или общий build server ради ошибки своей сборки.
-- Не применять миграции, deploy-api.ps1, изменения IIS, Docker daemon или конфигурации SMTP. A может делать разрешённый ручной проход через существующий dev API; использовать свои синтетические данные и удалять только явно созданные им тестовые записи.
-- B при локальном запуске API использует отдельный порт через launch override, не переписывает общий launchSettings или env компьютера. IntegrationTests используют Testcontainers и собственные контейнеры, не локальный SQL Server.
-- Для длительных измерений GPU/видимых окон заранее согласовать слот с владельцем; не пытаться одновременно измерять плавность и нагружать GPU. Тестовая изоляция исходников не изолирует экран, аудиовыход и системную нагрузку.
-- Не менять системное время, громкость или устройство вывода, не выпускать аудио неожиданно в фоне. Сеть и внешние вызовы отмечать отдельно от полностью локальных тестов.
+- Build and run tests only from one's own worktree. Do not clean others' `bin/obj`, NuGet cache or the shared build server because of one's own build error.
+- Do not apply migrations, deploy-api.ps1, IIS changes, the Docker daemon or SMTP configuration. A may do the allowed manual pass through the existing dev API; use one's own synthetic data and delete only test records it explicitly created.
+- When running the API locally B uses a separate port through a launch override and does not rewrite the shared launchSettings or computer env. IntegrationTests use Testcontainers and their own containers, not the local SQL Server.
+- For long GPU or visible-window measurements agree a slot with the owner beforehand; do not measure smoothness and load the GPU at once. Source isolation does not isolate the screen, audio output and system load.
+- Do not change system time, volume or output device, do not play audio unexpectedly in the background. Mark network and external calls apart from fully local tests.
 
-## Проверка подготовки
+## Check of the preparation
 
-Это документальная подготовка, не выполненная реализация. Четыре существующих DocumentationTests прошли прямым запуском собранного test exe; дополнительно проверены 32 локальные ссылки в пяти затронутых документах и `git diff --check`. Размер status — 2 904 символа при лимите 3 000. Функциональные критерии задач здесь не закрываются.
+This is documentary preparation, not a completed implementation. Four existing DocumentationTests passed by running the built test exe directly; 32 local links in five affected documents and `git diff --check` were also checked. The status size is 2,904 characters with a limit of 3,000. Functional criteria of the tasks are not closed here.

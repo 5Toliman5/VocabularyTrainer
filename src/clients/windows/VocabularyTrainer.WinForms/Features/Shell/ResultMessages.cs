@@ -10,9 +10,9 @@ namespace VocabularyTrainer.WinForms.Features.Shell
 		{
 			return result.ErrorCode switch
 			{
-				ErrorCodes.Dictionary.NotFound => Constants.DeckNotFound,
-				ErrorCodes.Dictionary.AlreadyExists => Constants.DuplicateDictionaryName,
-				ErrorCodes.Dictionary.LastRemaining => Constants.CannotDeleteLastDictionary,
+				ErrorCodes.Deck.NotFound => Constants.DeckNotFound,
+				ErrorCodes.Deck.AlreadyExists => Constants.DuplicateDeckName,
+				ErrorCodes.Deck.LastRemaining => Constants.CannotDeleteLastDeck,
 				ErrorCodes.Training.InvalidGrade => Constants.UnsupportedDeckGrade,
 				_ => result.ErrorMessage
 			};

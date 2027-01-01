@@ -35,7 +35,7 @@ namespace VocabularyTrainer.WinForms.AppStart
 
 		private static void AddPresenters(IServiceCollection services)
 		{
-			services.AddScoped<IAddDictionaryPrompt, AddDictionaryFormPresenter>();
+			services.AddScoped<IAddDeckPrompt, AddDeckFormPresenter>();
 			services.AddScoped<ViewActionRunner>();
 			services.AddScoped<DeckCatalog>();
 			services.AddScoped<TrainingPresenter>();

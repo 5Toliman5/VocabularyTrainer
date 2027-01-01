@@ -13,39 +13,39 @@ public class LeitnerTests
 	public async Task Queue_FollowsBoxesDatesAndTheDailyLimit()
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		var dictionary = await database.NewDictionaryAsync(algorithm: AlgorithmCodes.Leitner);
-		var first = (await database.AddWordAsync(dictionary, "book")).Value;
-		var second = (await database.AddWordAsync(dictionary, "tree")).Value;
+		var deck = await database.NewDeckAsync(algorithm: AlgorithmCodes.Leitner);
+		var first = (await database.AddWordAsync(deck, "book")).Value;
+		var second = (await database.AddWordAsync(deck, "tree")).Value;
 		await database.Run<VocabularyTrainerDbContext>(context =>
-			context.Database.ExecuteSqlRawAsync("UPDATE Dictionaries SET NewWordsPerDay = 1"));
+			context.Database.ExecuteSqlRawAsync("UPDATE Decks SET NewWordsPerDay = 1"));
 
-		Assert.Equal([first], await CardsAsync(database, dictionary));
+		Assert.Equal([first], await CardsAsync(database, deck));
 
-		var answer = Answer(database, first, dictionary, ReviewGrade.Good);
+		var answer = Answer(database, first, deck, ReviewGrade.Good);
 		await SucceedAsync(database, answer);
 		await SucceedAsync(database, answer);
 
 		// The limit is used up, and the answered card is a day away.
-		Assert.Empty(await CardsAsync(database, dictionary));
+		Assert.Empty(await CardsAsync(database, deck));
 		Assert.Equal(1, await LevelAsync(database, first));
 
 		// Early practice: a remembered card stays where it is.
-		Assert.Equal([first, second], await CardsAsync(database, dictionary, includeEarly: true));
-		await SucceedAsync(database, Answer(database, first, dictionary, ReviewGrade.Good));
+		Assert.Equal([first, second], await CardsAsync(database, deck, includeEarly: true));
+		await SucceedAsync(database, Answer(database, first, deck, ReviewGrade.Good));
 		Assert.Equal(1, await LevelAsync(database, first));
 		Assert.Equal(2, await database.Run<VocabularyTrainerDbContext, int>(context => context.TrainingReviews.CountAsync()));
 
 		// Once due, it comes ahead of new cards and moves up.
 		await MakeDueAsync(database);
-		Assert.Equal(first, (await CardsAsync(database, dictionary))[0]);
-		var promotion = Answer(database, first, dictionary, ReviewGrade.Good);
+		Assert.Equal(first, (await CardsAsync(database, deck))[0]);
+		var promotion = Answer(database, first, deck, ReviewGrade.Good);
 		await SucceedAsync(database, promotion);
 		Assert.Equal(2, await LevelAsync(database, first));
 
-		await SucceedAsync(database, Answer(database, first, dictionary, ReviewGrade.Again));
+		await SucceedAsync(database, Answer(database, first, deck, ReviewGrade.Again));
 		Assert.Equal(1, await LevelAsync(database, first));
 
-		var refused = await ReviewAsync(database, Answer(database, first, dictionary, ReviewGrade.Easy));
+		var refused = await ReviewAsync(database, Answer(database, first, deck, ReviewGrade.Easy));
 		Assert.Equal(ErrorCodes.Training.InvalidGrade, refused.ErrorCode);
 		var stale = await database.Run<IApiTrainingService, Result>(service =>
 			service.UndoReviewAsync(database.UserId, promotion.ReviewId!.Value));
@@ -56,11 +56,11 @@ public class LeitnerTests
 	public async Task Undo_PutsBackTheBox_AndDeletingTheWordDropsIt()
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		var dictionary = await database.NewDictionaryAsync(algorithm: AlgorithmCodes.Leitner);
-		var word = (await database.AddWordAsync(dictionary, "book")).Value;
-		await SucceedAsync(database, Answer(database, word, dictionary, ReviewGrade.Good));
+		var deck = await database.NewDeckAsync(algorithm: AlgorithmCodes.Leitner);
+		var word = (await database.AddWordAsync(deck, "book")).Value;
+		await SucceedAsync(database, Answer(database, word, deck, ReviewGrade.Good));
 		await MakeDueAsync(database);
-		var second = Answer(database, word, dictionary, ReviewGrade.Good);
+		var second = Answer(database, word, deck, ReviewGrade.Good);
 		await SucceedAsync(database, second);
 
 		var undone = await database.Run<IApiTrainingService, Result>(service =>
@@ -68,7 +68,7 @@ public class LeitnerTests
 
 		Assert.True(undone.Successful, undone.ErrorMessage);
 		Assert.Equal(1, await LevelAsync(database, word));
-		Assert.Equal([word], await CardsAsync(database, dictionary));
+		Assert.Equal([word], await CardsAsync(database, deck));
 
 		await database.Run<VocabularyTrainerDbContext>(context => context.Words.Where(w => w.Id == word).ExecuteDeleteAsync());
 		Assert.Null(await LevelAsync(database, word));
@@ -78,17 +78,17 @@ public class LeitnerTests
 	public async Task State_IsSeparatePerTarget_AndSurvivesAnotherAlgorithm()
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		var dictionary = await database.NewDictionaryAsync(algorithm: AlgorithmCodes.Leitner);
-		var word = (await database.AddWordAsync(dictionary, "book")).Value;
-		await SucceedAsync(database, Answer(database, word, dictionary, ReviewGrade.Good));
+		var deck = await database.NewDeckAsync(algorithm: AlgorithmCodes.Leitner);
+		var word = (await database.AddWordAsync(deck, "book")).Value;
+		await SucceedAsync(database, Answer(database, word, deck, ReviewGrade.Good));
 
-		Assert.Equal([word], await CardsAsync(database, dictionary, target: TargetKind.Listening));
+		Assert.Equal([word], await CardsAsync(database, deck, target: TargetKind.Listening));
 
-		await SwitchAsync(database, dictionary, AlgorithmCodes.Fsrs);
-		Assert.Equal([word], await CardsAsync(database, dictionary));
-		await SwitchAsync(database, dictionary, AlgorithmCodes.Leitner);
+		await SwitchAsync(database, deck, AlgorithmCodes.Fsrs);
+		Assert.Equal([word], await CardsAsync(database, deck));
+		await SwitchAsync(database, deck, AlgorithmCodes.Leitner);
 
-		Assert.Empty(await CardsAsync(database, dictionary));
+		Assert.Empty(await CardsAsync(database, deck));
 		Assert.Equal(1, await LevelAsync(database, word));
 	}
 
@@ -96,21 +96,21 @@ public class LeitnerTests
 	public async Task DailyLimit_IsCountedPerTarget_AndTheStatusAgreesWithTheQueue()
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		var dictionary = await database.NewDictionaryAsync(algorithm: AlgorithmCodes.Leitner);
-		var first = (await database.AddWordAsync(dictionary, "book")).Value;
-		var second = (await database.AddWordAsync(dictionary, "tree")).Value;
-		await SucceedAsync(database, Answer(database, second, dictionary, ReviewGrade.Good));
-		await SucceedAsync(database, Answer(database, first, dictionary, ReviewGrade.Good));
+		var deck = await database.NewDeckAsync(algorithm: AlgorithmCodes.Leitner);
+		var first = (await database.AddWordAsync(deck, "book")).Value;
+		var second = (await database.AddWordAsync(deck, "tree")).Value;
+		await SucceedAsync(database, Answer(database, second, deck, ReviewGrade.Good));
+		await SucceedAsync(database, Answer(database, first, deck, ReviewGrade.Good));
 		await MakeDueAsync(database);
 		await database.Run<VocabularyTrainerDbContext>(context =>
-			context.Database.ExecuteSqlRawAsync("UPDATE Dictionaries SET NewWordsPerDay = 1"));
+			context.Database.ExecuteSqlRawAsync("UPDATE Decks SET NewWordsPerDay = 1"));
 
 		// Recognition introduced two words today, which uses nothing of the listening limit.
-		Assert.Equal([first], await CardsAsync(database, dictionary, target: TargetKind.Listening));
-		var listening = await StatusAsync(database, dictionary, TargetKind.Listening);
+		Assert.Equal([first], await CardsAsync(database, deck, target: TargetKind.Listening));
+		var listening = await StatusAsync(database, deck, TargetKind.Listening);
 		Assert.Equal((0, 1, null), (listening.DueCount, listening.NewCount, listening.NextDueAt));
 
-		var reading = await StatusAsync(database, dictionary, TargetKind.Recognition);
+		var reading = await StatusAsync(database, deck, TargetKind.Recognition);
 		Assert.Equal((2, 0), (reading.DueCount, reading.NewCount));
 		Assert.True(reading.NextDueAt <= DateTime.UtcNow);
 	}
@@ -119,22 +119,22 @@ public class LeitnerTests
 	public async Task DeletingTheDeck_DropsTheBoxes()
 	{
 		await using var database = await LocalDatabase.CreateAsync();
-		var dictionary = await database.NewDictionaryAsync(algorithm: AlgorithmCodes.Leitner);
-		var word = (await database.AddWordAsync(dictionary, "book")).Value;
-		await SucceedAsync(database, Answer(database, word, dictionary, ReviewGrade.Good));
+		var deck = await database.NewDeckAsync(algorithm: AlgorithmCodes.Leitner);
+		var word = (await database.AddWordAsync(deck, "book")).Value;
+		await SucceedAsync(database, Answer(database, word, deck, ReviewGrade.Good));
 
-		var deleted = await database.Run<IApiDictionaryService, Result>(service => service.DeleteAsync(dictionary, database.UserId));
+		var deleted = await database.Run<IApiDeckService, Result>(service => service.DeleteAsync(deck, database.UserId));
 
 		Assert.True(deleted.Successful, deleted.ErrorMessage);
 		Assert.Null(await LevelAsync(database, word));
 	}
 
-	private static Task<TrainingStatus> StatusAsync(LocalDatabase database, int dictionary, TargetKind target) =>
+	private static Task<TrainingStatus> StatusAsync(LocalDatabase database, int deck, TargetKind target) =>
 		database.Run<IApiTrainingService, TrainingStatus>(async service =>
-			(await service.GetStatusAsync(database.UserId, DictionaryScope.Single(dictionary), target: target)).Value);
+			(await service.GetStatusAsync(database.UserId, DeckScope.Single(deck), target: target)).Value);
 
-	private static ReviewWordRequest Answer(LocalDatabase database, int word, int dictionary, ReviewGrade grade) =>
-		new(word, database.UserId, dictionary, grade, Guid.NewGuid());
+	private static ReviewWordRequest Answer(LocalDatabase database, int word, int deck, ReviewGrade grade) =>
+		new(word, database.UserId, deck, grade, Guid.NewGuid());
 
 	private static Task<Result> ReviewAsync(LocalDatabase database, ReviewWordRequest request) =>
 		database.Run<IApiTrainingService, Result>(service => service.ApplyReviewAsync(request));
@@ -146,9 +146,9 @@ public class LeitnerTests
 	}
 
 	private static Task<List<int>> CardsAsync(
-		LocalDatabase database, int dictionary, bool includeEarly = false, TargetKind target = TargetKind.Recognition) =>
+		LocalDatabase database, int deck, bool includeEarly = false, TargetKind target = TargetKind.Recognition) =>
 		database.Run<IApiTrainingService, List<int>>(async service =>
-			(await service.GetCandidatesAsync(database.UserId, DictionaryScope.Single(dictionary), 10, includeEarly, target: target))
+			(await service.GetCandidatesAsync(database.UserId, DeckScope.Single(deck), 10, includeEarly, target: target))
 				.Value.Select(card => card.Id).ToList());
 
 	private static Task<int?> LevelAsync(LocalDatabase database, int word) =>
@@ -165,7 +165,7 @@ public class LeitnerTests
 			context.WordLeitnerParams.ExecuteUpdateAsync(s => s.SetProperty(p => p.NextDueAt, past)));
 	}
 
-	private static Task SwitchAsync(LocalDatabase database, int dictionary, string algorithm) =>
-		database.Run<IApiDictionaryService, Result>(service =>
-			service.UpdateAsync(new UpdateDictionaryRequest(dictionary, database.UserId, "English", "en", algorithm)));
+	private static Task SwitchAsync(LocalDatabase database, int deck, string algorithm) =>
+		database.Run<IApiDeckService, Result>(service =>
+			service.UpdateAsync(new UpdateDeckRequest(deck, database.UserId, "English", "en", algorithm)));
 }

@@ -11,14 +11,14 @@ namespace VocabularyTrainer.ApiClient.Clients
 {
 	internal class HttpTrainingClient(HttpClient httpClient) : ITrainingClient
 	{
-		public async Task<List<WordDto>> GetCandidatesAsync(DictionaryScope scope, int limit, bool includeEarly = false, int afterWordId = 0)
+		public async Task<List<WordDto>> GetCandidatesAsync(DeckScope scope, int limit, bool includeEarly = false, int afterWordId = 0)
 		{
 			var url = $"api/v1/training/candidates?scope={scope}&limit={limit}&includeEarly={includeEarly.ToString().ToLowerInvariant()}&afterWordId={afterWordId}&dayStart={DayStart()}";
 			var response = await httpClient.GetFromJsonAsync<List<CWordResponse>>(url) ?? [];
 			return response.Select(ClientMapping.ToWord).ToList();
 		}
 
-		public async Task<TrainingStatus> GetStatusAsync(DictionaryScope scope)
+		public async Task<TrainingStatus> GetStatusAsync(DeckScope scope)
 		{
 			var status = await httpClient.GetFromJsonAsync<VocabularyTrainer.Api.Contract.Words.TrainingStatusResponse>(
 				$"api/v1/training/status?scope={scope}&dayStart={DayStart()}"
@@ -45,7 +45,7 @@ namespace VocabularyTrainer.ApiClient.Clients
 		public async Task<Result> ApplyReviewAsync(ReviewWordRequest request)
 		{
 			var contractGrade = (CReviewGrade)request.Grade;
-			var contractReq = new CReviewWordRequest(request.DictionaryId, contractGrade, request.ReviewId,
+			var contractReq = new CReviewWordRequest(request.DeckId, contractGrade, request.ReviewId,
 				request.AnswerShown, (VocabularyTrainer.Api.Contract.Words.GradeSource?)request.GradeSource);
 
 			using var response = await httpClient.PostAsJsonAsync($"api/v1/training/review/{request.WordId}", contractReq);
@@ -53,9 +53,9 @@ namespace VocabularyTrainer.ApiClient.Clients
 			return await ApiFailures.ToFailureAsync(response) ?? Result.Success();
 		}
 
-		public async Task<IReadOnlyList<ReviewGrade>> GetSupportedGradesAsync(int dictionaryId)
+		public async Task<IReadOnlyList<ReviewGrade>> GetSupportedGradesAsync(int deckId)
 		{
-			var url = $"api/v1/training/supported-grades?dictionaryId={dictionaryId}";
+			var url = $"api/v1/training/supported-grades?deckId={deckId}";
 			var response = await httpClient.GetFromJsonAsync<List<CReviewGrade>>(url) ?? [];
 			return response.Select(g => (ReviewGrade)g).ToList();
 		}

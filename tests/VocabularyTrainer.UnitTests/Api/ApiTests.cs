@@ -27,8 +27,8 @@ public class ApiMappingsTests
 		var word = new WordDto
 		{
 			Id = 1,
-			DictionaryId = 2,
-			DictionaryName = "Deck",
+			DeckId = 2,
+			DeckName = "Deck",
 			Value = "Haus",
 			LanguageCode = "de",
 			Translations = [new("hint", TranslationKind.Mnemonic), new("дом")],
@@ -41,7 +41,7 @@ public class ApiMappingsTests
 		var response = word.ToResponse();
 		var item = ApiMappings.ToPageItem(word);
 
-		Assert.Equal((1, 2, "Deck", "Haus", "de", "Fsrs"), (response.Id, response.DictionaryId, response.DictionaryName, response.Value, response.LanguageCode, response.AlgorithmCode));
+		Assert.Equal((1, 2, "Deck", "Haus", "de", "Fsrs"), (response.Id, response.DeckId, response.DeckName, response.Value, response.LanguageCode, response.AlgorithmCode));
 		Assert.Equal(Wire.TranslationKind.Mnemonic, response.Translations[0].Kind);
 		Assert.Equal([Wire.ReviewGrade.Easy], response.SupportedGrades!);
 		Assert.Equal(("дом", Moment, Moment.AddDays(1)), (item.PrimaryTranslation, item.DateAdded, item.DateModified));
@@ -53,14 +53,14 @@ public class ApiMappingsTests
 	{
 		var query = new Wire.GetWordsPagedRequest
 		{
-			Page = 2, PageSize = 30, DictionaryId = 4, Language = "de", Search = "x",
+			Page = 2, PageSize = 30, DeckId = 4, Language = "de", Search = "x",
 			DateFrom = Moment, DateTo = Moment.AddDays(1), SortBy = Wire.WordSortBy.Language, SortDesc = false,
 		};
 
 		Assert.Equal(
 			new GetWordsPagedRequest
 			{
-				UserId = 9, Page = 2, PageSize = 30, DictionaryId = 4, Language = "de", Search = "x",
+				UserId = 9, Page = 2, PageSize = 30, DeckId = 4, Language = "de", Search = "x",
 				DateFrom = Moment, DateTo = Moment.AddDays(1), SortBy = WordSortBy.Language, SortDesc = false,
 			},
 			query.ToDomain(9));
@@ -71,7 +71,7 @@ public class ApiMappingsTests
 	{
 		var tokens = new AuthTokens("a", Moment, "r", Moment.AddDays(1), new UserModel(1, "Ann"));
 		var identity = new UserIdentityDto(1, "email", "a@b.com", Moment, Moment);
-		var deck = new DictionaryDto(1, "Deck", "de", "Fsrs", 3, 5);
+		var deck = new DeckDto(1, "Deck", "de", "Fsrs", 3, 5);
 		var algorithm = new AlgorithmInfo("c", "n", "d", AlgorithmCost.Premium, [ReviewGrade.Hard]);
 
 		Assert.Equal("Ann", tokens.ToResponse().User.DisplayName);

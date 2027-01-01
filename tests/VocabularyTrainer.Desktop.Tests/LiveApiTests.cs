@@ -39,16 +39,16 @@ public sealed class LiveApiTests
 
 		try
 		{
-			var decks = session.ServiceProvider.GetRequiredService<IDictionariesClient>();
+			var decks = session.ServiceProvider.GetRequiredService<IDecksClient>();
 			var words = session.ServiceProvider.GetRequiredService<IWordsClient>();
-			var created = await decks.AddAsync(new AddDictionaryRequest(name, "en", algorithm));
+			var created = await decks.AddAsync(new AddDeckRequest(name, "en", algorithm));
 			Assert.True(created.Successful, created.ErrorMessage);
 			deck = created.Value.Id;
 
 			var added = await words.AddAsync(new AddWordRequest("smoke", [new WordTranslationDto("проверка")], deck.Value));
 			Assert.True(added.Successful, added.ErrorMessage);
 
-			var found = await words.GetPagedAsync(new GetWordsPagedRequest { Search = "smok", DictionaryId = deck, DateFrom = DateTime.Today, DateTo = DateTime.Today.AddDays(1).AddTicks(-1) });
+			var found = await words.GetPagedAsync(new GetWordsPagedRequest { Search = "smok", DeckId = deck, DateFrom = DateTime.Today, DateTo = DateTime.Today.AddDays(1).AddTicks(-1) });
 			Assert.Equal(added.Value, Assert.Single(found.Items).Id);
 
 			var word = (await words.GetByIdAsync(added.Value))!;
@@ -58,7 +58,7 @@ public sealed class LiveApiTests
 			Assert.False(stale.Successful);
 
 			var trainer = session.ServiceProvider.GetRequiredService<IWordTrainerService>();
-			trainer.SetScope(DictionaryScope.Single(deck.Value));
+			trainer.SetScope(DeckScope.Single(deck.Value));
 			Assert.Equal(added.Value, (await trainer.GetNewWordAsync())!.Id);
 			Assert.True((await trainer.ReviewCurrentWordAsync(ReviewGrade.Good)).Successful);
 			Assert.True((await trainer.UndoReviewAsync()).Successful);
@@ -71,7 +71,7 @@ public sealed class LiveApiTests
 			var kept = await restarted.ServiceProvider.GetRequiredService<IWordsClient>().GetByIdAsync(added.Value);
 			Assert.Equal("smoke test", kept!.Value);
 			var training = restarted.ServiceProvider.GetRequiredService<ITrainingClient>();
-			Assert.Equal(1, (await training.GetStatusAsync(DictionaryScope.Single(deck.Value))).ReviewedToday);
+			Assert.Equal(1, (await training.GetStatusAsync(DeckScope.Single(deck.Value))).ReviewedToday);
 		}
 		finally
 		{
@@ -80,7 +80,7 @@ public sealed class LiveApiTests
 			using var scope = cleaner.CreateScope();
 			var again = scope.ServiceProvider.GetRequiredService<IAccountClient>();
 			if (deck is { } id && (await again.LoginAsync(login!, password!)).Successful)
-				Assert.True((await scope.ServiceProvider.GetRequiredService<IDictionariesClient>().DeleteAsync(id)).Successful);
+				Assert.True((await scope.ServiceProvider.GetRequiredService<IDecksClient>().DeleteAsync(id)).Successful);
 			await again.LogoutAsync();
 		}
 	}

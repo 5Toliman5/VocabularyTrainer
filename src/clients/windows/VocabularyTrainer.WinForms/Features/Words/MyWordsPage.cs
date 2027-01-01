@@ -13,13 +13,13 @@ namespace VocabularyTrainer.WinForms.Features.Words
 		{
 			["Value"] = WordSortBy.Value,
 			["Translation"] = WordSortBy.Translation,
-			["DictionaryName"] = WordSortBy.DictionaryName,
+			["DeckName"] = WordSortBy.DeckName,
 			["LanguageCode"] = WordSortBy.Language,
 			["DateAdded"] = WordSortBy.DateAdded,
 		};
 
 		private readonly WordDeletionPreference _wordDeletionPreference;
-		private readonly ComboBox MyWordsDictionaryCombo = new() { Name = nameof(MyWordsDictionaryCombo), DropDownStyle = ComboBoxStyle.DropDownList };
+		private readonly ComboBox MyWordsDeckCombo = new() { Name = nameof(MyWordsDeckCombo), DropDownStyle = ComboBoxStyle.DropDownList };
 		private readonly ComboBox MyWordsLanguageCombo = new() { Name = nameof(MyWordsLanguageCombo), DropDownStyle = ComboBoxStyle.DropDownList };
 		private readonly TextBox MyWordsSearchBox = new() { Name = nameof(MyWordsSearchBox), PlaceholderText = Constants.SearchWords };
 		private readonly Button MyWordsApplyButton = new DarkButton { Name = nameof(MyWordsApplyButton), Text = Constants.Search };
@@ -40,7 +40,7 @@ namespace VocabularyTrainer.WinForms.Features.Words
 			MyWordsDeleteButton.Click += MyWordsDeleteButton_Click;
 			InitializeMyWordsGrid();
 
-			_toolTip.SetToolTip(MyWordsDictionaryCombo, Constants.FilterDeckHint);
+			_toolTip.SetToolTip(MyWordsDeckCombo, Constants.FilterDeckHint);
 			_toolTip.SetToolTip(MyWordsLanguageCombo, Constants.FilterLanguageHint);
 			_toolTip.SetToolTip(MyWordsSearchBox, Constants.SearchBoxHint);
 			_toolTip.SetToolTip(MyWordsDateFromPicker, Constants.DateFromHint);
@@ -63,10 +63,10 @@ namespace VocabularyTrainer.WinForms.Features.Words
 
 		public override void OnPageActivated() => MyWordsPageEntered?.Invoke(this, EventArgs.Empty);
 
-		public void LoadDictionaries(IReadOnlyList<DictionaryDto> dictionaries)
+		public void LoadDecks(IReadOnlyList<DeckDto> decks)
 		{
-			PopulateDictionaryFilter(dictionaries);
-			PopulateLanguageFilter(dictionaries);
+			PopulateDeckFilter(decks);
+			PopulateLanguageFilter(decks);
 		}
 
 		public event EventHandler? MyWordsPageEntered;
@@ -186,13 +186,13 @@ namespace VocabularyTrainer.WinForms.Features.Words
 			search.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 160));
 			search.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190));
 			search.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-			MyWordsDictionaryCombo.AccessibleName = Constants.FilterByDeck;
+			MyWordsDeckCombo.AccessibleName = Constants.FilterByDeck;
 			MyWordsLanguageCombo.AccessibleName = Constants.FilterByLanguage;
 			MyWordsSearchBox.AccessibleName = Constants.SearchWordsAndTranslations;
 			MyWordsDateFromPicker.AccessibleName = Constants.AddedFromDate;
 			MyWordsDateToPicker.AccessibleName = Constants.AddedToDate;
 			Put(search, MyWordsSearchBox, 0, 0, new Padding(0, 9, 10, 0));
-			Put(search, MyWordsDictionaryCombo, 1, 0, new Padding(0, 9, 10, 0));
+			Put(search, MyWordsDeckCombo, 1, 0, new Padding(0, 9, 10, 0));
 			Put(search, MyWordsLanguageCombo, 2, 0, new Padding(0, 9, 10, 0));
 			Put(search, MyWordsApplyButton, 3, 0, new Padding(0, 4, 0, 4));
 
@@ -319,7 +319,7 @@ namespace VocabularyTrainer.WinForms.Features.Words
 			}
 
 			var entries = string.Join(Environment.NewLine, word.Translations.Select(entry => $"{TranslationKindNames.Of(entry.Kind)}: {entry.Text}"));
-			_myWordsDetails.Text = string.Format(Constants.WordDetailsText, word.Value, entries, word.DictionaryName, FormatLanguageName(word.LanguageCode), word.DateAdded);
+			_myWordsDetails.Text = string.Format(Constants.WordDetailsText, word.Value, entries, word.DeckName, FormatLanguageName(word.LanguageCode), word.DateAdded);
 			HighlightMyWordsMatches(_displayedMyWordsFilters.Search);
 		}
 
@@ -362,8 +362,8 @@ namespace VocabularyTrainer.WinForms.Features.Words
 			}
 
 			AddFilter(WordFilter.Search, filters.Search is null ? null : string.Format(Constants.SearchChip, filters.Search));
-			var deck = MyWordsDictionaryCombo.Items.Cast<DictionaryComboItem>().FirstOrDefault(item => item.Id == filters.DictionaryId);
-			AddFilter(WordFilter.Deck, filters.DictionaryId is null ? null : string.Format(Constants.TrainingHelpCurrentDeck, deck));
+			var deck = MyWordsDeckCombo.Items.Cast<DeckComboItem>().FirstOrDefault(item => item.Id == filters.DeckId);
+			AddFilter(WordFilter.Deck, filters.DeckId is null ? null : string.Format(Constants.TrainingHelpCurrentDeck, deck));
 			AddFilter(WordFilter.Language, filters.Language is null ? null : string.Format(Constants.LanguageChip, filters.Language));
 			AddFilter(WordFilter.From, filters.DateFrom is null ? null : string.Format(Constants.FromChip, filters.DateFrom));
 			AddFilter(WordFilter.To, filters.DateTo is null ? null : string.Format(Constants.ToChip, filters.DateTo));
@@ -385,7 +385,7 @@ namespace VocabularyTrainer.WinForms.Features.Words
 			switch (filter)
 			{
 				case WordFilter.Search: MyWordsSearchBox.Clear(); break;
-				case WordFilter.Deck: MyWordsDictionaryCombo.SelectedIndex = 0; break;
+				case WordFilter.Deck: MyWordsDeckCombo.SelectedIndex = 0; break;
 				case WordFilter.Language: MyWordsLanguageCombo.SelectedIndex = 0; break;
 				case WordFilter.From: MyWordsDateFromPicker.Checked = false; break;
 				case WordFilter.To: MyWordsDateToPicker.Checked = false; break;
@@ -396,7 +396,7 @@ namespace VocabularyTrainer.WinForms.Features.Words
 		{
 			_loadingMyWords = loading;
 			MyWordsApplyButton.Enabled = MyWordsResetButton.Enabled = !loading;
-			MyWordsSearchBox.Enabled = MyWordsDictionaryCombo.Enabled = MyWordsLanguageCombo.Enabled = !loading;
+			MyWordsSearchBox.Enabled = MyWordsDeckCombo.Enabled = MyWordsLanguageCombo.Enabled = !loading;
 			_myWordsQuickDates.Enabled = !loading;
 			MyWordsDateFromPicker.Enabled = MyWordsDateToPicker.Enabled = _myWordsPageSize.Enabled = !loading;
 			MyWordsGrid.Enabled = !loading;
@@ -494,7 +494,7 @@ namespace VocabularyTrainer.WinForms.Features.Words
 		private void UpdateMyWordsDraftIndicator()
 		{
 			_myWordsDateError.Text = string.Empty;
-			var changed = MyWordsDictionaryId != _displayedMyWordsFilters.DictionaryId || MyWordsLanguage != _displayedMyWordsFilters.Language
+			var changed = MyWordsDeckId != _displayedMyWordsFilters.DeckId || MyWordsLanguage != _displayedMyWordsFilters.Language
 				|| MyWordsSearch != _displayedMyWordsFilters.Search || MyWordsDateFrom != _displayedMyWordsFilters.DateFrom
 				|| MyWordsDateTo != _displayedMyWordsFilters.DateTo;
 			MyWordsApplyButton.Text = Constants.MyWordsApplyFilters;
@@ -508,11 +508,11 @@ namespace VocabularyTrainer.WinForms.Features.Words
 			MyWordsApplyButton.AccessibleDescription = changed ? Constants.FiltersChangedDescription : Constants.ApplyFiltersDescription;
 		}
 
-		public int? MyWordsDictionaryId
+		public int? MyWordsDeckId
 		{
 			get
 			{
-				return MyWordsDictionaryCombo.SelectedItem is DictionaryComboItem item && item.Id.HasValue
+				return MyWordsDeckCombo.SelectedItem is DeckComboItem item && item.Id.HasValue
 					? item.Id
 					: null;
 			}
@@ -664,7 +664,7 @@ namespace VocabularyTrainer.WinForms.Features.Words
 			_retryWordDetails.Click += (_, _) => MyWordsSelectionChanged?.Invoke(this, EventArgs.Empty);
 			_openWordDetails.Click += ShowCompactWordDetails;
 			MyWordsSearchBox.TextChanged += (_, _) => UpdateMyWordsDraftIndicator();
-			MyWordsDictionaryCombo.SelectedIndexChanged += (_, _) => UpdateMyWordsDraftIndicator();
+			MyWordsDeckCombo.SelectedIndexChanged += (_, _) => UpdateMyWordsDraftIndicator();
 			MyWordsLanguageCombo.SelectedIndexChanged += (_, _) => UpdateMyWordsDraftIndicator();
 			MyWordsDateFromPicker.ValueChanged += OnMyWordsDateChanged;
 			MyWordsDateToPicker.ValueChanged += OnMyWordsDateChanged;
@@ -689,7 +689,7 @@ namespace VocabularyTrainer.WinForms.Features.Words
 			MyWordsGrid.Columns.AddRange(
 				new DataGridViewTextBoxColumn { Name = "Value", DataPropertyName = "Value", HeaderText = Constants.WordColumn, FillWeight = 29, SortMode = DataGridViewColumnSortMode.Programmatic },
 				new DataGridViewTextBoxColumn { Name = "Translation", DataPropertyName = "PrimaryTranslation", HeaderText = Constants.TranslationHeading, FillWeight = 35, SortMode = DataGridViewColumnSortMode.Programmatic },
-				new DataGridViewTextBoxColumn { Name = "DictionaryName", DataPropertyName = "DictionaryName", HeaderText = Constants.DeckLabel, FillWeight = 16, SortMode = DataGridViewColumnSortMode.Programmatic },
+				new DataGridViewTextBoxColumn { Name = "DeckName", DataPropertyName = "DeckName", HeaderText = Constants.DeckLabel, FillWeight = 16, SortMode = DataGridViewColumnSortMode.Programmatic },
 				new DataGridViewTextBoxColumn { Name = "LanguageCode", DataPropertyName = "LanguageCode", HeaderText = Constants.LanguageLabel, FillWeight = 8, MinimumWidth = 82, SortMode = DataGridViewColumnSortMode.Programmatic },
 				new DataGridViewTextBoxColumn
 				{
@@ -760,7 +760,7 @@ namespace VocabularyTrainer.WinForms.Features.Words
 			{
 				"Value" => word.Value,
 				"Translation" => word.PrimaryTranslation,
-				"DictionaryName" => word.DictionaryName,
+				"DeckName" => word.DeckName,
 				"LanguageCode" => FormatLanguageName(word.LanguageCode),
 				"DateAdded" => word.DateAdded.ToString("d"),
 				_ => string.Empty
@@ -853,25 +853,25 @@ namespace VocabularyTrainer.WinForms.Features.Words
 			return _myWordsDetailsPanel?.FindForm() ?? FindForm();
 		}
 
-		private void PopulateDictionaryFilter(IReadOnlyList<DictionaryDto> dictionaries)
+		private void PopulateDeckFilter(IReadOnlyList<DeckDto> decks)
 		{
-			var previousId = MyWordsDictionaryId;
+			var previousId = MyWordsDeckId;
 
-			MyWordsDictionaryCombo.Items.Clear();
-			MyWordsDictionaryCombo.Items.Add(new DictionaryComboItem(null, Constants.AllDecks));
+			MyWordsDeckCombo.Items.Clear();
+			MyWordsDeckCombo.Items.Add(new DeckComboItem(null, Constants.AllDecks));
 
-			foreach (var dictionary in dictionaries)
+			foreach (var deck in decks)
 			{
-				MyWordsDictionaryCombo.Items.Add(new DictionaryComboItem(dictionary.Id, dictionary.ToString()));
+				MyWordsDeckCombo.Items.Add(new DeckComboItem(deck.Id, deck.ToString()));
 			}
 
 			var targetIndex = 0;
 
 			if (previousId.HasValue)
 			{
-				for (int i = 1; i < MyWordsDictionaryCombo.Items.Count; i++)
+				for (int i = 1; i < MyWordsDeckCombo.Items.Count; i++)
 				{
-					if (MyWordsDictionaryCombo.Items[i] is DictionaryComboItem item && item.Id == previousId)
+					if (MyWordsDeckCombo.Items[i] is DeckComboItem item && item.Id == previousId)
 					{
 						targetIndex = i;
 						break;
@@ -879,17 +879,17 @@ namespace VocabularyTrainer.WinForms.Features.Words
 				}
 			}
 
-			MyWordsDictionaryCombo.SelectedIndex = targetIndex;
+			MyWordsDeckCombo.SelectedIndex = targetIndex;
 		}
 
-		private void PopulateLanguageFilter(IReadOnlyList<DictionaryDto> dictionaries)
+		private void PopulateLanguageFilter(IReadOnlyList<DeckDto> decks)
 		{
 			var previousCode = MyWordsLanguage;
 
 			MyWordsLanguageCombo.Items.Clear();
 			MyWordsLanguageCombo.Items.Add(string.Empty);
 
-			var languageCodes = dictionaries
+			var languageCodes = decks
 				.Where(d => !string.IsNullOrEmpty(d.LanguageCode))
 				.Select(d => d.LanguageCode!)
 				.Distinct()
@@ -919,7 +919,7 @@ namespace VocabularyTrainer.WinForms.Features.Words
 
 		public void ResetMyWordsFilters()
 		{
-			MyWordsDictionaryCombo.SelectedIndex = 0;
+			MyWordsDeckCombo.SelectedIndex = 0;
 			MyWordsLanguageCombo.SelectedIndex = 0;
 			MyWordsSearchBox.Clear();
 			MyWordsDateFromPicker.Checked = false;
@@ -956,7 +956,7 @@ namespace VocabularyTrainer.WinForms.Features.Words
 		{
 			if (!e.Control || e.KeyCode < Keys.D1 || e.KeyCode > Keys.D5) return;
 
-			string[] columns = ["Value", "Translation", "DictionaryName", "LanguageCode", "DateAdded"];
+			string[] columns = ["Value", "Translation", "DeckName", "LanguageCode", "DateAdded"];
 			ChangeMyWordsSort(columns[e.KeyCode - Keys.D1]);
 			e.SuppressKeyPress = true;
 		}
@@ -1007,7 +1007,7 @@ namespace VocabularyTrainer.WinForms.Features.Words
 			return true;
 		}
 
-		private sealed class DictionaryComboItem(int? id, string display)
+		private sealed class DeckComboItem(int? id, string display)
 		{
 			public int? Id => id;
 			public override string ToString() => display;

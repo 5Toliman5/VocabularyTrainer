@@ -6,28 +6,28 @@ using VocabularyTrainer.Presentation.Resources;
 
 namespace VocabularyTrainer.SampleData;
 
-public sealed class FakeDictionariesClient(FakeBackend backend) : IDictionariesClient
+public sealed class FakeDecksClient(FakeBackend backend) : IDecksClient
 {
-	public async Task<List<DictionaryDto>> GetAllAsync()
+	public async Task<List<DeckDto>> GetAllAsync()
 	{
 		await backend.CallAsync();
 		return [.. backend.Decks.Select(ToDto)];
 	}
 
-	public async Task<DictionaryDto?> GetByIdAsync(int dictionaryId)
+	public async Task<DeckDto?> GetByIdAsync(int deckId)
 	{
 		await backend.CallAsync();
-		return backend.Deck(dictionaryId) is { } deck ? ToDto(deck) : null;
+		return backend.Deck(deckId) is { } deck ? ToDto(deck) : null;
 	}
 
-	public async Task<Result<DictionaryDto>> AddAsync(AddDictionaryRequest request)
+	public async Task<Result<DeckDto>> AddAsync(AddDeckRequest request)
 	{
 		await backend.CallAsync();
 		var name = request.Name.Trim();
-		if (name.Length == 0 || name.Length > ValidationLimits.DictionaryNameLength)
-			return FakeBackend.Fail<DictionaryDto>(Strings.DictionaryNameRequired, ResultErrorKind.Validation, ErrorCodes.Dictionary.InvalidDetails);
+		if (name.Length == 0 || name.Length > ValidationLimits.DeckNameLength)
+			return FakeBackend.Fail<DeckDto>(Strings.DeckNameRequired, ResultErrorKind.Validation, ErrorCodes.Deck.InvalidDetails);
 		if (NameTaken(name, 0))
-			return FakeBackend.Fail<DictionaryDto>(Strings.DuplicateDictionaryName, ResultErrorKind.Conflict, ErrorCodes.Dictionary.AlreadyExists);
+			return FakeBackend.Fail<DeckDto>(Strings.DuplicateDeckName, ResultErrorKind.Conflict, ErrorCodes.Deck.AlreadyExists);
 
 		var deck = new FakeDeck
 		{
@@ -41,19 +41,19 @@ public sealed class FakeDictionariesClient(FakeBackend backend) : IDictionariesC
 			NewWordsPerDay = request.NewWordsPerDay ?? ValidationLimits.DefaultNewWordsPerDay,
 		};
 		backend.Decks.Add(deck);
-		return Result<DictionaryDto>.Success(ToDto(deck));
+		return Result<DeckDto>.Success(ToDto(deck));
 	}
 
-	public async Task<Result> UpdateAsync(UpdateDictionaryRequest request)
+	public async Task<Result> UpdateAsync(UpdateDeckRequest request)
 	{
 		await backend.CallAsync();
 		var name = request.Name.Trim();
-		if (backend.Deck(request.DictionaryId) is not { } deck)
-			return Result.Failure(Strings.DeckNotFound, ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
-		if (name.Length == 0 || name.Length > ValidationLimits.DictionaryNameLength)
-			return Result.Failure(Strings.DictionaryNameRequired, ResultErrorKind.Validation, ErrorCodes.Dictionary.InvalidDetails);
+		if (backend.Deck(request.DeckId) is not { } deck)
+			return Result.Failure(Strings.DeckNotFound, ResultErrorKind.NotFound, ErrorCodes.Deck.NotFound);
+		if (name.Length == 0 || name.Length > ValidationLimits.DeckNameLength)
+			return Result.Failure(Strings.DeckNameRequired, ResultErrorKind.Validation, ErrorCodes.Deck.InvalidDetails);
 		if (NameTaken(name, deck.Id))
-			return Result.Failure(Strings.DuplicateDictionaryName, ResultErrorKind.Conflict, ErrorCodes.Dictionary.AlreadyExists);
+			return Result.Failure(Strings.DuplicateDeckName, ResultErrorKind.Conflict, ErrorCodes.Deck.AlreadyExists);
 
 		deck.Name = name;
 		deck.LanguageCode = request.LanguageCode;
@@ -66,14 +66,14 @@ public sealed class FakeDictionariesClient(FakeBackend backend) : IDictionariesC
 		return Result.Success();
 	}
 
-	public async Task<Result> DeleteAsync(int dictionaryId)
+	public async Task<Result> DeleteAsync(int deckId)
 	{
 		await backend.CallAsync();
-		if (backend.Deck(dictionaryId) is not { } deck)
-			return Result.Failure(Strings.DeckNotFound, ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
+		if (backend.Deck(deckId) is not { } deck)
+			return Result.Failure(Strings.DeckNotFound, ResultErrorKind.NotFound, ErrorCodes.Deck.NotFound);
 
 		backend.Decks.Remove(deck);
-		foreach (var word in backend.Words.Where(word => word.DeckId == dictionaryId).ToList())
+		foreach (var word in backend.Words.Where(word => word.DeckId == deckId).ToList())
 			backend.Words.Remove(word);
 		return Result.Success();
 	}
@@ -81,16 +81,16 @@ public sealed class FakeDictionariesClient(FakeBackend backend) : IDictionariesC
 	private bool NameTaken(string name, int except) =>
 		backend.Decks.Any(deck => deck.Id != except && string.Equals(deck.Name, name, StringComparison.CurrentCultureIgnoreCase));
 
-	private DictionaryDto ToDto(FakeDeck deck) => new(deck.Id, deck.Name, deck.LanguageCode, deck.AlgorithmCode,
+	private DeckDto ToDto(FakeDeck deck) => new(deck.Id, deck.Name, deck.LanguageCode, deck.AlgorithmCode,
 		backend.Words.Count(word => word.DeckId == deck.Id), deck.ColorRgb, deck.NewWordsPerDay, deck.CardBack, FakeBackend.HasSchedule(deck.AlgorithmCode), deck.TranslationLanguageCode);
 }
 
 public sealed class FakeWordsClient(FakeBackend backend) : IWordsClient
 {
-	public async Task<List<WordDto>> GetAllAsync(int? dictionaryId = null)
+	public async Task<List<WordDto>> GetAllAsync(int? deckId = null)
 	{
 		await backend.CallAsync();
-		return [.. backend.Words.Where(word => dictionaryId is null || word.DeckId == dictionaryId).Select(backend.ToDto)];
+		return [.. backend.Words.Where(word => deckId is null || word.DeckId == deckId).Select(backend.ToDto)];
 	}
 
 	public async Task<WordDto?> GetByIdAsync(int wordId)
@@ -103,8 +103,8 @@ public sealed class FakeWordsClient(FakeBackend backend) : IWordsClient
 	{
 		await backend.CallAsync();
 		var words = backend.Words.Select(backend.ToDto);
-		if (request.DictionaryId is { } deck)
-			words = words.Where(word => word.DictionaryId == deck);
+		if (request.DeckId is { } deck)
+			words = words.Where(word => word.DeckId == deck);
 		if (!string.IsNullOrEmpty(request.Language))
 			words = words.Where(word => word.LanguageCode == request.Language);
 		if (!string.IsNullOrWhiteSpace(request.Search))
@@ -124,7 +124,7 @@ public sealed class FakeWordsClient(FakeBackend backend) : IWordsClient
 		{
 			WordSortBy.Value => word => word.Value,
 			WordSortBy.Translation => word => word.PrimaryTranslation,
-			WordSortBy.DictionaryName => word => word.DictionaryName,
+			WordSortBy.DeckName => word => word.DeckName,
 			WordSortBy.Language => word => word.LanguageCode,
 			_ => word => word.DateAdded,
 		};
@@ -138,18 +138,18 @@ public sealed class FakeWordsClient(FakeBackend backend) : IWordsClient
 	public async Task<Result<int>> AddAsync(AddWordRequest request)
 	{
 		await backend.CallAsync();
-		if (backend.Deck(request.DictionaryId) is null)
-			return FakeBackend.Fail<int>(Strings.DeckNotFound, ResultErrorKind.NotFound, ErrorCodes.Dictionary.NotFound);
+		if (backend.Deck(request.DeckId) is null)
+			return FakeBackend.Fail<int>(Strings.DeckNotFound, ResultErrorKind.NotFound, ErrorCodes.Deck.NotFound);
 		if (Invalid(request.Value, request.Translations) is { } invalid)
 			return FakeBackend.Fail<int>(invalid.ErrorMessage, invalid.ErrorKind, invalid.ErrorCode!);
-		if (backend.Words.Any(word => word.DeckId == request.DictionaryId && string.Equals(word.Value, request.Value.Trim(), StringComparison.CurrentCultureIgnoreCase)))
+		if (backend.Words.Any(word => word.DeckId == request.DeckId && string.Equals(word.Value, request.Value.Trim(), StringComparison.CurrentCultureIgnoreCase)))
 			return FakeBackend.Fail<int>(Strings.DuplicateWord, ResultErrorKind.Conflict, ErrorCodes.Word.AlreadyExists);
 
 		var now = backend.Now();
 		var added = new FakeWord
 		{
 			Id = ++backend.LastWordId,
-			DeckId = request.DictionaryId,
+			DeckId = request.DeckId,
 			Value = request.Value.Trim(),
 			Translations = [.. request.Translations],
 			DateAdded = now,
@@ -202,7 +202,7 @@ public sealed class FakeTrainingClient(FakeBackend backend) : ITrainingClient
 {
 	private readonly Random _random = new(7);
 
-	public async Task<List<WordDto>> GetCandidatesAsync(DictionaryScope scope, int limit, bool includeEarly = false, int afterWordId = 0)
+	public async Task<List<WordDto>> GetCandidatesAsync(DeckScope scope, int limit, bool includeEarly = false, int afterWordId = 0)
 	{
 		await backend.CallAsync();
 		var now = backend.Now();
@@ -236,7 +236,7 @@ public sealed class FakeTrainingClient(FakeBackend backend) : ITrainingClient
 		return [.. merged.Take(limit).Select(backend.ToDto)];
 	}
 
-	public async Task<TrainingStatus> GetStatusAsync(DictionaryScope scope)
+	public async Task<TrainingStatus> GetStatusAsync(DeckScope scope)
 	{
 		await backend.CallAsync();
 		var now = backend.Now();
@@ -254,7 +254,7 @@ public sealed class FakeTrainingClient(FakeBackend backend) : ITrainingClient
 	public async Task<Result> ApplyReviewAsync(ReviewWordRequest request)
 	{
 		await backend.CallAsync();
-		if (backend.Word(request.WordId) is not { } word || word.DeckId != request.DictionaryId)
+		if (backend.Word(request.WordId) is not { } word || word.DeckId != request.DeckId)
 			return Result.Failure(Strings.MissingWord, ResultErrorKind.NotFound, ErrorCodes.Word.NotFound);
 
 		var deck = backend.Deck(word.DeckId)!;
@@ -287,10 +287,10 @@ public sealed class FakeTrainingClient(FakeBackend backend) : ITrainingClient
 		return Result.Success();
 	}
 
-	public async Task<IReadOnlyList<ReviewGrade>> GetSupportedGradesAsync(int dictionaryId)
+	public async Task<IReadOnlyList<ReviewGrade>> GetSupportedGradesAsync(int deckId)
 	{
 		await backend.CallAsync();
-		return FakeBackend.Grades(backend.Deck(dictionaryId)?.AlgorithmCode ?? AlgorithmCodes.Default);
+		return FakeBackend.Grades(backend.Deck(deckId)?.AlgorithmCode ?? AlgorithmCodes.Default);
 	}
 
 	private static Schedule Next(Schedule schedule, ReviewGrade grade, DateTime now)
@@ -315,8 +315,8 @@ public sealed class FakeTrainingClient(FakeBackend backend) : ITrainingClient
 		return Math.Max(0, deck.NewWordsPerDay - introduced);
 	}
 
-	private IEnumerable<FakeDeck> InScope(DictionaryScope scope) =>
-		backend.Decks.Where(deck => scope.IsAll || deck.Id == scope.DictionaryId);
+	private IEnumerable<FakeDeck> InScope(DeckScope scope) =>
+		backend.Decks.Where(deck => scope.IsAll || deck.Id == scope.DeckId);
 }
 
 public sealed class FakeAlgorithmCatalog(FakeBackend backend) : IAlgorithmCatalog

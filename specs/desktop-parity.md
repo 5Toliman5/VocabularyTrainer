@@ -1,92 +1,92 @@
-# Новый клиент: перенос функционала WinForms без сервера
+# New client: porting WinForms functionality without a server
 
-**Статус:** экраны и действия перенесены, звуков нет; владелец сообщил о завершении проверок (2026-12-29), отдельные пункты не перепроверялись
+**Status:** screens and actions ported, no sounds; the owner reported the checks complete (2026-12-29), separate items were not re-checked
 
-**Обновлено:** 2026-12-26
+**Updated:** 2026-12-26
 
-## Проблема и цель
+## Problem and goal
 
-`src/clients/windows/VocabularyTrainer.Desktop` пока умеет только демо-стол на восьми словах. Цель — все экраны и действия WinForms 0.9.0 в новом клиенте, на данных в памяти, так, чтобы подключение сервера потом было заменой регистраций, а не переделкой экранов. Это этапы 3–7 [desktop-client.md](desktop-client.md), сделанные без бэкенда.
+`src/clients/windows/VocabularyTrainer.Desktop` can so far only do a demo table on eight words. Goal: all screens and actions of WinForms 0.9.0 in the new client, on in-memory data, so that connecting the server later is a replacement of registrations, not a rework of screens. These are stages 3–7 of [desktop-client.md](desktop-client.md), done without a backend.
 
-## Границы
+## Scope
 
-- Входит: тренировка целиком, выбор колоды, колоды, добавление слов, «Мои слова», аккаунт, вход, оформление, три языка, настройки.
-- Не входит: запросы к серверу, DPAPI и настоящая сессия, офлайн-режим как возможность, импорт и экспорт, установщик, изменения WinForms и API.
-- Уже принятые решения по виду стола не пересматриваются: [desktop.md](../docs/assistant/desktop.md), [decisions.md](../docs/decisions.md). Владельцу понравилось то, что есть.
+- In scope: the whole training, deck choice, decks, adding words, "My words", account, sign-in, appearance, three languages, settings.
+- Out of scope: server requests, DPAPI and a real session, offline mode as a feature, import and export, installer, changes to WinForms and API.
+- Decisions already taken on the table's look are not revisited: [desktop.md](../docs/assistant/desktop.md), [decisions.md](../docs/decisions.md). The owner liked what is there.
 
-## Как обойтись без сервера
+## How to do without a server
 
-Экраны и модели зависят только от существующих интерфейсов: `IWordsClient`, `IDictionariesClient`, `ITrainingClient`, `IAlgorithmCatalog` (`Client.Core`), `IAccountClient`, `IAccountSettingsClient` (`ApiClient`). Очередь, «Назад» и досрочную практику ведёт настоящий `WordTrainerService`; `TrainingSession` и `Word` прототипа удаляются.
+Screens and models depend only on existing interfaces: `IWordsClient`, `IDecksClient`, `ITrainingClient`, `IAlgorithmCatalog` (`Client.Core`), `IAccountClient`, `IAccountSettingsClient` (`ApiClient`). The queue, "Back" and early practice are run by the real `WordTrainerService`; the prototype's `TrainingSession` and `Word` are removed.
 
-Подделки живут в `src/clients/windows/VocabularyTrainer.Desktop/Fakes/` и регистрируются в одном месте:
+The fakes live in `src/clients/windows/VocabularyTrainer.Desktop/Fakes/` and are registered in one place:
 
-- одно общее хранилище в памяти: колоды обоих алгоритмов и хотя бы одна пустая, сотни слов разных языков (для поиска и подгрузки), все три вида переводов, строки предельной длины;
-- расписание — простая имитация, не копия серверных алгоритмов (на `Application` клиент не ссылается);
-- ошибки и коды `ErrorCodes` как у API: дубль названия, устаревшее слово, неверный код из письма; задержка и «сервер недоступен» включаются для проверки состояний;
-- вход принимает любые непустые данные, код из письма — фиксированный и показан в демо-режиме. Настоящие пароли нигде не сохраняются;
-- после перезапуска данные возвращаются к исходным; сохраняются только настройки интерфейса в `%LOCALAPPDATA%\VocabularyTrainer.Desktop`.
+- one shared in-memory store: decks of both algorithms and at least one empty, hundreds of words in different languages (for search and loading more), all three kinds of translations, strings of maximum length;
+- the schedule is a simple imitation, not a copy of server algorithms (the client does not reference `Application`);
+- errors and `ErrorCodes` as in the API: duplicate name, stale word, wrong code from e-mail; a delay and "server unavailable" can be switched on to check states;
+- sign-in accepts any non-empty data, the e-mail code is fixed and shown in demo mode. Real passwords are saved nowhere;
+- after a restart data returns to the initial; only interface settings are saved in `%LOCALAPPDATA%\VocabularyTrainer.Desktop`.
 
-## Что переносим
+## What we port
 
-Источник правды о поведении — presenter'ы WinForms; перед этапом читайте соответствующий. Их сейчас правит другой агент (тренировка и досрочная практика SM-2), поэтому перечитайте код и [early-practice.md](early-practice.md), а не полагайтесь на этот список.
+The source of truth on behaviour is the WinForms presenters; read the corresponding one before a stage. Another agent is editing them now (training and SM-2 early practice), so reread the code and [early-practice.md](early-practice.md) instead of relying on this list.
 
-| Область | Поведение |
+| Area | Behaviour |
 | --- | --- |
-| Тренировка | Оценки после открытия ответа: «Снова», «Хорошо», для SM-2 ещё «Трудно» и «Легко»; без открытия — «Помню» и отбой, с 2026-12-29 они ставят «Хорошо». Все виды переводов на обороте. «Назад». Новый круг собирает отбой сам. Пустая очередь: причина, ближайшее повторение, «Повторить сейчас», итог сессии. Сегодня: к повторению, новых, повторено. Справка об алгоритме. Удаление с подтверждением, которое можно отключить. Ошибка ответа не теряет карту |
-| Клавиши | Как в таблице [winforms.md](../docs/assistant/winforms.md) |
-| Выбор колоды | Все колоды или одна; цвет, алгоритм, число слов; смена очищает стол |
-| Колоды | Список, создание (название, язык с поиском, алгоритм, цвет), изменение (ещё новых слов в день для SM-2), удаление с числом слов; последнюю удалить нельзя |
-| Добавление слова | Слово, несколько строк «перевод / объяснение / мнемоника», колода, «Закрепить», подсказки, пределы из `ValidationLimits` |
-| Мои слова | Поиск по словам и переводам, фильтры (колода, язык, даты, «сегодня», «30 дней») с чипами и сбросом, сортировка по пяти столбцам, подгрузка по 50, подробности, изменение и удаление; состояния загрузки, пустоты, ошибки и повтора; выбор и прокрутка сохраняются после правки |
-| Аккаунт | Имя, смена пароля, способы входа (добавить email по коду, убрать), выход, выход везде, язык, версия |
-| Вход | Вход, регистрация по коду, сброс пароля, занятость и ошибки |
-| Оформление | Тема стола (день, вечер, ночь, шахматы, казино) и лицо карт (четыре темы WinForms и медальоны); вид карточек и рубашка выбираются для колоды в «Оформлении» и настройках колоды ([вид карточек](desktop-card-appearance.md)), у новой и ненастроенной колоды игральные карты с красной рубашкой; выбор сохраняется. «Ночь» — чёрный стол, всё в серых тонах, включая карты; «вечер» — тёмный стол с тусклой лампой справа, цвета и выбранное лицо сохраняются, но приглушены. Темы приложения WinForms не переносятся |
+| Training | Grades after revealing: "Again", "Good", for SM-2 also "Hard" and "Easy"; without revealing, "I remember" and discard, which since 2026-12-29 give "Good". All kinds of translations on the back. "Back". A new round gathers the discard itself. Empty queue: reason, next review, "Review now", session summary. Today: due, new, reviewed. Algorithm help. Deletion with a confirmation that can be turned off. An answer error does not lose the card |
+| Keys | As in the [winforms.md](../docs/assistant/winforms.md) table |
+| Deck choice | All decks or one; colour, algorithm, word count; changing clears the table |
+| Decks | List, creation (name, language with search, algorithm, colour), change (also new words a day for SM-2), deletion with the word count; the last cannot be deleted |
+| Adding a word | Word, several lines "translation / explanation / mnemonic", deck, "Pin", hints, limits from `ValidationLimits` |
+| My words | Search over words and translations, filters (deck, language, dates, "today", "30 days") with chips and reset, sorting by five columns, loading by 50, details, editing and deletion; states of loading, emptiness, error and retry; selection and scroll are kept after an edit |
+| Account | Name, password change, sign-in methods (add e-mail by code, remove), sign out, sign out everywhere, language, version |
+| Sign-in | Sign-in, registration by code, password reset, busy state and errors |
+| Appearance | Table theme (day, evening, night, chess, casino) and card face (the four WinForms themes and medallions); kind of cards and back are chosen per deck in "Appearance" and deck settings ([kind of cards](desktop-card-appearance.md)), a new or unconfigured deck gets playing cards with a red back; the choice is saved. "Night" is a black table, everything in grey tones, cards included; "evening" is a dark table with a dim lamp on the right, colours and the chosen face are kept but muted. WinForms application themes are not ported |
 
-## Устройство
+## Design
 
-- MVVM с CommunityToolkit.Mvvm: модели экранов без Avalonia, проверяются обычными тестами. Интерфейс по-прежнему строится кодом.
-- `CasinoTable` остаётся видом: состояние и решения уходят в `TrainingViewModel`, движения — в отдельные классы по мере роста.
-- Тексты только из ресурсов (ru, en-US, de); русские и остальные строки берутся из `resx` WinForms и переписываются там, где управление другое.
-- Списки, поля и диалоги получают общий набор стилей казино-клуба вместо стандартного Fluent.
-- Анимации не блокируют ввод дольше необходимого и отключаются вместе с эффектами Windows.
+- MVVM with CommunityToolkit.Mvvm: screen models without Avalonia, checked by ordinary tests. The interface is still built in code.
+- `CasinoTable` stays a view: state and decisions move to `TrainingViewModel`, movements into separate classes as they grow.
+- Texts only from resources (ru, en-US, de); Russian and other strings are taken from the WinForms `resx` and rewritten where controls differ.
+- Lists, fields and dialogs get a common set of casino club styles instead of standard Fluent.
+- Animations do not block input longer than needed and are switched off with Windows effects.
 
-## План
+## Plan
 
-Каждый этап заканчивается сборкой Release, тестами, снимками экранов владельцу и обновлением документации.
+Every stage ends with a Release build, tests, screenshots to the owner and a documentation update.
 
-| № | Этап | Готово, когда |
+| No. | Stage | Done when |
 | --- | --- | --- |
-| 0 | Коммит текущего состояния отдельно от правок WinForms (по просьбе владельца) | ветка содержит прототип |
-| 1 | Основа: DI, подделки и их тесты, ресурсы трёх языков, настройки, `TrainingViewModel` на `WordTrainerService` | стол работает как сейчас, но на новых интерфейсах |
-| 2 | Тренировка до равенства: оценки, переводы, «Назад», пустая очередь, досрочная практика, счётчики, справка, клавиши, выбор колоды | AC1, AC2 |
-| 3 | Эскизы навигации и остальных экранов в стиле клуба, 2–3 варианта | **решение владельца; дальше без него не идти** |
-| 4 | Навигация, общие элементы, колоды и добавление слов | AC3 |
-| 5 | «Мои слова» | AC4 |
-| 6 | Вход и аккаунт | AC5 |
-| 7 | Оформление: столы «вечер» и «день», рубашки (рендеры Blender) | AC6; эскизы рубашек приняты |
-| 8 | Доводка: масштаб, доступность, выключенные эффекты, плавность | AC7, AC8 |
+| 0 | Commit the current state separately from WinForms edits (at the owner's request) | the branch holds the prototype |
+| 1 | Base: DI, fakes and their tests, resources in three languages, settings, `TrainingViewModel` on `WordTrainerService` | the table works as now but on the new interfaces |
+| 2 | Training to parity: grades, translations, "Back", empty queue, early practice, counters, help, keys, deck choice | AC1, AC2 |
+| 3 | Sketches of navigation and other screens in the club style, 2–3 variants | **the owner's decision; do not go further without it** |
+| 4 | Navigation, common elements, decks and adding words | AC3 |
+| 5 | "My words" | AC4 |
+| 6 | Sign-in and account | AC5 |
+| 7 | Appearance: "evening" and "day" tables, backs (Blender renders) | AC6; back sketches accepted |
+| 8 | Polish: scaling, accessibility, effects off, smoothness | AC7, AC8 |
 
-## Критерии приёмки
+## Acceptance criteria
 
-- [ ] AC10. Подсказки при наведении, подсветка найденного, сообщение о слове, выпавшем из фильтра, журнал ошибок и озвучивание слова и ответа (сверка с WinForms 2026-12-26). Выбор «слов на странице» не переносится: в WinForms он не был показан и загрузка всегда шла по 50.
-- [ ] AC1. Каждая строка «Тренировка» и каждая клавиша работают на подделках.
-- [ ] AC2. «Назад», повтор забытой SM-2 карты и досрочную практику выполняет `WordTrainerService`, не код клиента.
-- [ ] AC3. Колоду можно создать, изменить, удалить; слово с тремя видами строк — добавить и сразу тренировать.
-- [ ] AC4. Поиск, фильтры, сортировка, подгрузка, правка и удаление, включая пустые и ошибочные состояния.
-- [ ] AC5. Все сценарии входа и аккаунта, включая ошибки.
-- [ ] AC6. Пять столов, лица карт и рубашки колод выбираются и сохраняются.
-- [ ] AC7. 100–200 %, минимальное окно, три языка, только клавиатура, выключенные эффекты — без обрезаний и тупиков.
-- [ ] AC8. Замер кадров в видимом окне и оценка владельца.
-- [ ] AC9. Ни один экран не ссылается на подделки напрямую: замена их на `AddApiClient` не меняет виды и модели (тест на зависимости).
+- [ ] AC10. Hover tooltips, highlighting of found text, a message about a word that left the filter, error log and voicing of word and answer (comparison with WinForms 2026-12-26). The "words per page" choice is not ported: in WinForms it was not shown and loading always went by 50.
+- [ ] AC1. Every "Training" row and every key work on the fakes.
+- [ ] AC2. "Back", repeating a forgotten SM-2 card and early practice are done by `WordTrainerService`, not client code.
+- [ ] AC3. A deck can be created, changed, deleted; a word with three kinds of lines added and trained at once.
+- [ ] AC4. Search, filters, sorting, loading more, editing and deletion, including empty and error states.
+- [ ] AC5. All sign-in and account scenarios, including errors.
+- [ ] AC6. Five tables, card faces and deck backs are chosen and saved.
+- [ ] AC7. 100–200 %, minimum window, three languages, keyboard only, effects off: no cut text and no dead ends.
+- [ ] AC8. Frame measurement in a visible window and the owner's judgement.
+- [ ] AC9. No screen references the fakes directly: replacing them with `AddApiClient` does not change views and models (a dependency test).
 
-## Открытые вопросы
+## Open questions
 
-- Навигация: вкладки, предметы на столе или «комнаты» — решается на этапе 3.
-- Кнопки оценок: четыре фишки или другое — эскиз на этапе 2 до реализации.
-- Звук, имя продукта и значок.
+- Navigation: tabs, objects on the table or "rooms", decided at stage 3.
+- Grade buttons: four chips or something else, a sketch at stage 2 before implementation.
+- Sound, product name and icon.
 
-## Риски
+## Risks
 
-- Плавность уже не дотягивает: кадры 8–25 мс, тени добавили нагрузки. Мерить после каждого этапа, а не в конце.
-- Длинные тексты на перспективной карте: нужны перенос, уменьшение и прокрутка, проверять на предельных длинах.
-- Подделки расходятся с API: повторять коды ошибок и пределы из `Common`, алгоритмы не переписывать.
+- Smoothness already falls short: frames 8–25 ms, shadows added load. Measure after every stage, not at the end.
+- Long texts on a perspective card: wrapping, shrinking and scrolling are needed, check at maximum lengths.
+- Fakes diverging from the API: repeat error codes and limits from `Common`, do not rewrite algorithms.

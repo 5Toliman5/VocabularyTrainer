@@ -28,10 +28,10 @@
   <data name="AlreadyLinked" xml:space="preserve"><value>Diese Angabe ({0}) ist bereits mit einem Konto verknüpft.</value></data>
   <data name="IdentityNotFound" xml:space="preserve"><value>Anmeldemethode nicht gefunden.</value></data>
   <data name="LastIdentity" xml:space="preserve"><value>Die letzte Anmeldemethode kann nicht entfernt werden.</value></data>
-  <data name="DictionaryExists" xml:space="preserve"><value>Ein Stapel mit diesem Namen existiert bereits.</value></data>
-  <data name="DictionaryNotFound" xml:space="preserve"><value>Stapel nicht gefunden.</value></data>
-  <data name="LastDictionary" xml:space="preserve"><value>Der letzte Stapel kann nicht gelöscht werden.</value></data>
-  <data name="InvalidDictionaryDetails" xml:space="preserve"><value>Geben Sie einen Namen mit 1 bis {0} Zeichen, einen Sprachcode mit höchstens {1} Zeichen und eine RGB-Farbe zwischen 0 und {2} an.</value></data>
+  <data name="DeckExists" xml:space="preserve"><value>Ein Stapel mit diesem Namen existiert bereits.</value></data>
+  <data name="DeckNotFound" xml:space="preserve"><value>Stapel nicht gefunden.</value></data>
+  <data name="LastDeck" xml:space="preserve"><value>Der letzte Stapel kann nicht gelöscht werden.</value></data>
+  <data name="InvalidDeckDetails" xml:space="preserve"><value>Geben Sie einen Namen mit 1 bis {0} Zeichen, einen Sprachcode mit höchstens {1} Zeichen und eine RGB-Farbe zwischen 0 und {2} an.</value></data>
   <data name="UnknownAlgorithm" xml:space="preserve"><value>Unbekannter Trainingsalgorithmus „{0}“.</value></data>
   <data name="InvalidTrainingLimit" xml:space="preserve"><value>Das Trainingslimit muss zwischen 1 und {0} liegen.</value></data>
   <data name="EmptyReviewId" xml:space="preserve"><value>ReviewId darf nicht leer sein.</value></data>

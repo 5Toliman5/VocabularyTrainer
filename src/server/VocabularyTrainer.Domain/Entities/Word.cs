@@ -9,7 +9,7 @@ namespace VocabularyTrainer.Domain.Entities
 		public int UserId { get; set; }
 
 		[Required]
-		public int DictionaryId { get; set; }
+		public int DeckId { get; set; }
 
 		[Required, MaxLength(ValidationLimits.WordLength)]
 		public string Value { get; set; } = null!;
@@ -24,7 +24,7 @@ namespace VocabularyTrainer.Domain.Entities
 		public DateTime DateModified { get; set; }
 
 		public User User { get; set; } = null!;
-		public UserDictionary Dictionary { get; set; } = null!;
+		public UserDeck Deck { get; set; } = null!;
 
 		public ICollection<WordTranslation> Translations { get; set; } = [];
 		// At most one of each per TargetKind.

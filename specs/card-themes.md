@@ -1,31 +1,31 @@
-# Темы карточек и приложения
+# Card and application themes
 
-## Проблема
+## Problem
 
-Оформление приложения и карточек было единственным и по-разному выглядело на вкладках тренировки и создания.
+The application and the cards had a single look, and it differed between the training and the creation tabs.
 
-## Цель и границы
+## Goal and scope
 
-- Темы карточек: **Parchment** (по умолчанию, в коде `Old`), **Silver Ace** (`Classic`), **Blueprint**, **Royal Velvet** (`Royal`).
-- Темы приложения: **Midnight** (по умолчанию, прежняя тёмная), **Daylight** (светлая), **Emerald Club** (зелёное сукно и золото).
-- Вкладка **Appearance** выбирает обе темы. Тема карточек применяется сразу; тема приложения — после перезапуска (кнопка на той же вкладке), потому что цвета задаются при создании элементов.
-- Выбор хранится локально: `%LocalAppData%/VocabularyTrainer/preferences/card-theme.txt` и `app-theme.txt`.
-- Не затрагиваются: API, база данных, цвета колод.
+- Card themes: **Parchment** (default, `Old` in code), **Silver Ace** (`Classic`), **Blueprint**, **Royal Velvet** (`Royal`).
+- Application themes: **Midnight** (default, the former dark one), **Daylight** (light), **Emerald Club** (green cloth and gold).
+- The **Appearance** tab chooses both themes. A card theme applies at once; an application theme after a restart (a button on the same tab), because colours are set when controls are created.
+- The choice is stored locally: `%LocalAppData%/VocabularyTrainer/preferences/card-theme.txt` and `app-theme.txt`.
+- Not affected: API, database, deck colours.
 
-## Критерии приёмки
+## Acceptance criteria
 
-1. Тема карточек применяется без перезапуска, тема приложения — после перезапуска.
-2. Обе карточки (тренировка и создание) выглядят одинаково в выбранной теме.
-3. Выбор сохраняется после перезапуска приложения.
-4. Текст читается во всех сочетаниях тем.
+1. A card theme applies without a restart, an application theme after a restart.
+2. Both cards (training and creation) look the same in the chosen theme.
+3. The choice survives a restart of the application.
+4. Text is readable in every combination of themes.
 
-## Технический план и проверка
+## Technical plan and check
 
-`CardStyle` — палитры и отрисовка карточек; `AppPalette` — палитры приложения, `UiTheme` берёт из неё цвета при запуске; `ThemePreference` читает и пишет файлы.
-Проверка: сборка WinForms в Release, отрисовка окна вне экрана для тем, ручной просмотр.
+`CardStyle` holds the palettes and card drawing; `AppPalette` the application palettes, from which `UiTheme` takes colours at start; `ThemePreference` reads and writes the files.
+Check: Release build of WinForms, off-screen rendering of the window for the themes, manual review.
 
-## Результат проверки
+## Check result
 
-- `dotnet build src/clients/windows/VocabularyTrainer.WinForms -c Release` — без ошибок и предупреждений.
-- Отрисовка вне экрана: вкладки Appearance, тренировки, создания и My words в темах приложения; карточки Blueprint и Royal Velvet.
-- Не проверено вручную: клики по темам, кнопка перезапуска, диалоги и заполненный список слов в светлой теме, анимации.
+- `dotnet build src/clients/windows/VocabularyTrainer.WinForms -c Release` passed with no errors or warnings.
+- Off-screen rendering: the Appearance, training, creation and My words tabs in the application themes; the Blueprint and Royal Velvet cards.
+- Not checked by hand: clicking the themes, the restart button, dialogs and a filled word list in the light theme, animations.

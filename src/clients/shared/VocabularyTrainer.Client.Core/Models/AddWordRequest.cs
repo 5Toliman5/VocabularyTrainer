@@ -4,6 +4,6 @@ namespace VocabularyTrainer.Client.Core.Models
 	(
 		string Value,
 		IReadOnlyList<WordTranslationDto> Translations,
-		int DictionaryId
+		int DeckId
 	);
 }

@@ -4,7 +4,7 @@ CREATE TABLE [dbo].[TrainingReviews]
 	[UserId] INT NOT NULL REFERENCES [dbo].[Users]([ID]),
 	[ReviewId] UNIQUEIDENTIFIER NOT NULL,
 	[WordId] INT NOT NULL REFERENCES [dbo].[Words]([ID]) ON DELETE CASCADE,
-	[DictionaryId] INT NOT NULL,
+	[DeckId] INT NOT NULL,
 	[AlgorithmCode] NVARCHAR(20) NOT NULL,
 	[Grade] INT NOT NULL,
 	[ReviewedAt] DATETIME2 NOT NULL,

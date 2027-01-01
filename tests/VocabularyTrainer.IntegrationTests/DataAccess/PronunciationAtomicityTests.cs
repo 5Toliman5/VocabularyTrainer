@@ -9,7 +9,7 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		public async Task WordCreationRollsBackWhenOutboxInsertFails()
 		{
 			var user = await db.CreateUserAsync();
-			var dictionary = await db.CreateDictionaryAsync(user, language: "en-US");
+			var deck = await db.CreateDeckAsync(user, language: "en-US");
 			await SqlServerFixture.ExecuteAsync(db.ConnectionString, """
 				CREATE TRIGGER dbo.FailPronunciationInsert ON dbo.PronunciationRequests AFTER INSERT AS
 					THROW 50001, 'Synthetic outbox failure', 1;
@@ -17,9 +17,9 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 
 			try
 			{
-				await Assert.ThrowsAsync<DatabaseException>(() => db.CreateWordAsync(user, dictionary, "rollback-test"));
+				await Assert.ThrowsAsync<DatabaseException>(() => db.CreateWordAsync(user, deck, "rollback-test"));
 				var words = await SqlServerFixture.ScalarAsync<int>(db.ConnectionString,
-					$"SELECT COUNT(*) FROM dbo.Words WHERE DictionaryId={dictionary}");
+					$"SELECT COUNT(*) FROM dbo.Words WHERE DeckId={deck}");
 				var requests = await SqlServerFixture.ScalarAsync<int>(db.ConnectionString, "SELECT COUNT(*) FROM dbo.PronunciationRequests");
 				Assert.Equal(0, words);
 				Assert.Equal(0, requests);

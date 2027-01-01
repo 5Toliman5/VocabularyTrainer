@@ -295,7 +295,7 @@ public class ApiClientRegistrationTests
 
 		Type[] types =
 		[
-			typeof(IAccountClient), typeof(IAccountSettingsClient), typeof(IWordsClient), typeof(IDictionariesClient),
+			typeof(IAccountClient), typeof(IAccountSettingsClient), typeof(IWordsClient), typeof(IDecksClient),
 			typeof(ITrainingClient), typeof(IAlgorithmCatalog), typeof(IWordTrainerService),
 		];
 

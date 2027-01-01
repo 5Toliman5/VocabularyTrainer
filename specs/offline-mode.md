@@ -1,121 +1,121 @@
-# Локальный режим без сервера
+# Local mode without a server
 
-**Статус:** принята владельцем; этапы 1–5 из 6 сделаны; приёмка начата: локальный режим есть в Desktop, WinForms 1.0.0 работает только локально
+**Status:** accepted by the owner; stages 1–5 of 6 done; acceptance started: Desktop has local mode, WinForms 1.0.0 works only locally
 
-**Обновлено:** 2026-12-29
+**Updated:** 2026-12-29
 
-## Проблема и цель
+## Problem and goal
 
-Оба клиента для Windows работают только через HTTP API: без сервера нельзя ни войти, ни тренироваться. Нужен режим, в котором пользователь Windows работает с локальной базой без сети, сервера и установки СУБД, а правила остаются теми же, что в API: работают те же сервисы `Application`.
+Both Windows clients work only through the HTTP API: without a server one can neither sign in nor train. A mode is needed where a Windows user works with a local database without network, server or DBMS installation, and the rules stay the same as in the API: the same `Application` services run.
 
-## Границы и решения
+## Scope and decisions
 
-- Входит: локальная база, колоды, слова, тренировка обоими алгоритмами, «Назад», резервная копия и восстановление.
-- Не входит: синхронизация, перенос слов с сервера, шифрование базы, другие ОС, установщик.
-- [Произношения](pronunciation-backend.md) в локальном режиме первой версии нет (решение владельца), кнопка не показывается. Задание произношения при записи слова ставится через `IPronunciationOutbox`; в SQLite он ничего не делает.
-- **Avalonia:** два режима, серверный и локальный. **WinForms:** только локальный, серверный код из него удаляется; прежняя версия остаётся под тегом `v0.9.0`.
-- **Входа нет:** база принадлежит пользователю Windows, потому что лежит в его профиле. К SID она не привязана, поэтому копию можно восстановить на другом компьютере.
-- **Один файл на оба клиента:** `%LOCALAPPDATA%\VocabularyTrainer\vocabulary.db`. Ключ `--data <папка>` задаёт другое место для разработки и тестов.
-- Новая база такая же, как новая учётная запись на сервере: колод нет.
+- In scope: local database, decks, words, training with both algorithms, "Back", backup and restore.
+- Out of scope: synchronization, moving words from a server, database encryption, other OSes, installer.
+- The first version of local mode has no [pronunciation](pronunciation-backend.md) (owner's decision), the button is not shown. The pronunciation job on writing a word is queued through `IPronunciationOutbox`; in SQLite it does nothing.
+- **Avalonia:** two modes, server and local. **WinForms:** local only, server code is removed from it; the former version stays under the tag `v0.9.0`.
+- **No sign-in:** the database belongs to the Windows user because it lies in their profile. It is not bound to the SID, so a copy can be restored on another computer.
+- **One file for both clients:** `%LOCALAPPDATA%\VocabularyTrainer\vocabulary.db`. The `--data <folder>` key sets another place for development and tests.
+- A new database is like a new account on the server: no decks.
 
-### Устройство
+### Structure
 
 ```
 Desktop, WinForms → Client.Core
-                      ├─ ApiClient (HTTP, только Desktop)
+                      ├─ ApiClient (HTTP, Desktop only)
                       └─ Client.Local → Application → Domain ← DataAccess ← DataAccess.Sqlite
                                                               DataAccess ← DataAccess.SqlServer ← Api
 ```
 
-| Часть | Что в ней |
+| Part | What is in it |
 | --- | --- |
-| `DataAccess` | контекст, конфигурации, репозитории, `ISqlDialect`, `IPronunciationOutbox`; только `EntityFrameworkCore.Relational` |
-| `DataAccess.SqlServer` | `SqlServerDialect`, всё на T-SQL (произношение, репозитории входа), регистрация для API |
-| `DataAccess.Sqlite` | диалект, collation и функции, свои настройки модели, миграции |
-| `Client.Local` (`src/clients/shared/`) | `IWordsClient`, `IDictionariesClient`, `ITrainingClient`, `IAlgorithmCatalog`, `IAccountClient`; подготовка базы, копии |
-| `Client.Core` | сюда переезжают `IAccountClient` и `SessionExpiredException` из `ApiClient` |
+| `DataAccess` | context, configurations, repositories, `ISqlDialect`, `IPronunciationOutbox`; only `EntityFrameworkCore.Relational` |
+| `DataAccess.SqlServer` | `SqlServerDialect`, everything in T-SQL (pronunciation, sign-in repositories), registration for the API |
+| `DataAccess.Sqlite` | dialect, collation and functions, own model settings, migrations |
+| `Client.Local` (`src/clients/shared/`) | `IWordsClient`, `IDecksClient`, `ITrainingClient`, `IAlgorithmCatalog`, `IAccountClient`; database preparation, copies |
+| `Client.Core` | `IAccountClient` and `SessionExpiredException` move here from `ApiClient` |
 
-`Client.Local` — единственный клиентский проект, которому можно ссылаться на серверные. `Presentation` и `Ui` о них не знают.
+`Client.Local` is the only client project allowed to reference server ones. `Presentation` and `Ui` do not know about them.
 
-### Локальный клиент
+### Local client
 
-- Каждый вызов получает свой DI-scope (и свой `DbContext`): экраны обращаются к данным одновременно.
-- SQLite выполняет запросы синхронно, поэтому вызовы уходят из UI-потока.
-- Локально нужно только `AddApplicationCore` (слова, колоды, тренировка, алгоритмы), без авторизации.
-- Пользователь один: создаётся при первом запуске через `IUserRepository` с именем пользователя Windows и identity `local`.
-- Алгоритмы заполняет `AlgorithmsSeeder`.
-- Клиент повторяет то, что сейчас делает слой API: преобразует модели (включая `repeatGrades`, `hasSchedule`, `cardBack`), отдаёт модели такими же, как `ApiClient` (`DateModified` в UTC, `DateAdded` в местном времени, в строке списка только основной перевод, у неудачного `Result` всегда есть код), передаёт начало местного дня, проверяет номер и размер страницы (сейчас это атрибуты контракта).
+- Every call gets its own DI scope (and its own `DbContext`): screens access data at the same time.
+- SQLite runs queries synchronously, so calls leave the UI thread.
+- Locally only `AddApplicationCore` is needed (words, decks, training, algorithms), without authorization.
+- There is one user: created at first start through `IUserRepository` with the Windows user name and identity `local`.
+- `AlgorithmsSeeder` fills the algorithms.
+- The client repeats what the API layer does now: converts models (including `repeatGrades`, `hasSchedule`, `cardBack`), returns models the same as `ApiClient` does (`DateModified` in UTC, `DateAdded` in local time, only the main translation in a list row, a failed `Result` always has a code), passes the start of the local day, checks page number and size (now contract attributes).
 
-### Отличия SQLite
+### SQLite differences
 
-| Что | Решение |
+| What | Decision |
 | --- | --- |
-| `Contains` чувствителен к регистру | поиск уходит в `ISqlDialect`; в SQLite своя функция без учёта регистра |
-| `NOCASE` знает только латиницу | своя collation (без регистра, с диакритикой) для названий колод, слов и переводов; регистрируется на каждом соединении; после миграций `REINDEX`. Из подзапроса collation колонки не переходит, поэтому сортировка по переводу тоже в `ISqlDialect` |
-| нет `GETUTCDATE()` | даты задаёт код, а не база: `DateModified` защищает от перезаписи и должна читаться ровно так, как записана |
-| даты читаются без `Kind` | конвертер UTC в модели SQLite |
-| блокировки строк не нужны | транзакция SQLite уже берёт запись целиком; диалект только читает |
-| два процесса на одной базе | WAL и ожидание блокировки |
+| `Contains` is case sensitive | search goes to `ISqlDialect`; SQLite has its own case-insensitive function |
+| `NOCASE` knows only Latin | own collation (case-insensitive, accent-sensitive) for deck names, words and translations; registered on every connection; `REINDEX` after migrations. A column collation does not carry out of a subquery, so sorting by translation is also in `ISqlDialect` |
+| no `GETUTCDATE()` | dates are set by code, not the database: `DateModified` protects against overwrite and must read exactly as written |
+| dates read without `Kind` | a UTC converter in the SQLite model |
+| row locks not needed | a SQLite transaction already takes the whole write; the dialect only reads |
+| two processes on one database | WAL and waiting for the lock |
 
-Поведение «без учёта регистра, но с учётом диакритики» сверено одинаковыми тестами `TextRulesTests` на SQLite и на SQL Server в контейнере (collation по умолчанию); collation рабочего сервера отдельно не смотрели.
+The "case-insensitive but accent-sensitive" behaviour was verified by the same `TextRulesTests` on SQLite and on SQL Server in a container (default collation); the collation of the working server was not looked at separately.
 
-### Версии и копии
+### Versions and copies
 
-Версия схемы не связана с номером приложения и версией API.
+The schema version is not tied to the application number or API version.
 
-- Схему ведут миграции EF Core в `DataAccess.Sqlite`; после попадания в `develop` миграции только добавляются.
-- При запуске: все применены — работаем; есть новые — сначала копия `vocabulary.db.<последняя применённая>.bak` (хранятся три), затем миграция; в базе есть неизвестная миграция — приложение просит обновиться и файл не меняет.
-- Файл помечен `PRAGMA application_id`: чужую базу приложение не открывает и при восстановлении не принимает.
-- Миграция и восстановление требуют, чтобы другой экземпляр или клиент не держал базу (файл-замок рядом); иначе просят его закрыть.
-- Копии делаются средствами SQLite, а не копированием файла: в WAL часть данных лежит отдельно.
-- Восстановление сначала сохраняет текущую базу; старая копия мигрируется, более новая отклоняется.
-- Изменение модели теперь делается дважды: SQL Server (SSDT и скрипт) и миграция SQLite. Тест падает, если модель SQLite разошлась с миграциями.
+- The schema is led by EF Core migrations in `DataAccess.Sqlite`; once in `develop`, migrations are only added.
+- At start: all applied, work; new ones exist, first a copy `vocabulary.db.<last applied>.bak` (three are kept), then migrate; the database has an unknown migration, the application asks to update and does not change the file.
+- The file is marked `PRAGMA application_id`: the application does not open a foreign database and does not accept it on restore.
+- Migration and restore require that no other instance or client holds the database (a lock file next to it); otherwise they ask to close it.
+- Copies are made by SQLite means, not by copying the file: in WAL part of the data lies separately.
+- Restore first saves the current database; an old copy is migrated, a newer one rejected.
+- A model change is now done twice: SQL Server (SSDT and script) and a SQLite migration. A test fails if the SQLite model diverged from migrations.
 
-### Будущая синхронизация Avalonia
+### Future Avalonia synchronization
 
-Сейчас под неё ничего не добавляется, числовые ID остаются. До первой синхронизации история удалений не нужна: первая синхронизация объединяет текущее состояние, а глобальные идентификаторы и отметки удаления тогда добавит миграция с заполнением существующих строк. Ответы уже имеют `ReviewId` (GUID) и время. Как сопоставлять слова и разрешать конфликты, решит отдельная спецификация.
+Nothing is added for it now, numeric IDs stay. Before the first synchronization no deletion history is needed: the first one merges the current state, and global identifiers and deletion marks will then be added by a migration filling existing rows. Answers already have `ReviewId` (GUID) and time. How to match words and resolve conflicts a separate specification decides.
 
-### Клиенты
+### Clients
 
-- **Desktop:** на экране входа и на вкладке аккаунта (у вошедшего пользователя экрана входа нет) есть «Без учётной записи, на этом компьютере»; сохранённый вход при этом остаётся. Выбор запоминается в настройках; смена режима пересоздаёт DI-провайдер и `AppRoot` (экраны просят об этом через порт в `Presentation`). Локально вкладка аккаунта заменяется вкладкой данных: копия, восстановление, переход ко входу (локальная база остаётся). Запомненные на компьютере рубашки колод хранятся отдельно для каждого режима: номера колод в них разные. Тема и язык общие.
-- **WinForms:** удаляются вход, вкладка аккаунта, хранилище токена, `ApiBaseUrl` и ссылка на `ApiClient`; вместо входа — подготовка базы; вместо вкладки аккаунта — вкладка данных; логи пишутся в `%LOCALAPPDATA%\VocabularyTrainer`.
-- Ошибки базы (занята, открыта другим клиентом, повреждена, новее приложения, чужая) `Client.Local` сообщает типом `LocalDataException`, тексты дают клиенты на всех своих языках. Копию и восстановление клиенты получают через `ILocalData`. Повреждённый файл не перезаписывается; восстановление поверх него сначала сохраняет его копию.
+- **Desktop:** the sign-in screen and the account tab (a signed-in user has no sign-in screen) have "Without an account, on this computer"; the saved sign-in stays. The choice is remembered in settings; changing the mode recreates the DI provider and `AppRoot` (screens ask for it through a port in `Presentation`). Locally the account tab is replaced by a data tab: copy, restore, go to sign-in (the local database stays). Deck backs remembered on the computer are stored separately per mode: deck numbers differ. Theme and language are shared.
+- **WinForms:** sign-in, account tab, token store, `ApiBaseUrl` and the reference to `ApiClient` are removed; database preparation instead of sign-in; a data tab instead of the account tab; logs go to `%LOCALAPPDATA%\VocabularyTrainer`.
+- Database errors (busy, open by another client, damaged, newer than the application, foreign) are reported by `Client.Local` with the type `LocalDataException`; clients give texts in all their languages. Clients get copy and restore through `ILocalData`. A damaged file is not overwritten; restore over it first saves its copy.
 
-## Сценарии и критерии приёмки
+## Scenarios and acceptance criteria
 
-- [ ] AC1. Без сети и сервера Desktop (локальный режим) и WinForms открываются без формы входа; база создаётся сама, первую колоду можно создать из интерфейса.
-- [ ] AC2. Колоды и слова: добавление, изменение, удаление, поиск и ошибки (дубликат, устаревшая правка) такие же, как через API.
-- [ ] AC3. `WeightBased` и `Sm2` меняют параметры так же; повтор `ReviewId` не применяется дважды; «Назад» возвращает прежнее состояние.
-- [ ] AC4. Поиск и уникальность названий не зависят от регистра для латиницы и кириллицы; сортировка верна для кириллицы и умлаутов.
-- [ ] AC5. Изменения, сделанные в одном клиенте, видны в другом; одновременная работа не портит данные.
-- [ ] AC6. Обновление схемы делает копию и сохраняет данные; более новую и чужую базу приложение не меняет.
-- [ ] AC7. Копию можно сохранить в выбранный файл и восстановить из неё.
-- [ ] AC8. Серверный режим Desktop и API работают как раньше; смена режима не смешивает данные.
-- [ ] AC9. В локальном режиме нет сетевых запросов.
-- [x] AC10. Self-contained сборка `win-x64` запускается на текущей машине. Владелец отказался от проверки на чистой Windows; запуск без установленного .NET и прав администратора остаётся неподтверждённым.
+- [ ] AC1. Without network and server Desktop (local mode) and WinForms open without a sign-in form; the database is created by itself, the first deck can be created from the interface.
+- [ ] AC2. Decks and words: adding, changing, deleting, search and errors (duplicate, stale edit) are the same as through the API.
+- [ ] AC3. `WeightBased` and `Sm2` change parameters the same way; a repeated `ReviewId` is not applied twice; "Back" returns the former state.
+- [ ] AC4. Search and name uniqueness are case-insensitive for Latin and Cyrillic; sorting is right for Cyrillic and umlauts.
+- [ ] AC5. Changes made in one client are visible in the other; simultaneous work does not damage data.
+- [ ] AC6. A schema update makes a copy and keeps data; the application does not change a newer or foreign database.
+- [ ] AC7. A copy can be saved to a chosen file and restored from it.
+- [ ] AC8. Desktop server mode and the API work as before; changing mode does not mix data.
+- [ ] AC9. Local mode makes no network requests.
+- [x] AC10. The self-contained `win-x64` build runs on the current machine. The owner declined a check on a clean Windows; a start without installed .NET and administrator rights remains unconfirmed.
 
-## План реализации
+## Implementation plan
 
-Начинать после того, как в `develop` попадёт произношение: оно меняет те же файлы (`WordRepository`, регистрации слоя данных, `AppServices`). Каждый этап — отдельный PR в `develop`.
+Start after pronunciation reaches `develop`: it changes the same files (`WordRepository`, data layer registrations, `AppServices`). Every stage is a separate PR into `develop`.
 
-1. **Разделить слой данных.** `DataAccess` без провайдера, `DataAccess.SqlServer`, поиск в `ISqlDialect`, деление `AddApplication`. Поведение API не меняется; проверка — существующие тесты, включая интеграционные.
-2. **SQLite.** `DataAccess.Sqlite`, первая миграция, новый проект `tests/VocabularyTrainer.LocalTests` (без Docker), шаг в CI. Здесь же тесты поиска, регистра, дат и конкурентной правки: они подтверждают или меняют решения из таблицы выше.
-3. **`Client.Local`.** Адаптеры, подготовка базы, версии и копии; перенос `IAccountClient` в `Client.Core`. Общие сценарии клиента прогоняются по локальной реализации и по `ApiClient` против настоящего API (`IntegrationTests`).
-4. **Desktop.** Выбор режима, вкладка данных, тексты на четырёх языках.
-5. **WinForms.** Только локальный режим, вкладка данных, тесты, версия 1.0.0.
-6. **Приёмка.** Локальные сценарии Desktop и self-contained сборка на текущей машине. Проверка на чистой Windows отменена владельцем.
+1. **Split the data layer.** `DataAccess` without a provider, `DataAccess.SqlServer`, search in `ISqlDialect`, splitting `AddApplication`. API behaviour does not change; the check is the existing tests, integration ones included.
+2. **SQLite.** `DataAccess.Sqlite`, the first migration, a new project `tests/VocabularyTrainer.LocalTests` (without Docker), a CI step. Also here tests of search, case, dates and concurrent editing: they confirm or change the decisions of the table above.
+3. **`Client.Local`.** Adapters, database preparation, versions and copies; moving `IAccountClient` into `Client.Core`. Shared client scenarios run against the local implementation and against `ApiClient` with a real API (`IntegrationTests`).
+4. **Desktop.** Mode choice, data tab, texts in four languages.
+5. **WinForms.** Local mode only, data tab, tests, version 1.0.0.
+6. **Acceptance.** Local Desktop scenarios and a self-contained build on the current machine. The check on a clean Windows was cancelled by the owner.
 
-В этапах 1–3 обновляются `AGENTS.md` (исключение из правила о серверных сборках, команды тестов), `docs/assistant/database.md` (две схемы), таблица зависимостей и архитектурные тесты.
+Stages 1–3 update `AGENTS.md` (the exception to the rule on server assemblies, test commands), `docs/assistant/database.md` (two schemas), the dependency table and architecture tests.
 
-- API и совместимость: контракт не меняется.
-- Данные: схема SQL Server не меняется.
-- Безопасность: локальные данные защищены только правами учётной записи Windows.
+- API and compatibility: the contract does not change.
+- Data: the SQL Server schema does not change.
+- Security: local data is protected only by Windows account rights.
 
-## Проверка результата
+## Verification of the result
 
-| Критерий | Проверка | Результат |
+| Criterion | Check | Result |
 | --- | --- | --- |
-| AC2–AC4, AC6 | `LocalTests`, общие сценарии клиента | Выполнена 2026-12-28: `tests/Shared/ClientScenarios.cs` одинаково проходит локально и по HTTP; копия перед обновлением проверена на подменённом списке миграций (настоящая миграция пока одна) |
-| AC1, AC5, AC7, AC9 | тесты клиентов и ручной запуск без сети | Частично: в живых окнах двух self-contained приложений на отдельной базе WinForms создал колоду и карточку, Desktop показал карточку и записал ответ, WinForms показал счётчик ответа; `LocalTests` проверяет два клиента в одном процессе. 2026-12-29 девять `Desktop.Tests/LocalModeTests` прошли: выбор режима, первая колода, копия и восстановление реальной SQLite с тестовым файловым диалогом. В Desktop на текущей машине через системные диалоги сохранена и восстановлена пустая отдельная тестовая база; приложение сообщило об успехе и открылось заново. Отключение сети и остальные сценарии AC1/AC5 не проверены. |
-| AC8 | существующие тесты Desktop и API | Выполнена 2026-12-28 для Desktop: тесты серверного режима проходят, рубашки колод хранятся раздельно |
-| AC10 | ручной запуск на текущей Windows | Обе win-x64 self-contained сборки запущены на текущей машине; hostfxr, hostpolicy и coreclr загружены из папок публикации. По решению владельца проверка на чистой Windows не проводится; запуск без .NET и прав администратора не подтверждён |
+| AC2–AC4, AC6 | `LocalTests`, shared client scenarios | Done 2026-12-28: `tests/Shared/ClientScenarios.cs` passes the same locally and over HTTP; the copy before an update was checked on a substituted migration list (there is one real migration so far) |
+| AC1, AC5, AC7, AC9 | client tests and a manual run without network | Partly: in live windows of two self-contained applications on a separate database WinForms created a deck and a card, Desktop showed the card and recorded an answer, WinForms showed the answer counter; `LocalTests` checks two clients in one process. On 2026-12-29 nine `Desktop.Tests/LocalModeTests` passed: mode choice, first deck, copy and restore of real SQLite with a test file dialog. In Desktop on the current machine an empty separate test database was saved and restored through system dialogs; the application reported success and reopened. Disconnecting the network and other AC1/AC5 scenarios not checked. |
+| AC8 | existing Desktop and API tests | Done 2026-12-28 for Desktop: server mode tests pass, deck backs are stored separately |
+| AC10 | manual start on the current Windows | Both win-x64 self-contained builds started on the current machine; hostfxr, hostpolicy and coreclr loaded from the publish folders. By the owner's decision there is no check on a clean Windows; a start without .NET and administrator rights is not confirmed |

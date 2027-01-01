@@ -8,13 +8,13 @@ namespace VocabularyTrainer.WinForms.Features.Training
 		event EventHandler<ReviewGrade>? GradeRequested;
 		event EventHandler? DiscardRequested;
 		event EventHandler? EarlyPracticeRequested;
-		event EventHandler<int?>? TrainingDictionaryChanged;
+		event EventHandler<int?>? TrainingDeckChanged;
 		event EventHandler? DeleteWordRequested;
 		event EventHandler? ShowNextWordRequested;
 		event EventHandler? ShowTranslationRequested;
 		event EventHandler? UndoRequested;
 
-		int? SelectedTrainingDictionaryId { get; }
+		int? SelectedTrainingDeckId { get; }
 
 		void SetGrades(IReadOnlyList<ReviewGrade> grades);
 		void SetTrainingAlgorithm(string? algorithmCode);
@@ -32,7 +32,7 @@ namespace VocabularyTrainer.WinForms.Features.Training
 		void DisplayNewWord(string word);
 		void DisplayTranslation(string translation);
 		void DisplayTrainingMessage(string message);
-		void SetCurrentWordDictionary(string dictionaryName);
+		void SetCurrentWordDeck(string deckName);
 		void SetShowNextButtonText(string text);
 		void SetUndoAvailable(bool available);
 		void SetTodayStatus(TrainingStatus status, bool hasSchedule);

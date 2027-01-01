@@ -34,7 +34,7 @@ namespace VocabularyTrainer.Application
 		private static IServiceCollection AddVocabularyTrainerCoreScoped(this IServiceCollection services)
 		{
 			services.AddScoped<IApiWordService, WordService>();
-			services.AddScoped<IApiDictionaryService, DictionaryService>();
+			services.AddScoped<IApiDeckService, DeckService>();
 
 			return services;
 		}

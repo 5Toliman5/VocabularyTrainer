@@ -9,8 +9,11 @@ namespace VocabularyTrainer.Api.Controllers;
 
 [Route("api/v1/translation-suggestions")]
 [Route("api/translation-suggestions")]
-public sealed class TranslationSuggestionsController(ITranslationSuggestions suggestions) : BaseApiController
+public sealed class TranslationSuggestionsController(ITranslationSuggestions suggestions, IConfiguration configuration) : BaseApiController
 {
+	/// <summary>Switches the lookup off for every client; on when the setting is absent.</summary>
+	public const string EnabledSetting = "TranslationSuggestions:Enabled";
+
 	[HttpPost]
 	[EnableRateLimiting(AuthServiceCollectionExtensions.TranslationRateLimitPolicy)]
 	[ProducesResponseType(typeof(IReadOnlyList<TranslationSuggestionResponse>), 200)]
@@ -20,6 +23,9 @@ public sealed class TranslationSuggestionsController(ITranslationSuggestions sug
 			|| string.IsNullOrWhiteSpace(request.SourceLanguage) || string.IsNullOrWhiteSpace(request.TargetLanguage)
 			|| request.SourceLanguage.Length > 10 || request.TargetLanguage.Length > 10)
 			return BadRequest();
+
+		if (!configuration.GetValue(EnabledSetting, true))
+			return StatusCode(StatusCodes.Status503ServiceUnavailable);
 
 		try
 		{

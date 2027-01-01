@@ -11,7 +11,7 @@ namespace VocabularyTrainer.DataAccess
 		public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 		public DbSet<VerificationCode> VerificationCodes => Set<VerificationCode>();
 		public DbSet<Algorithm> Algorithms => Set<Algorithm>();
-		public DbSet<UserDictionary> Dictionaries => Set<UserDictionary>();
+		public DbSet<UserDeck> Decks => Set<UserDeck>();
 		public DbSet<Word> Words => Set<Word>();
 		public DbSet<WordTranslation> WordTranslations => Set<WordTranslation>();
 		public DbSet<WordWeightBasedParams> WordWeightBasedParams => Set<WordWeightBasedParams>();
@@ -36,7 +36,7 @@ namespace VocabularyTrainer.DataAccess
 			modelBuilder.ApplyConfiguration(new RefreshTokenConfiguration());
 			modelBuilder.ApplyConfiguration(new VerificationCodeConfiguration());
 			modelBuilder.ApplyConfiguration(new AlgorithmConfiguration());
-			modelBuilder.ApplyConfiguration(new UserDictionaryConfiguration());
+			modelBuilder.ApplyConfiguration(new UserDeckConfiguration());
 			modelBuilder.ApplyConfiguration(new WordConfiguration());
 			modelBuilder.ApplyConfiguration(new WordTranslationConfiguration());
 			modelBuilder.ApplyConfiguration(new WordWeightBasedParamsConfiguration());

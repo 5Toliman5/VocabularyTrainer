@@ -60,11 +60,11 @@ public sealed class ParityTests
 		await Headless.SettleAsync();
 		var model = root.Session.GetRequiredService<WordsViewModel>();
 		var first = model.Items[0];
-		while (model.Items.All(word => word.DictionaryId == first.DictionaryId) && model.HasMore)
+		while (model.Items.All(word => word.DeckId == first.DeckId) && model.HasMore)
 			await model.LoadMoreAsync();
-		var second = model.Items.First(word => word.DictionaryId != first.DictionaryId);
-		shell.Settings.SetDeckFace(first.DictionaryId, CardFace.Royal);
-		shell.Settings.SetDeckFace(second.DictionaryId, CardFace.Silver);
+		var second = model.Items.First(word => word.DeckId != first.DeckId);
+		shell.Settings.SetDeckFace(first.DeckId, CardFace.Royal);
+		shell.Settings.SetDeckFace(second.DeckId, CardFace.Silver);
 		await model.SelectAsync(first);
 		await Headless.SettleAsync();
 		var page = window.GetVisualDescendants().OfType<WordsView>().Single(view => view.IsEffectivelyVisible);
@@ -81,13 +81,13 @@ public sealed class ParityTests
 		await Headless.SettleAsync();
 		var model = root.Session.GetRequiredService<WordsViewModel>();
 		var first = model.Items[0];
-		while (model.Items.All(word => word.DictionaryId == first.DictionaryId) && model.HasMore)
+		while (model.Items.All(word => word.DeckId == first.DeckId) && model.HasMore)
 			await model.LoadMoreAsync();
 
-		var second = model.Items.First(word => word.DictionaryId != first.DictionaryId);
+		var second = model.Items.First(word => word.DeckId != first.DeckId);
 		var backs = root.Session.GetRequiredService<DeckBacks>();
-		backs.Show(model.Decks.Single(deck => deck.Id == first.DictionaryId), CardBack.Paper);
-		backs.Show(model.Decks.Single(deck => deck.Id == second.DictionaryId), CardBack.Sheets);
+		backs.Show(model.Decks.Single(deck => deck.Id == first.DeckId), CardBack.Paper);
+		backs.Show(model.Decks.Single(deck => deck.Id == second.DeckId), CardBack.Sheets);
 		await model.SelectAsync(first);
 		await Headless.SettleAsync();
 		var page = window.GetVisualDescendants().OfType<WordsView>().Single(view => view.IsEffectivelyVisible);
@@ -110,7 +110,7 @@ public sealed class ParityTests
 			shell.GoTo(AppPage.Words);
 			await Headless.SettleAsync();
 			var word = model.Items[0];
-			var deck = model.Decks.Single(item => item.Id == word.DictionaryId);
+			var deck = model.Decks.Single(item => item.Id == word.DeckId);
 			foreach (var back in new[] { CardBack.Paper, CardBack.Sheets, CardBack.Classic })
 			{
 				backs.Show(deck, back);
@@ -340,7 +340,7 @@ public sealed class ParityTests
 		Assert.Equal("ru", shell.Settings.NativeLanguage);
 		var decks = root.Session.GetRequiredService<DecksViewModel>();
 		decks.NewDeck();
-		Assert.Equal("ru", decks.Editing!.TranslationLanguage);
+		Assert.Equal("ru", decks.Editor.Editing!.TranslationLanguage);
 
 		field.Text = "";
 		await Headless.SettleAsync();
@@ -359,13 +359,13 @@ public sealed class ParityTests
 		Assert.Equal("de", shell.Settings.DefaultDeckLanguage);
 		var decks = root.Session.GetRequiredService<DecksViewModel>();
 		decks.NewDeck();
-		Assert.Equal("de", decks.Editing!.Language);
+		Assert.Equal("de", decks.Editor.Editing!.Language);
 
 		field.Text = "";
 		await Headless.SettleAsync();
 		Assert.Null(shell.Settings.DefaultDeckLanguage);
 		decks.NewDeck();
-		Assert.Equal("", decks.Editing!.Language);
+		Assert.Equal("", decks.Editor.Editing!.Language);
 	});
 
 	[Fact]
@@ -376,17 +376,17 @@ public sealed class ParityTests
 
 		decks.NewDeck();
 
-		Assert.Equal(CardBack.Classic, decks.Editing!.Back);
-		Assert.Equal("", decks.Editing.Language);
+		Assert.Equal(CardBack.Classic, decks.Editor.Editing!.Back);
+		Assert.Equal("", decks.Editor.Editing.Language);
 		settings.DefaultDeckLanguage = "de";
 		decks.NewDeck();
-		Assert.Equal("de", decks.Editing!.Language);
-		Assert.False(decks.Editing.Changed);
-		decks.Editing.Language = "en";
-		Assert.True(decks.Editing.Changed);
+		Assert.Equal("de", decks.Editor.Editing!.Language);
+		Assert.False(decks.Editor.Editing.Changed);
+		decks.Editor.Editing.Language = "en";
+		Assert.True(decks.Editor.Editing.Changed);
 		settings.DefaultDeckLanguage = null;
 		decks.NewDeck();
-		Assert.Equal("", decks.Editing!.Language);
+		Assert.Equal("", decks.Editor.Editing!.Language);
 		return Task.CompletedTask;
 	});
 
@@ -394,17 +394,37 @@ public sealed class ParityTests
 	public void UnexpectedFailures_AreWrittenDown()
 	{
 		var folder = Path.Combine(Path.GetTempPath(), $"vt-log-{Guid.NewGuid():N}");
-		ErrorLog.Folder = folder;
+		var log = new FileErrorLog(folder);
 		try
 		{
-			ErrorLog.Write(new InvalidOperationException("the deck fell off the table"));
+			log.Write(new InvalidOperationException("the deck fell off the table"));
 
 			Assert.Contains("the deck fell off the table", File.ReadAllText(Assert.Single(Directory.GetFiles(folder))));
 		}
 		finally
 		{
-			ErrorLog.Folder = null;
 			Directory.Delete(folder, recursive: true);
+		}
+	}
+
+	[Fact]
+	public void ErrorLogs_KeepTheirDestinationsSeparate()
+	{
+		var folder = Path.Combine(Path.GetTempPath(), $"vt-logs-{Guid.NewGuid():N}");
+		var first = Path.Combine(folder, "first");
+		var second = Path.Combine(folder, "second");
+		try
+		{
+			new FileErrorLog(first).Write(new InvalidOperationException("first failure"));
+			new FileErrorLog(second).Write(new InvalidOperationException("second failure"));
+
+			Assert.Contains("first failure", File.ReadAllText(Assert.Single(Directory.GetFiles(first))));
+			Assert.DoesNotContain("second failure", File.ReadAllText(Assert.Single(Directory.GetFiles(first))));
+			Assert.Contains("second failure", File.ReadAllText(Assert.Single(Directory.GetFiles(second))));
+		}
+		finally
+		{
+			if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
 		}
 	}
 }

@@ -25,7 +25,10 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 
 		private const string Sm2Removal = "012_remove_sm2.sql";
 
-		private static readonly string[] Migrations =
+		// Renames what the scripts before it created, so they are not run again once it is applied.
+		private const string DeckRename = "016_rename_dictionaries_to_decks.sql";
+
+		private static readonly string[] EarlierMigrations =
 		[
 			"001_phase1.sql", "002_auth.sql", "003_words_cascade_on_dictionary_delete.sql",
 			"004_training_reviews.sql", "005_dictionary_color.sql",
@@ -48,18 +51,28 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 
 			await MigrateAsync(connectionString);
 			await MigrateAsync(connectionString);
+			await RenameAsync(connectionString);
+			await RenameAsync(connectionString);
+
+			Assert.Equal(0, await SqlServerFixture.ScalarAsync<int>(connectionString, """
+				SELECT COUNT(*) FROM (
+					SELECT name FROM sys.objects WHERE is_ms_shipped = 0
+					UNION ALL SELECT i.name FROM sys.indexes i JOIN sys.tables t ON t.object_id = i.object_id
+					UNION ALL SELECT c.name FROM sys.columns c JOIN sys.tables t ON t.object_id = c.object_id
+				) AS named WHERE name LIKE N'%Dictiona%'
+				"""));
 
 			await using var services = DatabaseFixture.BuildServices(connectionString);
 			await using var scope = services.CreateAsyncScope();
 			var provider = scope.ServiceProvider;
 
 			var user = await provider.GetRequiredService<IUserRepository>().GetByIdAsync(1);
-			var dictionary = Assert.Single(await provider.GetRequiredService<IDictionaryRepository>().GetAllAsync(1));
+			var deck = Assert.Single(await provider.GetRequiredService<IDeckRepository>().GetAllAsync(1));
 			var word = Assert.Single(await provider.GetRequiredService<IWordRepository>().GetAllAsync(1));
 			var weight = await provider.GetRequiredService<IWordWeightBasedParamsRepository>().GetAsync(word.Id, TargetKind.Recognition);
 
 			Assert.Equal("Old user", user.DisplayName);
-			Assert.Equal(AlgorithmCodes.WeightBased, dictionary.AlgorithmCode);
+			Assert.Equal(AlgorithmCodes.WeightBased, deck.AlgorithmCode);
 			Assert.Equal("House", word.Value);
 			Assert.Equal("en", word.LanguageCode);
 			Assert.Equal("дом", word.PrimaryTranslation);
@@ -68,11 +81,11 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 		}
 
 		[Fact]
-		public async Task Migrations_AreHarmlessOnAFreshSchema()
+		public async Task TheDeckRename_IsHarmlessOnAFreshSchema()
 		{
 			var connectionString = await server.CreateDatabaseAsync();
 
-			await MigrateAsync(connectionString);
+			await RenameAsync(connectionString);
 
 			var tables = await SqlServerFixture.ScalarAsync<int>(connectionString, "SELECT COUNT(*) FROM sys.tables");
 			Assert.Equal(15, tables);
@@ -83,7 +96,7 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 		{
 			var connectionString = await server.CreateEmptyDatabaseAsync();
 			await SqlServerFixture.ExecuteAsync(connectionString, LegacySchema);
-			foreach (var migration in Migrations.TakeWhile(name => name != Sm2Removal))
+			foreach (var migration in EarlierMigrations.TakeWhile(name => name != Sm2Removal))
 			{
 				await SqlServerFixture.RunScriptAsync(connectionString, Path.Combine("Migrations", migration));
 			}
@@ -101,9 +114,12 @@ namespace VocabularyTrainer.IntegrationTests.DatabaseTests
 			Assert.Equal(1, await SqlServerFixture.ScalarAsync<int>(connectionString, "SELECT COUNT(*) FROM dbo.Words"));
 		}
 
+		private static Task RenameAsync(string connectionString) =>
+			SqlServerFixture.RunScriptAsync(connectionString, Path.Combine("Migrations", DeckRename));
+
 		private static async Task MigrateAsync(string connectionString)
 		{
-			foreach (var migration in Migrations)
+			foreach (var migration in EarlierMigrations)
 			{
 				await SqlServerFixture.RunScriptAsync(connectionString, Path.Combine("Migrations", migration));
 			}

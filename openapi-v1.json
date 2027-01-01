@@ -994,10 +994,10 @@
         }
       }
     },
-    "/api/v1/dictionaries": {
+    "/api/v1/decks": {
       "get": {
         "tags": [
-          "Dictionaries"
+          "Decks"
         ],
         "responses": {
           "200": {
@@ -1007,7 +1007,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/DictionaryResponse"
+                    "$ref": "#/components/schemas/DeckResponse"
                   }
                 }
               },
@@ -1015,7 +1015,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/DictionaryResponse"
+                    "$ref": "#/components/schemas/DeckResponse"
                   }
                 }
               },
@@ -1023,7 +1023,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/DictionaryResponse"
+                    "$ref": "#/components/schemas/DeckResponse"
                   }
                 }
               }
@@ -1118,23 +1118,23 @@
       },
       "post": {
         "tags": [
-          "Dictionaries"
+          "Decks"
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AddDictionaryRequest"
+                "$ref": "#/components/schemas/AddDeckRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/AddDictionaryRequest"
+                "$ref": "#/components/schemas/AddDeckRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/AddDictionaryRequest"
+                "$ref": "#/components/schemas/AddDeckRequest"
               }
             }
           },
@@ -1146,17 +1146,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/DictionaryResponse"
+                  "$ref": "#/components/schemas/DeckResponse"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DictionaryResponse"
+                  "$ref": "#/components/schemas/DeckResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DictionaryResponse"
+                  "$ref": "#/components/schemas/DeckResponse"
                 }
               }
             }
@@ -1249,14 +1249,14 @@
         ]
       }
     },
-    "/api/v1/dictionaries/{dictionaryId}": {
+    "/api/v1/decks/{deckId}": {
       "get": {
         "tags": [
-          "Dictionaries"
+          "Decks"
         ],
         "parameters": [
           {
-            "name": "dictionaryId",
+            "name": "deckId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1271,17 +1271,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/DictionaryResponse"
+                  "$ref": "#/components/schemas/DeckResponse"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DictionaryResponse"
+                  "$ref": "#/components/schemas/DeckResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DictionaryResponse"
+                  "$ref": "#/components/schemas/DeckResponse"
                 }
               }
             }
@@ -1375,11 +1375,11 @@
       },
       "put": {
         "tags": [
-          "Dictionaries"
+          "Decks"
         ],
         "parameters": [
           {
-            "name": "dictionaryId",
+            "name": "deckId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1392,17 +1392,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateDictionaryRequest"
+                "$ref": "#/components/schemas/UpdateDeckRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateDictionaryRequest"
+                "$ref": "#/components/schemas/UpdateDeckRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateDictionaryRequest"
+                "$ref": "#/components/schemas/UpdateDeckRequest"
               }
             }
           },
@@ -1501,11 +1501,11 @@
       },
       "delete": {
         "tags": [
-          "Dictionaries"
+          "Decks"
         ],
         "parameters": [
           {
-            "name": "dictionaryId",
+            "name": "deckId",
             "in": "path",
             "required": true,
             "schema": {
@@ -3306,10 +3306,10 @@
           {
             "name": "scope",
             "in": "query",
-            "description": "all or a positive dictionary id",
+            "description": "all or a positive deck id",
             "schema": {
               "type": "string",
-              "description": "all or a positive dictionary id"
+              "description": "all or a positive deck id"
             }
           },
           {
@@ -3485,10 +3485,10 @@
           {
             "name": "scope",
             "in": "query",
-            "description": "all or a positive dictionary id",
+            "description": "all or a positive deck id",
             "schema": {
               "type": "string",
-              "description": "all or a positive dictionary id"
+              "description": "all or a positive deck id"
             }
           },
           {
@@ -3859,7 +3859,7 @@
         ],
         "parameters": [
           {
-            "name": "dictionaryId",
+            "name": "deckId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -4135,7 +4135,7 @@
         ],
         "parameters": [
           {
-            "name": "dictionaryId",
+            "name": "deckId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -4420,7 +4420,7 @@
             }
           },
           {
-            "name": "dictionaryId",
+            "name": "deckId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -4942,7 +4942,7 @@
   },
   "components": {
     "schemas": {
-      "AddDictionaryRequest": {
+      "AddDeckRequest": {
         "required": [
           "name"
         ],
@@ -4982,13 +4982,13 @@
       },
       "AddWordRequest": {
         "required": [
-          "dictionaryId",
+          "deckId",
           "translations",
           "value"
         ],
         "type": "object",
         "properties": {
-          "dictionaryId": {
+          "deckId": {
             "type": "integer",
             "format": "int32"
           },
@@ -5141,21 +5141,7 @@
         "type": "integer",
         "format": "int32"
       },
-      "DeleteAccountRequest": {
-        "type": "object",
-        "properties": {
-          "password": {
-            "type": "string",
-            "nullable": true
-          },
-          "code": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "DictionaryResponse": {
+      "DeckResponse": {
         "required": [
           "algorithmCode",
           "id",
@@ -5204,6 +5190,20 @@
             "nullable": true
           }
         }
+      },
+      "DeleteAccountRequest": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
       },
       "DueForecastResponse": {
         "required": [
@@ -5436,12 +5436,12 @@
       },
       "ReviewWordRequest": {
         "required": [
-          "dictionaryId",
+          "deckId",
           "grade"
         ],
         "type": "object",
         "properties": {
-          "dictionaryId": {
+          "deckId": {
             "type": "integer",
             "format": "int32"
           },
@@ -5595,7 +5595,7 @@
           }
         }
       },
-      "UpdateDictionaryRequest": {
+      "UpdateDeckRequest": {
         "required": [
           "algorithmCode",
           "name"
@@ -5731,8 +5731,8 @@
         "required": [
           "dateAdded",
           "dateModified",
-          "dictionaryId",
-          "dictionaryName",
+          "deckId",
+          "deckName",
           "id",
           "languageCode",
           "primaryTranslation",
@@ -5744,11 +5744,11 @@
             "type": "integer",
             "format": "int32"
           },
-          "dictionaryId": {
+          "deckId": {
             "type": "integer",
             "format": "int32"
           },
-          "dictionaryName": {
+          "deckName": {
             "type": "string"
           },
           "value": {
@@ -5816,8 +5816,8 @@
         "required": [
           "dateAdded",
           "dateModified",
-          "dictionaryId",
-          "dictionaryName",
+          "deckId",
+          "deckName",
           "id",
           "languageCode",
           "translations",
@@ -5829,11 +5829,11 @@
             "type": "integer",
             "format": "int32"
           },
-          "dictionaryId": {
+          "deckId": {
             "type": "integer",
             "format": "int32"
           },
-          "dictionaryName": {
+          "deckName": {
             "type": "string"
           },
           "value": {
@@ -5889,7 +5889,7 @@
         "x-enum-varnames": [
           "Value",
           "Translation",
-          "DictionaryName",
+          "DeckName",
           "Language",
           "DateAdded"
         ]

@@ -1,50 +1,50 @@
-# My Words: библиотека слов
+# My Words: the word library
 
-**Статус:** реализовано в WinForms; клиент заморожен, отдельные пункты приёмки не отмечались
+**Status:** implemented in WinForms; the client is frozen, separate acceptance items were not marked
 
-## Уточнение: исправления перед релизом
+## Clarification: fixes before release
 
-- Выбор Custom dates раскрывает поля дат и передаёт фокус первому полю. Изменённые, но не применённые фильтры явно помечаются; кнопка называется Apply filters, а метки показывают только применённые условия.
-- Поиск включает все записи. В деталях выбранного слова совпадения с применённым запросом выделяются, а рядом с результатами объясняется, что совпадение может находиться в дополнительных записях. Таблица продолжает показывать основной перевод; API и данные не меняются.
-- Пустая коллекция и нулевой результат фильтра показывают разные согласованные сообщения. При ошибке обновления предыдущие результаты помечены устаревшими, редактирование и удаление отключены; повтор и изменение условий доступны.
-- После редактирования обновляется ранее загруженный диапазон, восстанавливаются выделение и позиция, если слово осталось в загруженных результатах. Если слово переместилось или больше не соответствует фильтру, пользователь получает явное сообщение.
-- Длинные значения и языковые коды должны быть понятны в деталях; проверка включает компактную компоновку и клавиатуру. Интерфейс и связанные запросы проверяются в Release, без изменения схемы и API.
+- Choosing Custom dates opens the date fields and moves focus to the first. Changed but not applied filters are explicitly marked; the button is called Apply filters, and tags show only applied conditions.
+- Search includes all entries. In the details of the chosen word, matches of the applied query are highlighted, and next to the results it is explained that a match may be in additional entries. The table keeps showing the main translation; API and data do not change.
+- An empty collection and a zero filter result show different consistent messages. On a refresh error former results are marked stale, editing and deleting disabled; retry and changing conditions available.
+- After editing, the previously loaded range is refreshed, selection and position restored if the word stayed in the loaded results. If the word moved or no longer matches the filter, the user gets an explicit message.
+- Long values and language codes must be clear in details; the check includes the compact layout and keyboard. Interface and related requests are checked in Release, without schema or API changes.
 
-Проверено: `dotnet build src/clients/windows/VocabularyTrainer.WinForms -c Release` без ошибок. В запущенном приложении проверены раскрытие Custom dates, индикатор неприменённых фильтров, пустой результат поиска, поиск по мнемонике и подсветка совпадения, полная дата в таблице, компактный режим и открытие редактора поверх диалога подробностей с отменой. Изолированная проверка с подставными клиентами подтвердила восстановление трёх загруженных страниц, выбранного слова и позиции после сохранения, а также пометку устаревших результатов и Retry при ошибке. Проверки с реальной ошибкой сети, пустой базой, несколькими DPI и записью изменений в базу не проводились.
+Checked: `dotnet build src/clients/windows/VocabularyTrainer.WinForms -c Release` without errors. In the running application Custom dates opening, the unapplied filters indicator, an empty search result, mnemonic search and match highlighting, full date in the table, compact mode and opening the editor over the details dialog with cancel were checked. An isolated check with substituted clients confirmed restoring three loaded pages, the chosen word and position after saving, and marking stale results with Retry on an error. Checks with a real network error, an empty database, several DPI and writing changes to the database were not run.
 
-Уточнение компоновки: карточка остаётся рядом со списком, пока таблице хватает ширины; при ширине содержимого менее 800 логических пикселей подробности открываются отдельным диалогом. Строки меток и статуса занимают место только при наличии соответствующего содержимого.
+Layout clarification: the card stays next to the list while the table has enough width; with content width below 800 logical pixels details open in a separate dialog. Tag and status rows take space only with corresponding content.
 
-## Обновление: непрерывная библиотека
+## Update: continuous library
 
-Пользователь заменяет постраничную навигацию непрерывной прокруткой и просит более выразительные фильтры и анимацию. Этот раздел заменяет требования ниже о выборе страницы и её размера. Серверный API остаётся постраничным: клиент загружает порции по 50 записей и автоматически запрашивает следующую у конца списка. При ошибке догрузки ранее показанные записи и позиция сохраняются, Retry повторяет ту же порцию. Смена поиска, фильтра или сортировки начинает выборку заново. По ID исключаются дубли при изменениях коллекции во время просмотра; offset-пагинация не гарантирует снимок при параллельных изменениях, поэтому для актуального списка доступен повторный поиск.
+The user replaces page navigation with continuous scrolling and asks for more expressive filters and animation. This section replaces the requirements below about choosing the page and its size. The server API stays paged: the client loads portions of 50 and requests the next one automatically near the end of the list. On a loading error shown entries and position are kept, Retry repeats the same portion. Changing search, filter or sort starts the selection anew. Duplicates by ID are excluded when the collection changes while browsing; offset paging does not guarantee a snapshot under parallel changes, so a new search is available for a current list.
 
-Существующие фильтры колоды, языка и включительных дат, сброс, серверная сортировка, редактор и удаление сохраняются. Добавляются быстрые диапазоны даты добавления: всё время, сегодня, последние 7 и 30 дней; выбранный диапазон заполняет существующие поля и применяется кнопкой Search. Метки активных условий показывают, что действительно применено. Пользователь видит число загруженных и общее число найденных слов, состояние загрузки и ошибки; клавиатурное управление и ручной повтор догрузки остаются доступны. Небольшая анимация загрузки не должна мешать вводу, изменять порядок данных или работать после закрытия формы. Используются цвета общей темы; данные и API не меняются.
+Existing filters of deck, language and inclusive dates, reset, server sorting, editor and deletion are kept. Quick ranges of the added date are added: all time, today, last 7 and 30 days; the chosen range fills the existing fields and applies with Search. Tags of active conditions show what is really applied. The user sees the number loaded and the total found, loading and error state; keyboard control and manual retry of loading remain. A small loading animation must not hinder input, change data order or run after the form closes. Shared theme colours are used; data and API do not change.
 
-Проверка: Release-сборка WinForms; вручную проверить первую и последующие порции, быстрое изменение фильтров, сортировку, ошибку и повтор догрузки, пустые результаты, редактирование/удаление и переходы размеров/DPI. Отдельно проверить, что нет повторных запросов на последней порции и что выделение сохраняется при догрузке. Результаты записать после выполнения.
+Check: WinForms Release build; check by hand the first and later portions, quick filter changes, sorting, error and retry of loading, empty results, editing and deletion and size and DPI transitions. Check separately that there are no repeated requests at the last portion and that selection is kept on loading more. Record results after doing it.
 
-Проверено: `dotnet build src/clients/windows/VocabularyTrainer.WinForms -c Release --no-restore -m:1` прошла без ошибок и предупреждений. Изолированная форма с демонстрационными данными проверила создание и изменение ширины, сохранение выбора, удаление дублей, автоматический запрос очередной порции и отсутствие запроса после последней. Проверка не подключалась к API; сценарии ошибок сети, реальных фильтров и визуальная проверка DPI остаются ручными.
+Checked: `dotnet build src/clients/windows/VocabularyTrainer.WinForms -c Release --no-restore -m:1` passed without errors or warnings. An isolated form with demo data checked creation and width change, keeping selection, removing duplicates, automatic request of the next portion and no request after the last. The check did not connect to the API; network errors, real filters and visual DPI check remain manual.
 
-Исправление запуска: вместо `SplitContainer`, положение которого могло стать недопустимым при масштабировании и изменении размера, используется адаптивная сетка. Создание формы и последовательность изменений ширины 850–2500 пикселей проверены на изолированном экземпляре без подключения к API. Проверка не заменяет ручную проверку DPI и реальных данных.
+Startup fix: instead of `SplitContainer`, whose position could become invalid on scaling and resizing, an adaptive grid is used. Form creation and a sequence of width changes of 850–2500 pixels were checked on an isolated instance without connecting to the API. The check does not replace a manual check of DPI and real data.
 
-Реализованы непрерывная загрузка, быстрые даты, метки фильтров, индикатор загрузки, панель полной карточки и отдельный диалог на узком окне. Ручные сценарии, включая визуальную проверку и разные DPI, ещё не проверены; не считать критерии выполненными.
+Continuous loading, quick dates, filter tags, loading indicator, full card panel and a separate dialog on a narrow window are implemented. Manual scenarios, including a visual check and different DPI, are not checked yet; do not consider the criteria met.
 
-## Проблема и цель
+## Problem and goal
 
-My Words — место, где пользователь находит и поддерживает свою коллекцию. Сейчас это таблица с двумя строками фильтров и кнопками внизу: она полезна для работы с данными, но поиск и действия визуально равнозначны, полная карточка недоступна без перехода к редактированию, а двойной щелчок неочевиден. Это оценка по коду, а не результат пользовательского тестирования или визуальной проверки запущенного приложения.
+My Words is where the user finds and maintains their collection. Now it is a table with two filter rows and buttons at the bottom: useful for working with data, but search and actions are visually equal, the full card is unavailable without going to editing, and double click is not obvious. This is a judgement from code, not a result of user testing or a visual check of the running application.
 
-Цель — сделать вкладку узнаваемой частью современного интерфейса Train Yourself и удобной библиотекой даже при большой коллекции. Поиск, просмотр и безопасное редактирование должны быть быстрее и понятнее; существующие операции и данные сохраняются.
+The goal is to make the tab a recognizable part of the modern Train Yourself interface and a convenient library even for a large collection. Search, browsing and safe editing must be faster and clearer; existing operations and data are kept.
 
-## Поведение до переработки
+## Behaviour before the redesign
 
-- Таблица показывает слово, первый перевод, колоду, язык и дату добавления; сортировка по каждому из этих столбцов выполняется на сервере. По умолчанию сначала новые слова. Столбцы можно переставлять.
-- Есть поиск по словам и записям перевода, фильтры по колоде, языку и диапазону дат добавления, Search/Enter и Reset. Reset также возвращает сортировку по умолчанию.
-- Серверная пагинация: сейчас 10 записей на страницу; доступны предыдущая и следующая, общее количество и номер страницы. После удаления последней записи страницы выполняется переход к существующей странице.
-- Одно выбранное слово можно отредактировать кнопкой или двойным щелчком либо удалить. Перед редактированием загружается полная карточка; подтверждение удаления зависит от настройки пользователя. Удаление также удаляет историю обучения.
-- Источники: `MainForm.MyWords.cs`, `MainFormPresenter.MyWords.cs`, `WordRepository.cs`, `docs/assistant/training.md`.
+- The table shows word, first translation, deck, language and added date; sorting by each of these columns is done on the server. Newest first by default. Columns can be reordered.
+- There is search by words and translation entries, filters by deck, language and added date range, Search/Enter and Reset. Reset also restores the default sorting.
+- Server paging: now 10 entries per page; previous and next, total count and page number. After deleting the last entry of a page there is a move to an existing page.
+- One selected word can be edited by button or double click, or deleted. Before editing the full card is loaded; delete confirmation depends on the user setting. Deletion also removes training history.
+- Sources: `MainForm.MyWords.cs`, `MainFormPresenter.MyWords.cs`, `WordRepository.cs`, `docs/assistant/training.md`.
 
-## Концепция и границы
+## Concept and scope
 
-Вкладка — спокойная рабочая библиотека, визуально связанная с Train Yourself общей темной палитрой `UiTheme`, типографикой, отступами и состояниями контролов. Игровая анимация стола здесь не нужна: главные элементы — содержимое слов и быстрые действия. Не изображать вымышленные оценки знания, прогресс или даты повторения: текущий список не предоставляет их.
+The tab is a calm working library, visually tied to Train Yourself by the shared dark palette `UiTheme`, typography, spacing and control states. The table's game animation is not needed here: the main elements are word content and quick actions. Do not depict invented knowledge scores, progress or repeat dates: the current list does not provide them.
 
 ```text
 My words                                      [Add words]
@@ -61,51 +61,51 @@ Your collection · 128 words
   1–10 of 128                         [‹] Page 1 of 13 [›]
 ```
 
-Схема показывает иерархию, а не фиксированные размеры. На широкой форме список и детали стоят рядом; на узкой детали открываются отдельной панелью/диалогом без потери доступа к списку. Не уменьшать текст до нечитаемого и не скрывать действия за hover. Опорные размеры проверять в логических пикселях при 100%, 150% и 200% DPI, включая минимальный размер формы. Длинные слова и записи полностью доступны в деталях с переносом и прокруткой; таблица может сокращать текст с многоточием.
+The diagram shows hierarchy, not fixed sizes. On a wide form list and details stand side by side; on a narrow one details open in a separate panel or dialog without losing access to the list. Do not shrink text to unreadable and do not hide actions behind hover. Check reference sizes in logical pixels at 100%, 150% and 200% DPI, including the minimum form size. Long words and entries are fully available in details with wrapping and scrolling; the table may cut text with an ellipsis.
 
-В объем входят: обновление WinForms, непрерывная прокрутка, просмотр полной карточки, более заметный поиск и фильтры, состояния и клавиатурное управление. Add words открывает существующую вкладку добавления, не создавая новый способ записи. Массовое удаление/перенос, импорт/экспорт, теги, аналитика и запуск тренировки по произвольной выборке не входят: для них нужны отдельные продуктовые и технические решения.
+In scope: WinForms update, continuous scrolling, viewing the full card, more prominent search and filters, states and keyboard control. Add words opens the existing adding tab without creating a new way of writing. Bulk delete or move, import and export, tags, analytics and starting training on an arbitrary selection are out: they need separate product and technical decisions.
 
-## Сценарии и критерии приёмки
+## Scenarios and acceptance criteria
 
-### Поиск и навигация
+### Search and navigation
 
-- [ ] Поле поиска расположено первым и подписано; поиск выполняется по Search или Enter. Фильтры колоды и языка доступны сразу, даты добавления — в раскрываемом блоке Filters. Search применяет все выбранные условия одновременно. Условия даты включительны; при From > To показана ошибка рядом с датами, запрос не отправляется и прежний результат остаётся видимым.
-- [ ] Активные **применённые** условия показаны текстовыми метками; удаление метки применяет оставшиеся условия. До применения изменённые поля отличаются от применённых, чтобы таблица не выглядела отфильтрованной по ещё не отправленным условиям. Reset очищает поля, применённые условия и сортировку, возвращает первую страницу и загружает результат. При отсутствии фильтров Reset доступен, если изменена сортировка.
-- [ ] Поиск и фильтры применяются ко всей доступной пользователю коллекции на сервере, не только к текущей странице. При применении условий или изменении сортировки открывается первая страница. Поддерживаются существующие поля сортировки и оба направления; направление видно и доступно экранному диктору. Перестановка столбцов остаётся доступной.
-- [ ] Нижняя строка показывает количество загруженных и общее число **совпадений**. При приближении к концу списка автоматически загружается следующая порция; доступна также кнопка Load more. В конце списка дальнейшие запросы не выполняются.
-- [ ] При входе на вкладку обновляются колоды и список; применённые фильтры и сортировка сохраняются в рамках сеанса, страница возвращается к первой. Если выбранная колода больше недоступна, фильтр сбрасывается с заметным сообщением, затем список обновляется.
+- [ ] The search field is first and labelled; search runs by Search or Enter. Deck and language filters are available at once, added dates in an expandable Filters block. Search applies all chosen conditions at once. Date conditions are inclusive; with From > To an error is shown next to the dates, no request is sent and the former result stays visible.
+- [ ] Active **applied** conditions are shown as text tags; removing a tag applies the remaining ones. Before applying, changed fields differ from applied ones so the table does not look filtered by conditions not yet sent. Reset clears fields, applied conditions and sorting, returns the first page and loads the result. Without filters Reset is available if sorting was changed.
+- [ ] Search and filters apply to the whole collection available to the user on the server, not only the current page. Applying conditions or changing sort opens the first page. Existing sort fields and both directions are supported; direction is visible and available to a screen reader. Column reordering stays available.
+- [ ] The bottom row shows the number loaded and the total **matches**. Near the end of the list the next portion loads automatically; a Load more button is also available. At the end no further requests are made.
+- [ ] Entering the tab refreshes decks and list; applied filters and sort are kept within the session, the page returns to the first. If the chosen deck is no longer available the filter is reset with a noticeable message, then the list refreshes.
 
-### Просмотр и действия
+### Browsing and actions
 
-- [ ] Выбор строки отображает отдельную карточку с полным словом, всеми записями и их типами, колодой, языком и датой добавления. Список по-прежнему показывает первый перевод. Полная карточка загружается по ID через существующий GET; пока она загружается, отображается состояние загрузки, а содержимое предыдущего слова не выдаётся за новое. При ошибке доступны повтор и выбор другого слова.
-- [ ] До выбора показана подсказка «Select a word to see details». Видимые действия Edit и Delete относятся к выбранному слову; кнопка Edit и двойной щелчок открывают существующий редактор. Детали доступны с клавиатуры; выбор другого слова не меняет данные.
-- [ ] При редактировании заново загружается полная актуальная карточка и передаётся исходный `dateModified`; обновляется исходная запись и весь список entries, включая как минимум один Translation. Первый Translation остаётся основным. При `word.stale` или отсутствии записи пользователь получает понятное сообщение, список обновляется, повторное редактирование начинается со свежих данных; несохранённые изменения не подменяют серверные молча.
-- [ ] Delete соблюдает существующую настройку подтверждения My Words. Если подтверждение включено, диалог называет слово и предупреждает, что история обучения будет удалена; отмена ничего не меняет. Ошибка удаления сохраняет запись в списке и показывает причину. После успешного редактирования или удаления сбрасывается кэш тренировки, список и детали обновляются; при исчезновении слова из текущего результата выбор очищается.
-- [ ] Add words переводит на существующую вкладку добавления. По возвращении новые данные видны с учётом применённых фильтров.
+- [ ] Selecting a row shows a separate card with the full word, all entries and their types, deck, language and added date. The list still shows the first translation. The full card loads by ID through the existing GET; while loading a loading state is shown and the previous word's content is not passed off as new. On an error retry and choosing another word are available.
+- [ ] Before a selection the hint "Select a word to see details" is shown. Visible Edit and Delete refer to the selected word; the Edit button and double click open the existing editor. Details are reachable from the keyboard; choosing another word changes no data.
+- [ ] On editing the full current card is loaded again and the original `dateModified` passed; the original record and the whole entries list are updated, including at least one Translation. The first Translation stays main. On `word.stale` or a missing record the user gets a clear message, the list refreshes, a repeated edit starts from fresh data; unsaved changes do not silently replace server ones.
+- [ ] Delete follows the existing My Words confirmation setting. With confirmation on, the dialog names the word and warns that training history will be deleted; cancel changes nothing. A delete error keeps the entry in the list and shows the reason. After a successful edit or delete the training cache is reset, list and details refresh; if the word disappears from the current result the selection is cleared.
+- [ ] Add words goes to the existing adding tab. On return new data is visible with applied filters considered.
 
-### Состояния, доступность и визуальное качество
+### States, accessibility and visual quality
 
-- [ ] Различимы загрузка, ошибка загрузки с Retry, пустая коллекция с Add words и отсутствие совпадений с Reset. Пустая коллекция определяется отдельной проверкой без фильтров, когда отфильтрованный результат пуст; ошибка этой проверки не представляется как отсутствие слов.
-- [ ] При запросе сохраняется последний успешно загруженный результат с явным индикатором обновления; при ошибке сообщается, что показан предыдущий результат. Устаревший ответ не заменяет результат более нового запроса или карточку другого слова; повторные действия не запускают дублирующие изменения.
-- [ ] Все элементы имеют имена для assistive technology, видимый фокус и логичный Tab-порядок; строки и сортировка доступны клавиатурой, Enter в поиске применяет фильтры. Цвет не является единственным признаком выбора, ошибки или сортировки. Текст и элементы управления имеют контраст не менее 4,5:1 для обычного текста и 3:1 для крупных надписей и границ значимых контролов.
-- [ ] При минимальной ширине, масштабировании DPI и длинных строках доступны поиск, сортировка, все фильтры, детали и действия без обрезания или наложения; проверяются также hover, focus, disabled, selected и error. Визуальный стиль использует общие цвета и шрифты, с ясной иерархией и умеренными акцентами.
+- [ ] Loading, loading error with Retry, an empty collection with Add words and no matches with Reset are distinct. An empty collection is determined by a separate check without filters when the filtered result is empty; an error of that check is not presented as no words.
+- [ ] During a request the last successfully loaded result stays with an explicit refresh indicator; on an error it says the previous result is shown. A stale response does not replace the result of a newer request or another word's card; repeated actions start no duplicate changes.
+- [ ] All elements have names for assistive technology, visible focus and a logical Tab order; rows and sorting are keyboard accessible, Enter in search applies filters. Colour is not the only sign of selection, error or sorting. Text and controls have contrast of at least 4.5:1 for normal text and 3:1 for large captions and borders of significant controls.
+- [ ] At minimum width, DPI scaling and long strings search, sorting, all filters, details and actions are available without clipping or overlap; hover, focus, disabled, selected and error are also checked. Visual style uses shared colours and fonts with clear hierarchy and moderate accents.
 
-## План реализации
+## Implementation plan
 
-1. Зафиксировать размеры и поведение широкой и узкой компоновки на работающей форме; переиспользовать `UiTheme` и существующие контролы. Пересобрать layout и view-контракт, сохранить перестановку и сортировку столбцов.
-2. В presenter разделить черновик и применённые фильтры, управлять пагинацией и состояниями загрузки/ошибки; привязывать ответы к версии запроса и выбранному ID. При необходимости адаптировать общий механизм занятости, чтобы повторный запрос не терялся незаметно. Просмотр деталей — по существующему `GetByIdAsync`, без N+1 запросов для строк.
-3. Переиспользовать существующие редактирование, удаление и сброс тренировки; обработать конфликт и исчезновение записи. Добавить маршрутизацию на существующую вкладку и возврат фокуса после диалогов.
-4. API и совместимость: предполагается использование существующих endpoints и параметра pageSize в пределах 1–200; контракт и OpenAPI не меняются. Если при реализации обнаружится необходимость серверного изменения, отдельно описать совместимость старых клиентов, `/api/v1` и legacy aliases, ошибки и обновление OpenAPI до реализации.
-5. Данные и миграции: не затрагиваются. Авторизация, изоляция пользователя и секреты: существующие механизмы без изменений. Поиск и даты сохраняют текущую серверную семантику; не обещать поиска по полям, которые сервер не ищет.
+1. Fix sizes and behaviour of wide and narrow layouts on the working form; reuse `UiTheme` and existing controls. Rebuild layout and view contract, keep column reordering and sorting.
+2. In the presenter separate draft and applied filters, manage paging and loading and error states; tie responses to request version and selected ID. If needed adapt the shared busy mechanism so that a repeated request is not lost silently. Details use the existing `GetByIdAsync`, without N+1 requests for rows.
+3. Reuse existing editing, deletion and training reset; handle a conflict and a vanished record. Add routing to the existing tab and focus return after dialogs.
+4. API and compatibility: existing endpoints and the pageSize parameter within 1–200 are expected; contract and OpenAPI do not change. If implementation needs a server change, separately describe compatibility of old clients, `/api/v1` and legacy aliases, errors and the OpenAPI update before implementing.
+5. Data and migrations: not affected. Authorization, user isolation and secrets: existing mechanisms unchanged. Search and dates keep current server semantics; do not promise search in fields the server does not search.
 
-## Проверка результата
+## Verification of the result
 
-Release-сборка WinForms проверяется с `DOTNET_CLI_TELEMETRY_OPTOUT=1`, `DOTNET_CLI_USE_MSBUILD_SERVER=0` и `dotnet build src/clients/windows/VocabularyTrainer.WinForms -c Release --no-restore -m:1`. Когда исполняемый файл занят работающим приложением, сборка проверяется в отдельном `OutDir`. Визуальные и функциональные сценарии ещё не проверены в работающем приложении. При изменении сервера также собрать `src/server/VocabularyTrainer.Api`. Автоматических тестов в решении нет.
+The WinForms Release build is checked with `DOTNET_CLI_TELEMETRY_OPTOUT=1`, `DOTNET_CLI_USE_MSBUILD_SERVER=0` and `dotnet build src/clients/windows/VocabularyTrainer.WinForms -c Release --no-restore -m:1`. When the executable is taken by a running application the build is checked in a separate `OutDir`. Visual and functional scenarios are not yet checked in a running application. On a server change also build `src/server/VocabularyTrainer.Api`. There are no automated tests in the solution.
 
-| Группа критериев | Проверка | Результат |
+| Criteria group | Check | Result |
 | --- | --- | --- |
-| Поиск, даты, фильтры, сортировка и прокрутка | На данных из нескольких колод проверить сочетания, быстрые периоды, границы дат, Reset, сортировку каждого столбца, несколько порций и удаление записей. | Ручная проверка не выполнена |
-| Детали и изменения | Проверить несколько типов записей, переключение выбора при задержке, двойной щелчок, конфликт двух клиентов, удаление с обеими настройками и сохранность истории при редактировании. | Не выполнена |
-| Состояния и навигация | Проверить пустую коллекцию, отсутствие совпадений, сбой API и Retry, устаревшие ответы, добавление слова и возврат. | Не выполнена |
-| Доступность и оформление | Проверить клавиатуру и экранный диктор, контраст, длинные значения, минимальный размер и 100/150/200% DPI на работающем приложении. | Не выполнена |
-| Сборка | Release-сборка WinForms и при необходимости сборка API. | WinForms пройдена; API не изменялся |
+| Search, dates, filters, sorting and scrolling | On data from several decks check combinations, quick periods, date boundaries, Reset, sorting of each column, several portions and deleting entries. | Manual check not done |
+| Details and changes | Check several entry types, switching selection under delay, double click, a conflict of two clients, deletion with both settings and history preservation on editing. | Not done |
+| States and navigation | Check an empty collection, no matches, API failure and Retry, stale responses, adding a word and return. | Not done |
+| Accessibility and styling | Check keyboard and screen reader, contrast, long values, minimum size and 100/150/200% DPI on a running application. | Not done |
+| Build | WinForms Release build and API build if needed. | WinForms passed; API not changed |

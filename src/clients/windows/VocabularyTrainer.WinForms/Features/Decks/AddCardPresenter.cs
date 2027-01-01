@@ -35,17 +35,17 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 			{
 				if (!_view.ValidateAddWordInput()) return;
 
-				var dictionaryId = _view.SelectedDeckId;
-				if (dictionaryId is null)
+				var deckId = _view.SelectedDeckId;
+				if (deckId is null)
 				{
-					_view.ShowAddingDictionaryError(Constants.NoDictionaryAvailable);
+					_view.ShowAddingDeckError(Constants.NoDeckAvailable);
 					return;
 				}
 
 				var request = new AddWordRequest(
 					_view.InputWord,
 					_view.InputTranslations,
-					dictionaryId.Value
+					deckId.Value
 				);
 
 				var result = await _wordTrainerService.AddWordAsync(request);
@@ -56,7 +56,7 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 				}
 
 				await _view.ClearAddWordInputAsync();
-				_decks.CountAddedWord(dictionaryId.Value);
+				_decks.CountAddedWord(deckId.Value);
 			});
 		}
 	}

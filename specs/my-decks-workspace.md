@@ -1,84 +1,84 @@
-# My decks: карточки и управление колодами
+# My decks: cards and deck management
 
-## Цель и решение
+## Goal and decision
 
-Объединить добавление слов и управление колодами в одном разделе My decks. Выбранная колода определяет назначение новой карточки. Черновик слова сохраняется при смене колоды. Настройки колоды открываются внутри раздела; существующие операции и ограничения сервера сохраняются. Поиск и редактирование слов остаются в My words. API и база данных не меняются.
+Combine adding words and managing decks in one My decks section. The chosen deck is the destination of the new card. The word draft is kept when the deck changes. Deck settings open inside the section; existing operations and server limits are kept. Search and editing of words stay in My words. API and database do not change.
 
-## Критерии и план проверки
+## Criteria and check plan
 
-- Навигация и ссылки Add word открывают единый раздел; список колод синхронизирован с назначением карточки.
-- Создание, изменение и удаление колод сохраняют существующую проверку и подтверждение. При смене колоды несохранённые настройки не теряются без предупреждения.
-- Добавление сохраняет переводы и дополнительные поля; ошибка не очищает ввод. После успешного ответа короткая анимация показывает запись и полёт карточки в стопку, затем доступна новая карточка. При отключённых анимациях Windows переход происходит сразу.
-- Счётчик обновляется после успешного добавления. При отсутствии колод доступно создание новой.
-- Проверить сборку WinForms Release и, по возможности, интерактивные сценарии; непроверенное записать ниже.
+- Navigation and Add word links open the single section; the deck list is synchronized with the card destination.
+- Creating, changing and deleting decks keeps the existing validation and confirmation. On a deck change unsaved settings are not lost without a warning.
+- Adding keeps translations and additional fields; an error does not clear the input. After a successful response a short animation shows the writing and the card flying into the stack, then a new card is available. With Windows animations off the transition is instant.
+- The counter updates after a successful add. With no decks, creating one is available.
+- Check the WinForms Release build and, if possible, interactive scenarios; record what is unchecked below.
 
-## Результат проверки
+## Check result
 
-- `dotnet build src/clients/windows/VocabularyTrainer.WinForms -c Release --no-restore --disable-build-servers -m:1 -o VocabularyTrainer.WinForms/bin/Release/decks-workspace` — успешно, без предупреждений и ошибок. Стандартный выходной exe был занят запущенным приложением, поэтому использован отдельный каталог.
-- На созданной форме с демонстрационными данными проверены четыре раздела, смена колоды с сохранением черновика, назначение карточки, блокировка и восстановление ввода во время запроса, очистка карточки и программный выбор колоды. На минимальном размере проверена компоновка и исправлено сжатие поля перевода.
-- Полный интерактивный прогон с сервером, визуальная оценка анимации и проверка разных физических DPI не выполнялись.
+- `dotnet build src/clients/windows/VocabularyTrainer.WinForms -c Release --no-restore --disable-build-servers -m:1 -o VocabularyTrainer.WinForms/bin/Release/decks-workspace` succeeded without warnings or errors. The standard output exe was taken by a running application, so a separate folder was used.
+- On a created form with demo data four sections, changing deck with the draft kept, card destination, blocking and restoring input during a request, clearing the card and choosing a deck programmatically were checked. At minimum size the layout was checked and the squeezed translation field fixed.
+- A full interactive run with a server, visual judgement of the animation and checks on different physical DPI were not done.
 
-## Уточнение визуального решения
+## Refining the visual decision
 
-Визуальный эталон пользователя — утверждённый макет My decks: самостоятельные крупные стопки в левой колонке, центральная карточка с полями на её поверхности, большая выбранная стопка справа, свободный фон и подзаголовок. Раскадровка внизу макета иллюстрирует анимацию и не является элементом рабочего экрана. На малой ширине композиция должна оставаться пригодной для ввода и прокрутки. Проверка: снимки реальной формы с демонстрационными данными в обычном и минимальном размере, сборка Release.
+The user's visual reference is the approved My decks mock-up: separate large stacks in the left column, a central card with fields on its surface, a large chosen stack on the right, free background and a subtitle. The storyboard at the bottom of the mock-up illustrates the animation and is no element of the working screen. At small width the composition must stay suitable for input and scrolling. Check: snapshots of the real form with demo data at normal and minimum size, Release build.
 
-Проверка уточнённого дизайна: Release-сборка в `bin/Release/decks-workspace` прошла без ошибок и предупреждений. На форме с демонстрационными данными проверены выбор колоды, сохранение черновика, добавление и сброс дополнительной строки, блокировка ввода и компоновка на минимальном размере. Снимок создан с самой формы; графика колод отрисовывается WinForms и не воспроизводит фотореалистичную текстуру иллюстрации пиксель в пиксель. Полный прогон с сервером и визуальная проверка всей анимации не выполнялись.
+Check of the refined design: the Release build in `bin/Release/decks-workspace` passed without errors or warnings. On a form with demo data deck choice, keeping the draft, adding and resetting an additional line, input blocking and layout at minimum size were checked. The snapshot was made from the form itself; deck graphics are drawn by WinForms and do not reproduce the photorealistic texture of the illustration pixel for pixel. A full run with a server and a visual check of the whole animation were not done.
 
-## Детализация графики и анимации
+## Detailing graphics and animation
 
-Фактура бумаги, скруглённые многослойные стопки, металлический зажим и пиктограммы соответствуют композиции макета. После успешного ответа сервера ручка появляется и последовательно записывает слово и перевод, карточка летит в выбранную стопку, затем новая пустая карточка прилетает в редактор. Во время анимации ввод и смена назначения блокируются; при отключённой системной анимации переход мгновенный. Проверка: Release и кадры последовательности на демонстрационной форме.
+Paper texture, rounded layered stacks, a metal clip and icons match the mock-up composition. After a successful server response a pen appears and writes word and translation in turn, the card flies into the chosen stack, then a new empty card flies into the editor. During the animation input and destination change are blocked; with system animation off the transition is instant. Check: Release and sequence frames on a demo form.
 
-Проверка детализации: Release-сборка в `bin/Release/decks-workspace` прошла без ошибок и предупреждений. На демонстрационной форме получены и просмотрены кадры записи, перелёта в область правой стопки и появления новой карточки. Проверены блокировка редактора/выбора колоды в течение анимации и восстановление после завершения таймера. Фактура и зажим отрисовываются программно; проверка настоящего сохранения через API не проводилась.
+Check of the detailing: the Release build in `bin/Release/decks-workspace` passed without errors or warnings. On a demo form frames of writing, flying into the right stack area and appearance of a new card were obtained and reviewed. Blocking of the editor and deck choice during animation and restore after the timer ends were checked. Texture and clip are drawn programmatically; a real save through the API was not checked.
 
-## Ресурсы ImageGen
+## ImageGen resources
 
-Фотореалистичные растровые ресурсы для фактуры бумаги, стопки, зажима и ручки встраиваются в WinForms. Анимационная карточка имеет пропорции флеш-карточки и ограниченный размер независимо от редактора. Цвет и название колоды задаются динамически. Проверка: снимки формы и трёх фаз анимации, Release.
+Photorealistic raster resources for paper texture, stack, clip and pen are embedded in WinForms. The animation card has flashcard proportions and a limited size independent of the editor. Deck colour and name are set dynamically. Check: snapshots of the form and three animation phases, Release.
 
-Проверка ресурсов: WinForms Release и сценарий демонстрационной формы прошли успешно; визуально проверены обычный и минимальный размер окна, кадры записи слова и перевода, перелёт и появление новой карточки. Проверена валидация заполненной карточки и восстановление ввода после таймера. Сохранение через API в этой проверке не выполнялось.
+Resource check: WinForms Release and the demo form scenario passed; normal and minimum window sizes, frames of writing word and translation, flight and appearance of the new card were checked visually. Validation of a filled card and input restore after the timer were checked. Saving through the API was not run in this check.
 
-Ресурсы созданы встроенным ImageGen и сохранены в `src/clients/windows/VocabularyTrainer.WinForms/Assets/Decks`. Промпты: тёмная ровная волокнистая бумага без объектов; изолированная объёмная стопка с округлыми углами и пустой лицевой стороной; отдельный чёрный металлический зажим с серебряной ручкой; изолированная вертикальная чёрная шариковая ручка с серебряным наконечником. Для всех объектов запрошен прозрачный фон, кроме текстуры бумаги.
+The resources were created with the built-in ImageGen and saved in `src/clients/windows/VocabularyTrainer.WinForms/Assets/Decks`. Prompts: a dark even fibrous paper without objects; an isolated bulky stack with rounded corners and an empty face; a separate black metal clip with a silver handle; an isolated vertical black ballpoint pen with a silver tip. A transparent background was asked for all objects except the paper texture.
 
-## Синхронизация редактора с анимацией
+## Synchronizing the editor with the animation
 
-Зажимы убраны. Компактный редактор имеет ограниченные ширину и высоту, а кадры анимации используют его фактическую геометрию и положение полей. Запись начинается на той же карточке, затем она перемещается в колоду, а чистая карточка возвращается в точную позицию редактора. Прерывание при переключении вкладки, изменении размера и закрытии завершает анимацию и восстанавливает состояние. Операция добавления остаётся заблокированной до завершения последовательности.
+Clips are removed. The compact editor has limited width and height, and animation frames use its actual geometry and field positions. Writing starts on the same card, then it moves into the deck and a clean card returns to the exact editor position. Interrupting by switching tab, resizing or closing ends the animation and restores the state. The add operation stays blocked until the sequence ends.
 
-Проверка синхронизации: стандартная сборка `dotnet build src/clients/windows/VocabularyTrainer.WinForms -c Release --no-restore --disable-build-servers -m:1` успешна, 0 ошибок и предупреждений. На демонстрационной форме проверены кадры начала, записи, контакта с колодой, прилёта и конца; конечный кадр использует тот же снимок и координаты редактора. Программно проверены завершение таймера, прерывание изменением размера и переключением вкладки, сохранение блокировки до завершения операции и восстановление ввода. Проверены обычное и минимальное окно. Полная операция с API в этой проверке не выполнялась.
+Synchronization check: the standard build `dotnet build src/clients/windows/VocabularyTrainer.WinForms -c Release --no-restore --disable-build-servers -m:1` succeeded with 0 errors and warnings. On a demo form frames of start, writing, contact with the deck, arrival and end were checked; the final frame uses the same snapshot and editor coordinates. Timer completion, interruption by resizing and tab switching, keeping the block until the operation ends and restoring input were checked programmatically. Normal and minimum windows checked. A full operation with the API was not run in this check.
 
-## Прокрутка и производительность
+## Scrolling and performance
 
-Список колод занимает всю высоту до закреплённой нижней кнопки и сохраняет выбранную колоду и позицию прокрутки при обновлении. Размер карточек списка стабилен при появлении полосы прокрутки. При максимизации рабочая область ограничена по ширине, сохраняя полную высоту списка. Изображения стопок и фон редактора кешируются по размеру, бумага не масштабируется повторно во время перерисовки дочерних полей. Анимация работает с ограниченной областью редактора и стопки вместо снимка всей страницы. Обычная карточка очищается без пересоздания строки перевода, а блокировка ввода не отключает целиком родительскую панель.
+The deck list takes the full height down to the fixed bottom button and keeps the chosen deck and scroll position on refresh. List card size is stable when a scrollbar appears. When maximized the work area is limited in width, keeping the full list height. Stack images and editor background are cached by size, paper is not rescaled on repainting child fields. The animation works with a limited area of editor and stack instead of a snapshot of the whole page. An ordinary card is cleared without recreating the translation line, and input blocking does not disable the whole parent panel.
 
-Проверка демонстрационной формы: 24 колоды, максимизированное окно, позиция прокрутки 12 сохранялась после изменения счётчика и анимации, выбранная колода сохранилась. Высота списка 1131 px при текущем DPI. При 120 вызовах отрисовки кадра медиана 2,34 мс, 95-й процентиль 4,37 мс; подготовка анимации 98,6 мс при первом запуске, 50,1–61,9 мс в последующих сценариях, включая максимизированное окно. Измерена отрисовка в bitmap, а не фактическая частота кадров на мониторе; реальные запросы API не выполнялись. Проверены обычное и минимальное окно, максимизация, прерывание анимации изменением размера или вкладки и восстановление ввода.
+Demo form check: 24 decks, a maximized window, scroll position 12 was kept after a counter change and animation, the chosen deck stayed. List height 1131 px at the current DPI. Over 120 frame draw calls the median was 2.34 ms, 95th percentile 4.37 ms; animation preparation 98.6 ms on first start, 50.1–61.9 ms in later scenarios, a maximized window included. Drawing into a bitmap was measured, not the actual frame rate on a monitor; real API requests were not run. Normal and minimum window, maximizing, interrupting the animation by resize or tab and input restore were checked.
 
-## Адаптивное масштабирование
+## Adaptive scaling
 
-Убрано ограничение ширины всей рабочей области. Размеры редактора, полей, шрифтов, кнопок и правой стопки увеличиваются с доступными шириной и высотой, с учётом DPI. Масштаб ограничен 1,65, чтобы размеры оставались удобными, а список использует полную высоту. Размер строки списка ограничен допустимым значением WinForms. При уменьшении окна редактор возвращается к компактному размеру, а поля сохраняют доступную высоту.
+The width limit of the whole work area is removed. Sizes of the editor, fields, fonts, buttons and the right stack grow with available width and height, DPI considered. Scale is limited to 1.65 to keep sizes comfortable, and the list uses the full height. List row height is limited to the value WinForms allows. When the window shrinks the editor returns to compact size and fields keep an accessible height.
 
-Проверка демонстрационной формы при 125% DPI: в максимизированном окне редактор 711×536 px, после восстановления — 326×325 px; область перевода 258×90 px. Проверены 24 колоды, сохранение позиции прокрутки, анимация и возвращение из полноэкранного режима. Полный сценарий с API и отдельные физические мониторы не проверялись.
+Demo form check at 125% DPI: in a maximized window the editor is 711×536 px, after restore 326×325 px; the translation area 258×90 px. 24 decks, keeping scroll position, animation and return from full screen were checked. A full scenario with the API and separate physical monitors not checked.
 
-## Единое оформление тренировки и редактора
+## One styling of training and editor
 
-Раздел называется Add Words & Decks, язык показывается полным английским названием с безопасным отображением неизвестного кода. Карточка немного светлее, одинаковая фактура бумаги используется для карточек тренировки и редактора, текстура стопки также используется в тренировке и выборе колоды. Проверка: Release, визуальная проверка тренировочной карточки и пустой/непустой стопки, язык и навигация.
-Проверка: WinForms Release собран без предупреждений и ошибок; на демонстрационной форме проверены полное название English, переход на экран тренировки и обе стороны карточки, а также существующая анимация и навигация. Визуально проверена стопка и лицевая сторона карточки. Область редактируемого текстового поля тренировки остаётся однотонной из-за нативного TextBox, чтобы сохранить прокрутку и выделение длинного текста. Реальный API и физические DPI не проверялись.
+The section is called Add Words & Decks, the language is shown by its full English name with safe display of an unknown code. The card is a little lighter, the same paper texture is used for training and editor cards, the stack texture is also used in training and deck choice. Check: Release, visual check of the training card and empty and non-empty stack, language and navigation.
+Check: WinForms Release built without warnings or errors; on a demo form the full name English, the move to the training screen and both card sides, and the existing animation and navigation were checked. The stack and card face were checked visually. The editable training text field area stays plain because of the native TextBox, to keep scrolling and selection of long text. A real API and physical DPI not checked.
 
-## Частота кадров
+## Frame rate
 
-Таймеры анимаций запрашивают обновление с интервалом 8 мс. В тренировке при почти фронтальном положении изображение рисуется напрямую, сохраняя перспективную проекцию для заметного поворота. Прогресс по-прежнему определяется прошедшим временем. Таймер сообщений Windows и нагрузка интерфейса ограничивают фактическую частоту; 120 FPS не гарантируется. На демонстрационной форме проверены все стадии анимации, прерывание, прокрутка и масштабирование. В замере в bitmap медиана кадра 3,40 мс, 95-й процентиль 5,82 мс, включая разные фазы. Это время отрисовки, не фактический FPS на экране.
+Animation timers request updates at 8 ms intervals. In training, near a frontal position the image is drawn directly, keeping perspective projection for a noticeable turn. Progress is still determined by elapsed time. The Windows message timer and interface load limit the actual rate; 120 FPS is not guaranteed. All animation stages, interruption, scrolling and scaling were checked on a demo form. In a bitmap measurement the median frame was 3.40 ms, 95th percentile 5.82 ms, different phases included. This is drawing time, not actual on-screen FPS.
 
-## Анимация и цвет новой колоды
+## Animation and colour of a new deck
 
-Повторный щелчок не должен показывать неподвижную сторону поверх проигрываемого переворота. При сохранении карточки поля редактора плавно уступают место бумажной поверхности, на которой ручка пишет слово и перевод. В диалоге создания доступен выбор цвета; выбранный цвет сохраняется в локальных настройках WinForms для текущего пользователя и используется на обеих вкладках. Это настройка устройства и не синхронизируется через API. Отмена и ошибка создания колоды не сохраняют цвет. Проверить создание, повторный вход, разные колоды и анимацию, собрать WinForms Release.
+A repeated click must not show a still side over a playing turn. On saving a card the editor fields smoothly give way to the paper surface on which the pen writes word and translation. The creation dialog offers a colour choice; the chosen colour is saved in local WinForms settings for the current user and used on both tabs. It is a device setting and is not synchronized through the API. Cancel and a deck creation error save no colour. Check creation, re-sign-in, different decks and animation, build WinForms Release.
 
-Проверка: Release-сборка прошла без ошибок и предупреждений. На демонстрационной форме воспроизведены повторный отпуск мыши во время переворота и отсутствие перекрытия стороны карточки, этап записи на бумаге, сохранение выбранного цвета в локальный файл, создание и сброс полей, а также существующая навигация и прокрутка. Проверен вид диалога создания. Сохранение колоды через реальный API, повторный вход с работающим сервером и интерактивный выбор цвета в ColorDialog в этой проверке не выполнялись.
+Check: the Release build passed without errors or warnings. On a demo form a repeated mouse release during a turn with no overlap of the card side, the paper writing stage, saving the chosen colour to a local file, creation and reset of fields, and existing navigation and scrolling were reproduced. The look of the creation dialog was checked. Saving a deck through a real API, re-sign-in with a working server and interactive colour choice in ColorDialog were not run in this check.
 
-## Цвет колоды в базе
+## Deck colour in the database
 
-Цвет сохраняется на сервере как необязательное RGB-число от 0 до 16777215. Новые клиенты передают его при создании, ответ и GET возвращают его. Отсутствие цвета при обновлении сохраняет прежнее значение, чтобы старые клиенты не стирали цвет. Для старых колод NULL сохраняет прежний локальный цвет или запасной цвет; локальные настройки не переносятся автоматически. Миграция 005 выполняется до развёртывания API. Проверить сборки, совместимость контрактов и старого PUT, а также обновление OpenAPI.
+The colour is stored on the server as an optional RGB number from 0 to 16777215. New clients send it on creation, the response and GET return it. A missing colour on update keeps the former value so that old clients do not erase it. For old decks NULL keeps the former local or fallback colour; local settings are not moved automatically. Migration 005 runs before deploying the API. Check builds, contract and old PUT compatibility and the OpenAPI update.
 
-Проверка цвета в БД: миграция 005 применена к настроенной локальной SQL Server, наличие столбца и ограничения проверено. Транзакционная проверка записи/чтения цвета и обновления без цвета выполнена с откатом. Проверены десериализация старых запросов, создание цветной колоды, сохранение цвета при обновлении без поля, отклонение значений вне диапазона и JSON round trip. WinForms применяет цвет из серверного DTO на демонстрационной форме. API и WinForms Release собираются. OpenAPI экспортирован, SDK создан из снимка. Существующие локальные цвета не записываются автоматически в БД и продолжают использоваться как запасной вариант при NULL. API в IIS не развёртывался заново.
+Check of the colour in the database: migration 005 applied to the configured local SQL Server, column and constraint presence checked. A transactional check of writing and reading the colour and updating without colour was run with rollback. Deserialization of old requests, creating a coloured deck, keeping the colour on update without the field, rejecting out-of-range values and JSON round trip were checked. WinForms applies the colour from the server DTO on a demo form. API and WinForms Release build. OpenAPI exported, SDK created from the snapshot. Existing local colours are not written to the database automatically and remain a fallback for NULL. The IIS API was not redeployed.
 
-## Редактирование цвета
+## Editing the colour
 
-Цвет выбирается в настройках колоды и сохраняется через существующий PUT. Локальный файл больше не читается и не записывается. Колоды с NULL показываются единым цветом #385391, пока пользователь не задаст цвет. Изменение цвета учитывается при подтверждении закрытия; ошибка запроса оставляет форму открытой. Старый клиент при PUT без цвета не изменяет цвет в БД. Проверить создание, изменение, отмену, отображение в обоих разделах и Release.
+The colour is chosen in deck settings and saved through the existing PUT. The local file is no longer read or written. Decks with NULL are shown in one colour #385391 until the user sets one. A colour change counts for close confirmation; a request error leaves the form open. An old client with a PUT without colour does not change the database colour. Check creation, change, cancel, display in both sections and Release.
 
-Проверка редактирования цвета: на демонстрационной форме окно настроек открылось с серверным цветом, изменение передало RGB через модель представления, обновлённый DTO применился к колоде, NULL получил #385391. Проверка HTTP-клиента подтвердила поле colorRgb в PUT. Release-сборка успешна; реальный диалог выбора цвета и сохранение через развёрнутый API не проверялись. Локальные файлы цветов больше не используются, существующие файлы не удалялись.
+Check of colour editing: on a demo form the settings window opened with the server colour, the change passed RGB through the view model, the updated DTO applied to the deck, NULL got #385391. An HTTP client check confirmed the colorRgb field in PUT. Release build succeeded; a real colour dialog and saving through a deployed API not checked. Local colour files are no longer used, existing files were not deleted.

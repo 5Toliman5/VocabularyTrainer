@@ -1,16 +1,16 @@
-# Технический долг
+# Technical debt
 
-## WinForms — отображение длинных фраз в тренировке (UI-01)
+## WinForms: long phrases in training (UI-01)
 
-- **Статус** — исправлено в коде. Обнаружено 2026-12-21 при независимой приёмке API и WinForms, сценарий U03, критерий AC12.
-- **Проблема** — `DisplayWordTextBox` в [TrainingPage.cs](../src/clients/windows/VocabularyTrainer.WinForms/Features/Training/TrainingPage.cs) показывает тренировочное слово в одну строку. Длинная допустимая фраза выходит за границы поля. У главного окна одинаковые `MinimumSize` и `MaximumSize`, поэтому его нельзя увеличить.
-- **Воспроизведение** — добавить в словарь фразу `Long vocabulary word with an extended phrase` и открыть её на вкладке Train yourself. При масштабировании 100%, 125% и 150% конец фразы визуально обрезается.
-- **Критерий исправления** — слова и фразы длиной до 200 символов полностью читаемы на тренировочной карточке, в том числе при длинном тексте и минимальном размере окна. Повторить U03 на масштабах 100%, 125%, 150% и 200%.
-- **Исправление** — многострочные поля оригинала и перевода с одинаковым шрифтом, центрированием, переносом строк и вертикальной прокруткой. При смене карточки текст показывается с начала. Стрелки прокручивают текст, Ctrl+↑/↓ переводит фокус на кнопку раскрытия или переворачивает уже раскрытую карточку. Минимальный размер окна пересчитывается при смене DPI. В ходе [обновления дизайна](../specs/winforms-modern-design.md) оба поля получили Segoe UI 24 pt, вертикальное центрирование короткого текста и прокрутку только при переполнении; они отображаются на разных сторонах карточки.
-- **Проверка 2026-12-22** — сборка WinForms (`dotnet build src/clients/windows/VocabularyTrainer.WinForms --no-restore --disable-build-servers -m:1`) прошла без предупреждений и ошибок. На открытой форме при реальном масштабе 125% и эмуляции 100%, 125%, 150% и 200% подтверждены перенос и прокрутка строки из 200 символов, многострочного перевода, сброс прокрутки, совпадение шрифтов, центрирование и расположение всех тренировочных кнопок в пределах вкладки. Полный интерактивный повтор U03 на четырёх масштабах ещё не выполнен.
+- **Status**: fixed in code. Found on 2026-12-21 during the independent acceptance of the API and WinForms, scenario U03, criterion AC12.
+- **Problem**: `DisplayWordTextBox` in [TrainingPage.cs](../src/clients/windows/VocabularyTrainer.WinForms/Features/Training/TrainingPage.cs) showed the training word on one line. A long valid phrase went past the edges of the field. The main window has equal `MinimumSize` and `MaximumSize`, so it cannot be enlarged.
+- **Reproduction**: add the phrase `Long vocabulary word with an extended phrase` to a deck and open it on the Train yourself tab. At 100%, 125% and 150% scaling the end of the phrase is visibly cut off.
+- **Fix criterion**: words and phrases up to 200 characters are fully readable on the training card, including long text at the minimum window size. Repeat U03 at 100%, 125%, 150% and 200%.
+- **Fix**: multiline fields for the original and the translation with the same font, centring, line wrapping and vertical scrolling. When the card changes the text is shown from the start. Arrows scroll the text, Ctrl+↑/↓ moves focus to the reveal button or turns an already revealed card. The minimum window size is recalculated when DPI changes. During the [design update](../specs/winforms-modern-design.md) both fields got Segoe UI 24 pt, vertical centring of short text and scrolling only on overflow; they are shown on different sides of the card.
+- **Check of 2026-12-22**: the WinForms build (`dotnet build src/clients/windows/VocabularyTrainer.WinForms --no-restore --disable-build-servers -m:1`) passed with no warnings or errors. On an open form at real 125% scaling and emulated 100%, 125%, 150% and 200%, confirmed: wrapping and scrolling of a 200-character line and of a multiline translation, scroll reset, matching fonts, centring and placement of all training buttons within the tab. The full interactive repeat of U03 at four scales has not been done yet.
 
-## WinForms — физический переход между мониторами
+## WinForms: physically moving between monitors
 
-- **Статус** — проверка отложена до появления подходящего стенда. Сценарий U04, критерий AC12.
-- **Ограничение** — при приёмке был доступен один монитор с масштабом 125%. Эмуляция трёх последовательных переходов между 96 и 192 DPI в главном окне, редакторе слова и форме входа прошла успешно. Размеры окон, несохранённый текст и выбранная вкладка сохранились.
-- **Оставшаяся проверка** — повторить U04 на двух физических мониторах с разным DPI и подтвердить сохранение ввода, отсутствие искажений и доступность элементов управления.
+- **Status**: the check is postponed until a suitable setup is available. Scenario U04, criterion AC12.
+- **Limitation**: acceptance had one monitor at 125%. Emulating three successive moves between 96 and 192 DPI in the main window, the word editor and the sign-in form succeeded. Window sizes, unsaved text and the selected tab were kept.
+- **Remaining check**: repeat U04 on two physical monitors with different DPI and confirm that input is kept, nothing is distorted and controls are reachable.

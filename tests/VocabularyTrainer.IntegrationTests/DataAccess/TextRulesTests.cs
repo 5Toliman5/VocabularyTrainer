@@ -8,18 +8,18 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 	public class TextRulesTests(DatabaseFixture database) : IClassFixture<DatabaseFixture>
 	{
 		[Fact]
-		public async Task DictionaryNames_KeepAccentsApartAndSortByAlphabet()
+		public async Task DeckNames_KeepAccentsApartAndSortByAlphabet()
 		{
 			var user = await database.CreateUserAsync();
 
 			foreach (var name in new[] { "яблоко", "zebra", "Арбуз", "éclair", "Eclair", "ёлка", "Apfel" })
 			{
-				await database.CreateDictionaryAsync(user, name);
+				await database.CreateDeckAsync(user, name);
 			}
 
-			var dictionaries = await database.Run<IDictionaryRepository, List<DictionaryDto>>(repository => repository.GetAllAsync(user));
+			var decks = await database.Run<IDeckRepository, List<DeckDto>>(repository => repository.GetAllAsync(user));
 
-			Assert.Equal(["Apfel", "Eclair", "éclair", "zebra", "Арбуз", "ёлка", "яблоко"], dictionaries.Select(d => d.Name));
+			Assert.Equal(["Apfel", "Eclair", "éclair", "zebra", "Арбуз", "ёлка", "яблоко"], decks.Select(d => d.Name));
 		}
 
 		[Theory]
@@ -31,9 +31,9 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		public async Task Search_IgnoresCaseInWordsAndTranslations(string search, int found)
 		{
 			var user = await database.CreateUserAsync();
-			var dictionary = await database.CreateDictionaryAsync(user);
-			await database.CreateWordAsync(user, dictionary, "дом", "House");
-			await database.CreateWordAsync(user, dictionary, "Über", "над");
+			var deck = await database.CreateDeckAsync(user);
+			await database.CreateWordAsync(user, deck, "дом", "House");
+			await database.CreateWordAsync(user, deck, "Über", "над");
 
 			var page = await database.Run<IWordRepository, PagedResult<WordDto>>(repository =>
 				repository.GetPagedAsync(new GetWordsPagedRequest { UserId = user, Search = search }));
@@ -47,11 +47,11 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		public async Task Words_SortByAlphabet(WordSortBy sort)
 		{
 			var user = await database.CreateUserAsync();
-			var dictionary = await database.CreateDictionaryAsync(user);
+			var deck = await database.CreateDeckAsync(user);
 
 			foreach (var word in new[] { "яма", "Арка", "ёж", "ель" })
 			{
-				await database.CreateWordAsync(user, dictionary, word, word);
+				await database.CreateWordAsync(user, deck, word, word);
 			}
 
 			var page = await database.Run<IWordRepository, PagedResult<WordDto>>(repository =>

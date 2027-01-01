@@ -1,22 +1,22 @@
-# Установщик WinForms для Windows x64
+# WinForms installer for Windows x64
 
-**Статус:** функциональность WinForms объявлена владельцем финальной; проверки установщика ниже остаются открытыми.
+**Status:** the owner declared WinForms functionality final; the installer checks below remain open.
 
-## Цель и границы
+## Goal and scope
 
-Один мастер установки для локального WinForms: Windows x64, текущий пользователь, без прав администратора и без отдельно установленного .NET или SQL Server. Автоматическая проверка обновлений, подпись и x86 в первый вариант не входят. База и настройки остаются в профиле и не входят в пакет или удаление; Desktop может использовать ту же базу.
+One setup wizard for the local WinForms: Windows x64, current user, no administrator rights and no separately installed .NET or SQL Server. Automatic update checks, signing and x86 are not part of the first version. The database and settings stay in the profile and are not part of the package or its removal; Desktop can use the same database.
 
-## Поведение и проверка
+## Behaviour and check
 
-- Self-contained публикация win-x64 включает .NET и SQLite. Мастер устанавливает файлы в папку пользователя, создаёт ярлык в меню «Пуск», предлагает ярлык на рабочем столе и регистрацию удаления. Версия берётся из проекта WinForms.
-- Повторная установка с тем же идентификатором обновляет приложение; работающий экземпляр должен закрываться корректно через Restart Manager. Деинсталляция удаляет файлы приложения, не трогает базу, настройки и резервные копии.
-- Скрипт сборки проверяет ошибки и компилятор Inno Setup. Выход — один Setup.exe; приложение не запускается автоматически при тихой установке.
-- Проверить сборку, установку/повторную установку/удаление в отдельную папку, запуск на отдельной базе и сохранность тестовых данных. Чистая Windows без .NET и обычная учётная запись без админских прав проверяются отдельно; до этого приёмка не завершена.
+- A self-contained win-x64 publish includes .NET and SQLite. The wizard installs files into a user folder, creates a Start menu shortcut, offers a desktop shortcut and registers uninstall. The version comes from the WinForms project.
+- Installing again with the same identifier updates the application; a running instance must be closed properly through Restart Manager. Uninstall removes application files and leaves the database, settings and backups.
+- The build script checks for errors and for the Inno Setup compiler. The output is one Setup.exe; a silent install does not start the application.
+- Check the build, install/reinstall/uninstall into a separate folder, a start on a separate database and the safety of test data. A clean Windows without .NET and an ordinary account without admin rights are checked separately; until then acceptance is not complete.
 
-## Результаты
+## Results
 
-Сборка `tools/winforms-installer/build.ps1` прошла: WinForms 0.10.0, self-contained win-x64, Inno Setup 6.7.4. Изолированная тестовая сборка с отдельным AppId установлена, установлена повторно и удалена в отдельной папке; установленное приложение создало SQLite-базу с `--data`, после удаления файл базы сохранил SHA-256. Скрытый тестовый процесс был остановлен после того, как штатное закрытие окна не сработало. Проверка мастера в живом окне, работающего приложения при обновлении, чистой Windows без .NET и обычной учётной записи без админских прав не проводилась. Пакет не подписан. Использованный компилятор Inno Setup имеет лицензию для некоммерческого использования; перед коммерческим распространением проверить применимые условия.
+The `tools/winforms-installer/build.ps1` build passed: WinForms 0.10.0, self-contained win-x64, Inno Setup 6.7.4. An isolated test build with its own AppId was installed, reinstalled and removed in a separate folder; the installed application created an SQLite database with `--data`, and after uninstall the database file kept its SHA-256. The hidden test process was killed after an ordinary window close did not work. Not checked: the wizard in a live window, a running application during update, a clean Windows without .NET and an ordinary account without admin rights. The package is not signed. The Inno Setup compiler used is licensed for non-commercial use; check the applicable terms before commercial distribution.
 
-Повторная сборка с подсказками карточек: изолированный установщик с отдельным AppId установлен, установлен повторно и удалён; хеши установленного приложения, русских ресурсов, SQLite и hostfxr совпали с новой публикацией. Отдельный тестовый файл данных остался без изменений. Чистая Windows, учётная запись без админских прав, интерактивный мастер и обновление работающей программы остаются непроверенными.
+Rebuild with card hints: an isolated installer with its own AppId was installed, reinstalled and removed; hashes of the installed application, Russian resources, SQLite and hostfxr matched the new publish. A separate test data file was unchanged. A clean Windows, an account without admin rights, the interactive wizard and updating a running program remain unchecked.
 
-Сборка 1.0.0 прошла. В изолированной установке тестовые пакеты с отдельным AppId обновились с 0.10.0 до 1.0.0; остался один деинсталлятор, тестовый файл данных вне каталога установки сохранился после удаления. Это не заменяет проверку на чистой Windows и с реальной базой при обновлении.
+Build 1.0.0 passed. In an isolated install, test packages with their own AppId updated from 0.10.0 to 1.0.0; one uninstaller remained, and a test data file outside the install folder survived removal. This does not replace a check on a clean Windows and with a real database during update.

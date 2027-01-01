@@ -49,7 +49,7 @@ namespace VocabularyTrainer.WinForms.Features.Training
 
 		public event EventHandler? TrainingPageEntered;
 
-		public event EventHandler<int?>? TrainingDictionaryChanged;
+		public event EventHandler<int?>? TrainingDeckChanged;
 
 		public event EventHandler? ShowNextWordRequested;
 
@@ -89,7 +89,7 @@ namespace VocabularyTrainer.WinForms.Features.Training
 
 		private int _batchRemaining;
 
-		private IReadOnlyList<DictionaryDto> _trainingDictionaries = [];
+		private IReadOnlyList<DeckDto> _trainingDecks = [];
 
 		private IReadOnlyList<DeckChoice> _deckChoices = [new(null, Constants.AllDecks, Constants.CardCountText(0), UiTheme.Primary, 0)];
 
@@ -107,7 +107,7 @@ namespace VocabularyTrainer.WinForms.Features.Training
 
 		private string? _currentAlgorithmCode;
 
-		private string? _currentWordDictionary;
+		private string? _currentWordDeck;
 
 		private bool _earlyPracticeAvailable;
 
@@ -568,13 +568,13 @@ namespace VocabularyTrainer.WinForms.Features.Training
 
 		public void DisplayTrainingMessage(string message) => _trainingDeck.ShowMessage(message);
 
-		public void SetCurrentWordDictionary(string dictionaryName)
+		public void SetCurrentWordDeck(string deckName)
 		{
-			_currentWordDictionary = dictionaryName;
-			var dictionary = _trainingDictionaries.FirstOrDefault(item => item.Name == dictionaryName);
-			_trainingDeck.SetCardColor(dictionary is null
+			_currentWordDeck = deckName;
+			var deck = _trainingDecks.FirstOrDefault(item => item.Name == deckName);
+			_trainingDeck.SetCardColor(deck is null
 				? UiTheme.Primary
-				: _deckColors.Get(dictionary.Id)
+				: _deckColors.Get(deck.Id)
 			);
 		}
 
@@ -583,20 +583,20 @@ namespace VocabularyTrainer.WinForms.Features.Training
 			ShowNextButton.Text = text;
 		}
 
-		public int? SelectedTrainingDictionaryId => _selectedTrainingDeckId;
+		public int? SelectedTrainingDeckId => _selectedTrainingDeckId;
 
-		public void LoadDictionaries(IReadOnlyList<DictionaryDto> dictionaries)
+		public void LoadDecks(IReadOnlyList<DeckDto> decks)
 		{
-			_trainingDictionaries = dictionaries;
-			var total = dictionaries.Sum(dictionary => (long)dictionary.WordCount);
-			var choices = new List<DeckChoice>(dictionaries.Count + 1)
+			_trainingDecks = decks;
+			var total = decks.Sum(deck => (long)deck.WordCount);
+			var choices = new List<DeckChoice>(decks.Count + 1)
 			{
 				new(null, Constants.AllDecks, Constants.CardCountText(total), UiTheme.Primary, total)
 			};
 
-			foreach (var dictionary in dictionaries)
+			foreach (var deck in decks)
 			{
-				choices.Add(new DeckChoice(dictionary.Id, dictionary.Name, Constants.CardCountText(dictionary.WordCount), _deckColors.Get(dictionary.Id), dictionary.WordCount));
+				choices.Add(new DeckChoice(deck.Id, deck.Name, Constants.CardCountText(deck.WordCount), _deckColors.Get(deck.Id), deck.WordCount));
 			}
 
 			_deckChoices = choices;
@@ -620,7 +620,7 @@ namespace VocabularyTrainer.WinForms.Features.Training
 
 			_selectedTrainingDeckId = picker.SelectedDeckId;
 			UpdateSelectedDeck();
-			TrainingDictionaryChanged?.Invoke(this, _selectedTrainingDeckId);
+			TrainingDeckChanged?.Invoke(this, _selectedTrainingDeckId);
 		}
 
 		private void ShowNextWord(object sender, EventArgs e)
@@ -691,7 +691,7 @@ namespace VocabularyTrainer.WinForms.Features.Training
 		{
 			var algorithm = GetTrainingAlgorithm();
 			var context = _hasTrainingWord
-				? _currentWordDictionary
+				? _currentWordDeck
 				: _deckChoices.FirstOrDefault(choice => choice.Id == _selectedTrainingDeckId)?.Name;
 			using var dialog = new TrainingHelpDialog(algorithm, context, !_hasTrainingWord && _selectedTrainingDeckId is null);
 			dialog.ShowDialog(FindForm());
@@ -702,7 +702,7 @@ namespace VocabularyTrainer.WinForms.Features.Training
 			if (_hasTrainingWord) return _currentAlgorithmCode;
 			if (_selectedTrainingDeckId is null) return null;
 
-			return _trainingDictionaries.FirstOrDefault(dictionary => dictionary.Id == _selectedTrainingDeckId)?.AlgorithmCode;
+			return _trainingDecks.FirstOrDefault(deck => deck.Id == _selectedTrainingDeckId)?.AlgorithmCode;
 		}
 
 		private void UpdateTrainingAlgorithmIndicator()

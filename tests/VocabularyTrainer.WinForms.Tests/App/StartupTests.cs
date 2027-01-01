@@ -46,7 +46,7 @@ namespace VocabularyTrainer.WinForms.Tests.AppTests
 
 			Assert.True(File.Exists(Path.Combine(_folder, "vocabulary.db")));
 			Assert.NotNull(scope.ServiceProvider.GetRequiredService<IAccountClient>().CurrentUser);
-			Assert.Empty(await scope.ServiceProvider.GetRequiredService<IDictionariesClient>().GetAllAsync());
+			Assert.Empty(await scope.ServiceProvider.GetRequiredService<IDecksClient>().GetAllAsync());
 			Assert.Empty(_prompt.ReceivedCalls());
 		}
 

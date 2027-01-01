@@ -1,20 +1,20 @@
-# Выбор алгоритма колоды с пояснениями
+# Choosing a deck algorithm with explanations
 
-**Статус:** реализовано
+**Status:** implemented
 
-**Обновлено:** 2026-12-29
+**Updated:** 2026-12-29
 
-## Проблема и цель
+## Problem and goal
 
-В окне колоды алгоритм выбирался из списка названий: по ним не понять разницу. Вместо списка — окно, где у каждого алгоритма есть пояснение.
+In the deck window the algorithm was picked from a list of names, which did not show the difference between them. The list is replaced by a window where every algorithm has an explanation.
 
-## Решения и критерии
+## Decisions and criteria
 
-- [x] В окне новой и существующей колоды видно выбранный алгоритм и его пояснение; нажатие открывает окно выбора.
-- [x] Нажатие на алгоритм выбирает его и закрывает окно выбора; «Отмена» и Escape ничего не меняют.
-- [x] Пояснения на четырёх языках берутся из `AlgorithmPresentation`; для неизвестного алгоритма показывается описание сервера.
-- Колода по-прежнему сохраняется только кнопкой окна колоды. WinForms не меняется.
+- [x] The window of a new or existing deck shows the chosen algorithm and its explanation; clicking it opens the choice window.
+- [x] Clicking an algorithm chooses it and closes the choice window; "Cancel" and Escape change nothing.
+- [x] Explanations in four languages come from `AlgorithmPresentation`; for an unknown algorithm the server description is shown.
+- The deck is still saved only by the button of the deck window. WinForms does not change.
 
-## Проверка
+## Verification
 
-`Desktop.Tests` открывает окно, выбирает SM-2 и отменяет выбор без показа окна на экране; вид проверен по снимку. Руками в живом окне не проверено.
+`Desktop.Tests` opens the window, chooses SM-2 and cancels the choice without showing a window on screen; the look was checked on a snapshot. Not checked by hand in a live window.

@@ -18,9 +18,9 @@ namespace VocabularyTrainer.Api.Controllers
 	public class WordsController(IApiWordService service) : BaseApiController
 	{
 		[HttpGet]
-		public async Task<IEnumerable<WordResponse>> GetAll([FromQuery] int? dictionaryId = null)
+		public async Task<IEnumerable<WordResponse>> GetAll([FromQuery] int? deckId = null)
 		{
-			var words = await service.GetAllAsync(CurrentUserId, dictionaryId);
+			var words = await service.GetAllAsync(CurrentUserId, deckId);
 			return words.Select(ApiMappings.ToResponse);
 		}
 
@@ -60,7 +60,7 @@ namespace VocabularyTrainer.Api.Controllers
 				request.Value,
 				request.Translations?.Select(ApiMappings.ToDomain).ToList(),
 				CurrentUserId,
-				request.DictionaryId
+				request.DeckId
 			);
 
 			var result = await service.AddAsync(domainRequest);

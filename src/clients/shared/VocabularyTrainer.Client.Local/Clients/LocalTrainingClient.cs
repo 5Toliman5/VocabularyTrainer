@@ -8,7 +8,7 @@ namespace VocabularyTrainer.Client.Local.Clients
 {
 	internal sealed class LocalTrainingClient(LocalSession session) : ITrainingClient
 	{
-		public Task<List<WordDto>> GetCandidatesAsync(DictionaryScope scope, int limit, bool includeEarly = false, int afterWordId = 0)
+		public Task<List<WordDto>> GetCandidatesAsync(DeckScope scope, int limit, bool includeEarly = false, int afterWordId = 0)
 		{
 			ArgumentOutOfRangeException.ThrowIfNegative(afterWordId);
 
@@ -20,7 +20,7 @@ namespace VocabularyTrainer.Client.Local.Clients
 			});
 		}
 
-		public Task<TrainingStatus> GetStatusAsync(DictionaryScope scope) =>
+		public Task<TrainingStatus> GetStatusAsync(DeckScope scope) =>
 			session.RunAsync<IApiTrainingService, TrainingStatus>(async (service, userId) =>
 			{
 				var status = Required(await service.GetStatusAsync(userId, ToDomain(scope), DayStart()));
@@ -36,17 +36,17 @@ namespace VocabularyTrainer.Client.Local.Clients
 		public Task<Result> ApplyReviewAsync(ReviewWordRequest request) =>
 			session.RunAsync<IApiTrainingService, Result>(async (service, userId) =>
 				(await service.ApplyReviewAsync(new Server.ReviewWordRequest(
-					request.WordId, userId, request.DictionaryId, (Server.ReviewGrade)request.Grade, request.ReviewId,
+					request.WordId, userId, request.DeckId, (Server.ReviewGrade)request.Grade, request.ReviewId,
 					request.AnswerShown, (Server.GradeSource?)request.GradeSource))).Coded());
 
-		public Task<IReadOnlyList<ReviewGrade>> GetSupportedGradesAsync(int dictionaryId) =>
+		public Task<IReadOnlyList<ReviewGrade>> GetSupportedGradesAsync(int deckId) =>
 			session.RunAsync<IApiTrainingService, IReadOnlyList<ReviewGrade>>(async (service, userId) =>
-				Required(await service.GetSupportedGradesAsync(dictionaryId, userId)).Select(ClientMapping.ToGrade).ToList());
+				Required(await service.GetSupportedGradesAsync(deckId, userId)).Select(ClientMapping.ToGrade).ToList());
 
 		// Local midnight, in UTC: daily limits and counters follow the user's clock.
 		private static DateTime DayStart() => DateTime.Today.ToUniversalTime();
 
-		private static Server.DictionaryScope ToDomain(DictionaryScope scope) => Server.DictionaryScope.FromNullableId(scope.DictionaryId);
+		private static Server.DeckScope ToDomain(DeckScope scope) => Server.DeckScope.FromNullableId(scope.DeckId);
 
 		// These calls have no Result to answer with: over HTTP a failure is an exception as well.
 		private static T Required<T>(Result<T> result) =>

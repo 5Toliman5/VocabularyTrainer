@@ -28,10 +28,10 @@
   <data name="AlreadyLinked" xml:space="preserve"><value>Этот {0} уже привязан к аккаунту.</value></data>
   <data name="IdentityNotFound" xml:space="preserve"><value>Способ входа не найден.</value></data>
   <data name="LastIdentity" xml:space="preserve"><value>Последний способ входа удалить нельзя.</value></data>
-  <data name="DictionaryExists" xml:space="preserve"><value>Колода с таким названием уже есть.</value></data>
-  <data name="DictionaryNotFound" xml:space="preserve"><value>Колода не найдена.</value></data>
-  <data name="LastDictionary" xml:space="preserve"><value>Нельзя удалить последнюю колоду.</value></data>
-  <data name="InvalidDictionaryDetails" xml:space="preserve"><value>Укажите название от 1 до {0} символов, код языка не длиннее {1} символов и цвет RGB от 0 до {2}.</value></data>
+  <data name="DeckExists" xml:space="preserve"><value>Колода с таким названием уже есть.</value></data>
+  <data name="DeckNotFound" xml:space="preserve"><value>Колода не найдена.</value></data>
+  <data name="LastDeck" xml:space="preserve"><value>Нельзя удалить последнюю колоду.</value></data>
+  <data name="InvalidDeckDetails" xml:space="preserve"><value>Укажите название от 1 до {0} символов, код языка не длиннее {1} символов и цвет RGB от 0 до {2}.</value></data>
   <data name="UnknownAlgorithm" xml:space="preserve"><value>Неизвестный алгоритм тренировки «{0}».</value></data>
   <data name="InvalidTrainingLimit" xml:space="preserve"><value>Лимит тренировки должен быть от 1 до {0}.</value></data>
   <data name="EmptyReviewId" xml:space="preserve"><value>ReviewId не может быть пустым.</value></data>

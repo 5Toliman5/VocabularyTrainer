@@ -45,7 +45,7 @@ internal static class Program
 
 	private static void Remind(string[] args)
 	{
-		ErrorLog.Folder = ErrorLog.DefaultFolder;
+		var log = new FileErrorLog(FileErrorLog.DefaultFolder);
 		try
 		{
 			var offlineOnly = ClientConfig.IsOfflineOnly(AppContext.BaseDirectory);
@@ -55,7 +55,11 @@ internal static class Program
 				return;
 
 			ShellViewModel.ApplyLanguage(settings);
-			void Add(IServiceCollection services) => services.AddSingleton<IReminderPlatform>(DesktopApp.Platform(args));
+			void Add(IServiceCollection services)
+			{
+				services.AddSingleton<IErrorLog>(log);
+				services.AddSingleton<IReminderPlatform>(DesktopApp.Platform(args));
+			}
 			using var services = server is null || settings.LocalMode
 				? AppServices.BuildLocal(DesktopApp.DataFolder(args), settings, Add)
 				: AppServices.BuildForServer(server, settings, Add);
@@ -63,7 +67,7 @@ internal static class Program
 		}
 		catch (Exception ex)
 		{
-			ErrorLog.Write(ex);
+			log.Write(ex);
 		}
 	}
 
@@ -90,8 +94,7 @@ internal sealed class DesktopApp : App
 		var sample = measuring || args.Contains("--sample-data");
 		var offlineOnly = !sample && ClientConfig.IsOfflineOnly(AppContext.BaseDirectory);
 
-		if (!measuring)
-			ErrorLog.Folder = ErrorLog.DefaultFolder;
+		IErrorLog log = measuring ? new NullErrorLog() : new FileErrorLog(FileErrorLog.DefaultFolder);
 
 		var settingsPath = SettingsPath(args, sample, offlineOnly);
 		var settings = new UiSettings(measuring ? null : settingsPath);
@@ -122,6 +125,7 @@ internal sealed class DesktopApp : App
 			var data = DataFolder(args);
 			void Head(IServiceCollection services, IDataSource source)
 			{
+				services.AddSingleton(log);
 				services.AddSingleton(source);
 				if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041))
 					services.AddSingleton<IReminderPlatform>(Platform(args));
@@ -131,10 +135,10 @@ internal sealed class DesktopApp : App
 				? AppServices.BuildLocal(data, settings, services => Head(services, source))
 				: AppServices.BuildForServer(server!, settings, services => Head(services, source)));
 			window.Content = host;
-			CatchTheUnexpected(() => host.Root);
+			CatchTheUnexpected(() => host.Root, log);
 			var updates = offlineOnly
 				? null
-				: AppUpdates.From(ClientConfig.UpdateSource(AppContext.BaseDirectory));
+				: AppUpdates.From(ClientConfig.UpdateSource(AppContext.BaseDirectory), log);
 			window.Opened += async (_, _) =>
 			{
 				await host.StartAsync();
@@ -150,14 +154,14 @@ internal sealed class DesktopApp : App
 		}
 
 		var backend = new FakeBackend { Latency = TimeSpan.FromMilliseconds(args.Contains("--slow") ? 1500 : measuring ? 0 : 60) };
-		var services = AppServices.Build(backend, settings);
+		var services = AppServices.Build(backend, settings, items => items.AddSingleton(log));
 		if (args.Contains("--signed-out"))
 			services.GetRequiredService<FakeAccount>().Remembered = false;
 
 		var root = new AppRoot(services, animator);
 		window.Content = root;
 
-		CatchTheUnexpected(() => root);
+		CatchTheUnexpected(() => root, log);
 
 		window.Opened += async (_, _) =>
 		{
@@ -233,17 +237,17 @@ internal sealed class DesktopApp : App
 	}
 
 	// A failure nothing caught is written down and shown, and the window stays open.
-	private static void CatchTheUnexpected(Func<AppRoot> root)
+	private static void CatchTheUnexpected(Func<AppRoot> root, IErrorLog log)
 	{
 		AppDomain.CurrentDomain.UnhandledException += (_, e) =>
 		{
 			if (e.ExceptionObject is Exception exception)
-				ErrorLog.Write(exception);
+				log.Write(exception);
 		};
-		TaskScheduler.UnobservedTaskException += (_, e) => ErrorLog.Write(e.Exception);
+		TaskScheduler.UnobservedTaskException += (_, e) => log.Write(e.Exception);
 		Dispatcher.UIThread.UnhandledException += (_, e) =>
 		{
-			ErrorLog.Write(e.Exception);
+			log.Write(e.Exception);
 			root().Session.GetRequiredService<IDialogs>().ShowError(string.Format(Strings.UnexpectedError, e.Exception.Message));
 			e.Handled = true;
 		};

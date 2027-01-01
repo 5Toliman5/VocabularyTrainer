@@ -32,14 +32,14 @@ using DomainAddWordRequest = VocabularyTrainer.Domain.Models.AddWordRequest;
 
   ```csharp
   // BAD — vertically aligned signatures
-  Task<Result<List<WordDto>>>              GetCandidatesAsync     (int userId, DictionaryScope scope, int limit);
+  Task<Result<List<WordDto>>>              GetCandidatesAsync     (int userId, DeckScope scope, int limit);
   Task<Result>                             ApplyReviewAsync       (ReviewWordRequest request);
-  Task<Result<IReadOnlyList<ReviewGrade>>> GetSupportedGradesAsync(int dictionaryId, int userId);
+  Task<Result<IReadOnlyList<ReviewGrade>>> GetSupportedGradesAsync(int deckId, int userId);
 
   // GOOD — single space between tokens
-  Task<Result<List<WordDto>>> GetCandidatesAsync(int userId, DictionaryScope scope, int limit);
+  Task<Result<List<WordDto>>> GetCandidatesAsync(int userId, DeckScope scope, int limit);
   Task<Result> ApplyReviewAsync(ReviewWordRequest request);
-  Task<Result<IReadOnlyList<ReviewGrade>>> GetSupportedGradesAsync(int dictionaryId, int userId);
+  Task<Result<IReadOnlyList<ReviewGrade>>> GetSupportedGradesAsync(int deckId, int userId);
   ```
 
   The same rule applies to fields, properties, local variables, and `using` aliases.
@@ -56,7 +56,7 @@ using DomainAddWordRequest = VocabularyTrainer.Domain.Models.AddWordRequest;
 
 - **`foreach` / `for` / `while` / `do`** — the body is **always** a braced block `{ ... }`, never a single statement hanging under the loop header.
 
-- **LINQ / complex expressions in `foreach`** — do not put a long chained call directly in `foreach (...)`; assign to a **named local** first (`languageCodes`, `orderedItems`, …), then `foreach` over that. Names must be **meaningful** (`dictionaries`, not `dicts`; `dictionary`, not `dict`).
+- **LINQ / complex expressions in `foreach`** — do not put a long chained call directly in `foreach (...)`; assign to a **named local** first (`languageCodes`, `orderedItems`, …), then `foreach` over that. Names must be **meaningful** (`decks`, not `dicts`; `deck`, not `dict`).
 
 - **Lambdas** — expression-bodied members and `=>` delegates are fine **only when they fit comfortably on one line**. If the lambda would span multiple lines, use a **named method**, **local function**, or an **explicit loop** instead.
 
@@ -64,14 +64,14 @@ using DomainAddWordRequest = VocabularyTrainer.Domain.Models.AddWordRequest;
 
 ### Multi-line calls and logical blocks in C# (solution-wide)
 
-Apply this layout in **any** class or file — presenters, services, repositories, controllers, etc. Reference example: `MainFormPresenter.MyDictionaries`.
+Apply this layout in **any** class or file — presenters, services, repositories, controllers, etc. Reference example: `MainFormPresenter.MyDecks`.
 
 - **Blank lines inside non-trivial methods** — separate logical steps: e.g. after an `await` that assigns a result and before the next `if`; after a guard block that `return`s; before the next major statement. Use the same habit inside lambdas and local functions when they grow beyond a few lines.
 
 - **Avoid starting a multi-line argument list on the same line as the opening `(`** when the call does not fit one line. Prefer either a **single-line** call or a **stacked** call:
 
   ```csharp
-  var input = _addDictionaryFormPresenter.ShowModal(
+  var input = _addDeckFormPresenter.ShowModal(
     _view.DialogOwner,
     _view.NeutralCultures,
     algorithms
@@ -84,7 +84,7 @@ Apply this layout in **any** class or file — presenters, services, repositorie
 
   ```csharp
   _view.ShowError(result.ErrorKind == ResultErrorKind.Conflict
-    ? Constants.DuplicateDictionaryName
+    ? Constants.DuplicateDeckName
     : result.ErrorMessage
   );
   ```
@@ -130,11 +130,11 @@ All async presenter actions are wrapped in `ExecuteIfFreeAsync`, which sets an `
 Expected failures (duplicate name, user not found) come back as `Result` from services and are checked inline. Branch on `result.ErrorKind` to pick the right user-facing message:
 
 ```csharp
-var result = await _dictionariesClient.AddAsync(request);
+var result = await _decksClient.AddAsync(request);
 if (!result.Successful)
 {
     _view.ShowError(result.ErrorKind == ResultErrorKind.Conflict
-        ? Constants.DuplicateDictionaryName
+        ? Constants.DuplicateDeckName
         : result.ErrorMessage);
     return;
 }

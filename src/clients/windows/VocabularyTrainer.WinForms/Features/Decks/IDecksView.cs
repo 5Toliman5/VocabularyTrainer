@@ -5,19 +5,19 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 {
 	public interface IDecksView
 	{
-		event EventHandler? AddDictionaryClickRequested;
-		event EventHandler? UpdateDictionaryRequested;
-		event EventHandler? DeleteDictionaryRequested;
-		event EventHandler? MyDictionariesPageEntered;
+		event EventHandler? AddDeckClickRequested;
+		event EventHandler? UpdateDeckRequested;
+		event EventHandler? DeleteDeckRequested;
+		event EventHandler? MyDecksPageEntered;
 
 		IWin32Window DialogOwner { get; }
 		IReadOnlyList<CultureInfo> NeutralCultures { get; }
 
 		int? SelectedDeckId { get; }
-		string InputDictionaryName { get; }
+		string InputDeckName { get; }
 		string InputLanguageCode { get; }
-		string SelectedDictionaryAlgorithmCode { get; }
-		int SelectedDictionaryColorRgb { get; }
+		string SelectedDeckAlgorithmCode { get; }
+		int SelectedDeckColorRgb { get; }
 		int? SelectedNewWordsPerDay { get; }
 
 		void EnsureDeckSelected();

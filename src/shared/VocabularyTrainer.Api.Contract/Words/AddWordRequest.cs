@@ -2,7 +2,7 @@ namespace VocabularyTrainer.Api.Contract.Words
 {
     public record AddWordRequest
     (
-        int DictionaryId,
+        int DeckId,
         string Value,
         IReadOnlyList<WordTranslationDto> Translations
     );

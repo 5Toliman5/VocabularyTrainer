@@ -7,7 +7,7 @@ Explain an empty training queue separately from a truly empty deck. For FSRS, sh
 
 ## Behavior
 - Existing candidate route defaults to due-only. An additive includeEarly option selects future FSRS cards without affecting other algorithms. The current user's ownership and requested scope apply.
-- An additive status endpoint returns the earliest scheduled FSRS date for the selected scope. Empty decks remain identified using dictionary word counts. Mixed scopes use their actual available candidates.
+- An additive status endpoint returns the earliest scheduled FSRS date for the selected scope. Empty decks remain identified using deck word counts. Mixed scopes use their actual available candidates.
 - Early practice loads the selected FSRS cards in pages and runs one finite snapshot, then returns to due-only mode; normal refresh does not silently start early practice. Changing scope exits early mode.
 - Successful early FSRS reviews preserve scheduling parameters; Again resets the schedule normally. All reviews use the existing idempotent review transaction and history. Normal on-time FSRS updates are unchanged.
 - After a successful check finds no cards and the discard pile is empty, hide Refresh. Practice now remains available for FSRS; an empty deck still offers Add word. If there are discarded cards, Refresh remains available to return them to the deck; when the next review time arrives, Refresh becomes available again even if the pile is empty. Failed checks leave Refresh available for retry.

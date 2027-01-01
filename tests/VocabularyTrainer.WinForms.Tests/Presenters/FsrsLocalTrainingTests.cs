@@ -30,21 +30,21 @@ public sealed class FsrsLocalTrainingTests
 			var account = scope.ServiceProvider.GetRequiredService<IAccountClient>();
 			Assert.True(await account.TryRestoreSessionAsync());
 
-			var dictionaries = scope.ServiceProvider.GetRequiredService<IDictionariesClient>();
-			var deck = await dictionaries.AddAsync(new AddDictionaryRequest("FSRS test", "en", AlgorithmCodes.Fsrs));
+			var decks = scope.ServiceProvider.GetRequiredService<IDecksClient>();
+			var deck = await decks.AddAsync(new AddDeckRequest("FSRS test", "en", AlgorithmCodes.Fsrs));
 			Assert.True(deck.Successful, deck.ErrorMessage);
 			var words = scope.ServiceProvider.GetRequiredService<IWordsClient>();
 			var added = await words.AddAsync(new AddWordRequest("book", [new WordTranslationDto("книга")], deck.Value.Id));
 			Assert.True(added.Successful, added.ErrorMessage);
 
 			var view = Substitute.For<ITrainingView>();
-			view.SelectedTrainingDictionaryId.Returns(deck.Value.Id);
+			view.SelectedTrainingDeckId.Returns(deck.Value.Id);
 			var shell = Substitute.For<IShellView>();
 			TaskCompletionSource? finished = null;
 			shell.When(item => item.SetBusy(false)).Do(_ => finished?.TrySetResult());
 			var runner = new ViewActionRunner(shell, NullLogger<ViewActionRunner>.Instance);
 			var trainer = scope.ServiceProvider.GetRequiredService<IWordTrainerService>();
-			var catalog = new DeckCatalog(dictionaries, shell);
+			var catalog = new DeckCatalog(decks, shell);
 			_ = new TrainingPresenter(view, shell, trainer, catalog, runner);
 
 			async Task Act(Action action)
@@ -78,7 +78,7 @@ public sealed class FsrsLocalTrainingTests
 				Assert.True(state.NextDueAt > DateTime.UtcNow);
 			}
 
-			var status = await scope.ServiceProvider.GetRequiredService<ITrainingClient>().GetStatusAsync(DictionaryScope.Single(deck.Value.Id));
+			var status = await scope.ServiceProvider.GetRequiredService<ITrainingClient>().GetStatusAsync(DeckScope.Single(deck.Value.Id));
 			Assert.Equal(1, status.ReviewedToday);
 			if (grade == ReviewGrade.Again) Assert.Equal(added.Value, trainer.GetCurrentWord()!.Id);
 			else Assert.Null(trainer.GetCurrentWord());
@@ -90,12 +90,12 @@ public sealed class FsrsLocalTrainingTests
 				Assert.Equal(added.Value, trainer.GetCurrentWord()!.Id);
 				await Act(() => view.ShowTranslationRequested += Raise.Event());
 				await Act(() => view.GradeRequested += Raise.Event<EventHandler<ReviewGrade>>(view, ReviewGrade.Good));
-				status = await scope.ServiceProvider.GetRequiredService<ITrainingClient>().GetStatusAsync(DictionaryScope.Single(deck.Value.Id));
+				status = await scope.ServiceProvider.GetRequiredService<ITrainingClient>().GetStatusAsync(DeckScope.Single(deck.Value.Id));
 				Assert.Equal(2, status.ReviewedToday);
 				Assert.Equal(due, status.NextDueAt);
 
 				await Act(() => view.UndoRequested += Raise.Event());
-				status = await scope.ServiceProvider.GetRequiredService<ITrainingClient>().GetStatusAsync(DictionaryScope.Single(deck.Value.Id));
+				status = await scope.ServiceProvider.GetRequiredService<ITrainingClient>().GetStatusAsync(DeckScope.Single(deck.Value.Id));
 				Assert.Equal(1, status.ReviewedToday);
 				Assert.Equal(due, status.NextDueAt);
 			}
@@ -106,7 +106,7 @@ public sealed class FsrsLocalTrainingTests
 			{
 				Assert.Null(await read.ServiceProvider.GetRequiredService<IWordFsrsParamsRepository>().GetAsync(added.Value, TargetKind.Recognition));
 			}
-			status = await scope.ServiceProvider.GetRequiredService<ITrainingClient>().GetStatusAsync(DictionaryScope.Single(deck.Value.Id));
+			status = await scope.ServiceProvider.GetRequiredService<ITrainingClient>().GetStatusAsync(DeckScope.Single(deck.Value.Id));
 			Assert.Equal(0, status.ReviewedToday);
 		}
 		finally

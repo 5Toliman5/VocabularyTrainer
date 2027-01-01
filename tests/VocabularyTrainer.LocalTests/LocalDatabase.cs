@@ -55,16 +55,16 @@ public sealed class LocalDatabase : IAsyncDisposable
 		await action(scope.ServiceProvider.GetRequiredService<TService>());
 	}
 
-	public Task<Result<DictionaryDto>> AddDictionaryAsync(string name, string algorithm = AlgorithmCodes.WeightBased) =>
-		Run<IApiDictionaryService, Result<DictionaryDto>>(service =>
-			service.AddAsync(new AddDictionaryRequest(UserId, name, "en", algorithm)));
+	public Task<Result<DeckDto>> AddDeckAsync(string name, string algorithm = AlgorithmCodes.WeightBased) =>
+		Run<IApiDeckService, Result<DeckDto>>(service =>
+			service.AddAsync(new AddDeckRequest(UserId, name, "en", algorithm)));
 
-	public async Task<int> NewDictionaryAsync(string name = "English", string algorithm = AlgorithmCodes.WeightBased) =>
-		(await AddDictionaryAsync(name, algorithm)).Value.Id;
+	public async Task<int> NewDeckAsync(string name = "English", string algorithm = AlgorithmCodes.WeightBased) =>
+		(await AddDeckAsync(name, algorithm)).Value.Id;
 
-	public Task<Result<int>> AddWordAsync(int dictionaryId, string value, string translation = "translation") =>
+	public Task<Result<int>> AddWordAsync(int deckId, string value, string translation = "translation") =>
 		Run<IApiWordService, Result<int>>(service =>
-			service.AddAsync(new AddWordRequest(value, [new WordTranslationDto(translation)], UserId, dictionaryId)));
+			service.AddAsync(new AddWordRequest(value, [new WordTranslationDto(translation)], UserId, deckId)));
 
 	public async Task<WordDto> WordAsync(int wordId) =>
 		(await Run<IApiWordService, WordDto>(service => service.GetByIdAsync(wordId, UserId)))!;

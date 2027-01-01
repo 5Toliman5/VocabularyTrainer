@@ -7,7 +7,7 @@
   <data name="Account" xml:space="preserve"><value>Аккаунт</value></data>
   <data name="Add" xml:space="preserve"><value>Добавить</value></data>
   <data name="AddCard" xml:space="preserve"><value>Добавить</value></data>
-  <data name="AddDictionaryDialogTitle" xml:space="preserve"><value>Новая колода</value></data>
+  <data name="AddDeckDialogTitle" xml:space="preserve"><value>Новая колода</value></data>
   <data name="AddedColumn" xml:space="preserve"><value>Добавлено</value></data>
   <data name="AddedFromDate" xml:space="preserve"><value>Добавлено с даты</value></data>
   <data name="AddedOn" xml:space="preserve"><value>Добавлено: {0:d}</value></data>
@@ -38,7 +38,7 @@
   <data name="BackEmerald" xml:space="preserve"><value>Изумруд</value></data>
   <data name="BackToSignIn" xml:space="preserve"><value>Вернуться ко входу</value></data>
   <data name="Cancel" xml:space="preserve"><value>Отмена</value></data>
-  <data name="CannotDeleteLastDictionary" xml:space="preserve"><value>Нельзя удалить последнюю колоду.</value></data>
+  <data name="CannotDeleteLastDeck" xml:space="preserve"><value>Нельзя удалить последнюю колоду.</value></data>
   <data name="Cards_Few" xml:space="preserve"><value>{0} карточки</value></data>
   <data name="Cards_Many" xml:space="preserve"><value>{0} карточек</value></data>
   <data name="Cards_One" xml:space="preserve"><value>{0} карточка</value></data>
@@ -65,13 +65,13 @@
   <data name="Delete" xml:space="preserve"><value>Удалить</value></data>
   <data name="DeleteCardTitle" xml:space="preserve"><value>Удалить эту карточку?</value></data>
   <data name="DeleteDeckTitle" xml:space="preserve"><value>Удалить колоду?</value></data>
-  <data name="DeleteDictionaryConfirmation" xml:space="preserve"><value>Удалить колоду «{0}» и все её слова ({1})? Прогресс их изучения тоже будет потерян. Это нельзя отменить.</value></data>
+  <data name="DeleteDeckConfirmation" xml:space="preserve"><value>Удалить колоду «{0}» и все её слова ({1})? Прогресс их изучения тоже будет потерян. Это нельзя отменить.</value></data>
   <data name="DeleteKey" xml:space="preserve"><value>Del</value></data>
   <data name="DeleteSelected" xml:space="preserve"><value>Удалить слово</value></data>
   <data name="DeleteWordButton" xml:space="preserve"><value>Удалить слово</value></data>
   <data name="DeleteWordWarning" xml:space="preserve"><value>Слово и история его изучения будут удалены безвозвратно.</value></data>
   <data name="DemoHint" xml:space="preserve"><value>Демо-режим: подходит любой вход, код из письма — {0}.</value></data>
-  <data name="DictionaryNameRequired" xml:space="preserve"><value>Название колоды не может быть пустым.</value></data>
+  <data name="DeckNameRequired" xml:space="preserve"><value>Название колоды не может быть пустым.</value></data>
   <data name="Discard" xml:space="preserve"><value>Не сохранять</value></data>
   <data name="DiscardDeckSettings" xml:space="preserve"><value>Отменить несохранённые настройки колоды?</value></data>
   <data name="DisplayNameHint" xml:space="preserve"><value>Как приложение обращается к вам. Видно только вам; от 1 до {0} символов.</value></data>
@@ -81,7 +81,7 @@
   <data name="DontAskForWordDeletion" xml:space="preserve"><value>Больше не спрашивать при удалении слов</value></data>
   <data name="DontRememberGrade" xml:space="preserve"><value>Не помню</value></data>
   <data name="DueCounter" xml:space="preserve"><value>повторить</value></data>
-  <data name="DuplicateDictionaryName" xml:space="preserve"><value>Колода с таким названием уже есть.</value></data>
+  <data name="DuplicateDeckName" xml:space="preserve"><value>Колода с таким названием уже есть.</value></data>
   <data name="DuplicateWord" xml:space="preserve"><value>Такое слово уже есть в этой колоде.</value></data>
   <data name="EasyGrade" xml:space="preserve"><value>Легко</value></data>
   <data name="EditWord" xml:space="preserve"><value>Изменить слово</value></data>
@@ -156,7 +156,7 @@
   <data name="NextReview" xml:space="preserve"><value>Следующее повторение: {0:g}.</value></data>
   <data name="NoCards" xml:space="preserve"><value>Сейчас нет карточек для повторения. Выберите другую колоду или добавьте слово.</value></data>
   <data name="NoCardsTitle" xml:space="preserve"><value>Сейчас карточек нет</value></data>
-  <data name="NoDictionaryAvailable" xml:space="preserve"><value>Колод нет. Сначала создайте колоду.</value></data>
+  <data name="NoDeckAvailable" xml:space="preserve"><value>Колод нет. Сначала создайте колоду.</value></data>
   <data name="NoLanguage" xml:space="preserve"><value>Без языка</value></data>
   <data name="NoWordsTitle" xml:space="preserve"><value>Здесь пока нет слов</value></data>
   <data name="PasswordChanged" xml:space="preserve"><value>Пароль изменён. Здесь вы остаётесь в системе; на других устройствах выполнен выход.</value></data>
@@ -203,7 +203,7 @@
   <data name="ScheduledMessage" xml:space="preserve"><value>Эти карточки запланированы на потом.</value></data>
   <data name="Sounds" xml:space="preserve"><value>Звуки</value></data>
   <data name="StaleWord" xml:space="preserve"><value>Слово изменили в другом месте. Откройте его заново.</value></data>
-  <data name="StartDictionary" xml:space="preserve"><value>Создайте первую колоду и добавьте слово на странице «Колоды».</value></data>
+  <data name="StartDeck" xml:space="preserve"><value>Создайте первую колоду и добавьте слово на странице «Колоды».</value></data>
   <data name="StartWords" xml:space="preserve"><value>Эта подборка пуста. Добавьте слово на странице «Колоды».</value></data>
   <data name="TableCasino" xml:space="preserve"><value>Казино</value></data>
   <data name="TableCasinoHint" xml:space="preserve"><value>Карты, деньги, два слова.</value></data>

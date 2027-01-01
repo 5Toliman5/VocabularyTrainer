@@ -79,7 +79,7 @@ public sealed class LocalModeTests : IDisposable
 
 		await NewDeckAsync(host, "First");
 
-		var decks = await host.Root.Session.GetRequiredService<IDictionariesClient>().GetAllAsync();
+		var decks = await host.Root.Session.GetRequiredService<IDecksClient>().GetAllAsync();
 		Assert.Equal("First", Assert.Single(decks).Name);
 	});
 
@@ -102,7 +102,7 @@ public sealed class LocalModeTests : IDisposable
 		await restoring;
 		await StartedAsync(host);
 
-		var decks = await host.Root.Session.GetRequiredService<IDictionariesClient>().GetAllAsync();
+		var decks = await host.Root.Session.GetRequiredService<IDecksClient>().GetAllAsync();
 		Assert.Equal("Kept", Assert.Single(decks).Name);
 	});
 
@@ -212,8 +212,8 @@ public sealed class LocalModeTests : IDisposable
 		var model = host.Root.Session.GetRequiredService<DecksViewModel>();
 		await model.EnterAsync();
 		model.NewDeck();
-		model.Editing!.Name = name;
-		await model.SaveDeckAsync();
+		model.Editor.Editing!.Name = name;
+		await model.Editor.SaveAsync();
 		await Headless.SettleAsync();
 	}
 

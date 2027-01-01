@@ -1,24 +1,24 @@
-# Лицо карточки для каждой колоды
+# A card face for every deck
 
-## Поведение
+## Behaviour
 
-В Desktop лицо игровых карточек выбирается для каждой колоды при создании, редактировании или на странице внешнего вида. Кнопка «Применить для всех колод» на странице внешнего вида применяет выбранное лицо ко всем колодам текущего режима и делает его исходным для новых колод. Бумажные карточки и листы сохраняют собственный вид. Ночная тема по-прежнему показывает графитовое лицо.
+In Desktop the face of playing cards is chosen per deck when creating or editing it, or on the appearance page. The "Apply to all decks" button on the appearance page applies the chosen face to all decks of the current mode and makes it the initial one for new decks. Paper cards and sheets keep their own look. The night theme still shows the graphite face.
 
-В окне создания и редактирования колоды рубашки и лица представлены двумя горизонтальными каруселями крупных изображений в один ряд; опции применения ко всем колодам в нём нет. Колесо мыши над каруселью и стрелки плавно перемещают только её, не прокручивая окно и не меняя выбор. Зажатие и горизонтальное перетаскивание двигает карусель, после отпускания она плавно останавливается; короткое нажатие на изображение меняет выбор в черновике. Доступны названия и управление с клавиатуры. Типы «игральные карты», «бумажки» и «листы» сохраняются; при выборе бумажек или листов выбор рубашки игральных карт скрыт.
+In the window for creating and editing a deck, backs and faces are two horizontal carousels of large images in one row; it has no option to apply to all decks. The mouse wheel over a carousel and the arrows move only that carousel smoothly, without scrolling the window or changing the choice. Pressing and dragging horizontally moves the carousel, which stops smoothly on release; a short click on an image changes the choice in the draft. Names and keyboard control are available. The kinds "playing cards", "slips" and "sheets" stay; with slips or sheets the choice of a playing-card back is hidden.
 
-Выбор хранится в настройках устройства отдельно для локального и серверного режимов; между устройствами не синхронизируется. Существующий общий выбор остаётся исходным для колод без индивидуального выбора. Отмена редактора не сохраняет выбор; удаление колоды удаляет её настройку. API и схема базы не меняются.
+The choice is stored in the device settings separately for local and server mode and is not synchronized between devices. The existing shared choice stays the initial one for decks without their own. Cancelling the editor saves nothing; deleting a deck deletes its setting. The API and the database schema do not change.
 
-## Проверка
+## Check
 
-- Разные колоды сохраняют разные лица после перезапуска и при переключении режима; применение ко всем заменяет индивидуальные настройки текущего режима.
-- Редактор новой и существующей колоды сохраняет выбор только после сохранения колоды.
-- Тренировка, просмотр слов, колод и предварительный просмотр показывают лицо соответствующей колоды, включая смешанную тренировку.
-- Проверить автоматическими тестами Desktop и сборкой проекта; отдельно отметить непроверенную визуальную проверку.
+- Different decks keep different faces after a restart and when switching modes; applying to all replaces the individual settings of the current mode.
+- The editor of a new or existing deck saves the choice only when the deck is saved.
+- Training, word and deck browsing and the preview show the face of the corresponding deck, including mixed training.
+- Check with Desktop automated tests and a build; note the unperformed visual check separately.
 
-## Результаты
+## Results
 
-Сборка Desktop и целевые headless-тесты прошли: настройки после перезапуска, раздельность режимов, создание и редактирование, элементы редактора, применение ко всем, карточки в тренировке, колодах и словах и выбор во внешнем виде. Полный прогон Desktop: 140 прошли, два теста пропущены без живого API, один проверял прежнее общее лицо; после исправления его ожидания отдельный повтор прошёл. Ручная визуальная проверка не проводилась.
+The Desktop build and targeted headless tests passed: settings after restart, separation of modes, creating and editing, editor controls, apply to all, cards in training, decks and words, and the choice in appearance. Full Desktop run: 140 passed, two tests skipped without a live API, one checked the former shared face; after its expectation was fixed a separate rerun passed. No manual visual check was done.
 
-Карусели: Release-сборка Desktop, 421 unit-тест и шесть целевых Desktop-тестов прошли. Проверены выбор, открытие на сохранённой карте, анимация колёсиком и размещение редактора при 1360×850 и 1024×660; снимки обоих размеров просмотрены. Ручная проверка в работающем окне не проводилась.
+Carousels: the Release Desktop build, 421 unit tests and six targeted Desktop tests passed. Checked: choosing, opening on the saved card, wheel animation and editor layout at 1360×850 and 1024×660; snapshots of both sizes were reviewed. No manual check in a running window.
 
-Прокрутка и перетаскивание: Release-сборка, 421 unit-тест и восемь целевых Desktop-тестов прошли. Headless-проверки покрывают колесо внутри вложенного редактора, в том числе у края карусели, перетаскивание мышью в обе стороны без выбора и последующий обычный клик; действие для всех осталось на странице оформления. Сенсорное управление и ручная проверка в работающем окне не проводились.
+Scrolling and dragging: the Release build, 421 unit tests and eight targeted Desktop tests passed. Headless checks cover the wheel inside the nested editor, including at the edge of a carousel, mouse dragging both ways without choosing and a following ordinary click; the apply-to-all action stayed on the appearance page. Touch control and a manual check in a running window were not done.

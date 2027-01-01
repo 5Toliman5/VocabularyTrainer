@@ -4,7 +4,7 @@ using System.Net.Sockets;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using VocabularyTrainer.Api.Contract.Auth;
-using VocabularyTrainer.Api.Contract.Dictionaries;
+using VocabularyTrainer.Api.Contract.Decks;
 using VocabularyTrainer.Api.Contract.Users;
 using VocabularyTrainer.Api.Contract.Words;
 
@@ -154,8 +154,8 @@ public sealed class StubApi : IDisposable
 			? new[] { ReviewGrade.Again, ReviewGrade.Hard, ReviewGrade.Good, ReviewGrade.Easy }
 			: [ReviewGrade.Again, ReviewGrade.Good];
 
-		if (path == "/api/v1/dictionaries")
-			return (200, new[] { new DictionaryResponse(deck, $"Deck {account}", "en", Algorithm, word is null ? 0 : 1, HasSchedule: Algorithm == "Fsrs") });
+		if (path == "/api/v1/decks")
+			return (200, new[] { new DeckResponse(deck, $"Deck {account}", "en", Algorithm, word is null ? 0 : 1, HasSchedule: Algorithm == "Fsrs") });
 		if (path == "/api/v1/training/candidates")
 			return (200, word is null ? [] : new[] { word with { AlgorithmCode = Algorithm, SupportedGrades = grades, RepeatGrades = Algorithm == "Fsrs" ? [ReviewGrade.Again] : [] } });
 		if (path == "/api/v1/training/status")
@@ -164,7 +164,7 @@ public sealed class StubApi : IDisposable
 			return (204, null);
 		if (path == "/api/v1/words/paged")
 		{
-			WordPageItem[] items = word is null ? [] : [new(word.Id, deck, word.DictionaryName, word.Value, word.Translations[0].Text, "en", word.DateAdded, word.DateModified)];
+			WordPageItem[] items = word is null ? [] : [new(word.Id, deck, word.DeckName, word.Value, word.Translations[0].Text, "en", word.DateAdded, word.DateModified)];
 			return (200, new WordPageResponse(items, items.Length, 1, 50, 1, false, false));
 		}
 

@@ -11,9 +11,9 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 	{
 		private readonly IDecksView _view;
 		private readonly IShellView _shell;
-		private readonly IDictionariesClient _dictionariesClient;
+		private readonly IDecksClient _decksClient;
 		private readonly IAlgorithmCatalog _algorithmCatalog;
-		private readonly IAddDictionaryPrompt _addDictionaryPrompt;
+		private readonly IAddDeckPrompt _addDeckPrompt;
 		private readonly IWordTrainerService _wordTrainerService;
 		private readonly DeckCatalog _decks;
 		private readonly ViewActionRunner _runner;
@@ -23,29 +23,29 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 		public DecksPresenter(
 			IDecksView view,
 			IShellView shell,
-			IDictionariesClient dictionariesClient,
+			IDecksClient decksClient,
 			IAlgorithmCatalog algorithmCatalog,
-			IAddDictionaryPrompt addDictionaryPrompt,
+			IAddDeckPrompt addDeckPrompt,
 			IWordTrainerService wordTrainerService,
 			DeckCatalog decks,
 			ViewActionRunner runner)
 		{
 			_view = view;
 			_shell = shell;
-			_dictionariesClient = dictionariesClient;
+			_decksClient = decksClient;
 			_algorithmCatalog = algorithmCatalog;
-			_addDictionaryPrompt = addDictionaryPrompt;
+			_addDeckPrompt = addDeckPrompt;
 			_wordTrainerService = wordTrainerService;
 			_decks = decks;
 			_runner = runner;
 
-			_view.MyDictionariesPageEntered += OnMyDictionariesPageEntered;
-			_view.AddDictionaryClickRequested += OnAddDictionaryClickRequested;
-			_view.UpdateDictionaryRequested += OnUpdateDictionaryRequested;
-			_view.DeleteDictionaryRequested += OnDeleteDictionaryRequested;
+			_view.MyDecksPageEntered += OnMyDecksPageEntered;
+			_view.AddDeckClickRequested += OnAddDeckClickRequested;
+			_view.UpdateDeckRequested += OnUpdateDeckRequested;
+			_view.DeleteDeckRequested += OnDeleteDeckRequested;
 		}
 
-		private async void OnMyDictionariesPageEntered(object? sender, EventArgs e)
+		private async void OnMyDecksPageEntered(object? sender, EventArgs e)
 		{
 			await _runner.RunAsync(async () =>
 			{
@@ -55,13 +55,13 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 			});
 		}
 
-		private async void OnAddDictionaryClickRequested(object? sender, EventArgs e)
+		private async void OnAddDeckClickRequested(object? sender, EventArgs e)
 		{
 			await _runner.RunAsync(async () =>
 			{
 				await EnsureAlgorithmsLoadedAsync();
 
-				var input = _addDictionaryPrompt.ShowModal(
+				var input = _addDeckPrompt.ShowModal(
 					_view.DialogOwner,
 					_view.NeutralCultures,
 					_algorithms
@@ -69,13 +69,13 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 
 				if (input is null) return;
 
-				var request = new AddDictionaryRequest(input.Name, input.LanguageCode, input.AlgorithmCode, input.Color.ToArgb() & 0xFFFFFF);
-				var result = await _dictionariesClient.AddAsync(request);
+				var request = new AddDeckRequest(input.Name, input.LanguageCode, input.AlgorithmCode, input.Color.ToArgb() & 0xFFFFFF);
+				var result = await _decksClient.AddAsync(request);
 
 				if (!result.Successful)
 				{
 					_shell.ShowError(result.ErrorKind == ResultErrorKind.Conflict
-						? Constants.DuplicateDictionaryName
+						? Constants.DuplicateDeckName
 						: ResultMessages.DisplayError(result)
 					);
 					return;
@@ -87,29 +87,29 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 			});
 		}
 
-		private async void OnUpdateDictionaryRequested(object? sender, EventArgs e)
+		private async void OnUpdateDeckRequested(object? sender, EventArgs e)
 		{
 			await _runner.RunAsync(async () =>
 			{
-				var dictionaryId = _view.SelectedDeckId;
-				if (dictionaryId is null) return;
+				var deckId = _view.SelectedDeckId;
+				if (deckId is null) return;
 
-				var name = _view.InputDictionaryName.Trim();
+				var name = _view.InputDeckName.Trim();
 				if (string.IsNullOrEmpty(name))
 				{
-					_shell.ShowError(Constants.DictionaryNameRequired);
+					_shell.ShowError(Constants.DeckNameRequired);
 					return;
 				}
 
-				var algorithmCode = ResolveAlgorithmCodeForUpdate(dictionaryId.Value);
+				var algorithmCode = ResolveAlgorithmCodeForUpdate(deckId.Value);
 
-				var request = new UpdateDictionaryRequest(dictionaryId.Value, name, _view.InputLanguageCode, algorithmCode, _view.SelectedDictionaryColorRgb, _view.SelectedNewWordsPerDay);
-				var result = await _dictionariesClient.UpdateAsync(request);
+				var request = new UpdateDeckRequest(deckId.Value, name, _view.InputLanguageCode, algorithmCode, _view.SelectedDeckColorRgb, _view.SelectedNewWordsPerDay);
+				var result = await _decksClient.UpdateAsync(request);
 
 				if (!result.Successful)
 				{
 					_shell.ShowError(result.ErrorKind == ResultErrorKind.Conflict
-						? Constants.DuplicateDictionaryName
+						? Constants.DuplicateDeckName
 						: ResultMessages.DisplayError(result)
 					);
 					return;
@@ -121,23 +121,23 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 			});
 		}
 
-		private async void OnDeleteDictionaryRequested(object? sender, EventArgs e)
+		private async void OnDeleteDeckRequested(object? sender, EventArgs e)
 		{
 			await _runner.RunAsync(async () =>
 			{
-				var dictionaryId = _view.SelectedDeckId;
-				if (dictionaryId is null) return;
+				var deckId = _view.SelectedDeckId;
+				if (deckId is null) return;
 
-				var dictionary = _decks.Find(dictionaryId.Value);
+				var deck = _decks.Find(deckId.Value);
 
-				if (dictionary is not null)
+				if (deck is not null)
 				{
-					var confirmation = string.Format(Constants.DeleteDictionaryConfirmation, dictionary.Name, dictionary.WordCount);
+					var confirmation = string.Format(Constants.DeleteDeckConfirmation, deck.Name, deck.WordCount);
 
 					if (!_shell.Confirm(confirmation)) return;
 				}
 
-				var deletion = await _dictionariesClient.DeleteAsync(dictionaryId.Value);
+				var deletion = await _decksClient.DeleteAsync(deckId.Value);
 
 				if (!deletion.Successful)
 				{
@@ -149,8 +149,8 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 				_view.EnsureDeckSelected();
 				_view.CloseDeckSettings();
 
-				// SetScope is a no-op when the scope is already All, so the deleted dictionary's words must be dropped explicitly.
-				_wordTrainerService.SetScope(DictionaryScope.All);
+				// SetScope is a no-op when the scope is already All, so the deleted deck's words must be dropped explicitly.
+				_wordTrainerService.SetScope(DeckScope.All);
 				_wordTrainerService.ResetWords();
 			});
 		}
@@ -163,12 +163,12 @@ namespace VocabularyTrainer.WinForms.Features.Decks
 			_view.LoadAlgorithms(_algorithms);
 		}
 
-		private string ResolveAlgorithmCodeForUpdate(int dictionaryId)
+		private string ResolveAlgorithmCodeForUpdate(int deckId)
 		{
-			var selected = _view.SelectedDictionaryAlgorithmCode;
+			var selected = _view.SelectedDeckAlgorithmCode;
 			if (!string.IsNullOrEmpty(selected)) return selected;
 
-			return _decks.Find(dictionaryId)?.AlgorithmCode ?? AlgorithmCodes.Default;
+			return _decks.Find(deckId)?.AlgorithmCode ?? AlgorithmCodes.Default;
 		}
 	}
 }

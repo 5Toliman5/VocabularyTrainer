@@ -1,67 +1,67 @@
-# Алгоритм Лейтнера
+# The Leitner algorithm
 
-**Статус:** реализовано; проверено автотестами, выбор алгоритма просмотрен на headless-снимках.
+**Status:** implemented; checked by automated tests, the algorithm choice reviewed on headless snapshots.
 
-## Цель и границы
+## Goal and scope
 
-Добавить выбираемый для колоды алгоритм `Leitner` с понятными уровнями и фиксированными интервалами. Он дополняет WeightBased и FSRS, не заменяет их и не становится алгоритмом по умолчанию. Описанные ниже интервалы и правила — проектные допущения для первой версии, а не утверждение об их оптимальности или сравнительной эффективности.
+Add a per-deck `Leitner` algorithm with clear levels and fixed intervals. It complements WeightBased and FSRS, does not replace them and does not become the default. The intervals and rules below are design assumptions for the first version, not a claim that they are optimal or compare well.
 
-Входят серверный и локальный режимы, выбор и справка в Desktop, распознавание и цель «на слух» при её доступности. Настройка интервалов, перенос прогресса между алгоритмами, обучение модели и сравнение эффективности с FSRS не входят. WinForms заморожен: использовать общий каталог и имеющиеся возможности клиента, не добавляя отдельный интерфейс.
+In scope: server and local modes, choice and help in Desktop, recognition and the "by ear" target where available. Out of scope: interval settings, moving progress between algorithms, training a model and comparing effectiveness with FSRS. WinForms is frozen: use the shared catalogue and the client's existing capabilities, adding no separate interface.
 
-## Правила первой версии
+## Rules of the first version
 
-Состояние отдельно для каждой пары «слово, учебная цель»: уровень 1–5 и срок следующего повторения в UTC. Отсутствие состояния означает новую карточку; её можно предложить сразу. На первый успешный ответ она получает уровень 1. Время следующего повтора считается от момента принятого ответа, интервалы — точные 24-часовые сутки.
+State is separate for each pair "word, learning target": level 1–5 and the next due time in UTC. No state means a new card; it can be offered at once. On its first successful answer it gets level 1. The next due time is counted from the moment of the accepted answer, intervals are exact 24-hour days.
 
-| Уровень | Интервал после назначения уровня |
+| Level | Interval after the level is assigned |
 | --- | --- |
-| 1 | 1 день |
-| 2 | 3 дня |
-| 3 | 7 дней |
-| 4 | 14 дней |
-| 5 | 30 дней |
+| 1 | 1 day |
+| 2 | 3 days |
+| 3 | 7 days |
+| 4 | 14 days |
+| 5 | 30 days |
 
-Поддерживаются только `Again` и `Good`. Для изученной карточки `Good` повышает уровень на один, но не выше 5; `Again` возвращает на уровень 1. Для новой карточки оба ответа создают уровень 1. При каждом таком ответе срок пересчитывается по таблице; на максимальном уровне успешный ответ назначает ещё 30 дней. `Again` также возвращает карточку в конец текущего набора через существующий механизм `RepeatGrades`. Быстрый успешный ответ — `Good`; неподдерживаемые оценки сервер отклоняет.
+Only `Again` and `Good` are supported. For a studied card `Good` raises the level by one, but not above 5; `Again` returns to level 1. For a new card both answers create level 1. Every such answer recalculates the due time by the table; at the top level a successful answer sets another 30 days. `Again` also returns the card to the end of the current batch through the existing `RepeatGrades` mechanism. A quick successful answer is `Good`; the server rejects unsupported grades.
 
-В обычной практике доступны новые карточки и карточки со сроком `<=` текущего UTC-времени. Сначала выдаются карточки, срок которых наступил, затем новые; действуют общий предел выдачи и существующий дневной лимит новых слов колоды. Для каждой учебной цели используются отдельные состояние и дневной счётчик; доступность цели «на слух» определяется её существующими условиями. В смешанной выборке колод сохраняются общие правила TrainingService.
+Ordinary practice offers new cards and cards due at `<=` the current UTC time. Due cards come first, then new ones; the common hand-out limit and the deck's existing daily new-word limit apply. Each learning target has its own state and daily counter; availability of the "by ear" target follows its existing conditions. A mixed selection of decks keeps the common TrainingService rules.
 
-Досрочная практика запускается явно через существующий механизм для алгоритмов с расписанием. Для карточки, срок которой ещё не наступил, `Good` сохраняет уровень и срок; `Again` возвращает на уровень 1 и назначает срок через сутки. Оба ответа записываются в историю. Равенство срока текущему времени считается обычным, а не досрочным ответом.
+Early practice is started explicitly through the existing mechanism for scheduled algorithms. For a card not yet due, `Good` keeps level and due time; `Again` returns to level 1 and sets the due time a day later. Both answers are recorded in history. A due time equal to now counts as an ordinary, not an early answer.
 
-При переключении колоды на `Leitner` существующее состояние других алгоритмов не переводится: карточки без состояния Лейтнера считаются новыми. При обратном переключении прежнее состояние каждого алгоритма сохраняется. Отмена последнего ответа восстанавливает прежние уровень и срок либо удаляет созданное первым ответом состояние; ограничения существующего механизма отмены и идемпотентности сохраняются.
+When a deck switches to `Leitner`, the state of other algorithms is not converted: cards without Leitner state count as new. Switching back keeps the former state of every algorithm. Undoing the last answer restores the previous level and due time or deletes the state created by the first answer; the limits of the existing undo and idempotency mechanisms stay.
 
-## Критерии приёмки
+## Acceptance criteria
 
-- [x] AC1. `Leitner` доступен для выбора колоды в серверном и локальном режимах; текущие колоды не меняют алгоритм. Desktop показывает локализованные название, справку и две оценки.
-- [x] AC2. Новая карточка и последовательности `Good`/`Again` дают уровни и сроки по таблице, в том числе границы уровней 1 и 5; другие оценки отклоняются.
-- [x] AC3. Обычная очередь соблюдает срок, приоритет изученных карточек и дневной лимит; статус и следующая дата согласованы с очередью. `Again` повторяется в текущем наборе.
-- [x] AC4. Досрочный `Good` сохраняет состояние, досрочный `Again` пересчитывает его; оба ответа попадают в историю.
-- [x] AC5. Состояние и дневной лимит разделены по учебным целям; существующие ограничения доступа к тренировке на слух соблюдаются.
-- [x] AC6. Повтор запроса с тем же идентификатором не меняет состояние дважды; отмена первого и последующего ответа корректно восстанавливает состояние, а недопустимая отмена отклоняется.
-- [x] AC7. Переключение алгоритмов сохраняет их независимые состояния; удаление слова, колоды и аккаунта удаляет состояние Лейтнера.
-- [x] AC8. Существующие клиенты и маршруты продолжают работать; алгоритм доступен через существующий каталог без обязательных новых полей запроса.
+- [x] AC1. `Leitner` can be chosen for a deck in server and local modes; existing decks keep their algorithm. Desktop shows the localized name, help and two grades.
+- [x] AC2. A new card and sequences of `Good`/`Again` give levels and due times by the table, including the boundaries of levels 1 and 5; other grades are rejected.
+- [x] AC3. The ordinary queue respects due time, priority of studied cards and the daily limit; status and next date agree with the queue. `Again` repeats in the current batch.
+- [x] AC4. An early `Good` keeps the state, an early `Again` recalculates it; both answers get into history.
+- [x] AC5. State and daily limit are separated by learning target; existing restrictions of listening training are respected.
+- [x] AC6. Repeating a request with the same identifier does not change state twice; undo of the first and a later answer restores state correctly, and an invalid undo is rejected.
+- [x] AC7. Switching algorithms keeps their independent states; deleting a word, deck and account deletes the Leitner state.
+- [x] AC8. Existing clients and routes keep working; the algorithm is available through the existing catalogue without new required request fields.
 
-## План реализации
+## Implementation plan
 
-1. Уточнить по действующему коду интерфейсы расписания, очереди, целей и миграций. Выделить чистый расчёт перехода уровня и срока, добавить `IScheduledTrainingAlgorithm`, сведения `HasSchedule`, `RepeatGrades` и зарегистрировать алгоритм.
-2. Добавить состояние и репозиторий с ключом «слово, цель», каскадным удалением и ограничениями уровня; подключить EF и оба провайдера. Подготовить следующую свободную SQL Server-миграцию и SQLite-миграцию, добавить скрипт в списки `SqlServerFixture` и `MigrationTests`. Проверить автозаполнение каталога алгоритмов в обоих режимах.
-3. Подключить очередь, статус, лимиты, досрочную практику, атомарную запись истории и восстановление состояния к существующим общим механизмам. Не вводить ветвления клиентов по коду алгоритма.
-4. Добавить запись `AlgorithmPresentation` и тексты на ru, en, de, es; проверить выбор в Desktop и совместимость замороженного WinForms. Контракт предполагается сохранить; если при реализации он изменится, обновить OpenAPI и SDK по `tools/README.md`.
-5. Обновить справочник обучения и при необходимости другие затронутые документы; отметить фактические результаты здесь и в индексе. SQL Server-миграцию применять до запуска обновлённого API.
+1. Refine the interfaces of schedule, queue, targets and migrations by the current code. Separate the pure calculation of level and due time, add `IScheduledTrainingAlgorithm`, `HasSchedule`, `RepeatGrades` and register the algorithm.
+2. Add state and a repository keyed "word, target" with cascading delete and level constraints; wire EF and both providers. Prepare the next free SQL Server migration and a SQLite migration, add the script to the lists of `SqlServerFixture` and `MigrationTests`. Check that the algorithm catalogue is seeded in both modes.
+3. Connect queue, status, limits, early practice, atomic history recording and state restore to the existing shared mechanisms. No client branching on the algorithm code.
+4. Add an `AlgorithmPresentation` entry and texts in ru, en, de, es; check the choice in Desktop and compatibility of the frozen WinForms. The contract is expected to stay; if it changes during implementation, update OpenAPI and SDK by `tools/README.md`.
+5. Update the training reference and other affected documents if needed; record actual results here and in the index. Apply the SQL Server migration before starting the updated API.
 
-## План проверки
+## Check plan
 
-| Критерии | Проверка |
+| Criteria | Check |
 | --- | --- |
-| AC2, AC4 | Unit-тесты переходов, первой карточки, границ уровней и времени, досрочных ответов и неподдерживаемых оценок с управляемым временем. |
-| AC1, AC3–AC7 | Тесты локального режима SQLite и интеграционные тесты SQL Server: очередь, лимит, цели, история, идемпотентность, отмена, переключение и каскадное удаление. SQL Server — только Testcontainers с работающим Docker. |
-| AC1, AC3, AC8 | Тесты каталога и Desktop, сценарии существующих клиентов и API; проверить поведение смешанных колод и подсказки на четырёх языках. |
-| Все | Собрать API и затронутые клиенты; после изменений WinForms обязательно собрать его в Release. Зафиксировать результаты команд и ручных проверок, включая пропуски и причины. |
+| AC2, AC4 | Unit tests of transitions, the first card, level and time boundaries, early answers and unsupported grades with controlled time. |
+| AC1, AC3–AC7 | SQLite local mode tests and SQL Server integration tests: queue, limit, targets, history, idempotency, undo, switching and cascading delete. SQL Server only Testcontainers with Docker running. |
+| AC1, AC3, AC8 | Catalogue and Desktop tests, scenarios of existing clients and API; check mixed decks and hints in four languages. |
+| All | Build the API and affected clients; after WinForms changes always build it in Release. Record command and manual check results, including skips and reasons. |
 
-Проверено 2026-12-31:
+Checked on 2026-12-31:
 
-- `dotnet test`: UnitTests 431, LocalTests 52, IntegrationTests 129 (SQL Server в Testcontainers), Desktop.Tests (161, из них 2 пропущены самим набором), WinForms.Tests 129 — без ошибок.
-- Release-сборки API, WinForms и Desktop — без предупреждений.
-- Покрытие: правила, алгоритм и репозиторий Лейтнера выполняются тестами полностью или почти полностью.
-- Выбор алгоритма и поле новых слов в Desktop просмотрены на headless-снимках (английский). Справка и две оценки проверены тестами текстов, на экране не просматривались.
-- Миграция 013 применена к локальной базе владельца. API с новым кодом развёрнут в локальном IIS.
-- Контракт API Лейтнер не менял.
-- WinForms (заморожен) не менялся: колода Лейтнера там тренируется с двумя оценками, но без досрочной практики, поля дневного лимита и справки.
+- `dotnet test`: UnitTests 431, LocalTests 52, IntegrationTests 129 (SQL Server in Testcontainers), Desktop.Tests (161, of which 2 skipped by the suite itself), WinForms.Tests 129, no failures.
+- Release builds of API, WinForms and Desktop without warnings.
+- Coverage: the Leitner rules, algorithm and repository are exercised by tests fully or almost fully.
+- The algorithm choice and the new-words field in Desktop were reviewed on headless snapshots (English). Help and the two grades are checked by text tests, not viewed on screen.
+- Migration 013 applied to the owner's local database. The API with the new code was deployed to local IIS.
+- Leitner did not change the API contract.
+- WinForms (frozen) was not changed: a Leitner deck trains there with two grades, but without early practice, the daily limit field or help.

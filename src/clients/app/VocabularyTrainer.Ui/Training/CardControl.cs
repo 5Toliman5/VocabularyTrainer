@@ -133,9 +133,9 @@ public sealed class CardControl : Panel
 		_eyebrow.Text = answer
 			? Strings.Translation.ToUpper(System.Globalization.CultureInfo.CurrentCulture)
 			: LanguageChoice.NameOf(word.LanguageCode).ToUpper(System.Globalization.CultureInfo.CurrentCulture);
-		Wear(Art.BackOfDeck(word.DictionaryId), word.Id);
+		Wear(Art.BackOfDeck(word.DeckId), word.Id);
 		// Typed sheets bring their own face, as cut paper does.
-		var face = OnSheet ? Art.Toned("card-face-typewriter") : Art.FaceOfDeck(word.DictionaryId);
+		var face = OnSheet ? Art.Toned("card-face-typewriter") : Art.FaceOfDeck(word.DeckId);
 		_paper.Source = Art.Load(answer ? $"{face}-reverse" : face);
 		var typed = Art.Typewriter || OnSheet;
 		_word.Text = word.Value;

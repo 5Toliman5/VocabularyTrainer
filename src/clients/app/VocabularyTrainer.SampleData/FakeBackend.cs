@@ -47,8 +47,8 @@ public sealed class FakeBackend
 		return new WordDto
 		{
 			Id = word.Id,
-			DictionaryId = deck.Id,
-			DictionaryName = deck.Name,
+			DeckId = deck.Id,
+			DeckName = deck.Name,
 			Value = word.Value,
 			LanguageCode = deck.LanguageCode ?? "",
 			Translations = [.. word.Translations],

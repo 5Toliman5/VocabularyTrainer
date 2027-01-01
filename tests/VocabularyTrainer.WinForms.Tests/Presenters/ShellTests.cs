@@ -21,7 +21,7 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 
 			Assert.Equal(3, _context.Decks.Find(1).WordCount);
 			Assert.Null(_context.Decks.Find(99));
-			_context.Shell.Received(2).LoadDictionaries(Arg.Any<IReadOnlyList<DictionaryDto>>());
+			_context.Shell.Received(2).LoadDecks(Arg.Any<IReadOnlyList<DeckDto>>());
 		}
 
 		[Fact]
@@ -55,9 +55,9 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		}
 
 		[Theory]
-		[InlineData(ErrorCodes.Dictionary.NotFound)]
-		[InlineData(ErrorCodes.Dictionary.AlreadyExists)]
-		[InlineData(ErrorCodes.Dictionary.LastRemaining)]
+		[InlineData(ErrorCodes.Deck.NotFound)]
+		[InlineData(ErrorCodes.Deck.AlreadyExists)]
+		[InlineData(ErrorCodes.Deck.LastRemaining)]
 		[InlineData(ErrorCodes.Training.InvalidGrade)]
 		public void ResultMessages_ReplaceKnownCodesWithClientTexts(string code)
 		{

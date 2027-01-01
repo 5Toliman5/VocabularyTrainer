@@ -1,63 +1,63 @@
-# Avalonia: настоящий API и сессия
+# Avalonia: real API and session
 
-**Статус:** реализовано; владелец сообщил о завершении проверок (2026-12-29), отдельные пункты не перепроверялись
+**Status:** implemented; the owner reported the checks complete (2026-12-29), separate items were not re-checked
 
-**Обновлено:** 2026-12-26
+**Updated:** 2026-12-26
 
-## Проблема и цель
+## Problem and goal
 
-`Program` всегда создаёт `FakeBackend`, `AppServices` регистрирует только fake-клиентов: карточки и прогресс исчезают при закрытии. Цель — обычный запуск Avalonia на существующем API с сохраняемой сессией. Это пункты 1–2 [плана этапа](flashcards-stage-one.md) в части клиента.
+`Program` always creates `FakeBackend`, `AppServices` registers only fake clients: cards and progress disappear on close. Goal: an ordinary Avalonia start on the existing API with a saved session. These are items 1–2 of the [stage plan](flashcards-stage-one.md), client part.
 
-Одной заменой регистрации не обойтись: `AddApiClient` регистрирует `AccountClient` scoped, а `AppRoot` брал его из корня и создавал новый scope после входа — новый экран терял бы авторизацию.
+Replacing the registration alone is not enough: `AddApiClient` registers `AccountClient` as scoped, while `AppRoot` took it from the root and created a new scope after sign-in, so the new screen would lose authorization.
 
-## Границы и решения
+## Scope and decisions
 
-- Входит: конфигурация адреса API, режим демоданных, хранение refresh token через DPAPI, жизненный цикл scope, повтор при недоступном сервере, исправления клиента, без которых настоящий сервер работает неверно.
-- Не входит: сервер, SQL, wire-контракт, публичные интерфейсы клиента, `WordTrainerService`, жесты, алгоритмы, расписание, произношение, FSRS, учебные цели, редизайн.
-- Обычный запуск всегда идёт на сервер. Демоданные — только явно: `--sample-data` (и измерительный `--demo <file>`); `--signed-out`, `--slow`, `--offline` действуют только с ними. Демо-настройки пишутся в отдельный файл, чтобы номера демо-колод не смешивались с настоящими.
-- Адрес — `appsettings.json` рядом с программой (`ApiBaseUrl`), переопределяется `--api <url>`. Без пригодного адреса программа объясняет это и не показывает демоданные.
-- Refresh token шифруется DPAPI пользователя Windows в `%LOCALAPPDATA%\VocabularyTrainer.Desktop\session-<хеш адреса>.dat`: токен одного сервера не уходит на другой. Файл отдельный от WinForms, иначе ротация одного клиента разлогинивала бы другой. Вне Windows сессия не сохраняется.
-- Один scope — один аккаунт: от восстановления или входа до выхода. Новый scope создаётся только при запуске и выходе.
-- Продолжение той же незавершённой пачки после перезапуска не требуется.
+- In scope: API address configuration, demo data mode, storing the refresh token through DPAPI, scope lifetime, retry when the server is unavailable, client fixes without which a real server works wrongly.
+- Out of scope: server, SQL, wire contract, public client interfaces, `WordTrainerService`, gestures, algorithms, schedule, pronunciation, FSRS, learning targets, redesign.
+- An ordinary start always goes to the server. Demo data only explicitly: `--sample-data` (and the measuring `--demo <file>`); `--signed-out`, `--slow`, `--offline` work only with them. Demo settings are written to a separate file so that demo deck numbers do not mix with real ones.
+- The address is in `appsettings.json` next to the program (`ApiBaseUrl`), overridden by `--api <url>`. Without a usable address the program explains that and shows no demo data.
+- The refresh token is encrypted with the Windows user's DPAPI in `%LOCALAPPDATA%\VocabularyTrainer.Desktop\session-<address hash>.dat`: the token of one server does not go to another. The file is separate from WinForms, otherwise rotation by one client would sign the other out. Outside Windows the session is not saved.
+- One scope is one account: from restore or sign-in to sign-out. A new scope is created only at start and sign-out.
+- Continuing the same unfinished batch after a restart is not required.
 
-## Сценарии и критерии приёмки
+## Scenarios and acceptance criteria
 
-- [x] 1. Обычный запуск использует настоящий API по настроенному адресу; при недоступном сервере демоданных нет.
-- [x] 2. Refresh token хранится зашифрованным, переживает перезапуск и ротируется; ни пароль, ни токен не попадают в ресурсы и настройки.
-- [x] 3. После входа экраны работают в той же сессии; демоподсказки кода в настоящем входе нет.
-- [x] 4. Выход и смена аккаунта не переносят токен и данные предыдущего пользователя.
-- [x] 5. Отклонённая сессия возвращает на вход с объяснением; временно недоступная сохраняет токен и предлагает повтор без перезапуска.
-- [x] 6. Без соединения тренировка и «Мои слова» показывают причину и кнопку повтора, а не пустой словарь.
-- [x] 7. Повтор ответа после обрыва использует тот же `ReviewId`; отмена удаляет именно этот ответ; в SM-2 `Again` возвращает карточку в пачку.
-- [x] 8. Правка устаревшего слова не перезаписывает чужую и объясняется.
-- [x] 9. Фильтр «по дату» включает весь указанный день (сервер сравнивает моменты, а не дни).
-- [ ] 10. На настоящем сервере: вход → колода и слово → поиск и правка → ответ и отмена → перезапуск → данные на месте, для обоих алгоритмов.
+- [x] 1. An ordinary start uses the real API at the configured address; with the server unavailable there is no demo data.
+- [x] 2. The refresh token is stored encrypted, survives a restart and rotates; neither password nor token gets into resources and settings.
+- [x] 3. After sign-in the screens work in the same session; a real sign-in has no demo code hint.
+- [x] 4. Sign-out and account change do not carry over the previous user's token and data.
+- [x] 5. A rejected session returns to sign-in with an explanation; a temporarily unavailable one keeps the token and offers a retry without restart.
+- [x] 6. Without a connection training and "My words" show the reason and a retry button, not an empty dictionary.
+- [x] 7. Repeating an answer after a break uses the same `ReviewId`; undo deletes exactly that answer; in SM-2 `Again` returns the card to the batch.
+- [x] 8. Editing a stale word does not overwrite someone else's change and is explained.
+- [x] 9. The "to date" filter includes the whole day (the server compares moments, not days).
+- [ ] 10. On a real server: sign-in → deck and word → search and edit → answer and undo → restart → data in place, for both algorithms.
 
-## План реализации
+## Implementation plan
 
-- Desktop: `AppServices.BuildForServer`, `ClientConfig`, `Session/DpapiTokenStore`, `appsettings.json`; `AppRoot` держит один scope на аккаунт.
-- Отказы сети: общий разбор в `ActionRunner`, повтор на входе, столе и в списке слов.
-- ApiClient, API и данные: не затрагиваются.
+- Desktop: `AppServices.BuildForServer`, `ClientConfig`, `Session/DpapiTokenStore`, `appsettings.json`; `AppRoot` holds one scope per account.
+- Network failures: shared handling in `ActionRunner`, retry at sign-in, on the table and in the word list.
+- ApiClient, API and data: not affected.
 
-## Проверка результата
+## Verification of the result
 
-Отметки 1–9 подтверждены тестами клиента против заглушки и временного каталога, а не настоящим сервером.
+Marks 1–9 are confirmed by client tests against a stub and a temporary folder, not a real server.
 
-| Критерий | Проверка | Результат 2026-12-26 |
+| Criterion | Check | Result 2026-12-26 |
 | --- | --- | --- |
-| 1, 3–8 | `ServerSessionTests`: настоящие HTTP-клиенты и `AppRoot` против `StubApi` | Пройдена |
-| 1, 2 | `SessionStorageTests`: адрес сервера, DPAPI на временном файле | Пройдена |
-| 9 | `ServerSessionTests.TheDateFilter_TakesTheWholeLastDay` | Пройдена |
-| Всё вместе | `dotnet test`: Desktop.Tests 72 пройдены и 2 пропущены, UnitTests 366; сборка Desktop в Release | Пройдена |
-| Часть 5 на dev API | Разовый прогон без учётной записи: чужой сохранённый токен отклонён и удалён, вход несуществующего пользователя отклонён | Пройдена |
-| 10 | `LiveApiTests` | **Не выполнена**: нет учётной записи, а код регистрации приходит письмом |
+| 1, 3–8 | `ServerSessionTests`: real HTTP clients and `AppRoot` against `StubApi` | Passed |
+| 1, 2 | `SessionStorageTests`: server address, DPAPI on a temporary file | Passed |
+| 9 | `ServerSessionTests.TheDateFilter_TakesTheWholeLastDay` | Passed |
+| All together | `dotnet test`: Desktop.Tests 72 passed and 2 skipped, UnitTests 366; Desktop Release build | Passed |
+| Part of 5 on the dev API | A one-off run without an account: someone else's saved token rejected and deleted, sign-in of a non-existing user rejected | Passed |
+| 10 | `LiveApiTests` | **Not run**: no account, and the registration code comes by e-mail |
 
-## Как выполнить критерий 10
+## How to run criterion 10
 
-API запущен, учётная запись тестовая. Тест создаёт колоды `vt-smoke-…` и удаляет их; сохранённую сессию приложения не трогает.
+The API is running, the account is a test one. The test creates `vt-smoke-…` decks and deletes them; it does not touch the application's saved session.
 
 ```powershell
-$env:VT_LIVE_API = "http://localhost:8080"; $env:VT_LIVE_LOGIN = "<email>"; $env:VT_LIVE_PASSWORD = "<пароль>"; dotnet test --project tests/VocabularyTrainer.Desktop.Tests -- --filter-class "*LiveApiTests"
+$env:VT_LIVE_API = "http://localhost:8080"; $env:VT_LIVE_LOGIN = "<email>"; $env:VT_LIVE_PASSWORD = "<password>"; dotnet test --project tests/VocabularyTrainer.Desktop.Tests -- --filter-class "*LiveApiTests"
 ```
 
-Руками в самом окне остаются: регистрация и сброс пароля по письму, привязка email, «выйти везде», закрытие и повторный запуск программы.
+Left to do by hand in the window itself: registration and password reset by e-mail, linking an e-mail, "sign out everywhere", closing and starting the program again.

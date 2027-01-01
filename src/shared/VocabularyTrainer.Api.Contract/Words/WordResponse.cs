@@ -3,8 +3,8 @@ namespace VocabularyTrainer.Api.Contract.Words
 	public record WordResponse
 	(
 		int Id,
-		int DictionaryId,
-		string DictionaryName,
+		int DeckId,
+		string DeckName,
 		string Value,
 		string LanguageCode,
 		IReadOnlyList<WordTranslationDto> Translations,

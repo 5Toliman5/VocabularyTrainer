@@ -102,7 +102,7 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                     b.Property<DateTime?>("ContentDate")
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("DictionaryId")
+                    b.Property<int>("DeckId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("Grade")
@@ -172,7 +172,7 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
-            modelBuilder.Entity("VocabularyTrainer.Domain.Entities.UserDictionary", b =>
+            modelBuilder.Entity("VocabularyTrainer.Domain.Entities.UserDeck", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -213,19 +213,19 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AlgorithmId")
-                        .HasDatabaseName("IX_Dictionaries_AlgorithmId");
+                        .HasDatabaseName("IX_Decks_AlgorithmId");
 
                     b.HasIndex("UserId", "Name")
                         .IsUnique()
-                        .HasDatabaseName("UQ_Dictionaries_UserId_Name");
+                        .HasDatabaseName("UQ_Decks_UserId_Name");
 
-                    b.ToTable("Dictionaries", null, t =>
+                    b.ToTable("Decks", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Dictionaries_CardBack", "CardBack IS NULL OR CardBack >= 0");
+                            t.HasCheckConstraint("CK_Decks_CardBack", "CardBack IS NULL OR CardBack >= 0");
 
-                            t.HasCheckConstraint("CK_Dictionaries_ColorRgb", "ColorRgb IS NULL OR ColorRgb BETWEEN 0 AND 16777215");
+                            t.HasCheckConstraint("CK_Decks_ColorRgb", "ColorRgb IS NULL OR ColorRgb BETWEEN 0 AND 16777215");
 
-                            t.HasCheckConstraint("CK_Dictionaries_NewWordsPerDay", "NewWordsPerDay BETWEEN 0 AND 1000");
+                            t.HasCheckConstraint("CK_Decks_NewWordsPerDay", "NewWordsPerDay BETWEEN 0 AND 1000");
                         });
                 });
 
@@ -352,7 +352,7 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("DictionaryId")
+                    b.Property<int>("DeckId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("LanguageCode")
@@ -381,8 +381,8 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                     b.HasIndex("DateAdded")
                         .HasDatabaseName("IX_Words_DateAdded");
 
-                    b.HasIndex("DictionaryId")
-                        .HasDatabaseName("IX_Words_DictionaryId");
+                    b.HasIndex("DeckId")
+                        .HasDatabaseName("IX_Words_DeckId");
 
                     b.HasIndex("NormalizedText")
                         .HasDatabaseName("IX_Words_NormalizedText");
@@ -390,7 +390,7 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                     b.HasIndex("UserId")
                         .HasDatabaseName("IX_Words_UserId");
 
-                    b.HasIndex("UserId", "DictionaryId", "NormalizedText")
+                    b.HasIndex("UserId", "DeckId", "NormalizedText")
                         .IsUnique()
                         .HasDatabaseName("UQ_Words_User_Dict_Normalized");
 
@@ -528,16 +528,16 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("VocabularyTrainer.Domain.Entities.UserDictionary", b =>
+            modelBuilder.Entity("VocabularyTrainer.Domain.Entities.UserDeck", b =>
                 {
                     b.HasOne("VocabularyTrainer.Domain.Entities.Algorithm", "Algorithm")
-                        .WithMany("Dictionaries")
+                        .WithMany("Decks")
                         .HasForeignKey("AlgorithmId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("VocabularyTrainer.Domain.Entities.User", "User")
-                        .WithMany("Dictionaries")
+                        .WithMany("Decks")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -569,9 +569,9 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
 
             modelBuilder.Entity("VocabularyTrainer.Domain.Entities.Word", b =>
                 {
-                    b.HasOne("VocabularyTrainer.Domain.Entities.UserDictionary", "Dictionary")
+                    b.HasOne("VocabularyTrainer.Domain.Entities.UserDeck", "Deck")
                         .WithMany("Words")
-                        .HasForeignKey("DictionaryId")
+                        .HasForeignKey("DeckId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -581,7 +581,7 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Dictionary");
+                    b.Navigation("Deck");
 
                     b.Navigation("User");
                 });
@@ -632,19 +632,19 @@ namespace VocabularyTrainer.DataAccess.Sqlite.Migrations
 
             modelBuilder.Entity("VocabularyTrainer.Domain.Entities.Algorithm", b =>
                 {
-                    b.Navigation("Dictionaries");
+                    b.Navigation("Decks");
                 });
 
             modelBuilder.Entity("VocabularyTrainer.Domain.Entities.User", b =>
                 {
-                    b.Navigation("Dictionaries");
+                    b.Navigation("Decks");
 
                     b.Navigation("Identities");
 
                     b.Navigation("Words");
                 });
 
-            modelBuilder.Entity("VocabularyTrainer.Domain.Entities.UserDictionary", b =>
+            modelBuilder.Entity("VocabularyTrainer.Domain.Entities.UserDeck", b =>
                 {
                     b.Navigation("Words");
                 });

@@ -11,6 +11,8 @@ public static class PresentationServices
 	{
 		services.AddScoped<ShellViewModel>();
 		services.AddScoped<INavigation>(sp => sp.GetRequiredService<ShellViewModel>());
+		services.TryAddSingleton<IErrorLog, NullErrorLog>();
+		services.TryAddSingleton<IClientFailures, LocalClientFailures>();
 		services.AddScoped<ActionRunner>();
 		services.AddScoped<DeckCatalog>();
 		services.AddScoped<DeckBacks>();
@@ -18,6 +20,10 @@ public static class PresentationServices
 		services.AddScoped<TrainingViewModel>(sp => ActivatorUtilities.CreateInstance<TrainingViewModel>(sp));
 		services.AddScoped<IDeckChanges>(sp => sp.GetRequiredService<TrainingViewModel>());
 		services.TryAddScoped<ITranslationSuggestionsClient, UnavailableTranslationSuggestionsClient>();
+		services.AddScoped<DeckSelection>();
+		services.AddScoped<CardEditorViewModel>();
+		services.AddScoped<TranslationSuggestionsViewModel>();
+		services.AddScoped<DeckSettingsEditor>();
 		services.AddScoped<DecksViewModel>();
 		services.AddScoped<WordsViewModel>();
 		services.AddScoped<AccountViewModel>();

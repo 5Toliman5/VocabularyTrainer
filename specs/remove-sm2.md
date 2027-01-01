@@ -1,46 +1,46 @@
-# Удаление SM-2
+# Removing SM-2
 
-**Статус:** реализовано
+**Status:** implemented
 
-**Обновлено:** 2026-12-30
+**Updated:** 2026-12-30
 
-## Проблема и цель
+## Problem and goal
 
-SM-2 и [FSRS](fsrs.md) решают одну задачу, и выбор между ними пользователю ничего не говорит. Остаётся FSRS; SM-2 удаляется из сервера, обоих клиентов и обеих баз.
+SM-2 and [FSRS](fsrs.md) solve the same problem, and a choice between them tells the user nothing. FSRS stays; SM-2 is removed from the server, both clients and both databases.
 
-## Решения
+## Decisions
 
-Принял владелец 2026-12-30.
+Made by the owner on 2026-12-30.
 
-| Вопрос | Решение | Отклонённая альтернатива |
+| Question | Decision | Rejected alternative |
 | --- | --- | --- |
-| Где удалить | Везде: алгоритм общий для всех клиентов | Только скрыть из выбора: код и два пути расчёта остаются |
-| Колоды на SM-2 | Миграция переводит их на FSRS, слова остаются | Удалить колоды |
-| Прогресс SM-2 | Удаляется вместе с таблицей; слова без состояния FSRS считаются новыми | Пересчитать в состояние FSRS: настоящих пользователей ещё нет |
-| WinForms | Запись об SM-2 заменяется записью о FSRS, чтобы остались лимит новых слов и тренировка раньше срока | Не трогать замороженный клиент |
+| Where to remove it | Everywhere: the algorithm is shared by all clients | Only hide it from the choice: the code and two calculation paths remain |
+| Decks on SM-2 | A migration moves them to FSRS, words stay | Delete the decks |
+| SM-2 progress | Deleted with its table; words without FSRS state count as new | Convert to FSRS state: there are no real users yet |
+| WinForms | The SM-2 entry is replaced by an FSRS entry, so the new-word limit and early practice remain | Leave the frozen client alone |
 
-## Границы
+## Scope
 
-История ответов (`TrainingReviews`) сохраняется. Расчёт FSRS и контракт API не меняются.
+The answer history (`TrainingReviews`) is kept. The FSRS calculation and the API contract do not change.
 
-## Критерии приёмки
+## Acceptance criteria
 
-- [x] AC1. `Sm2` нет в списке алгоритмов и его нельзя назначить колоде.
-- [x] AC2. После миграции колода SM-2 использует FSRS, её слова на месте, таблицы `WordSm2Params` нет (SQL Server и SQLite).
-- [x] AC3. Отмена ответа, записанного до миграции под SM-2, не приводит к ошибке.
-- [x] AC4. В WinForms у FSRS-колоды есть лимит новых слов и тренировка раньше срока.
+- [x] AC1. `Sm2` is not in the list of algorithms and cannot be assigned to a deck.
+- [x] AC2. After the migration an SM-2 deck uses FSRS, its words are in place, and there is no `WordSm2Params` table (SQL Server and SQLite).
+- [x] AC3. Undoing an answer recorded under SM-2 before the migration causes no error.
+- [x] AC4. In WinForms an FSRS deck has the new-word limit and early practice.
 
-## Порядок выпуска
+## Release order
 
-Миграция SQL Server `012` применяется вместе с новым API: старый API без таблицы не работает, а новый не знает колод SM-2. Локальная база обновляется при запуске.
+SQL Server migration `012` is applied together with the new API: the old API does not work without the table, and the new one does not know SM-2 decks. A local database is upgraded at start.
 
-## Проверка результата
+## Verification of the result
 
-2026-12-30: unit, local, WinForms и Desktop тесты пройдены (2 теста Desktop с настоящим API пропущены); API собран, Desktop и WinForms собраны в Release. Интеграционные тесты на SQL Server в контейнере пройдены (127).
+2026-12-30: unit, local, WinForms and Desktop tests passed (2 Desktop tests against a real API skipped); the API built, Desktop and WinForms built in Release. Integration tests on SQL Server in a container passed (127).
 
-| Критерий | Проверка | Результат |
+| Criterion | Check | Result |
 | --- | --- | --- |
-| AC1 | Тесты каталога и регистрации алгоритмов | Пройдена |
-| AC2 | `LocalDataTests.TheSm2Removal_…` (SQLite), `MigrationTests.TheSm2Removal_…` (SQL Server) | Пройдена |
-| AC3 | `TrainingTests.Undo_OfAnAnswerGivenUnderARemovedAlgorithm_Succeeds` | Пройдена |
-| AC4 | `TrainingPresenterTests`, `FsrsLocalTrainingTests` | Пройдена; в видимом окне не проверялось |
+| AC1 | Algorithm catalogue and registration tests | Passed |
+| AC2 | `LocalDataTests.TheSm2Removal_…` (SQLite), `MigrationTests.TheSm2Removal_…` (SQL Server) | Passed |
+| AC3 | `TrainingTests.Undo_OfAnAnswerGivenUnderARemovedAlgorithm_Succeeds` | Passed |
+| AC4 | `TrainingPresenterTests`, `FsrsLocalTrainingTests` | Passed; not checked in a visible window |

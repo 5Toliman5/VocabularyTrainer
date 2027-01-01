@@ -5,7 +5,7 @@ namespace VocabularyTrainer.Domain.Models
 		public int UserId { get; init; }
 		public int Page { get; init; } = 1;
 		public int PageSize { get; init; } = 10;
-		public int? DictionaryId { get; init; }
+		public int? DeckId { get; init; }
 		public string? Language { get; init; }
 		public string? Search { get; init; }
 		public DateTime? DateFrom { get; init; }

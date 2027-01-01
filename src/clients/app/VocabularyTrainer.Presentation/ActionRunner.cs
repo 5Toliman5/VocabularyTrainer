@@ -1,27 +1,20 @@
 using VocabularyTrainer.Client.Core.Services;
-using System.Net;
 using CommunityToolkit.Mvvm.ComponentModel;
-using VocabularyTrainer.ApiClient;
-using VocabularyTrainer.ApiClient.Auth;
 using VocabularyTrainer.Presentation.Resources;
 
 namespace VocabularyTrainer.Presentation;
 
-public static class ServerFailures
-{
-	/// <summary>No answer, or an answer that says to come back later: worth another try.</summary>
-	public static bool IsTemporary(Exception exception) =>
-		ApiFailures.IsUnreachable(exception) || exception is TimeoutException or HttpRequestException
-		{
-			StatusCode: HttpStatusCode.TooManyRequests or HttpStatusCode.BadGateway or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout,
-		};
-}
-
 /// <summary>One user action at a time, with one way of reporting failures.</summary>
-public sealed partial class ActionRunner(IDialogs dialogs, INavigation navigation) : ObservableObject
+public sealed partial class ActionRunner(IDialogs dialogs, INavigation navigation, IErrorLog log, IClientFailures failures) : ObservableObject
 {
 	[ObservableProperty]
 	private bool _isBusy;
+
+	public void Log(Exception exception) => log.Write(exception);
+
+	public bool IsTemporary(Exception exception) => failures.IsTemporary(exception);
+
+	public bool IsRequestFailure(Exception exception) => failures.IsRequestFailure(exception);
 
 	/// <summary>False when another action was running and this one was ignored.</summary>
 	public async Task<bool> RunAsync(Func<Task> action)
@@ -51,20 +44,20 @@ public sealed partial class ActionRunner(IDialogs dialogs, INavigation navigatio
 		}
 		catch (LocalDataException ex)
 		{
-			ErrorLog.Write(ex);
+			log.Write(ex);
 			dialogs.ShowError(LocalDataMessages.Of(ex));
 		}
 		catch (SessionExpiredException)
 		{
 			navigation.SignedOut(Strings.SessionExpired);
 		}
-		catch (Exception ex) when (ServerFailures.IsTemporary(ex))
+		catch (Exception ex) when (failures.IsTemporary(ex))
 		{
 			dialogs.ShowError(Strings.ServerUnavailable);
 		}
 		catch (Exception ex)
 		{
-			ErrorLog.Write(ex);
+			log.Write(ex);
 			dialogs.ShowError(string.Format(Strings.UnexpectedError, ex.Message));
 		}
 	}

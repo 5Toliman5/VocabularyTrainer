@@ -29,6 +29,9 @@ dotnet test --project tests/VocabularyTrainer.Desktop.Tests
 
 ## How it is built
 
+- `IErrorLog` is supplied by the head; Desktop writes through `FileErrorLog`. Measuring runs and providers without a configured logger are silent. Transport failures are classified by `IClientFailures`, implemented by `ApiClient` or the local fallback.
+- The decks screen is parts with one job each, and views and tests talk to the part: `DecksViewModel` (which deck is on the table, what must be left first), `CardEditorViewModel` (adding and browsing cards), `TranslationSuggestionsViewModel`, `DeckSettingsEditor`; they share `DeckSelection`.
+- `DecksView` lays out the table and moves the card; `CardEditorView` (the card and its fields), `DeckSelectionView`, `DeckSettingsView` and `CardNavigationView` draw the rest.
 - `AppServices.cs` in the head is the only place that knows where the data lives: `BuildForServer` registers `ApiClient` and a token store, `BuildLocal` registers `Client.Local`, `Build` registers `SampleData`; screens and models are the same (a test forbids them to mention the fakes).
 - One account is one DI scope (`Ui/Views/AppRoot.cs`), from restoring or signing in until signing out, because `AccountClient` holds the tokens per scope. Signing out replaces the scope; nothing else may.
 - `Session/DpapiTokenStore` keeps the refresh token in a file per server address ([authentication.md](authentication.md)).

@@ -1,4 +1,4 @@
-# Words, dictionaries and training
+# Words, decks and training
 
 ## Research and proposed direction
 
@@ -6,18 +6,18 @@
 
 ## Translation suggestions
 
-Desktop server mode offers up to four unused translation suggestions automatically after typing pauses, both when adding and editing a card. The word is sent to Wikimedia; the user can disable automatic lookup. Wiktionary supplies explicit translations; non-English source words can fall back to direct Wikidata links. Coverage and accuracy are incomplete. The user can add a suggestion as a separate entry or append it to the focused translation; existing input remains. Local mode has no lookup and keeps manual entry. The API limits requests; an unavailable source does not prevent adding a card. See [specification and verification](../../specs/translation-suggestions.md).
-## Word and dictionary changes
+Desktop server mode offers up to four unused translation suggestions automatically after typing pauses, both when adding and editing a card. The word is sent to Wikimedia; the client has no switch for it; the server setting `TranslationSuggestions:Enabled` (default `true`) turns the lookup off for every client, which then answers 503 and shows suggestions as unavailable. Wiktionary supplies explicit translations; non-English source words can fall back to direct Wikidata links. Coverage and accuracy are incomplete. The user can add a suggestion as a separate entry or append it to the focused translation; existing input remains. Local mode has no lookup and keeps manual entry. The API limits requests; an unavailable source does not prevent adding a card. See [specification and verification](../../specs/translation-suggestions.md).
+## Word and deck changes
 
 Use GET /api/v1/words/{wordId} before editing. A paged list contains only the primary translation. PUT /api/v1/words/{wordId} replaces the value and complete entry list in place. Pass the original dateModified unchanged as expectedDateModified. A stale write returns 409 with word.stale. Re-read before resolving a conflict. Never delete and recreate the word during editing because doing so removes progress and history.
 
-The first Translation entry supplies the primary translation. Words may have no translations or only other entry kinds. Changing dictionary language updates its existing words in the same transaction. The last dictionary can be deleted after confirmation.
+The first Translation entry supplies the primary translation. Words may have no translations or only other entry kinds. Changing deck language updates its existing words in the same transaction. The last deck can be deleted after confirmation.
 
 ## Core Domain Concept: Pluggable Training Algorithms
 
-Each `Dictionary` references an `Algorithm` (FK `AlgorithmId → Algorithms.ID`) that selects a training algorithm at runtime via `ITrainingAlgorithmRegistry`. The algorithm-specific data lives in **satellite tables** (1:1 with `Words`), not on `Words` itself, so a word can carry parameters for multiple algorithms in parallel and switching algorithms doesn't destroy prior progress.
+Each `Deck` references an `Algorithm` (FK `AlgorithmId → Algorithms.ID`) that selects a training algorithm at runtime via `ITrainingAlgorithmRegistry`. The algorithm-specific data lives in **satellite tables** (1:1 with `Words`), not on `Words` itself, so a word can carry parameters for multiple algorithms in parallel and switching algorithms doesn't destroy prior progress.
 
-The `Algorithms` table is a small lookup of `(ID, Code)` pairs. The string `Code` (e.g. `"WeightBased"`, `"Fsrs"`) is the stable identifier exposed to all upper layers (Domain DTOs, API contracts, WinForms). The integer `Id` only exists inside `DataAccess`/SQL for proper normalisation. On the API host, **`DictionaryService`** resolves `Code → Id` for writes (via `IAlgorithmRepository.GetIdByCodeAsync` and `ITrainingAlgorithmRegistry`), passes the FK into `IDictionaryRepository`, and **`DictionaryRepository`** persists it; reads still map `Id → Code` via the `Algorithm` navigation property. The lookup table is **auto-seeded at API startup** by `AlgorithmsSeeder` (which iterates `ITrainingAlgorithmRegistry.All` and inserts any missing code), so a new algorithm needs no manual SQL for that table — see the steps below.
+The `Algorithms` table is a small lookup of `(ID, Code)` pairs. The string `Code` (e.g. `"WeightBased"`, `"Fsrs"`) is the stable identifier exposed to all upper layers (Domain DTOs, API contracts, WinForms). The integer `Id` only exists inside `DataAccess`/SQL for proper normalisation. On the API host, **`DeckService`** resolves `Code → Id` for writes (via `IAlgorithmRepository.GetIdByCodeAsync` and `ITrainingAlgorithmRegistry`), passes the FK into `IDeckRepository`, and **`DeckRepository`** persists it; reads still map `Id → Code` via the `Algorithm` navigation property. The lookup table is **auto-seeded at API startup** by `AlgorithmsSeeder` (which iterates `ITrainingAlgorithmRegistry.All` and inserts any missing code), so a new algorithm needs no manual SQL for that table — see the steps below.
 
 Available algorithms:
 
@@ -28,7 +28,7 @@ Available algorithms:
 
 Scheduling algorithms (FSRS, Leitner) support explicit early practice. Candidate selection may include future cards when requested; a successful review before `NextDueAt` preserves the scheduled parameters, while `Again` counts as usual. Both are still recorded in review history. The training status endpoint reports the earliest due date, the due and new card counts for the selected scope, and the number of reviews since `dayStart`.
 
-A scheduling algorithm introduces at most `Dictionaries.NewWordsPerDay` never-reviewed words per day. A word counts against the limit when its review since `dayStart` has `PreviousState = "none"`. Due cards come before new ones. The client sends its local midnight as `dayStart`; the default is the UTC day.
+A scheduling algorithm introduces at most `Decks.NewWordsPerDay` never-reviewed words per day. A word counts against the limit when its review since `dayStart` has `PreviousState = "none"`. Due cards come before new ones. The client sends its local midnight as `dayStart`; the default is the UTC day.
 
 A forgotten scheduled card is set for tomorrow, and the client adds it to the end of the current batch: the card carries `RepeatGrades` from the server.
 
@@ -40,15 +40,15 @@ An algorithm that postpones cards implements `IScheduledTrainingAlgorithm`, whic
 
 Algorithms return ordered candidate IDs. TrainingService merges them round-robin and loads only the final selection through IWordRepository.GetByIdsAsync. Each training card carries AlgorithmCode and SupportedGrades. Enforce supported grades on the server.
 
-TrainingReviewRepository.ApplyOnceAsync checks ownership and locks the word (UPDLOCK) and dictionary (HOLDLOCK) during the SQL transaction that updates algorithm state and records history. All review writes must use this transaction and the same scoped context. Reuse ReviewId when retrying the same answer. Reusing the ID for another payload returns 409. Legacy clients omitting it submit a new review on every call. Deleting a word cascades to its history. A review also stores what was tested and how it was answered; the client reports `AnswerShown` and `GradeSource`, and null means unknown ([spec](../../specs/learning-targets-history.md)).
+TrainingReviewRepository.ApplyOnceAsync checks ownership and locks the word (UPDLOCK) and deck (HOLDLOCK) during the SQL transaction that updates algorithm state and records history. All review writes must use this transaction and the same scoped context. Reuse ReviewId when retrying the same answer. Reusing the ID for another payload returns 409. Legacy clients omitting it submit a new review on every call. Deleting a word cascades to its history. A review also stores what was tested and how it was answered; the client reports `AnswerShown` and `GradeSource`, and null means unknown ([spec](../../specs/learning-targets-history.md)).
 
-### Training scope: single dictionary vs. all dictionaries
+### Training scope: single deck vs. all decks
 
-At the service / API / WinForms boundaries the "which dictionaries to pull from" choice is expressed as a `DictionaryScope` value type (`Domain/Models/DictionaryScope.cs`) — never as a nullable `int? dictionaryId`. The two cases are named (`DictionaryScope.All` vs `DictionaryScope.Single(id)`) so callers can't accidentally mean "all" when they meant "unset".
+At the service / API / WinForms boundaries the "which decks to pull from" choice is expressed as a `DeckScope` value type (`Domain/Models/DeckScope.cs`) — never as a nullable `int? deckId`. The two cases are named (`DeckScope.All` vs `DeckScope.Single(id)`) so callers can't accidentally mean "all" when they meant "unset".
 
-`DictionaryScope` implements `IParsable<T>`, so ASP.NET Core binds it directly from the query string with no custom binder: the wire format is `?scope=all` or `?scope=42`. `HttpTrainingClient` builds the same URL via `scope.ToString()`. When scope is omitted on the API the default is `DictionaryScope.All` (matches the WinForms's "All decks" selection default).
+`DeckScope` implements `IParsable<T>`, so ASP.NET Core binds it directly from the query string with no custom binder: the wire format is `?scope=all` or `?scope=42`. `HttpTrainingClient` builds the same URL via `scope.ToString()`. When scope is omitted on the API the default is `DeckScope.All` (matches the WinForms's "All decks" selection default).
 
-Algorithm and repository layers use int? dictionaryId internally. For DictionaryScope.All, TrainingService shuffles dictionaries before selecting candidate IDs sequentially because all algorithms share the request-scoped DbContext. The training limit and word page size are each 1–200.
+Algorithm and repository layers use int? deckId internally. For DeckScope.All, TrainingService shuffles decks before selecting candidate IDs sequentially because all algorithms share the request-scoped DbContext. The training limit and word page size are each 1–200.
 
 When adding a new algorithm:
 

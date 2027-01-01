@@ -126,7 +126,7 @@ public sealed partial class TrainingViewModel : ObservableObject, IDeckChanges
 	public CardFace CardFace => _settings.DefaultFace;
 	public CardFace FaceOfDeck(int deck) => _settings.DeckFace(deck);
 
-	public IReadOnlyList<DictionaryDto> Decks => _decks.Decks;
+	public IReadOnlyList<DeckDto> Decks => _decks.Decks;
 
 	public IReadOnlyList<ReviewGrade> Grades => Current is null
 		? []
@@ -143,7 +143,7 @@ public sealed partial class TrainingViewModel : ObservableObject, IDeckChanges
 	public Task SelectDeckAsync(int? deckId) => LoadTableAsync(async () =>
 	{
 		_scope = deckId;
-		if (!_trainer.SetScope(DictionaryScope.FromNullableId(deckId)))
+		if (!_trainer.SetScope(DeckScope.FromNullableId(deckId)))
 			return;
 
 		ResetTable();
@@ -265,14 +265,14 @@ public sealed partial class TrainingViewModel : ObservableObject, IDeckChanges
 			Empty = empty with { CanRefresh = true };
 	}
 
-	// A table left bare by a lost server says so and can be tried again; it must not look like an empty dictionary.
+	// A table left bare by a lost server says so and can be tried again; it must not look like an empty deck.
 	private Task LoadTableAsync(Func<Task> action) => Runner.RunAsync(async () =>
 	{
 		try
 		{
 			await action();
 		}
-		catch (Exception ex) when (Current is null && ServerFailures.IsTemporary(ex))
+		catch (Exception ex) when (Current is null && Runner.IsTemporary(ex))
 		{
 			Empty = new EmptyTable(Strings.ServerUnavailableTitle, Strings.ServerUnavailable, true, false, false);
 			throw;
@@ -285,7 +285,7 @@ public sealed partial class TrainingViewModel : ObservableObject, IDeckChanges
 		if (_scope is { } id && _decks.Find(id) is null)
 		{
 			_scope = null;
-			_trainer.SetScope(DictionaryScope.All);
+			_trainer.SetScope(DeckScope.All);
 			ResetTable();
 		}
 
@@ -326,7 +326,7 @@ public sealed partial class TrainingViewModel : ObservableObject, IDeckChanges
 		_answers.Push(grade == ReviewGrade.Again);
 		Current = null;
 		await Stage.DiscardAsync(card);
-		_pileCards.Add((card.DictionaryId, card.Id));
+		_pileCards.Add((card.DeckId, card.Id));
 		PileCount++;
 		await ShowNextAsync();
 	}
@@ -370,7 +370,7 @@ public sealed partial class TrainingViewModel : ObservableObject, IDeckChanges
 		Revealed = false;
 		DeckCount = Math.Max(0, _trainer.GetWordsCount() - 1);
 		// The batch may be at its end; the stack then keeps the back of the card just taken off it.
-		_topDeck = _trainer.PeekNextWord()?.DictionaryId ?? word.DictionaryId;
+		_topDeck = _trainer.PeekNextWord()?.DeckId ?? word.DeckId;
 		Current = word;
 		CanUndo = _trainer.CanUndo;
 		UpdateHeader();
@@ -399,7 +399,7 @@ public sealed partial class TrainingViewModel : ObservableObject, IDeckChanges
 			: AlgorithmPresentation.Find(codes.FirstOrDefault())?.Name() ?? Strings.TrainingAlgorithmUnknown;
 	}
 
-	private IEnumerable<DictionaryDto> InScope() => _decks.Decks.Where(deck => _scope is null || deck.Id == _scope);
+	private IEnumerable<DeckDto> InScope() => _decks.Decks.Where(deck => _scope is null || deck.Id == _scope);
 
 	private async Task<TrainingStatus> RefreshStatusAsync()
 	{
@@ -413,7 +413,7 @@ public sealed partial class TrainingViewModel : ObservableObject, IDeckChanges
 		var hasWords = InScope().Any(deck => deck.WordCount > 0);
 		var scheduled = InScope().Any(deck => deck.WordCount > 0 && deck.HasSchedule);
 		var message = _decks.Decks.Count == 0
-			? Strings.StartDictionary
+			? Strings.StartDeck
 			: hasWords ? Strings.NoCards : Strings.StartWords;
 		_nextDueAt = scheduled ? status.NextDueAt : null;
 		if (scheduled)

@@ -17,12 +17,12 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		private readonly IWordsClient _words = Substitute.For<IWordsClient>();
 		private readonly IWordTrainerService _trainer = Substitute.For<IWordTrainerService>();
 
-		private static readonly WordDto Word = new() { Id = 5, DictionaryId = 1, Value = "house", Translations = [new("дом")] };
+		private static readonly WordDto Word = new() { Id = 5, DeckId = 1, Value = "house", Translations = [new("дом")] };
 		private static readonly UpdateWordRequest Edit = new(5, "home", [new("дом")], default);
 
 		public MyWordsPresenterTests()
 		{
-			_view.MyWordsDictionaryId.Returns((int?)null);
+			_view.MyWordsDeckId.Returns((int?)null);
 			_view.MyWordsDateFrom.Returns((DateTime?)null);
 			_view.MyWordsDateTo.Returns((DateTime?)null);
 			_view.SelectedMyWordsWord.Returns((WordDto)null);
@@ -58,14 +58,14 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		[Fact]
 		public async Task ApplyingFilters_SendsThem()
 		{
-			_view.MyWordsDictionaryId.Returns(1);
+			_view.MyWordsDeckId.Returns(1);
 			_view.MyWordsSearch.Returns("ho");
 			_view.MyWordsLanguage.Returns("en");
 
 			_view.ApplyWordFilterRequested += Raise.Event();
 
 			await _words.Received().GetPagedAsync(Arg.Is<GetWordsPagedRequest>(r =>
-				r.DictionaryId == 1 && r.Search == "ho" && r.Language == "en" && r.Page == 1 && r.PageSize == 50));
+				r.DeckId == 1 && r.Search == "ho" && r.Language == "en" && r.Page == 1 && r.PageSize == 50));
 		}
 
 		[Fact]
@@ -88,7 +88,7 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		[InlineData(WordFilter.To)]
 		public async Task RemovingAFilter_ReloadsWithoutIt(WordFilter filter)
 		{
-			_view.MyWordsDictionaryId.Returns(1);
+			_view.MyWordsDeckId.Returns(1);
 			_view.MyWordsSearch.Returns("ho");
 			_view.MyWordsLanguage.Returns("en");
 			_view.MyWordsDateFrom.Returns(new DateTime(2026, 1, 1));
@@ -101,7 +101,7 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 			_view.Received().ClearMyWordsFilter(filter);
 			await _words.Received().GetPagedAsync(Arg.Is<GetWordsPagedRequest>(r =>
 				(r.Search == null) == (filter == WordFilter.Search)
-				&& (r.DictionaryId == null) == (filter == WordFilter.Deck)
+				&& (r.DeckId == null) == (filter == WordFilter.Deck)
 				&& (r.Language == null) == (filter == WordFilter.Language)
 				&& (r.DateFrom == null) == (filter == WordFilter.From)
 				&& (r.DateTo == null) == (filter == WordFilter.To)));
@@ -157,13 +157,13 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 			_view.RetryMyWordsRequested += Raise.Event();
 
 			_view.Received().LoadMyWordsPage(Arg.Any<PagedResult<WordDto>>(), true);
-			await _context.Dictionaries.DidNotReceive().GetAllAsync();
+			await _context.DecksClient.DidNotReceive().GetAllAsync();
 		}
 
 		[Fact]
 		public void AFailedDeckRefresh_MarksTheResultsStale()
 		{
-			_context.Dictionaries.GetAllAsync().ThrowsAsync(PresenterContext.Busy());
+			_context.DecksClient.GetAllAsync().ThrowsAsync(PresenterContext.Busy());
 
 			_view.MyWordsPageEntered += Raise.Event();
 
@@ -174,14 +174,14 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		[Fact]
 		public async Task AFilterOnADeletedDeck_IsDropped()
 		{
-			_view.MyWordsDictionaryId.Returns(9);
+			_view.MyWordsDeckId.Returns(9);
 			_view.ApplyWordFilterRequested += Raise.Event();
 			_words.ClearReceivedCalls();
 
 			_view.MyWordsPageEntered += Raise.Event();
 
 			_context.Shell.Received().ShowError(Constants.MyWordsDeckUnavailable);
-			await _words.Received().GetPagedAsync(Arg.Is<GetWordsPagedRequest>(r => r.DictionaryId == null));
+			await _words.Received().GetPagedAsync(Arg.Is<GetWordsPagedRequest>(r => r.DeckId == null));
 		}
 
 		[Fact]

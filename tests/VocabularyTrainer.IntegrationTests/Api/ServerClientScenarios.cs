@@ -35,7 +35,7 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 			Assert.True(registered.Successful, registered.ErrorMessage);
 
 			return new Clients(
-				provider.GetRequiredService<IDictionariesClient>(),
+				provider.GetRequiredService<IDecksClient>(),
 				provider.GetRequiredService<IWordsClient>(),
 				provider.GetRequiredService<ITrainingClient>(),
 				provider.GetRequiredService<IAlgorithmCatalog>(),

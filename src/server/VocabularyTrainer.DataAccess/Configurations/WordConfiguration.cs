@@ -14,7 +14,7 @@ namespace VocabularyTrainer.DataAccess.Configurations
 			builder.Property(w => w.Id).HasColumnName("ID");
 
 			builder.Property(w => w.UserId)         .IsRequired();
-			builder.Property(w => w.DictionaryId)   .IsRequired();
+			builder.Property(w => w.DeckId)   .IsRequired();
 			builder.Property(w => w.Value).HasMaxLength(ValidationLimits.WordLength).IsRequired();
 			builder.Property(w => w.NormalizedText).HasMaxLength(ValidationLimits.WordLength).IsRequired();
 			builder.Property(w => w.LanguageCode).HasMaxLength(ValidationLimits.LanguageCodeLength).IsRequired();
@@ -22,12 +22,12 @@ namespace VocabularyTrainer.DataAccess.Configurations
 			builder.Property(w => w.DateAdded)   .HasDefaultValueSql("GETUTCDATE()");
 			builder.Property(w => w.DateModified).HasDefaultValueSql("GETUTCDATE()").IsConcurrencyToken();
 
-			builder.HasIndex(w => new { w.UserId, w.DictionaryId, w.NormalizedText })
+			builder.HasIndex(w => new { w.UserId, w.DeckId, w.NormalizedText })
 			       .IsUnique()
 			       .HasDatabaseName("UQ_Words_User_Dict_Normalized");
 
 			builder.HasIndex(w => w.UserId)         .HasDatabaseName("IX_Words_UserId");
-			builder.HasIndex(w => w.DictionaryId)   .HasDatabaseName("IX_Words_DictionaryId");
+			builder.HasIndex(w => w.DeckId)   .HasDatabaseName("IX_Words_DeckId");
 			builder.HasIndex(w => w.DateAdded)      .HasDatabaseName("IX_Words_DateAdded");
 			builder.HasIndex(w => w.NormalizedText) .HasDatabaseName("IX_Words_NormalizedText");
 
@@ -36,9 +36,9 @@ namespace VocabularyTrainer.DataAccess.Configurations
 			       .HasForeignKey(w => w.UserId)
 			       .OnDelete(DeleteBehavior.Restrict);
 
-			builder.HasOne(w => w.Dictionary)
+			builder.HasOne(w => w.Deck)
 			       .WithMany(d => d.Words)
-			       .HasForeignKey(w => w.DictionaryId)
+			       .HasForeignKey(w => w.DeckId)
 			       .OnDelete(DeleteBehavior.Cascade);
 
 			builder.HasMany(w => w.Translations)

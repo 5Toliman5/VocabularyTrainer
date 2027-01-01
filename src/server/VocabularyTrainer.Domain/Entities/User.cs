@@ -17,7 +17,7 @@ namespace VocabularyTrainer.Domain.Entities
 		public bool IsBlocked { get; set; }
 
 		public ICollection<UserIdentity> Identities { get; set; } = [];
-		public ICollection<UserDictionary> Dictionaries { get; set; } = [];
+		public ICollection<UserDeck> Decks { get; set; } = [];
 		public ICollection<Word> Words { get; set; } = [];
 	}
 }

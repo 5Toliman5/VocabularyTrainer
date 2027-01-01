@@ -100,7 +100,7 @@ internal static class DeckTiles
 	}
 
 	/// <summary>The letters on a deck's medallion.</summary>
-	public static string Mark(DictionaryDto deck) => string.IsNullOrEmpty(deck.LanguageCode) ? "♠" : deck.LanguageCode[..Math.Min(2, deck.LanguageCode.Length)].ToUpperInvariant();
+	public static string Mark(DeckDto deck) => string.IsNullOrEmpty(deck.LanguageCode) ? "♠" : deck.LanguageCode[..Math.Min(2, deck.LanguageCode.Length)].ToUpperInvariant();
 
 	public static string Cards(long count)
 	{
@@ -129,7 +129,7 @@ internal static class DeckTiles
 /// <summary>The window that chooses what to train.</summary>
 internal static class DeckPicker
 {
-	public static Control Create(IReadOnlyList<DictionaryDto> decks, int? selected, Action<int?> choose, Action close)
+	public static Control Create(IReadOnlyList<DeckDto> decks, int? selected, Action<int?> choose, Action close)
 	{
 		var tiles = new List<Control>
 		{

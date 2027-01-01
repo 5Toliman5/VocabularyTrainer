@@ -24,7 +24,7 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 			var provider = scope.ServiceProvider;
 			var account = provider.GetRequiredService<IAccountClient>();
 			var settings = provider.GetRequiredService<IAccountSettingsClient>();
-			var dictionaries = provider.GetRequiredService<IDictionariesClient>();
+			var decks = provider.GetRequiredService<IDecksClient>();
 			var words = provider.GetRequiredService<IWordsClient>();
 			var training = provider.GetRequiredService<ITrainingClient>();
 			var algorithms = provider.GetRequiredService<IAlgorithmCatalog>();
@@ -36,29 +36,29 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 			Assert.NotNull(store.Load());
 
 			Assert.Equal(3, (await algorithms.GetAllAsync()).Count);
-			var added = await dictionaries.AddAsync(new AddDictionaryRequest("English", "en", "Fsrs", 0x445566));
+			var added = await decks.AddAsync(new AddDeckRequest("English", "en", "Fsrs", 0x445566));
 			Assert.True(added.Successful, added.ErrorMessage);
-			var dictionaryId = added.Value.Id;
-			Assert.True((await dictionaries.UpdateAsync(new UpdateDictionaryRequest(dictionaryId, "Words", "en", "Fsrs"))).Successful);
-			Assert.Equal("Words", (await dictionaries.GetByIdAsync(dictionaryId)).Name);
-			Assert.Contains(await dictionaries.GetAllAsync(), d => d.Id == dictionaryId);
+			var deckId = added.Value.Id;
+			Assert.True((await decks.UpdateAsync(new UpdateDeckRequest(deckId, "Words", "en", "Fsrs"))).Successful);
+			Assert.Equal("Words", (await decks.GetByIdAsync(deckId)).Name);
+			Assert.Contains(await decks.GetAllAsync(), d => d.Id == deckId);
 
-			var wordId = (await words.AddAsync(new AddWordRequest("house", [new WordTranslationDto("дом")], dictionaryId))).Value;
+			var wordId = (await words.AddAsync(new AddWordRequest("house", [new WordTranslationDto("дом")], deckId))).Value;
 			var word = await words.GetByIdAsync(wordId);
 			Assert.True((await words.UpdateAsync(new UpdateWordRequest(wordId, "home", word.Translations, word.DateModified))).Successful);
-			Assert.Equal("home", Assert.Single(await words.GetAllAsync(dictionaryId)).Value);
+			Assert.Equal("home", Assert.Single(await words.GetAllAsync(deckId)).Value);
 
 			var page = await words.GetPagedAsync(new GetWordsPagedRequest
 			{
-				DictionaryId = dictionaryId, Search = "ho", Language = "en",
+				DeckId = deckId, Search = "ho", Language = "en",
 				DateFrom = DateTime.Now.AddDays(-1), DateTo = DateTime.Now.AddDays(1),
 			});
 			Assert.Equal(1, page.TotalCount);
 
-			var scopeOfWords = DictionaryScope.Single(dictionaryId);
+			var scopeOfWords = DeckScope.Single(deckId);
 			Assert.Equal(wordId, Assert.Single(await training.GetCandidatesAsync(scopeOfWords, 10)).Id);
-			Assert.NotEmpty(await training.GetSupportedGradesAsync(dictionaryId));
-			var review = new ReviewWordRequest(wordId, dictionaryId, ReviewGrade.Good, Guid.NewGuid());
+			Assert.NotEmpty(await training.GetSupportedGradesAsync(deckId));
+			var review = new ReviewWordRequest(wordId, deckId, ReviewGrade.Good, Guid.NewGuid());
 			Assert.True((await training.ApplyReviewAsync(review)).Successful);
 			var status = await training.GetStatusAsync(scopeOfWords);
 			Assert.Equal(1, status.ReviewedToday);
@@ -66,7 +66,7 @@ namespace VocabularyTrainer.IntegrationTests.ApiTests
 			Assert.Equal(0, (await training.GetStatusAsync(scopeOfWords)).ReviewedToday);
 			Assert.True((await words.DeleteAsync(wordId)).Successful);
 			Assert.Null(await words.GetByIdAsync(wordId));
-			Assert.True((await dictionaries.DeleteAsync(dictionaryId)).Successful || (await dictionaries.GetAllAsync()).Count == 1);
+			Assert.True((await decks.DeleteAsync(deckId)).Successful || (await decks.GetAllAsync()).Count == 1);
 
 			Assert.True((await settings.UpdateDisplayNameAsync("Renamed")).Successful);
 			Assert.Equal("Renamed", account.CurrentUser.DisplayName);

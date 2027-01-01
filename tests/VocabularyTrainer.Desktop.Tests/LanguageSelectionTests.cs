@@ -74,8 +74,8 @@ public sealed class LanguageSelectionTests
 			{
 				"native" => settings.NativeLanguage,
 				"default" => settings.DefaultDeckLanguage,
-				"deck" => decks.Editing!.Language,
-				_ => decks.Editing!.TranslationLanguage,
+				"deck" => decks.Editor.Editing!.Language,
+				_ => decks.Editor.Editing!.TranslationLanguage,
 			};
 			Assert.Equal("ru", selected);
 			Assert.Equal(choice.Name, field.Text);
@@ -106,7 +106,7 @@ public sealed class LanguageSelectionTests
 	[Fact]
 	public void LegacyDeckLanguageIsNotChangedByOpeningDraft()
 	{
-		var deck = new VocabularyTrainer.Client.Core.Models.DictionaryDto(1, "Old", "prg", "WeightBased", TranslationLanguageCode: "eo");
+		var deck = new VocabularyTrainer.Client.Core.Models.DeckDto(1, "Old", "prg", "WeightBased", TranslationLanguageCode: "eo");
 		var draft = new DeckDraft(deck);
 		Assert.Equal("prg", draft.Language);
 		Assert.Equal("eo", draft.TranslationLanguage);

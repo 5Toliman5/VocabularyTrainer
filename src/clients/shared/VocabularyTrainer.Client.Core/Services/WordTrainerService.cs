@@ -10,7 +10,7 @@ namespace VocabularyTrainer.Client.Core.Services
 	{
 		private readonly TrainingSession _session = new();
 
-		public bool SetScope(DictionaryScope scope)
+		public bool SetScope(DeckScope scope)
 		{
 			var session = _session;
 
@@ -153,7 +153,7 @@ namespace VocabularyTrainer.Client.Core.Services
 				return Result.Failure(result);
 			}
 
-			if (_session.Scope.IsAll || _session.Scope.DictionaryId == request.DictionaryId)
+			if (_session.Scope.IsAll || _session.Scope.DeckId == request.DeckId)
 			{
 				_session.Words.Clear();
 			}
@@ -171,7 +171,7 @@ namespace VocabularyTrainer.Client.Core.Services
 				return Result.Success();
 			}
 
-			var request = new ReviewWordRequest(card.Id, card.DictionaryId, grade, session.ReviewId, answerShown, source);
+			var request = new ReviewWordRequest(card.Id, card.DeckId, grade, session.ReviewId, answerShown, source);
 
 			var result = await trainingClient.ApplyReviewAsync(request);
 

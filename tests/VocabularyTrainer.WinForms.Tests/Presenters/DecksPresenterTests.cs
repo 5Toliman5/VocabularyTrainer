@@ -16,48 +16,48 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		private readonly PresenterContext _context = new();
 		private readonly IDecksView _view = Substitute.For<IDecksView>();
 		private readonly IAlgorithmCatalog _catalog = Substitute.For<IAlgorithmCatalog>();
-		private readonly IAddDictionaryPrompt _prompt = Substitute.For<IAddDictionaryPrompt>();
+		private readonly IAddDeckPrompt _prompt = Substitute.For<IAddDeckPrompt>();
 		private readonly IWordTrainerService _trainer = Substitute.For<IWordTrainerService>();
 
 		public DecksPresenterTests()
 		{
 			_catalog.GetAllAsync().Returns([new AlgorithmInfo("Fsrs", "FSRS", "", AlgorithmCost.Free, [])]);
 			_view.SelectedDeckId.Returns(1);
-			_view.InputDictionaryName.Returns(" Renamed ");
+			_view.InputDeckName.Returns(" Renamed ");
 			_view.InputLanguageCode.Returns("de");
-			_view.SelectedDictionaryColorRgb.Returns(0x010203);
-			_ = new DecksPresenter(_view, _context.Shell, _context.Dictionaries, _catalog, _prompt, _trainer,
+			_view.SelectedDeckColorRgb.Returns(0x010203);
+			_ = new DecksPresenter(_view, _context.Shell, _context.DecksClient, _catalog, _prompt, _trainer,
 				_context.Decks, _context.Runner);
 		}
 
 		[Fact]
 		public async Task Entering_LoadsAlgorithmsOnceAndDecksEveryTime()
 		{
-			_view.MyDictionariesPageEntered += Raise.Event();
-			_view.MyDictionariesPageEntered += Raise.Event();
+			_view.MyDecksPageEntered += Raise.Event();
+			_view.MyDecksPageEntered += Raise.Event();
 
 			await _catalog.Received(1).GetAllAsync();
-			await _context.Dictionaries.Received(2).GetAllAsync();
+			await _context.DecksClient.Received(2).GetAllAsync();
 		}
 
 		[Fact]
 		public async Task Adding_ACancelledDialog_CreatesNothing()
 		{
-			_view.AddDictionaryClickRequested += Raise.Event();
+			_view.AddDeckClickRequested += Raise.Event();
 
-			await _context.Dictionaries.DidNotReceive().AddAsync(Arg.Any<AddDictionaryRequest>());
+			await _context.DecksClient.DidNotReceive().AddAsync(Arg.Any<AddDeckRequest>());
 		}
 
 		[Fact]
 		public async Task Adding_CreatesAndSelectsTheDeck()
 		{
-			Answers(new DictionaryInputEventArgs("New", "fr", "Fsrs", Color.FromArgb(1, 2, 3)));
-			_context.Dictionaries.AddAsync(Arg.Any<AddDictionaryRequest>())
-				.Returns(Result<DictionaryDto>.Success(new DictionaryDto(7, "New", "fr", "Fsrs")));
+			Answers(new DeckInputEventArgs("New", "fr", "Fsrs", Color.FromArgb(1, 2, 3)));
+			_context.DecksClient.AddAsync(Arg.Any<AddDeckRequest>())
+				.Returns(Result<DeckDto>.Success(new DeckDto(7, "New", "fr", "Fsrs")));
 
-			_view.AddDictionaryClickRequested += Raise.Event();
+			_view.AddDeckClickRequested += Raise.Event();
 
-			await _context.Dictionaries.Received().AddAsync(new AddDictionaryRequest("New", "fr", "Fsrs", 0x010203));
+			await _context.DecksClient.Received().AddAsync(new AddDeckRequest("New", "fr", "Fsrs", 0x010203));
 			_view.Received().SelectDeck(7);
 		}
 
@@ -66,13 +66,13 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		[InlineData(ResultErrorKind.Unknown, false)]
 		public void Adding_AFailure_IsReported(ResultErrorKind kind, bool duplicate)
 		{
-			Answers(new DictionaryInputEventArgs("New", null, "Fsrs", Color.Red));
-			_context.Dictionaries.AddAsync(Arg.Any<AddDictionaryRequest>())
-				.Returns(Result<DictionaryDto>.Failure("original text", kind));
+			Answers(new DeckInputEventArgs("New", null, "Fsrs", Color.Red));
+			_context.DecksClient.AddAsync(Arg.Any<AddDeckRequest>())
+				.Returns(Result<DeckDto>.Failure("original text", kind));
 
-			_view.AddDictionaryClickRequested += Raise.Event();
+			_view.AddDeckClickRequested += Raise.Event();
 
-			_context.Shell.Received().ShowError(duplicate ? Constants.DuplicateDictionaryName : "original text");
+			_context.Shell.Received().ShowError(duplicate ? Constants.DuplicateDeckName : "original text");
 			_view.DidNotReceive().SelectDeck(Arg.Any<int>());
 		}
 
@@ -80,12 +80,12 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		public async Task Updating_KeepsTheDecksAlgorithmWhenNoneIsSelected()
 		{
 			await _context.Decks.RefreshAsync();
-			_context.Dictionaries.UpdateAsync(Arg.Any<UpdateDictionaryRequest>()).Returns(Result.Success());
+			_context.DecksClient.UpdateAsync(Arg.Any<UpdateDeckRequest>()).Returns(Result.Success());
 
-			_view.UpdateDictionaryRequested += Raise.Event();
+			_view.UpdateDeckRequested += Raise.Event();
 
-			await _context.Dictionaries.Received().UpdateAsync(
-				new UpdateDictionaryRequest(1, "Renamed", "de", AlgorithmCodes.WeightBased, 0x010203));
+			await _context.DecksClient.Received().UpdateAsync(
+				new UpdateDeckRequest(1, "Renamed", "de", AlgorithmCodes.WeightBased, 0x010203));
 			_trainer.Received().ResetWords();
 			_view.Received().CloseDeckSettings();
 		}
@@ -93,23 +93,23 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		[Fact]
 		public async Task Updating_RequiresAName()
 		{
-			_view.InputDictionaryName.Returns("   ");
+			_view.InputDeckName.Returns("   ");
 
-			_view.UpdateDictionaryRequested += Raise.Event();
+			_view.UpdateDeckRequested += Raise.Event();
 
-			_context.Shell.Received().ShowError(Constants.DictionaryNameRequired);
-			await _context.Dictionaries.DidNotReceive().UpdateAsync(Arg.Any<UpdateDictionaryRequest>());
+			_context.Shell.Received().ShowError(Constants.DeckNameRequired);
+			await _context.DecksClient.DidNotReceive().UpdateAsync(Arg.Any<UpdateDeckRequest>());
 		}
 
 		[Fact]
 		public void Updating_AFailure_KeepsTheSettingsOpen()
 		{
-			_context.Dictionaries.UpdateAsync(Arg.Any<UpdateDictionaryRequest>())
+			_context.DecksClient.UpdateAsync(Arg.Any<UpdateDeckRequest>())
 				.Returns(Result.Failure("taken", ResultErrorKind.Conflict));
 
-			_view.UpdateDictionaryRequested += Raise.Event();
+			_view.UpdateDeckRequested += Raise.Event();
 
-			_context.Shell.Received().ShowError(Constants.DuplicateDictionaryName);
+			_context.Shell.Received().ShowError(Constants.DuplicateDeckName);
 			_view.DidNotReceive().CloseDeckSettings();
 		}
 
@@ -118,10 +118,10 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		{
 			await _context.Decks.RefreshAsync();
 
-			_view.DeleteDictionaryRequested += Raise.Event();
+			_view.DeleteDeckRequested += Raise.Event();
 
 			_context.Shell.Received().Confirm(Arg.Any<string>());
-			await _context.Dictionaries.DidNotReceive().DeleteAsync(Arg.Any<int>());
+			await _context.DecksClient.DidNotReceive().DeleteAsync(Arg.Any<int>());
 		}
 
 		[Theory]
@@ -131,11 +131,11 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		{
 			await TwoDecksAsync();
 			_context.Shell.Confirm(Arg.Any<string>()).Returns(confirmed);
-			_context.Dictionaries.DeleteAsync(1).Returns(Result.Success());
+			_context.DecksClient.DeleteAsync(1).Returns(Result.Success());
 
-			_view.DeleteDictionaryRequested += Raise.Event();
+			_view.DeleteDeckRequested += Raise.Event();
 
-			await _context.Dictionaries.Received(deletions).DeleteAsync(1);
+			await _context.DecksClient.Received(deletions).DeleteAsync(1);
 			_trainer.Received(deletions).ResetWords();
 		}
 
@@ -144,9 +144,9 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 		{
 			await TwoDecksAsync();
 			_context.Shell.Confirm(Arg.Any<string>()).Returns(true);
-			_context.Dictionaries.DeleteAsync(1).Returns(Result.Failure("no"));
+			_context.DecksClient.DeleteAsync(1).Returns(Result.Failure("no"));
 
-			_view.DeleteDictionaryRequested += Raise.Event();
+			_view.DeleteDeckRequested += Raise.Event();
 
 			_context.Shell.Received().ShowError("no");
 			_trainer.DidNotReceive().ResetWords();
@@ -154,11 +154,11 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 
 		private async Task TwoDecksAsync()
 		{
-			_context.HasDecks(new DictionaryDto(1, "A", "en", "Fsrs"), new DictionaryDto(2, "B", "en", "Fsrs"));
+			_context.HasDecks(new DeckDto(1, "A", "en", "Fsrs"), new DeckDto(2, "B", "en", "Fsrs"));
 			await _context.Decks.RefreshAsync();
 		}
 
-		private void Answers(DictionaryInputEventArgs input) =>
+		private void Answers(DeckInputEventArgs input) =>
 			_prompt.ShowModal(Arg.Any<IWin32Window>(), Arg.Any<IReadOnlyList<CultureInfo>>(), Arg.Any<IReadOnlyList<AlgorithmInfo>>())
 				.Returns(input);
 	}
@@ -207,7 +207,7 @@ namespace VocabularyTrainer.WinForms.Tests.PresenterTests
 
 			_view.AddWordRequested += Raise.Event();
 
-			_view.Received().ShowAddingDictionaryError(Constants.NoDictionaryAvailable);
+			_view.Received().ShowAddingDeckError(Constants.NoDeckAvailable);
 		}
 
 		[Fact]

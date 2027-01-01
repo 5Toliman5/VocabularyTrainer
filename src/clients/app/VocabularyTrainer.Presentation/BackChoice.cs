@@ -17,9 +17,9 @@ public sealed class BackChoice(DeckBacks backs, DeckCatalog decks, ShellViewMode
 		{
 			try
 			{
-				sample = (await words.GetPagedAsync(new GetWordsPagedRequest { DictionaryId = deckId, PageSize = 1 })).Items.FirstOrDefault();
+				sample = (await words.GetPagedAsync(new GetWordsPagedRequest { DeckId = deckId, PageSize = 1 })).Items.FirstOrDefault();
 			}
-			catch (Exception ex) when (ServerFailures.IsTemporary(ex))
+			catch (Exception ex) when (runner.IsTemporary(ex))
 			{
 				// The made-up word stands in: a picture of a card is not worth an error message.
 			}

@@ -291,7 +291,7 @@ internal sealed class WordsView : ScreenView
 		var content = Widgets.Columns(Widths, 10,
 			title,
 			Widgets.Text(word.PrimaryTranslation, 15, ink),
-			Widgets.Text(word.DictionaryName, 13, muted),
+			Widgets.Text(word.DeckName, 13, muted),
 			Widgets.Text(LanguageChoice.NameOf(word.LanguageCode), 13, muted),
 			Widgets.Text(word.DateAdded.ToLocalTime().ToString("d", System.Globalization.CultureInfo.CurrentCulture), 13, muted));
 		var slip = new Border
@@ -356,7 +356,7 @@ internal sealed class WordsView : ScreenView
 		[
 			(WordSortBy.Value, Strings.WordColumn),
 			(WordSortBy.Translation, Strings.TranslationHeading),
-			(WordSortBy.DictionaryName, Strings.DeckLabel),
+			(WordSortBy.DeckName, Strings.DeckLabel),
 			(WordSortBy.Language, Strings.LanguageLabel),
 			(WordSortBy.DateAdded, Strings.AddedColumn),
 		];
@@ -392,7 +392,7 @@ internal sealed class WordsView : ScreenView
 	private void ShowDetails()
 	{
 		_details.Children.Clear();
-		var back = _backs?.Of(_model.Selected?.DictionaryId) ?? CardBack.Classic;
+		var back = _backs?.Of(_model.Selected?.DeckId) ?? CardBack.Classic;
 		ShowCardFace(back);
 		_details.Margin = new Thickness(back == CardBack.Paper ? 60 : 42);
 		var (wordInk, translationInk, labelInk, _) = back switch
@@ -431,7 +431,7 @@ internal sealed class WordsView : ScreenView
 				_details.Children.Add(Marked(CardText(entry.Text, 16, translationInk), _model.AppliedSearch));
 		}
 
-		_details.Children.Add(CardText($"{word.DictionaryName} · {LanguageChoice.NameOf(word.LanguageCode)}", 13, labelInk));
+		_details.Children.Add(CardText($"{word.DeckName} · {LanguageChoice.NameOf(word.LanguageCode)}", 13, labelInk));
 		_details.Children.Add(CardText(string.Format(Strings.AddedOn, word.DateAdded.ToLocalTime()), 13, labelInk));
 		_details.Children.Add(Widgets.Wrap(10,
 			Widgets.Tip(Widgets.Button(Strings.EditWord, () => _ = _model.EditAsync(), ButtonKind.Primary), Strings.EditWordHint),
@@ -455,7 +455,7 @@ internal sealed class WordsView : ScreenView
 		_cardArt.Children.Add(new PaperCard { Face = face, PlainSheet = back == CardBack.Sheets });
 	}
 
-	private string FaceForSelected() => _settings is not null && _model.Selected is { } word ? Art.FaceOnTable(_settings.DeckFace(word.DictionaryId)) : _face;
+	private string FaceForSelected() => _settings is not null && _model.Selected is { } word ? Art.FaceOnTable(_settings.DeckFace(word.DeckId)) : _face;
 
 	// Lays a marker over every occurrence of what was searched for.
 	private static TextBlock Marked(TextBlock block, string search)
@@ -527,7 +527,7 @@ internal sealed class WordsView : ScreenView
 
 		if (e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.Key is >= Key.D1 and <= Key.D5)
 		{
-			WordSortBy[] columns = [WordSortBy.Value, WordSortBy.Translation, WordSortBy.DictionaryName, WordSortBy.Language, WordSortBy.DateAdded];
+			WordSortBy[] columns = [WordSortBy.Value, WordSortBy.Translation, WordSortBy.DeckName, WordSortBy.Language, WordSortBy.DateAdded];
 			_ = _model.SortAsync(columns[e.Key - Key.D1]);
 			e.Handled = true;
 		}

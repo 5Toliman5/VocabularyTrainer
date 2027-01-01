@@ -53,21 +53,21 @@ namespace VocabularyTrainer.IntegrationTests.Support
 			Run<IUserRepository, int>(users =>
 				users.CreateWithIdentityAsync("Tester", "hash", IdentityProviders.Email, email ?? NewEmail()));
 
-		public async Task<int> CreateDictionaryAsync(
+		public async Task<int> CreateDeckAsync(
 			int userId, string name = null, string language = "en", string algorithm = AlgorithmCodes.WeightBased)
 		{
 			var algorithmId = await AlgorithmIdAsync(algorithm);
-			var request = new AddDictionaryRequest(userId, name ?? Guid.NewGuid().ToString("N"), language, algorithm);
+			var request = new AddDeckRequest(userId, name ?? Guid.NewGuid().ToString("N"), language, algorithm);
 
-			return await Run<IDictionaryRepository, int>(dictionaries => dictionaries.AddAsync(request, algorithmId));
+			return await Run<IDeckRepository, int>(decks => decks.AddAsync(request, algorithmId));
 		}
 
 		public async Task<int> AlgorithmIdAsync(string code) =>
 			(await Run<IAlgorithmRepository, int?>(algorithms => algorithms.GetIdByCodeAsync(code))).Value;
 
-		public Task<int> CreateWordAsync(int userId, int dictionaryId, string value, string translation = "translation")
+		public Task<int> CreateWordAsync(int userId, int deckId, string value, string translation = "translation")
 		{
-			var request = new AddWordRequest(value, [new WordTranslationDto(translation)], userId, dictionaryId);
+			var request = new AddWordRequest(value, [new WordTranslationDto(translation)], userId, deckId);
 
 			return Run<IWordRepository, int>(words => words.AddAsync(request, value.ToLowerInvariant()));
 		}

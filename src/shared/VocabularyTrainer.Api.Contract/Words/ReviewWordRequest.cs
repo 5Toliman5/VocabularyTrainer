@@ -5,7 +5,7 @@ namespace VocabularyTrainer.Api.Contract.Words
 	/// <param name="GradeSource">Whether the grade was picked by name; missing means unknown.</param>
 	/// <param name="Target">What was tested; missing means recognition of the written word.</param>
 	public record ReviewWordRequest(
-		int DictionaryId,
+		int DeckId,
 		[property: System.Text.Json.Serialization.JsonRequired] ReviewGrade Grade,
 		Guid? ReviewId = null,
 		bool? AnswerShown = null,

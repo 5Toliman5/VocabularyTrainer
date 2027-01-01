@@ -77,7 +77,6 @@ public sealed class UiSettings
 	}
 	public string? DefaultDeckLanguage { get => _data.DefaultDeckLanguage; set => Save(_data with { DefaultDeckLanguage = string.IsNullOrWhiteSpace(value) ? null : value }); }
 	public string? NativeLanguage { get => _data.NativeLanguage; set => Save(_data with { NativeLanguage = string.IsNullOrWhiteSpace(value) ? null : value }); }
-	public bool AutomaticSuggestions { get => _data.AutomaticSuggestions; set => Save(_data with { AutomaticSuggestions = value }); }
 
 	/// <summary>The words are kept on this computer, without an account.</summary>
 	public bool LocalMode { get => _data.LocalMode; set => Save(_data with { LocalMode = value }); }
@@ -140,7 +139,6 @@ public sealed class UiSettings
 		public Dictionary<int, CardFace>? LocalDeckFaces { get; init; }
 		public string? DefaultDeckLanguage { get; init; }
 		public string? NativeLanguage { get; init; }
-		public bool AutomaticSuggestions { get; init; } = true;
 		public Dictionary<int, CardBack>? DeckBacks { get; init; }
 		public bool LocalMode { get; init; }
 		public Dictionary<int, CardBack>? LocalDeckBacks { get; init; }

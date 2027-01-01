@@ -1,34 +1,34 @@
-# Новый клиент: стол «Печатная машинка»
+# New client: the "Typewriter" table
 
-Проблема и цель: владельцу нужна ещё одна тема, где слово не лежит на карте, а напечатано на листе в старой конторской машинке. Картинку стола владелец одобрил по рендер-пробе (машинка — по фотографии настоящей, без чужих названий).
+Problem and goal: the owner wants one more theme, where the word does not lie on a card but is typed on a sheet in an old office typewriter. The owner approved the picture of the table from a render trial (the typewriter follows a photograph of a real one, without other people's names).
 
-## Что делает тема
+## What the theme does
 
-- Шестой стол в «Appearance». Машинка, проволочный лоток и корзина нарисованы на самой картинке стола.
-- Слово — лист над валиком, машинописным шрифтом на выбранном лице карты. Буквы появляются по одной, когда лист подан или перевёрнут.
-- Выбранные лицо и рубашки действуют, как на других столах; «помню» отправляет карту в лоток.
-- Удаление — вместо ножниц корзина: лист комкается и летит в неё. Перетаскивание на корзину и Del делают то же. Под курсором и под перетаскиваемой картой корзина подсвечивается и качается.
-- Кнопки — круглые клавиши пишущей машинки.
+- The sixth table in "Appearance". The typewriter, the wire tray and the basket are painted on the table picture itself.
+- The word is a sheet above the platen, in a typewriter font on the chosen card face. Letters appear one by one when the sheet is dealt or turned over.
+- The chosen face and backs work as on other tables; "I remember" sends the card to the tray.
+- Deleting uses a basket instead of scissors: the sheet crumples and flies into it. Dragging onto the basket and Del do the same. Under the pointer and under a dragged card the basket lights up and sways.
+- The buttons are round typewriter keys.
 
-## Картотека
+## Card index
 
-Рубашка колоды «Картотека», устроенная как «Нарезанная бумага»: задаёт и лицо — кремовый машинописный лист (слово чёрным, перевод красным), машинописный шрифт. Общее лицо остаётся доступно для других колод. Действует на любом столе, вечером приглушена, ночью серая. Буквы по одной — только на столе с машинкой.
+The "Card index" deck back works like "Cut paper": it also defines the face (a cream typed sheet, the word in black, the translation in red) and a typewriter font. The shared face stays available for other decks. It works on any table, is muted in the evening and grey at night. Letter by letter only on the table with the typewriter.
 
-## Границы
+## Scope
 
-- Лист подаётся из колоды и переворачивается так же, как карта; отдельных движений «вытянуть из-под валика» нет.
-- Звуков нет.
-- API и данные не затрагиваются; старые настройки читаются как прежде.
+- The sheet is dealt from the deck and turned over like a card; there is no separate "pull from under the platen" movement.
+- No sounds.
+- API and data are not affected; old settings are read as before.
 
-## Критерии приёмки
+## Acceptance criteria
 
-1. Тема выбирается в «Appearance» и сохраняется.
-2. Лист стоит над машинкой и не перекрывает клавиатуру; тексты читаются.
-3. Без анимаций (эффекты Windows выключены) текст виден сразу целиком; скринридер получает всё слово сразу.
-4. Удаление после подтверждения убирает слово и показывает комок в корзине.
-5. Остальные пять столов не меняются.
-6. Колода с рубашкой «Картотека» на любом столе показывает лист, не блокируя выбор общего лица для других колод.
+1. The theme is chosen in "Appearance" and saved.
+2. The sheet stands above the typewriter and does not cover the keyboard; texts are readable.
+3. Without animations (Windows effects off) the text is visible in full at once; a screen reader gets the whole word at once.
+4. Deleting after confirmation removes the word and shows a paper ball in the basket.
+5. The other five tables do not change.
+6. A deck with the "Card index" back shows a sheet on any table without blocking the choice of the shared face for other decks.
 
-## Проверка
+## Check
 
-Тесты `VocabularyTrainer.Desktop.Tests` и снимки (`VT_SNAPSHOTS`); живое окно смотрит владелец.
+`VocabularyTrainer.Desktop.Tests` tests and snapshots (`VT_SNAPSHOTS`); the owner looks at the live window.

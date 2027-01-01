@@ -9,8 +9,8 @@ namespace VocabularyTrainer.Client.Core.Models
 		public IReadOnlyList<ReviewGrade>? RepeatGrades { get; init; }
 
 		public int Id { get; init; }
-		public int DictionaryId { get; init; }
-		public string DictionaryName { get; init; } = string.Empty;
+		public int DeckId { get; init; }
+		public string DeckName { get; init; } = string.Empty;
 		public string Value { get; init; } = string.Empty;
 		public string LanguageCode { get; init; } = string.Empty;
 		public IReadOnlyList<WordTranslationDto> Translations { get; init; } = [];

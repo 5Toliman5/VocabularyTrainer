@@ -37,10 +37,10 @@ namespace VocabularyTrainer.Application.Resources
 		public static string AlreadyLinked => Get();
 		public static string IdentityNotFound => Get();
 		public static string LastIdentity => Get();
-		public static string DictionaryExists => Get();
-		public static string DictionaryNotFound => Get();
-		public static string LastDictionary => Get();
-		public static string InvalidDictionaryDetails => Get();
+		public static string DeckExists => Get();
+		public static string DeckNotFound => Get();
+		public static string LastDeck => Get();
+		public static string InvalidDeckDetails => Get();
 		public static string UnknownAlgorithm => Get();
 		public static string InvalidTrainingLimit => Get();
 		public static string EmptyReviewId => Get();

@@ -14,12 +14,12 @@ namespace VocabularyTrainer.IntegrationTests.Support
 
 		private static readonly string[] SchemaScripts =
 		[
-			"Users", "Algorithms", "Dictionaries", "Words", "WordTranslations", "WordWeightBasedParams",
+			"Users", "Algorithms", "Decks", "Words", "WordTranslations", "WordWeightBasedParams",
 			"WordFsrsParams", "WordLeitnerParams", "TrainingReviews", "UserIdentities", "RefreshTokens", "VerificationCodes",
 			"PronunciationAssets", "PronunciationRequests", "ReminderSettings",
 		];
 
-		private static readonly string[] MigrationScripts = ["015_deck_translation_language.sql"];
+		private static readonly string[] MigrationScripts = ["016_rename_dictionaries_to_decks.sql"];
 
 		// Started on first use, so tests that need no database still run on a machine without Docker.
 		private readonly Lazy<Task<MsSqlContainer>> _container = new(StartAsync);

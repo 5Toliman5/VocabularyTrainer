@@ -27,7 +27,7 @@ public sealed class LocalDataTests : IAsyncDisposable
 		Assert.True(await account.TryRestoreSessionAsync());
 
 		Assert.Equal(Environment.UserName, account.CurrentUser!.DisplayName);
-		Assert.Empty(await scope.ServiceProvider.GetRequiredService<IDictionariesClient>().GetAllAsync());
+		Assert.Empty(await scope.ServiceProvider.GetRequiredService<IDecksClient>().GetAllAsync());
 		Assert.Equal("wal", Read("PRAGMA journal_mode"));
 		Assert.NotEqual(0L, Read("PRAGMA application_id"));
 	}
@@ -37,9 +37,9 @@ public sealed class LocalDataTests : IAsyncDisposable
 	{
 		var first = await _folder.OpenAsync();
 		var second = await _folder.OpenAsync();
-		var dictionary = await NewDictionaryAsync(first);
+		var deck = await NewDeckAsync(first);
 
-		var writes = Enumerable.Range(0, 20).Select(i => AddWordAsync(i % 2 == 0 ? first : second, dictionary, $"word {i}"));
+		var writes = Enumerable.Range(0, 20).Select(i => AddWordAsync(i % 2 == 0 ? first : second, deck, $"word {i}"));
 		await Task.WhenAll(writes);
 
 		Assert.Equal(20, (await first.Words.GetAllAsync()).Count);
@@ -51,9 +51,9 @@ public sealed class LocalDataTests : IAsyncDisposable
 	{
 		var clients = await Task.WhenAll(_folder.OpenAsync(), _folder.OpenAsync());
 
-		await NewDictionaryAsync(clients[0]);
+		await NewDeckAsync(clients[0]);
 
-		Assert.Single(await clients[1].Dictionaries.GetAllAsync());
+		Assert.Single(await clients[1].Decks.GetAllAsync());
 		Assert.Equal(1L, Read("SELECT COUNT(*) FROM Users"));
 	}
 
@@ -87,7 +87,7 @@ public sealed class LocalDataTests : IAsyncDisposable
 	public async Task AnUpgrade_KeepsACopyOfEachVersionItLeftAndAllTheData()
 	{
 		var clients = await _folder.OpenAsync();
-		await NewDictionaryAsync(clients);
+		await NewDeckAsync(clients);
 		await _folder.CloseAsync();
 		var versions = new SqliteSchema().Migrations.ToList();
 
@@ -99,11 +99,11 @@ public sealed class LocalDataTests : IAsyncDisposable
 
 			await file.PrepareAsync();
 
-			Assert.Equal(1L, Read("SELECT COUNT(*) FROM Dictionaries", $"{_folder.DatabasePath}.{left}.bak"));
+			Assert.Equal(1L, Read("SELECT COUNT(*) FROM Decks", $"{_folder.DatabasePath}.{left}.bak"));
 		}
 
 		Assert.Equal(3, Directory.GetFiles(_folder.Path, "*.bak").Length);
-		Assert.Equal(1L, Read("SELECT COUNT(*) FROM Dictionaries"));
+		Assert.Equal(1L, Read("SELECT COUNT(*) FROM Decks"));
 	}
 
 	// The real migrations over a database of the first release.
@@ -128,10 +128,40 @@ public sealed class LocalDataTests : IAsyncDisposable
 	}
 
 	[Fact]
+	public async Task TheDeckRename_KeepsDecksWordsAndTheirHistory()
+	{
+		await using (var old = new ServiceCollection().AddSqliteDataAccess(_folder.DatabasePath).BuildServiceProvider())
+		await using (var scope = old.CreateAsyncScope())
+		{
+			await scope.ServiceProvider.GetRequiredService<VocabularyTrainerDbContext>().GetService<IMigrator>().MigrateAsync("DeckTranslationLanguage");
+		}
+
+		SqliteConnection.ClearAllPools();
+
+		Execute(_folder.DatabasePath, """
+			PRAGMA application_id = 0x56545231;
+			INSERT INTO Users (ID, DisplayName, CreatedAt, IsBlocked) VALUES (100, 'kept', '2026-12-01', 0);
+			INSERT INTO Dictionaries (ID, UserId, Name, AlgorithmId, NewWordsPerDay, ColorRgb) SELECT 50, 100, 'kept deck', MIN(ID), 7, 5 FROM Algorithms;
+			INSERT INTO Words (ID, UserId, DictionaryId, Value, NormalizedText, LanguageCode, DateAdded, DateModified) VALUES (60, 100, 50, 'kept', 'kept', 'en', '2026-12-01', '2026-12-01');
+			INSERT INTO WordTranslations (WordId, Text) VALUES (60, 'saved');
+			INSERT INTO TrainingReviews (UserId, ReviewId, WordId, DictionaryId, AlgorithmCode, Grade, ReviewedAt) VALUES (100, 'x', 60, 50, 'Fsrs', 2, '2026-12-01');
+			""");
+
+		using var file = new LocalDatabaseFile(_folder.Path, new SqliteSchema());
+		await file.PrepareAsync();
+
+		Assert.Equal(1L, Read("SELECT COUNT(*) FROM Decks WHERE ID = 50 AND Name = 'kept deck' AND NewWordsPerDay = 7 AND ColorRgb = 5"));
+		Assert.Equal(1L, Read("SELECT COUNT(*) FROM Words w JOIN WordTranslations t ON t.WordId = w.ID WHERE w.DeckId = 50 AND t.Text = 'saved'"));
+		Assert.Equal(1L, Read("SELECT COUNT(*) FROM TrainingReviews WHERE DeckId = 50"));
+		Assert.Equal(0L, Read("SELECT COUNT(*) FROM pragma_foreign_key_check"));
+		Assert.Equal(0L, Read("SELECT COUNT(*) FROM sqlite_master WHERE sql LIKE '%Dictionar%'"));
+	}
+
+	[Fact]
 	public async Task TheListeningMigration_KeepsTheStateOfEveryAlgorithm()
 	{
 		var clients = await _folder.OpenAsync();
-		await AddWordAsync(clients, await NewDictionaryAsync(clients), "kept");
+		await AddWordAsync(clients, await NewDeckAsync(clients), "kept");
 		await _folder.CloseAsync();
 
 		// Back to the previous schema, with the state a real database would hold there.
@@ -161,7 +191,7 @@ public sealed class LocalDataTests : IAsyncDisposable
 	public async Task TheSm2Removal_MovesItsDecksToFsrsAndKeepsTheWords()
 	{
 		var clients = await _folder.OpenAsync();
-		await AddWordAsync(clients, await NewDictionaryAsync(clients), "kept");
+		await AddWordAsync(clients, await NewDeckAsync(clients), "kept");
 		await _folder.CloseAsync();
 
 		await using (var old = new ServiceCollection().AddSqliteDataAccess(_folder.DatabasePath).BuildServiceProvider())
@@ -181,7 +211,7 @@ public sealed class LocalDataTests : IAsyncDisposable
 		using var file = new LocalDatabaseFile(_folder.Path, new SqliteSchema());
 		await file.PrepareAsync();
 
-		Assert.Equal(1L, Read("SELECT COUNT(*) FROM Dictionaries d JOIN Algorithms a ON a.ID = d.AlgorithmId WHERE a.Code = 'Fsrs'"));
+		Assert.Equal(1L, Read("SELECT COUNT(*) FROM Decks d JOIN Algorithms a ON a.ID = d.AlgorithmId WHERE a.Code = 'Fsrs'"));
 		Assert.Equal(0L, Read("SELECT COUNT(*) FROM Algorithms WHERE Code = 'Sm2'"));
 		Assert.Equal(0L, Read("SELECT COUNT(*) FROM sqlite_master WHERE name = 'WordSm2Params'"));
 		Assert.Equal(1L, Read("SELECT COUNT(*) FROM Words"));
@@ -205,12 +235,12 @@ public sealed class LocalDataTests : IAsyncDisposable
 		var host = _folder.NewHost();
 		var clients = await _folder.OpenAsync(host);
 		var data = host.GetRequiredService<ILocalData>();
-		var dictionary = await NewDictionaryAsync(clients);
-		await AddWordAsync(clients, dictionary, "kept");
+		var deck = await NewDeckAsync(clients);
+		await AddWordAsync(clients, deck, "kept");
 		var copy = Path.Combine(_folder.Path, "copies", "mine.db");
 
 		await data.BackupAsync(copy);
-		await AddWordAsync(clients, dictionary, "added later");
+		await AddWordAsync(clients, deck, "added later");
 		await data.RestoreAsync(copy);
 
 		Assert.Equal("kept", Assert.Single(await clients.Words.GetAllAsync()).Value);
@@ -223,7 +253,7 @@ public sealed class LocalDataTests : IAsyncDisposable
 	{
 		var host = _folder.NewHost();
 		var clients = await _folder.OpenAsync(host);
-		await NewDictionaryAsync(clients);
+		await NewDeckAsync(clients);
 		var copy = Path.Combine(_folder.Path, "mine.db");
 		await host.GetRequiredService<ILocalData>().BackupAsync(copy);
 
@@ -232,7 +262,7 @@ public sealed class LocalDataTests : IAsyncDisposable
 		var damaged = other.NewHost();
 		await damaged.GetRequiredService<ILocalData>().RestoreAsync(copy);
 
-		Assert.Single(await (await other.OpenAsync(damaged)).Dictionaries.GetAllAsync());
+		Assert.Single(await (await other.OpenAsync(damaged)).Decks.GetAllAsync());
 		Assert.Single(Directory.GetFiles(other.Path, "vocabulary.db.damaged-*"));
 	}
 
@@ -243,7 +273,7 @@ public sealed class LocalDataTests : IAsyncDisposable
 	{
 		var host = _folder.NewHost();
 		var clients = await _folder.OpenAsync(host);
-		await NewDictionaryAsync(clients);
+		await NewDeckAsync(clients);
 		var wrong = Path.Combine(_folder.Path, "wrong.db");
 
 		if (sql is null) File.WriteAllText(wrong, new string('x', 4096));
@@ -252,7 +282,7 @@ public sealed class LocalDataTests : IAsyncDisposable
 		var error = await Assert.ThrowsAsync<LocalDataException>(() => host.GetRequiredService<ILocalData>().RestoreAsync(wrong));
 
 		Assert.Equal(expected, error.Error);
-		Assert.Single(await clients.Dictionaries.GetAllAsync());
+		Assert.Single(await clients.Decks.GetAllAsync());
 		Assert.Empty(Directory.GetFiles(_folder.Path, "*.bak"));
 	}
 
@@ -261,7 +291,7 @@ public sealed class LocalDataTests : IAsyncDisposable
 	{
 		var host = _folder.NewHost();
 		var clients = await _folder.OpenAsync(host);
-		await NewDictionaryAsync(clients);
+		await NewDeckAsync(clients);
 		var copy = Path.Combine(_folder.Path, "mine.db");
 		var data = host.GetRequiredService<ILocalData>();
 		await data.BackupAsync(copy);
@@ -270,8 +300,8 @@ public sealed class LocalDataTests : IAsyncDisposable
 		var error = await Assert.ThrowsAsync<LocalDataException>(() => data.RestoreAsync(copy));
 
 		Assert.Equal(LocalDataError.InUse, error.Error);
-		Assert.Single(await clients.Dictionaries.GetAllAsync());
-		Assert.Single(await other.Dictionaries.GetAllAsync());
+		Assert.Single(await clients.Decks.GetAllAsync());
+		Assert.Single(await other.Decks.GetAllAsync());
 	}
 
 	public ValueTask DisposeAsync() => _folder.DisposeAsync();
@@ -287,12 +317,12 @@ public sealed class LocalDataTests : IAsyncDisposable
 		Assert.Equal(before, File.ReadAllBytes(_folder.DatabasePath));
 	}
 
-	private static async Task<int> NewDictionaryAsync(Clients clients) =>
-		(await clients.Dictionaries.AddAsync(new AddDictionaryRequest("Words", "en"))).Value.Id;
+	private static async Task<int> NewDeckAsync(Clients clients) =>
+		(await clients.Decks.AddAsync(new AddDeckRequest("Words", "en"))).Value.Id;
 
-	private static async Task AddWordAsync(Clients clients, int dictionaryId, string value)
+	private static async Task AddWordAsync(Clients clients, int deckId, string value)
 	{
-		var added = await clients.Words.AddAsync(new AddWordRequest(value, [new WordTranslationDto("слово")], dictionaryId));
+		var added = await clients.Words.AddAsync(new AddWordRequest(value, [new WordTranslationDto("слово")], deckId));
 		Assert.True(added.Successful, added.ErrorMessage);
 	}
 
@@ -317,6 +347,8 @@ public sealed class LocalDataTests : IAsyncDisposable
 	{
 		var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false }.ToString());
 		connection.Open();
+		// Deck names are indexed with the collation of the application.
+		connection.CreateCollation("VT_TEXT", string.CompareOrdinal);
 
 		return connection;
 	}

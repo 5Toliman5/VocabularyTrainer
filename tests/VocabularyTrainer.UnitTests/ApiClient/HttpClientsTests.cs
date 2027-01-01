@@ -21,7 +21,7 @@ public class HttpWordsClientTests
 
 	[Theory]
 	[InlineData(null, "/api/v1/words")]
-	[InlineData(3, "/api/v1/words?dictionaryId=3")]
+	[InlineData(3, "/api/v1/words?deckId=3")]
 	public async Task GetAll_MapsTheResponse(int? deck, string url)
 	{
 		_http.Reply(json: new[] { Word(1) });
@@ -59,7 +59,7 @@ public class HttpWordsClientTests
 		{
 			Page = 2,
 			PageSize = 5,
-			DictionaryId = 2,
+			DeckId = 2,
 			Language = "de",
 			Search = "a&b +",
 			DateFrom = from,
@@ -69,7 +69,7 @@ public class HttpWordsClientTests
 		});
 
 		var url = _http.Requests[0].PathAndQuery;
-		Assert.StartsWith("/api/v1/words/paged?page=2&pageSize=5&dictionaryId=2&language=de&search=a%26b%20%2B", url);
+		Assert.StartsWith("/api/v1/words/paged?page=2&pageSize=5&deckId=2&language=de&search=a%26b%20%2B", url);
 		Assert.Contains("dateFrom=2026-01-02T03%3A04%3A05.0000000Z", url);
 		Assert.Contains("dateTo=2026-01-03", url);
 		Assert.EndsWith("&sortBy=Translation&sortDesc=False", url);
@@ -98,7 +98,7 @@ public class HttpWordsClientTests
 
 		Assert.Equal(17, result.Value);
 		var body = JsonSerializer.Deserialize<Wire.AddWordRequest>(_http.Requests[0].Body!, JsonSerializerOptions.Web)!;
-		Assert.Equal((4, "Haus", Wire.TranslationKind.Mnemonic), (body.DictionaryId, body.Value, body.Translations[0].Kind));
+		Assert.Equal((4, "Haus", Wire.TranslationKind.Mnemonic), (body.DeckId, body.Value, body.Translations[0].Kind));
 	}
 
 	[Fact]
@@ -128,12 +128,12 @@ public class HttpWordsClientTests
 	}
 }
 
-public class HttpDictionariesClientTests
+public class HttpDecksClientTests
 {
 	private readonly FakeHttp _http = new();
-	private HttpDictionariesClient Client => new(_http.Client());
-	private static readonly object Deck = new VocabularyTrainer.Api.Contract.Dictionaries.DictionaryResponse(1, "Deck", "de", "Fsrs", 3, 255);
-	private static readonly DictionaryDto Expected = new(1, "Deck", "de", "Fsrs", 3, 255);
+	private HttpDecksClient Client => new(_http.Client());
+	private static readonly object Deck = new VocabularyTrainer.Api.Contract.Decks.DeckResponse(1, "Deck", "de", "Fsrs", 3, 255);
+	private static readonly DeckDto Expected = new(1, "Deck", "de", "Fsrs", 3, 255);
 
 	[Fact]
 	public async Task Reads()
@@ -151,13 +151,13 @@ public class HttpDictionariesClientTests
 	{
 		_http.Reply(HttpStatusCode.Created, Deck).Reply(HttpStatusCode.NoContent).Reply(HttpStatusCode.NoContent);
 
-		var added = await Client.AddAsync(new AddDictionaryRequest("Deck", "de", "Fsrs", 255));
-		var updated = await Client.UpdateAsync(new UpdateDictionaryRequest(1, "Deck", "de", "Fsrs"));
+		var added = await Client.AddAsync(new AddDeckRequest("Deck", "de", "Fsrs", 255));
+		var updated = await Client.UpdateAsync(new UpdateDeckRequest(1, "Deck", "de", "Fsrs"));
 		var deleted = await Client.DeleteAsync(1);
 
 		Assert.Equal(Expected, added.Value);
 		Assert.True(updated.Successful && deleted.Successful);
-		Assert.Equal("/api/v1/dictionaries/1", _http.Requests[1].PathAndQuery);
+		Assert.Equal("/api/v1/decks/1", _http.Requests[1].PathAndQuery);
 		Assert.Contains("\"colorRgb\":255", _http.Requests[0].Body);
 	}
 
@@ -166,7 +166,7 @@ public class HttpDictionariesClientTests
 	{
 		_http.Reply(HttpStatusCode.BadRequest, new { detail = "bad", code = "c" });
 
-		var result = await Client.AddAsync(new AddDictionaryRequest("Deck", null));
+		var result = await Client.AddAsync(new AddDeckRequest("Deck", null));
 
 		Assert.Equal((ResultErrorKind.Validation, "bad", "c"), (result.ErrorKind, result.ErrorMessage, result.ErrorCode));
 	}
@@ -182,8 +182,8 @@ public class HttpTrainingAndCatalogClientTests
 	{
 		_http.Reply(json: Array.Empty<object>()).ReplyRaw(HttpStatusCode.OK, "null");
 
-		await Client.GetCandidatesAsync(DictionaryScope.All, 25);
-		var none = await Client.GetCandidatesAsync(DictionaryScope.Single(3), 200, includeEarly: true, afterWordId: 9);
+		await Client.GetCandidatesAsync(DeckScope.All, 25);
+		var none = await Client.GetCandidatesAsync(DeckScope.Single(3), 200, includeEarly: true, afterWordId: 9);
 
 		Assert.Empty(none);
 		Assert.StartsWith("/api/v1/training/candidates?scope=all&limit=25&includeEarly=false&afterWordId=0&dayStart=", _http.Requests[0].PathAndQuery);
@@ -198,13 +198,13 @@ public class HttpTrainingAndCatalogClientTests
 			.Reply(json: new[] { Wire.ReviewGrade.Good })
 			.ReplyRaw(HttpStatusCode.OK, "null");
 
-		var status = await Client.GetStatusAsync(DictionaryScope.All);
+		var status = await Client.GetStatusAsync(DeckScope.All);
 
 		Assert.Equal((due, 2, 3, 4), (status.NextDueAt, status.DueCount, status.NewCount, status.ReviewedToday));
 		Assert.Equal([ReviewGrade.Good], await Client.GetSupportedGradesAsync(2));
 		Assert.Empty(await Client.GetSupportedGradesAsync(2));
 		Assert.StartsWith("/api/v1/training/status?scope=all&dayStart=", _http.Requests[0].PathAndQuery);
-		Assert.Equal("/api/v1/training/supported-grades?dictionaryId=2", _http.Requests[1].PathAndQuery);
+		Assert.Equal("/api/v1/training/supported-grades?deckId=2", _http.Requests[1].PathAndQuery);
 	}
 
 	[Fact]

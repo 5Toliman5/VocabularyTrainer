@@ -14,7 +14,7 @@ public class TrainingServiceTests
 {
 	private const int User = 1;
 
-	private readonly IDictionaryRepository _dictionaries = Substitute.For<IDictionaryRepository>();
+	private readonly IDeckRepository _decks = Substitute.For<IDeckRepository>();
 	private readonly IWordRepository _words = Substitute.For<IWordRepository>();
 	private readonly ITrainingReviewRepository _reviews = Substitute.For<ITrainingReviewRepository>();
 	private readonly IWordTrainingAlgorithm _plain = Substitute.For<IWordTrainingAlgorithm>();
@@ -33,23 +33,23 @@ public class TrainingServiceTests
 			call.Arg<IReadOnlyCollection<int>>()
 				.Where(_wordDecks.ContainsKey)
 				.OrderByDescending(id => id)
-				.Select(id => new WordDto { Id = id, DictionaryId = _wordDecks[id] })
+				.Select(id => new WordDto { Id = id, DeckId = _wordDecks[id] })
 				.ToList());
 
-		_service = new TrainingService(registry, _dictionaries, _words, _reviews);
+		_service = new TrainingService(registry, _decks, _words, _reviews);
 	}
 
-	private void Decks(params DictionaryDto[] decks)
+	private void Decks(params DeckDto[] decks)
 	{
-		_dictionaries.GetAllAsync(User).Returns(decks.ToList());
+		_decks.GetAllAsync(User).Returns(decks.ToList());
 
 		foreach (var deck in decks)
 		{
-			_dictionaries.GetByIdAsync(deck.Id, User).Returns(deck);
+			_decks.GetByIdAsync(deck.Id, User).Returns(deck);
 		}
 	}
 
-	private static DictionaryDto Deck(int id, string algorithm) => new(id, $"d{id}", null, algorithm);
+	private static DeckDto Deck(int id, string algorithm) => new(id, $"d{id}", null, algorithm);
 
 	private void Candidates(IWordTrainingAlgorithm algorithm, int deck, params int[] ids)
 	{
@@ -65,7 +65,7 @@ public class TrainingServiceTests
 	[InlineData(ValidationLimits.MaxCandidateLimit + 1)]
 	public async Task GetCandidates_RejectsLimitOutOfRange(int limit)
 	{
-		var result = await _service.GetCandidatesAsync(User, DictionaryScope.All, limit);
+		var result = await _service.GetCandidatesAsync(User, DeckScope.All, limit);
 
 		Assert.Equal(ErrorCodes.Training.InvalidLimit, result.ErrorCode);
 		Assert.Equal(ResultErrorKind.Validation, result.ErrorKind);
@@ -77,7 +77,7 @@ public class TrainingServiceTests
 		Decks(Deck(10, "Plain"));
 		Candidates(_plain, 10, 3, 1, 2);
 
-		var result = await _service.GetCandidatesAsync(User, DictionaryScope.Single(10), 25);
+		var result = await _service.GetCandidatesAsync(User, DeckScope.Single(10), 25);
 
 		Assert.Equal([3, 1, 2], result.Value.Select(card => card.Id));
 		Assert.All(result.Value, card =>
@@ -94,7 +94,7 @@ public class TrainingServiceTests
 		Candidates(_plain, 10, 1, 2, 3, 4);
 		Candidates(_scheduled, 20, 11, 12);
 
-		var result = await _service.GetCandidatesAsync(User, DictionaryScope.All, 5);
+		var result = await _service.GetCandidatesAsync(User, DeckScope.All, 5);
 		var ids = result.Value.Select(card => card.Id).ToList();
 
 		Assert.Equal(5, ids.Count);
@@ -110,7 +110,7 @@ public class TrainingServiceTests
 		Candidates(_plain, 10, 1);
 		Candidates(_plain, 20, 2);
 
-		var result = await _service.GetCandidatesAsync(User, DictionaryScope.All, 1);
+		var result = await _service.GetCandidatesAsync(User, DeckScope.All, 1);
 
 		Assert.Single(result.Value);
 		Assert.Single(_plain.ReceivedCalls(), call => call.GetMethodInfo().Name == nameof(IWordTrainingAlgorithm.GetCandidateIdsAsync));
@@ -125,7 +125,7 @@ public class TrainingServiceTests
 		_scheduled.GetCandidateIdsAsync(User, 20, 25, Arg.Any<DateTime>(), TargetKind.Recognition).Returns([99, 5, 6]);
 		_wordDecks[6] = 777; // moved to a deck outside the selection
 
-		var result = await _service.GetCandidatesAsync(User, DictionaryScope.All, 25);
+		var result = await _service.GetCandidatesAsync(User, DeckScope.All, 25);
 
 		Assert.Equal(5, Assert.Single(result.Value).Id);
 	}
@@ -140,7 +140,7 @@ public class TrainingServiceTests
 		_scheduled.GetEarlyCandidateIdsAsync(User, 20, 2, 4, TargetKind.Recognition).Returns([8, 12]);
 		_scheduled.GetEarlyCandidateIdsAsync(User, 30, 2, 4, TargetKind.Recognition).Returns([9]);
 
-		var result = await _service.GetCandidatesAsync(User, DictionaryScope.All, 2, includeEarly: true, afterWordId: 4);
+		var result = await _service.GetCandidatesAsync(User, DeckScope.All, 2, includeEarly: true, afterWordId: 4);
 
 		Assert.Equal([8, 9], result.Value.Select(card => card.Id));
 		Assert.DoesNotContain(_plain.ReceivedCalls(), call => call.GetMethodInfo().Name == nameof(IWordTrainingAlgorithm.GetCandidateIdsAsync));
@@ -151,8 +151,8 @@ public class TrainingServiceTests
 	{
 		Decks(Deck(10, "Missing"));
 
-		var missing = await _service.GetCandidatesAsync(User, DictionaryScope.Single(99), 5);
-		var unknown = await _service.GetCandidatesAsync(User, DictionaryScope.Single(10), 5);
+		var missing = await _service.GetCandidatesAsync(User, DeckScope.Single(99), 5);
+		var unknown = await _service.GetCandidatesAsync(User, DeckScope.Single(10), 5);
 
 		Assert.Equal(ResultErrorKind.NotFound, missing.ErrorKind);
 		Assert.Equal(ResultErrorKind.Validation, unknown.ErrorKind);
@@ -171,9 +171,9 @@ public class TrainingServiceTests
 		_scheduled.GetQueueCountsAsync(User, 30, dayStart, TargetKind.Recognition).Returns((3, 4));
 		_reviews.CountSinceAsync(User, null, dayStart, TargetKind.Recognition).Returns(7);
 
-		var all = (await _service.GetStatusAsync(User, DictionaryScope.All, dayStart)).Value;
-		var single = (await _service.GetStatusAsync(User, DictionaryScope.Single(20), dayStart)).Value;
-		var plain = (await _service.GetStatusAsync(User, DictionaryScope.Single(10), dayStart)).Value;
+		var all = (await _service.GetStatusAsync(User, DeckScope.All, dayStart)).Value;
+		var single = (await _service.GetStatusAsync(User, DeckScope.Single(20), dayStart)).Value;
+		var plain = (await _service.GetStatusAsync(User, DeckScope.Single(10), dayStart)).Value;
 
 		Assert.Equal(new TrainingStatus(early, 5, 5, 7), all);
 		Assert.Equal((early.AddDays(3), 2, 1), (single.NextDueAt, single.DueCount, single.NewCount));
@@ -185,9 +185,9 @@ public class TrainingServiceTests
 	{
 		Decks();
 
-		var result = await _service.GetStatusAsync(User, DictionaryScope.Single(5));
+		var result = await _service.GetStatusAsync(User, DeckScope.Single(5));
 
-		Assert.Equal(ErrorCodes.Dictionary.NotFound, result.ErrorCode);
+		Assert.Equal(ErrorCodes.Deck.NotFound, result.ErrorCode);
 	}
 
 	[Theory]
@@ -225,8 +225,8 @@ public class TrainingServiceTests
 	{
 		var target = (TargetKind)7;
 
-		var candidates = await _service.GetCandidatesAsync(User, DictionaryScope.All, 5, target: target);
-		var status = await _service.GetStatusAsync(User, DictionaryScope.All, target: target);
+		var candidates = await _service.GetCandidatesAsync(User, DeckScope.All, 5, target: target);
+		var status = await _service.GetStatusAsync(User, DeckScope.All, target: target);
 		var review = await _service.ApplyReviewAsync(new ReviewWordRequest(1, User, 10, ReviewGrade.Good, Target: target));
 
 		Assert.All(new[] { candidates.ErrorCode, status.ErrorCode, review.ErrorCode },

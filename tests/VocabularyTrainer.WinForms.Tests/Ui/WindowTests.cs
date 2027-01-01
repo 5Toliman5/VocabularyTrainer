@@ -13,7 +13,7 @@ namespace VocabularyTrainer.WinForms.Tests.UiTests
 	// Smoke tests: the windows are built, filled and painted off screen, without opening any dialog.
 	public class WindowTests
 	{
-		private static readonly DictionaryDto[] Decks =
+		private static readonly DeckDto[] Decks =
 		[
 			new(1, "English", "en", AlgorithmCodes.WeightBased, 3, 0x336699),
 			new(2, "Spanish", "es", AlgorithmCodes.Fsrs),
@@ -21,7 +21,7 @@ namespace VocabularyTrainer.WinForms.Tests.UiTests
 
 		private static readonly WordDto Word = new()
 		{
-			Id = 1, DictionaryId = 1, DictionaryName = "English", Value = "house", LanguageCode = "en",
+			Id = 1, DeckId = 1, DeckName = "English", Value = "house", LanguageCode = "en",
 			Translations = [new("дом"), new("building", TranslationKind.Explanation)],
 			DateAdded = DateTime.UtcNow, DateModified = DateTime.UtcNow,
 		};
@@ -33,14 +33,14 @@ namespace VocabularyTrainer.WinForms.Tests.UiTests
 
 			// Use a user id outside normal use so no existing preferences are read.
 			form.SetCurrentUser(new UserModel(-1, "Tester"));
-			form.LoadDictionaries(Decks);
+			form.LoadDecks(Decks);
 			form.SetBusy(true);
 			form.SetBusy(false);
 
 			var training = form.TrainingView;
 			training.SetTrainingAlgorithm(AlgorithmCodes.Fsrs);
 			training.SetTrainingDeckRemaining(2);
-			training.SetCurrentWordDictionary("English");
+			training.SetCurrentWordDeck("English");
 			training.DisplayNewWord("house");
 			training.SetGrades([ReviewGrade.Again, ReviewGrade.Hard, ReviewGrade.Good, ReviewGrade.Easy]);
 			training.DisplayTranslation("дом");
@@ -50,7 +50,7 @@ namespace VocabularyTrainer.WinForms.Tests.UiTests
 			training.SetTrainingQueueEmpty(true);
 			training.ClearShowWordOutput();
 			training.ResetTrainingTable();
-			Assert.Null(training.SelectedTrainingDictionaryId);
+			Assert.Null(training.SelectedTrainingDeckId);
 
 			var decks = form.DecksView;
 			decks.LoadAlgorithms([new AlgorithmInfo("Fsrs", "FSRS", "", AlgorithmCost.Free, [])]);
@@ -60,21 +60,21 @@ namespace VocabularyTrainer.WinForms.Tests.UiTests
 			Assert.Equal(2, decks.SelectedDeckId);
 			Assert.NotEmpty(decks.NeutralCultures);
 			Assert.Empty(form.AddCardView.InputWord);
-			form.AddCardView.ShowAddingDictionaryError("error");
+			form.AddCardView.ShowAddingDeckError("error");
 
 			var words = form.MyWordsView;
 			words.LoadMyWordsPage(new PagedResult<WordDto>([Word], 2, 1, 1));
 			words.LoadMyWordsPage(new PagedResult<WordDto>([Word with { Id = 2 }], 2, 2, 1), append: true);
 			words.ShowMyWordDetails(Word, "unavailable");
 			words.ShowMyWordDetails(null, "failed", canRetry: true);
-			words.ShowMyWordsFilters(new GetWordsPagedRequest { Search = "ho", DictionaryId = 1, Language = "en" });
+			words.ShowMyWordsFilters(new GetWordsPagedRequest { Search = "ho", DeckId = 1, Language = "en" });
 			words.ClearMyWordsFilter(WordFilter.Search);
 			words.SetMyWordsLoading(true);
 			words.SetMyWordsLoading(false);
 			words.ShowMyWordsStatus("stale", true, stale: true);
 			words.ShowMyWordsDateError("dates");
 			words.ResetMyWordsFilters();
-			Assert.Null(words.MyWordsDictionaryId);
+			Assert.Null(words.MyWordsDeckId);
 			Assert.True(words.MyWordsPageSize > 0);
 
 			form.ShowDatabasePath(@"C:\words\vocabulary.db");
@@ -129,7 +129,7 @@ namespace VocabularyTrainer.WinForms.Tests.UiTests
 		public void MainWindow_PaintsEveryTab()
 		{
 			using var form = new MainForm();
-			form.LoadDictionaries(Decks);
+			form.LoadDecks(Decks);
 			var tabs = Descendants(form).OfType<TabControl>().First();
 
 			foreach (TabPage page in tabs.TabPages)
@@ -144,7 +144,7 @@ namespace VocabularyTrainer.WinForms.Tests.UiTests
 		[WinFormsFact]
 		public void NewDeckWindow_ResolvesTheLanguageAndAlgorithm()
 		{
-			using var form = new AddDictionaryForm();
+			using var form = new AddDeckForm();
 			var german = CultureInfo.GetCultureInfo("de");
 			form.Initialize([german], [new AlgorithmInfo("Fsrs", "FSRS", "", AlgorithmCost.Free, []),
 				new AlgorithmInfo(AlgorithmCodes.WeightBased, "Weight", "", AlgorithmCost.Free, [])]);
@@ -152,11 +152,11 @@ namespace VocabularyTrainer.WinForms.Tests.UiTests
 			ShowOffScreen(form);
 			var language = Descendants(form).OfType<ComboBox>().First(box => box.DropDownStyle != ComboBoxStyle.DropDownList);
 
-			Assert.Null(form.DictionaryLanguageCode);
+			Assert.Null(form.DeckLanguageCode);
 			language.Text = german.DisplayName;
-			Assert.Equal("de", form.DictionaryLanguageCode);
-			Assert.Equal(AlgorithmCodes.WeightBased, form.DictionaryAlgorithmCode);
-			Assert.Empty(form.DictionaryName);
+			Assert.Equal("de", form.DeckLanguageCode);
+			Assert.Equal(AlgorithmCodes.WeightBased, form.DeckAlgorithmCode);
+			Assert.Empty(form.DeckName);
 			Paint(form);
 		}
 

@@ -10,8 +10,8 @@ namespace VocabularyTrainer.Client.Local
 		public static Shown.WordDto ToWord(Server.WordDto word) => new()
 		{
 			Id = word.Id,
-			DictionaryId = word.DictionaryId,
-			DictionaryName = word.DictionaryName,
+			DeckId = word.DeckId,
+			DeckName = word.DeckName,
 			Value = word.Value,
 			LanguageCode = word.LanguageCode,
 			Translations = word.Translations.Select(t => new Shown.WordTranslationDto(t.Text, (Shown.TranslationKind)t.Kind)).ToList(),
@@ -40,7 +40,7 @@ namespace VocabularyTrainer.Client.Local
 		public static List<Server.WordTranslationDto> ToDomain(IReadOnlyList<Shown.WordTranslationDto> translations) =>
 			translations.Select(t => new Server.WordTranslationDto(t.Text, (Server.TranslationKind)t.Kind)).ToList();
 
-		public static Shown.DictionaryDto ToDictionary(Server.DictionaryDto d) =>
+		public static Shown.DeckDto ToDeck(Server.DeckDto d) =>
 			new(d.Id, d.Name, d.LanguageCode, d.AlgorithmCode, d.WordCount, d.ColorRgb, d.NewWordsPerDay, d.CardBack, d.HasSchedule, d.TranslationLanguageCode);
 
 		public static Shown.AlgorithmInfo ToAlgorithm(Server.AlgorithmInfo a) =>

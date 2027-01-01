@@ -1,70 +1,70 @@
-# Спецификации
+# Specifications
 
-Для заметных изменений поведения сначала фиксируйте, какую проблему решаем и как проверить результат, затем реализуйте изменение. Это рабочий инструмент личного проекта: номера задач и обязательные согласования не нужны. Правила веток — в `AGENTS.md`.
+For noticeable behaviour changes, first record what problem we solve and how to check the result, then implement. This is a working tool of a personal project: no task numbers or mandatory approvals. Branch rules are in `AGENTS.md`.
 
-## Когда создавать
+## When to create
 
-Создавайте или обновляйте спецификацию для новой возможности или существенного изменения поведения, особенно если оно затрагивает несколько слоёв, API, данные или безопасность. Небольшие исправления, рефакторинг без изменения поведения и документация могут обходиться без неё. Если работа изменяет уже описанное поведение, обновите соответствующую спецификацию; новую создавайте, если это самостоятельная возможность.
+Create or update a specification for a new capability or a significant behaviour change, especially if it touches several layers, the API, data or security. Small fixes, refactoring without behaviour change and documentation can do without one. If the work changes already described behaviour, update the corresponding specification; create a new one for a standalone capability.
 
-## Как работать
+## How to work
 
-1. Найдите существующую спецификацию по теме. При необходимости создайте `specs/<понятное-имя>.md` из [шаблона](template.md); используйте короткое имя латиницей через дефис.
-2. По коду и запросу опишите текущее поведение, цель, границы и проверяемые критерии приёмки. Не выдавайте предположения за факты. Для неоднозначных решений укажите допущения; спросите пользователя, только если решение существенно влияет на результат и его нельзя разумно принять самостоятельно.
-3. До реализации запишите минимальный технический план и способ проверки каждого критерия. Для простого изменения достаточно кратких пунктов в том же файле. Спецификация не требует отдельного подтверждения, если пользователь уже поручил реализацию.
-4. Реализуйте изменение, сверяя его с критериями. Если решение меняется, обновите документ вместе с кодом. Сохраняйте границы архитектуры и правила из `AGENTS.md` и связанных инструкций.
-5. Проверьте критерии подходящими автоматическими или ручными проверками. Запишите команды и результат, а также непроверенные сценарии и причины. Не отмечайте критерий выполненным без подтверждения.
+1. Find an existing specification on the topic. If needed create `specs/<clear-name>.md` from the [template](template.md); use a short hyphenated name in Latin letters.
+2. From the code and the request describe current behaviour, goal, scope and checkable acceptance criteria. Do not present assumptions as facts. State assumptions for ambiguous decisions; ask the user only if a decision materially affects the result and cannot reasonably be taken on one's own.
+3. Before implementing write a minimal technical plan and how each criterion is checked. For a simple change short items in the same file are enough. A specification needs no separate confirmation if the user has already assigned the implementation.
+4. Implement, comparing with the criteria. If a decision changes, update the document with the code. Keep architecture boundaries and the rules of `AGENTS.md` and linked instructions.
+5. Check the criteria with suitable automated or manual checks. Record commands and results, and unchecked scenarios with reasons. Do not mark a criterion done without confirmation.
 
-## Что учитывать
+## What to consider
 
-- **API:** совместимость существующих клиентов, `/api/v1` и прежних маршрутов, контракты, ошибки, авторизация и обновление OpenAPI согласно `tools/README.md`.
-- **Данные:** схема SQL Server, миграция и порядок её применения; существующие данные, транзакции и конкурирующие операции, если они затронуты.
-- **Клиенты:** поведение при ожидаемых ошибках, состояние сеанса и изменения WinForms или других клиентов, если они входят в задачу.
-- **Проверка:** собирайте соответствующие проекты отдельно; решение целиком через `dotnet build` не собирается из-за SQL-проекта. Тесты перечислены в `AGENTS.md`; указывайте реальные проверки и ограничения.
-- **Секреты:** не помещайте учётные данные, токены или реальные значения секретов в спецификации и примеры.
+- **API:** compatibility of existing clients, `/api/v1` and former routes, contracts, errors, authorization and the OpenAPI update per `tools/README.md`.
+- **Data:** SQL Server schema, migration and the order of applying it; existing data, transactions and concurrent operations, if affected.
+- **Clients:** behaviour on expected errors, session state and changes of WinForms or other clients, if part of the task.
+- **Verification:** build the relevant projects separately; the whole solution does not build with `dotnet build` because of the SQL project. Tests are listed in `AGENTS.md`; state real checks and limits.
+- **Secrets:** do not put credentials, tokens or real secret values into specifications and examples.
 
-Описывайте только применимые пункты, отмечая остальные «не затрагивается». После завершения документ остаётся в репозитории как описание результата, а не как отдельный источник правил, противоречащий коду. Если обнаружено расхождение, проверьте фактическое поведение и обновите документ или исправьте реализацию в рамках задачи.
+Describe only applicable items, marking the rest "not affected". After completion the document stays in the repository as a description of the result, not a separate source of rules contradicting the code. If a discrepancy is found, check actual behaviour and update the document or fix the implementation within the task.
 
-## Индекс
+## Index
 
-Читайте эту таблицу, а спецификацию открывайте только по нужной теме. Текущее поведение определяют код и `docs/assistant/`.
+Read this table and open a specification only for the needed topic. Current behaviour is defined by the code and `docs/assistant/`.
 
-| Спецификация | О чём | Состояние |
+| Specification | About | State |
 | --- | --- | --- |
-| [deck-translation-language.md](deck-translation-language.md) | Язык перевода колоды и родной язык | Поля проверены в живом Desktop; сохранение через API не проверено |
-| [translation-suggestions.md](translation-suggestions.md) | Подсказки перевода при добавлении карточки | Wiktionary развёрнут; живые примеры проверены, покрытие не измерено |
-| [deck-card-faces.md](deck-card-faces.md) | Лицо карточки для каждой колоды | Реализовано; ручная визуальная проверка не проводилась |
-| [flashcards-product.md](flashcards-product.md) | Карточный модуль: текст и произношение, затем аудиокарточки | Последовательность этапов принята |
-| [desktop-pronunciation.md](desktop-pronunciation.md) | Произношение в Desktop и миграция общего хранилища | Реализовано; проверки подтверждены владельцем |
-| [pronunciation-backend.md](pronunciation-backend.md) | Серверное произношение и общее хранилище аудио | Реализовано; права на голоса для публичного запуска не решены |
-| [flashcards-stage-one.md](flashcards-stage-one.md) | Оставшиеся работы: реальный API, текстовый путь, оценки/цели, произношение, FSRS и приёмка | Подключение, текст и произношение готовы; оценки жестов изменены, цели и FSRS не начаты |
-| [learning-targets-history.md](learning-targets-history.md) | Учебная цель и расширенная история ответов | Реализовано |
-| [desktop-algorithm-choice.md](desktop-algorithm-choice.md) | Desktop: выбор алгоритма колоды с пояснениями | Реализовано |
-| [fsrs.md](fsrs.md) | Алгоритм FSRS | Реализовано |
-| [leitner.md](leitner.md) | Алгоритм Лейтнера: правила и план | Реализовано |
-| [reminders.md](reminders.md) | Напоминания о повторении на всех устройствах | Этапы 1–2 реализованы; установленная версия не проверена |
-| [remove-sm2.md](remove-sm2.md) | Удаление SM-2 и перевод его колод на FSRS | Реализовано |
-| [audio-cards.md](audio-cards.md) | Аудиокарточки: понимание на слух | Сервер готов, Desktop не начат |
-| [client-architecture.md](client-architecture.md) | Папки, общие библиотеки клиентов, SOLID и его проверка | Реализовано |
-| [server-owned-rules.md](server-owned-rules.md) | Что решает сервер, а не клиент | Реализовано |
-| [desktop-client.md](desktop-client.md) | Новый клиент для Windows на Avalonia: дизайн, технологии, этапы | Реализовано, кроме звуков, установщика и обновлений |
-| [desktop-api-session.md](desktop-api-session.md) | Новый клиент: настоящий API, сессия, повтор при отказах | Реализовано; проверки подтверждены владельцем |
-| [desktop-parity.md](desktop-parity.md) | Новый клиент: все функции WinForms без сервера, этапы | Реализовано, кроме звуков |
-| [desktop-decks.md](desktop-decks.md) | Колоды, карточки и редактирование | Визуальное согласование с тренировкой проверено; не все темы и DPI проверены |
-| [desktop-words-catalog.md](desktop-words-catalog.md) | Avalonia: картотека слов и адаптивные подробности | Реализовано; проверки подтверждены владельцем |
-| [desktop-typewriter-theme.md](desktop-typewriter-theme.md) | Новый клиент: стол «Печатная машинка» | Реализовано; в живом окне не проверено |
-| [desktop-card-appearance.md](desktop-card-appearance.md) | Новый клиент: вид карточек, рубашка, лицо и пример | Реализовано |
-| [public-launch.md](public-launch.md) | Запуск 1.0 с сервером в интернете | Черновик; этапы 1–3 сделаны |
-| [winforms-installer.md](winforms-installer.md) | Установщик локального WinForms для Windows x64 | Собран; приёмка на чистой Windows не выполнена |
-| [desktop-offline-installer.md](desktop-offline-installer.md) | Отдельный локальный установщик Avalonia Desktop | Собран и проверен на текущей машине |
-| [offline-mode.md](offline-mode.md) | Локальный режим на SQLite: Avalonia и WinForms | Принята; этапы 1–5 из 6 сделаны |
-| [v1-readiness.md](v1-readiness.md) | «Назад», счётчики на сегодня, лимит новых слов, дизайн | Реализовано, часть проверок не выполнена |
-| [my-words-redesign.md](my-words-redesign.md) (большой) | Экран «Мои слова» | Реализовано |
-| [my-decks-workspace.md](my-decks-workspace.md) (большой) | Добавление слов и управление колодами | Реализовано |
-| [localization.md](localization.md) | ru, en-US, de, es | Реализовано, часть проверок не выполнена |
-| [early-practice.md](early-practice.md) | Досрочная практика колод с расписанием | Реализовано |
-| [training-answer-grades.md](training-answer-grades.md) | Раскрытие ответа и оценки | Реализовано |
-| [train-yourself-interactions.md](train-yourself-interactions.md) | Жесты и анимации стола | Реализовано; клавиши — в `docs/assistant/winforms.md` |
-| [card-themes.md](card-themes.md) | Темы карточек и приложения | Реализовано |
-| [winforms-modern-design.md](winforms-modern-design.md) (большой) | Общий стиль WinForms | Реализовано; «только английский» отменено локализацией |
-| [api-winforms-baseline.md](api-winforms-baseline.md) (большой) | Приёмочные критерии API и WinForms | Исторический, приёмка 2026-12-21 |
-| [api-winforms-test-plan.md](api-winforms-test-plan.md) (очень большой) | Ручной план той приёмки | Исторический |
+| [deck-translation-language.md](deck-translation-language.md) | Deck translation language and native language | Fields checked in a live Desktop; saving through the API not checked |
+| [translation-suggestions.md](translation-suggestions.md) | Translation suggestions when adding a card | Wiktionary deployed; live examples checked, coverage not measured |
+| [deck-card-faces.md](deck-card-faces.md) | A card face for every deck | Implemented; no manual visual check |
+| [flashcards-product.md](flashcards-product.md) | Card module: text and pronunciation, then audio cards | Order of stages accepted |
+| [desktop-pronunciation.md](desktop-pronunciation.md) | Pronunciation in Desktop and the shared storage migration | Implemented; checks confirmed by the owner |
+| [pronunciation-backend.md](pronunciation-backend.md) | Server pronunciation and shared audio storage | Implemented; voice rights for public launch not settled |
+| [flashcards-stage-one.md](flashcards-stage-one.md) | Remaining work: real API, text path, grades and goals, pronunciation, FSRS and acceptance | Connection, text and pronunciation ready; gesture grades changed, goals and FSRS not started |
+| [learning-targets-history.md](learning-targets-history.md) | Learning target and extended answer history | Implemented |
+| [desktop-algorithm-choice.md](desktop-algorithm-choice.md) | Desktop: choosing a deck algorithm with explanations | Implemented |
+| [fsrs.md](fsrs.md) | The FSRS algorithm | Implemented |
+| [leitner.md](leitner.md) | The Leitner algorithm: rules and plan | Implemented |
+| [reminders.md](reminders.md) | Review reminders on all devices | Stages 1–2 implemented; installed version not checked |
+| [remove-sm2.md](remove-sm2.md) | Removing SM-2 and moving its decks to FSRS | Implemented |
+| [audio-cards.md](audio-cards.md) | Audio cards: listening comprehension | Server ready, Desktop not started |
+| [client-architecture.md](client-architecture.md) | Folders, shared client libraries, SOLID and its check | Implemented |
+| [server-owned-rules.md](server-owned-rules.md) | What the server decides, not the client | Implemented |
+| [desktop-client.md](desktop-client.md) | New Windows client on Avalonia: design, technologies, stages | Implemented except sounds, installer and updates |
+| [desktop-api-session.md](desktop-api-session.md) | New client: real API, session, retry on failures | Implemented; checks confirmed by the owner |
+| [desktop-parity.md](desktop-parity.md) | New client: all WinForms functions without a server, stages | Implemented except sounds |
+| [desktop-decks.md](desktop-decks.md) | Decks, cards and editing | Visual match with training checked; not all themes and DPI checked |
+| [desktop-words-catalog.md](desktop-words-catalog.md) | Avalonia: card catalog of words and adaptive details | Implemented; checks confirmed by the owner |
+| [desktop-typewriter-theme.md](desktop-typewriter-theme.md) | New client: the "Typewriter" table | Implemented; not checked in a live window |
+| [desktop-card-appearance.md](desktop-card-appearance.md) | New client: kind of cards, back, face and example | Implemented |
+| [public-launch.md](public-launch.md) | Launch of 1.0 with a server on the internet | Draft; stages 1–3 done |
+| [winforms-installer.md](winforms-installer.md) | Installer of the local WinForms for Windows x64 | Built; acceptance on a clean Windows not done |
+| [desktop-offline-installer.md](desktop-offline-installer.md) | Separate local installer of Avalonia Desktop | Built and checked on the current machine |
+| [offline-mode.md](offline-mode.md) | Local mode on SQLite: Avalonia and WinForms | Accepted; stages 1–5 of 6 done |
+| [v1-readiness.md](v1-readiness.md) | "Back", counters for today, new-word limit, design | Implemented, some checks not done |
+| [my-words-redesign.md](my-words-redesign.md) (large) | The "My words" screen | Implemented |
+| [my-decks-workspace.md](my-decks-workspace.md) (large) | Adding words and managing decks | Implemented |
+| [localization.md](localization.md) | ru, en-US, de, es | Implemented, some checks not done |
+| [early-practice.md](early-practice.md) | Early practice of scheduled decks | Implemented |
+| [training-answer-grades.md](training-answer-grades.md) | Revealing the answer and grades | Implemented |
+| [train-yourself-interactions.md](train-yourself-interactions.md) | Table gestures and animations | Implemented; keys are in `docs/assistant/winforms.md` |
+| [card-themes.md](card-themes.md) | Card and application themes | Implemented |
+| [winforms-modern-design.md](winforms-modern-design.md) (large) | Common WinForms style | Implemented; "English only" overridden by localization |
+| [api-winforms-baseline.md](api-winforms-baseline.md) (large) | Acceptance criteria of API and WinForms | Historical, acceptance 2026-12-21 |
+| [api-winforms-test-plan.md](api-winforms-test-plan.md) (very large) | Manual plan of that acceptance | Historical |

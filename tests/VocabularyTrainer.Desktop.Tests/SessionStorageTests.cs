@@ -1,3 +1,4 @@
+using VocabularyTrainer.Presentation;
 using System.Runtime.Versioning;
 using System.Text;
 using VocabularyTrainer.Desktop.Session;
@@ -15,12 +16,12 @@ public sealed class SessionStorageTests
 		try
 		{
 			var path = Path.Combine(folder, "session.dat");
-			var store = new DpapiTokenStore(path);
+			var store = new DpapiTokenStore(path, new NullErrorLog());
 			using (await store.AcquireAsync(TestContext.Current.CancellationToken))
 				store.Save("a-refresh-token");
 
 			Assert.DoesNotContain("a-refresh-token", Encoding.UTF8.GetString(File.ReadAllBytes(path)));
-			Assert.Equal("a-refresh-token", new DpapiTokenStore(path).Load());
+			Assert.Equal("a-refresh-token", new DpapiTokenStore(path, new NullErrorLog()).Load());
 
 			File.WriteAllText(path, "damaged");
 			Assert.Null(store.Load());

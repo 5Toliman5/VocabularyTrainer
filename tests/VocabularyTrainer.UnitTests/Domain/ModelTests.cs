@@ -9,20 +9,20 @@ public class ModelTests
 	[Theory]
 	[InlineData("all")]
 	[InlineData("ALL")]
-	public void DictionaryScope_ParsesAllToken(string text)
+	public void DeckScope_ParsesAllToken(string text)
 	{
-		Assert.True(DictionaryScope.TryParse(text, null, out var scope));
+		Assert.True(DeckScope.TryParse(text, null, out var scope));
 		Assert.True(scope.IsAll);
-		Assert.Equal(DictionaryScope.All, scope);
+		Assert.Equal(DeckScope.All, scope);
 	}
 
 	[Fact]
-	public void DictionaryScope_ParsesPositiveId()
+	public void DeckScope_ParsesPositiveId()
 	{
-		var scope = DictionaryScope.Parse("42", CultureInfo.InvariantCulture);
+		var scope = DeckScope.Parse("42", CultureInfo.InvariantCulture);
 
 		Assert.False(scope.IsAll);
-		Assert.Equal(42, scope.DictionaryId);
+		Assert.Equal(42, scope.DeckId);
 		Assert.Equal("42", scope.ToString());
 	}
 
@@ -34,27 +34,27 @@ public class ModelTests
 	[InlineData("-1")]
 	[InlineData("abc")]
 	[InlineData("1.5")]
-	public void DictionaryScope_RejectsInvalidText(string? text)
+	public void DeckScope_RejectsInvalidText(string? text)
 	{
-		Assert.False(DictionaryScope.TryParse(text, null, out _));
-		Assert.Throws<FormatException>(() => DictionaryScope.Parse(text!, null));
+		Assert.False(DeckScope.TryParse(text, null, out _));
+		Assert.Throws<FormatException>(() => DeckScope.Parse(text!, null));
 	}
 
 	[Fact]
-	public void DictionaryScope_FromNullableId()
+	public void DeckScope_FromNullableId()
 	{
-		Assert.Equal(DictionaryScope.All, DictionaryScope.FromNullableId(null));
-		Assert.Equal(DictionaryScope.Single(3), DictionaryScope.FromNullableId(3));
-		Assert.Equal("all", DictionaryScope.All.ToString());
+		Assert.Equal(DeckScope.All, DeckScope.FromNullableId(null));
+		Assert.Equal(DeckScope.Single(3), DeckScope.FromNullableId(3));
+		Assert.Equal("all", DeckScope.All.ToString());
 	}
 
 	[Fact]
-	public void ClientDictionaryScope_MatchesServerWireFormat()
+	public void ClientDeckScope_MatchesServerWireFormat()
 	{
-		Assert.Equal(DictionaryScope.All.ToString(), ClientModels.DictionaryScope.All.ToString());
-		Assert.Equal(DictionaryScope.Single(7).ToString(), ClientModels.DictionaryScope.Single(7).ToString());
-		Assert.True(ClientModels.DictionaryScope.FromNullableId(null).IsAll);
-		Assert.Equal(7, ClientModels.DictionaryScope.FromNullableId(7).DictionaryId);
+		Assert.Equal(DeckScope.All.ToString(), ClientModels.DeckScope.All.ToString());
+		Assert.Equal(DeckScope.Single(7).ToString(), ClientModels.DeckScope.Single(7).ToString());
+		Assert.True(ClientModels.DeckScope.FromNullableId(null).IsAll);
+		Assert.Equal(7, ClientModels.DeckScope.FromNullableId(7).DeckId);
 	}
 
 	[Theory]
@@ -76,10 +76,10 @@ public class ModelTests
 	[InlineData(null, "Deck")]
 	[InlineData("", "Deck")]
 	[InlineData("de", "Deck (de)")]
-	public void DictionaryDto_ToString(string? language, string expected)
+	public void DeckDto_ToString(string? language, string expected)
 	{
-		Assert.Equal(expected, new DictionaryDto(1, "Deck", language, "Fsrs").ToString());
-		Assert.Equal(expected, new ClientModels.DictionaryDto(1, "Deck", language, "Fsrs").ToString());
+		Assert.Equal(expected, new DeckDto(1, "Deck", language, "Fsrs").ToString());
+		Assert.Equal(expected, new ClientModels.DeckDto(1, "Deck", language, "Fsrs").ToString());
 	}
 
 	[Fact]

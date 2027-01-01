@@ -20,10 +20,10 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 		{
 			var firstUser = await db.CreateUserAsync();
 			var secondUser = await db.CreateUserAsync();
-			var firstDictionary = await db.CreateDictionaryAsync(firstUser, language: "en-US");
-			var secondDictionary = await db.CreateDictionaryAsync(secondUser, language: "en-US");
-			var firstWord = await db.CreateWordAsync(firstUser, firstDictionary, "book");
-			var secondWord = await db.CreateWordAsync(secondUser, secondDictionary, "book");
+			var firstDeck = await db.CreateDeckAsync(firstUser, language: "en-US");
+			var secondDeck = await db.CreateDeckAsync(secondUser, language: "en-US");
+			var firstWord = await db.CreateWordAsync(firstUser, firstDeck, "book");
+			var secondWord = await db.CreateWordAsync(secondUser, secondDeck, "book");
 			var catalog = Substitute.For<IPronunciationCatalog>();
 			catalog.Describe(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(CreateDescriptor);
 			var provider = Substitute.For<IPronunciationProvider>();
@@ -70,8 +70,8 @@ namespace VocabularyTrainer.IntegrationTests.DataAccessTests
 			}
 
 			var algorithm = await db.AlgorithmIdAsync(AlgorithmCodes.WeightBased);
-			var dictionaryEdit = new UpdateDictionaryRequest(firstDictionary, firstUser, "German", "de", AlgorithmCodes.WeightBased);
-			Assert.Equal(1, await db.Run<IDictionaryRepository, int>(repo => repo.UpdateAsync(dictionaryEdit, algorithm)));
+			var deckEdit = new UpdateDeckRequest(firstDeck, firstUser, "German", "de", AlgorithmCodes.WeightBased);
+			Assert.Equal(1, await db.Run<IDeckRepository, int>(repo => repo.UpdateAsync(deckEdit, algorithm)));
 			await using (var scope = root.CreateAsyncScope())
 			{
 				var api = scope.ServiceProvider.GetRequiredService<IApiPronunciationService>();
