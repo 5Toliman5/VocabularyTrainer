@@ -37,8 +37,8 @@ CREATE TABLE dbo.PronunciationAssets
         OR (Status <> 1 AND LeaseToken IS NULL AND LeaseExpiresUtc IS NULL)
     )
 );
-
+GO
 CREATE INDEX IX_PronunciationAssets_Cleanup
     ON dbo.PronunciationAssets (Status, LastAccessUtc);
-
+GO
 CREATE INDEX IX_PronunciationAssets_Stale ON dbo.PronunciationAssets (Status, UpdatedUtc);

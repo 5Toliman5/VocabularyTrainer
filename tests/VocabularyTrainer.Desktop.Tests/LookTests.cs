@@ -472,9 +472,10 @@ public sealed class LookTests
 				await Headless.SnapshotAsync(window, snapshot);
 		}
 
-		var basket = root.Table!.GetVisualDescendants().OfType<Button>()
+		var table = root.Table!;
+		var basket = table.GetVisualDescendants().OfType<Button>()
 			.Single(button => AutomationProperties.GetName(button) == Strings.DeleteWordButton);
-		var picture = root.Table.GetVisualDescendants().OfType<Image>().Single(image => image.Bounds.Width == 260 && image.Bounds.Height == 260);
+		var picture = table.GetVisualDescendants().OfType<Image>().Single(image => image.Bounds.Width == 260 && image.Bounds.Height == 260);
 		window.MouseMove(basket.TranslatePoint(new Point(basket.Bounds.Width / 2, basket.Bounds.Height / 2), window)!.Value);
 		await Frames(6, "typewriter-rocking");
 		Assert.NotEqual(0, ((RotateTransform)picture.RenderTransform!).Angle);
@@ -487,7 +488,7 @@ public sealed class LookTests
 		await Frames(90);
 		Assert.True(flip.IsCompletedSuccessfully);
 
-		var crumple = root.Table!.DestroyAsync(training.Current!);
+		var crumple = table.DestroyAsync(training.Current!);
 		await Frames(36, "typewriter-crumpled");
 		await Frames(60);
 		Assert.True(crumple.IsCompletedSuccessfully);

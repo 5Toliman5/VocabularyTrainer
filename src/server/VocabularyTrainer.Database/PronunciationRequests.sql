@@ -26,6 +26,6 @@ CREATE TABLE dbo.PronunciationRequests
         OR (Status <> 1 AND LeaseToken IS NULL AND LeaseExpiresUtc IS NULL)
     )
 );
-
+GO
 CREATE INDEX IX_PronunciationRequests_Claim
     ON dbo.PronunciationRequests (Status, NextAttemptUtc, LeaseExpiresUtc, WordId);
