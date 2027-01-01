@@ -1,13 +1,41 @@
 # AGENTS.md
 
-Shared instructions for AI coding assistants. Read the relevant reference before changing its area:
+Shared instructions for AI coding assistants. VocabularyTrainer is a vocabulary flashcard app: REST API, SQL Server, Windows clients.
 
-- [Authentication and secrets](docs/assistant/authentication.md): sign-in, sessions, credentials, codes and secret configuration.
-- [Words, dictionaries and training](docs/assistant/training.md): editing invariants, review transactions, algorithms and training scope.
-- [Database](docs/assistant/database.md): schema and migrations.
-- [C# conventions and error handling](docs/assistant/csharp-conventions.md): read before editing C#; applies solution-wide.
+## Where to look
 
-Read only relevant files and targeted search results; avoid loading generated artifacts or the whole repository unless the task requires it.
+Open only what the task needs:
+
+| Question | Read |
+| --- | --- |
+| Where code goes, how to extend (read before adding a type, tab, theme, algorithm) | [docs/assistant/architecture.md](docs/assistant/architecture.md) |
+| Where are we, what is next, what is unverified | [docs/status.md](docs/status.md) |
+| Why something is the way it is | [docs/decisions.md](docs/decisions.md) |
+| WinForms client: screens, training table, hotkeys, checking UI | [docs/assistant/winforms.md](docs/assistant/winforms.md) |
+| Avalonia client: run, session, test, measure | [docs/assistant/desktop.md](docs/assistant/desktop.md) |
+| Words, decks, review transactions, algorithms, undo | [docs/assistant/training.md](docs/assistant/training.md) |
+| Sign-in, sessions, codes, secrets | [docs/assistant/authentication.md](docs/assistant/authentication.md) |
+| Schema and migrations | [docs/assistant/database.md](docs/assistant/database.md) |
+| Editing C# (read first), error handling | [docs/assistant/csharp-conventions.md](docs/assistant/csharp-conventions.md) |
+| A feature's scope, criteria and check results | index in [specs/README.md](specs/README.md) |
+| API contract, SDK, compatibility | [tools/README.md](tools/README.md) |
+
+Search tracked files before reading: `bin`, `obj` and `openapi-v1.json` are large and generated.
+
+## Documentation is part of the work
+
+Update what your change made outdated:
+
+- how something works → the reference for that area in `docs/assistant/`;
+- a choice between alternatives → one row in `docs/decisions.md`;
+- progress, next steps, unchecked items → `docs/status.md` (replace lines, do not append a log);
+- non-trivial behaviour → its specification, and its row in the index.
+
+Keep it cheap to read: one fact in one place and links elsewhere; record why and the non-obvious, not what the code already says. Unit tests check links, the spec index and the size of this file and of the status. CI fails a pull request that changes code and no documentation; when none is needed, its description needs a line `Docs: not needed - <reason>`.
+
+## Git
+
+Branch `feature/*` from `develop` and open pull requests into `develop`, never `master`. Commit and push only when asked. Releases are tags (`v0.9.0`). Documentation, commit messages and PR descriptions are in English.
 
 ## Specification-driven development
 
@@ -16,55 +44,66 @@ For non-trivial behavior changes, follow [specs/README.md](specs/README.md): wri
 ## Build & Run
 
 ```bash
-# Build C# projects (do NOT use VocabularyTrainer.sln — it includes the .sqlproj
-# which requires Visual Studio/SSDT and fails with the dotnet CLI)
-dotnet build VocabularyTrainer.Api
-dotnet build VocabularyTrainer.WinApp -c Release
+# Build projects (not the SSDT solution)
+dotnet build src/server/VocabularyTrainer.Api
+dotnet build src/clients/windows/VocabularyTrainer.WinForms -c Release
 
 # Run the REST API (port 8080 by default in IIS; dev port depends on launchSettings.json)
-dotnet run --project VocabularyTrainer.Api
+dotnet run --project src/server/VocabularyTrainer.Api
 
 # Run the WinForms desktop app
-dotnet run --project VocabularyTrainer.WinApp
+dotnet run --project src/clients/windows/VocabularyTrainer.WinForms
 
 # Deploy API to local IIS
 powershell -File deploy-api.ps1
 ```
 
-Always rebuild WinApp in the Release configuration after making WinForms changes, even if a Debug build has already succeeded.
+Rebuild WinForms in Release after changes. For Desktop and API changes, follow the owner's [local workflow](docs/assistant/desktop.md).
 
-There are no automated tests in this solution.
+Tests use xUnit v3 on Microsoft.Testing.Platform (opted in by `global.json`) and live in `tests/`:
+
+```powershell
+dotnet test --project tests/VocabularyTrainer.UnitTests
+dotnet test --project tests/VocabularyTrainer.IntegrationTests
+dotnet test --project tests/VocabularyTrainer.LocalTests
+dotnet test --project tests/VocabularyTrainer.WinForms.Tests
+dotnet test --project tests/VocabularyTrainer.Desktop.Tests
+```
+
+- `UnitTests` and `LocalTests` (SQLite) need nothing but the SDK.
+- `IntegrationTests` runs SQL Server in a container (Testcontainers), so Docker must be running; never point it at a local SQL Server. Only the OpenAPI snapshot test runs without Docker.
+- `WinForms.Tests` is Windows-only and opens windows off screen.
+
+CI runs all five in `.github/workflows/tests.yml`. Add `--coverage` to collect code coverage. A new SQL script or migration must also be added to the lists in `SqlServerFixture` and `MigrationTests`; an EF model change needs a SQLite migration too.
 
 ## Architecture
 
-VocabularyTrainer is a modular monolith with a shared HTTP API. Every business operation must be available to clients without loading server assemblies. The API owns authorization, validation, normalization, review scheduling and persistence. Keep client presentation, session state and token storage separate.
+VocabularyTrainer is a modular monolith with a shared HTTP API. Clients reach every business operation without loading server assemblies (local mode excepted). The API owns authorization, validation, normalization, review scheduling and persistence. Keep client presentation, session state and token storage separate.
 
 ```
-WinApp → ApiClient → Api.Contract
-                   → Client.Core → Common
-Api → Api.Contract
-    → Application → Domain → Common
-    → DataAccess → Domain
-    → Infrastructure → Domain
+src/server          Api → Application, DataAccess.SqlServer → DataAccess, Infrastructure → Domain → Common; Api → Api.Contract
+src/clients/shared  ApiClient → Client.Core → Common; ApiClient → Api.Contract; Client.Local → Client.Core, Application, DataAccess.Sqlite
+src/clients/app     Ui → Presentation → ApiClient; SampleData → Presentation
+src/clients/windows Desktop → Ui; WinForms (frozen) → Client.Local
 ```
 
-- **Domain** contains server entities, domain models, repository interfaces and service ports.
-- **Application** implements the IApi*Service interfaces in Abstractions directly. Services own use cases and expected failures. Algorithms and authentication live in Services/Algorithms and Services/Auth. Keep this project independent of EF, DataAccess, HTTP and Api.Contract.
-- **DataAccess** implements scoped repositories with one SQL Server EF context per request. Fluent configurations live in Configurations. Use the database project and manual migration scripts for schema changes.
-- **Infrastructure** implements external ports such as IEmailSender. Future AI operations belong in Application with providers behind server-side ports here. Keep provider credentials, prompts, quotas and business rules out of clients.
-- **Api** composes the server dependencies and hosts controllers, ApiMappings and BaseApiController. Take user IDs from CurrentUserId. Use /api/v1 for new clients and preserve legacy /api route aliases. Update openapi-v1.json with tools/generate-sdk.ps1 and follow tools/README.md for SDK generation and compatibility checks.
+Follow SOLID: a new theme, tab or algorithm is a new entry, not an edit of what uses it. A deliberate departure goes to [architecture-exceptions.md](docs/assistant/architecture-exceptions.md) in the same change; architecture tests check references, platform independence and long files.
+
+- **Domain**: server entities, domain models, repository interfaces and service ports.
+- **Application** implements the IApi*Service interfaces: use cases and expected failures, algorithms, authentication. Independent of EF, DataAccess, HTTP and Api.Contract.
+- **DataAccess**: EF model and scoped repositories that do not know the database. **DataAccess.SqlServer** adds the provider, one context per request, and everything written in T-SQL; **DataAccess.Sqlite** serves the local mode.
+- **Infrastructure** implements external ports such as IEmailSender. AI providers belong here behind server ports; their credentials, prompts, quotas and rules stay out of clients.
+- **Api** composes the server. Use /api/v1 and keep legacy /api aliases. Update openapi-v1.json with tools/generate-sdk.ps1 and follow tools/README.md.
 - **Api.Contract** holds wire DTOs and stable numeric enum values. Preserve backward compatibility with older installations.
-- **Client.Core** owns client models, IWordsClient, IDictionariesClient, ITrainingClient, IAlgorithmCatalog and the stateful WordTrainerService. Do not reference server projects.
-- **ApiClient** implements HTTP clients, IAccountClient, IAccountSettingsClient and AuthHeaderHandler. Register a separate session scope and isolated ITokenStore per user. Only the transport is shared. Never share a refresh token across users.
-- **WinApp** uses MVP. Program.SignIn restores a session via DpapiTokenStore or shows LoginForm. MainFormPresenter is split by tab. MainForm is a passive view. Use Infrastructure/Constants.cs for strings and keep hover hints in MainForm.ToolTips.cs or at control creation in sync with behaviour.
-- **Common** holds Result, Result<T>, ResultErrorKind and generic extensions. Keep it independent of web and desktop concerns.
-- **Database** mirrors SQL Server via SSDT. Write corresponding numbered scripts in VocabularyTrainer.Database/Migrations and apply them manually before deploying the matching API.
+- **Client.Core**: client models, client interfaces and the stateful WordTrainerService. No server projects.
+- **ApiClient**: HTTP clients. One session scope and ITokenStore per user; never share a refresh token across users.
+- **Client.Local**: the same interfaces over a local database.
+- **Presentation, Ui, SampleData** are the app on any platform; **Desktop** is its Windows head, one session scope per account. Presentation uses client contracts, not HTTP. Details: [desktop.md](docs/assistant/desktop.md).
+- **WinForms** is frozen, local only. MVP, folders by feature. Never hardcode UI text. Details: [winforms.md](docs/assistant/winforms.md).
+- **Common**: Result types, ErrorCodes (part of the wire contract) and ValidationLimits for server and client.
+- **Database** is SSDT. Add numbered scripts in src/server/VocabularyTrainer.Database/Migrations and apply them before deploying the API.
 
-### Dependency injection
-
-- `DataAccess.AddDataAccess(connectionString)` — registers scoped `VocabularyTrainerDbContext`, scoped `IVocabularyTrainerDbContext` (same instance per request), and **scoped** repositories.
-- Application.AddApplication() registers scoped application services, algorithms and authentication. The API host calls AddDataAccess, AddApplication, AddInfrastructure and AddApiAuthentication independently.
-- ApiClient.AddApiClient(baseUrl, clientType) registers scoped clients and WordTrainerService. WinApp creates one scope for the signed-in session. A multi-user host creates separate scopes and supplies token storage isolated per account.
+Each layer registers itself (`AddSqlServerDataAccess`, `AddApiClient` and so on).
 
 ## Cross-cutting rules
 

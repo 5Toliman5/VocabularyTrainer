@@ -1,0 +1,458 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Account" xml:space="preserve"><value>Cuenta</value></data>
+  <data name="Add" xml:space="preserve"><value>Añadir</value></data>
+  <data name="AddCard" xml:space="preserve"><value>Añadir tarjeta</value></data>
+  <data name="AddDeckDialogTitle" xml:space="preserve"><value>Añadir mazo</value></data>
+  <data name="AddedColumn" xml:space="preserve"><value>Fecha</value></data>
+  <data name="AddedFromDate" xml:space="preserve"><value>Añadidas desde la fecha</value></data>
+  <data name="AddedOn" xml:space="preserve"><value>Añadida: {0:d}</value></data>
+  <data name="AddedToDate" xml:space="preserve"><value>Añadidas hasta la fecha</value></data>
+  <data name="AddEmail" xml:space="preserve"><value>Añadir correo</value></data>
+  <data name="AddEntry" xml:space="preserve"><value>Añadir fila</value></data>
+  <data name="AddWords" xml:space="preserve"><value>Añadir palabras</value></data>
+  <data name="CatalogAddWords" xml:space="preserve"><value>Añadir palabras → Mazos</value></data>
+  <data name="AgainGrade" xml:space="preserve"><value>Otra vez</value></data>
+  <data name="AlgorithmLabel" xml:space="preserve"><value>Algoritmo</value></data>
+  <data name="AllDecks" xml:space="preserve"><value>Todos los mazos</value></data>
+  <data name="AllLanguages" xml:space="preserve"><value>Todos los idiomas</value></data>
+  <data name="AnyTime" xml:space="preserve"><value>Cualquier fecha</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Apariencia</value></data>
+  <data name="AppVersion" xml:space="preserve"><value>Versión {0}</value></data>
+  <data name="BackChess" xml:space="preserve"><value>Ajedrez</value></data>
+  <data name="BackCompass" xml:space="preserve"><value>Rosa de los vientos</value></data>
+  <data name="BackCube" xml:space="preserve"><value>Cubo imposible</value></data>
+  <data name="BackStairs" xml:space="preserve"><value>Escalera imposible</value></data>
+  <data name="BackCrown" xml:space="preserve"><value>Corona</value></data>
+  <data name="BackGold" xml:space="preserve"><value>Laureles</value></data>
+  <data name="BackDiamonds" xml:space="preserve"><value>Crupier</value></data>
+  <data name="BackRosette" xml:space="preserve"><value>Amatista</value></data>
+  <data name="BackWheels" xml:space="preserve"><value>Mecánica</value></data>
+  <data name="BackClassic" xml:space="preserve"><value>Filigrana roja</value></data>
+  <data name="BackHeading" xml:space="preserve"><value>Dorso de la tarjeta</value></data>
+  <data name="BackMidnight" xml:space="preserve"><value>Zafiro</value></data>
+  <data name="BackEmerald" xml:space="preserve"><value>Esmeralda</value></data>
+  <data name="BackToSignIn" xml:space="preserve"><value>Volver al inicio de sesión</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="CannotDeleteLastDeck" xml:space="preserve"><value>No se puede eliminar el último mazo.</value></data>
+  <data name="Cards_Few" xml:space="preserve"><value>{0} tarjetas</value></data>
+  <data name="Cards_Many" xml:space="preserve"><value>{0} tarjetas</value></data>
+  <data name="Cards_One" xml:space="preserve"><value>{0} tarjeta</value></data>
+  <data name="ChangePassword" xml:space="preserve"><value>Cambiar contraseña</value></data>
+  <data name="ChooseDeck" xml:space="preserve"><value>Elige un mazo</value></data>
+  <data name="CodeLabel" xml:space="preserve"><value>Código del correo</value></data>
+  <data name="CodeSent" xml:space="preserve"><value>Hemos enviado un código a {0}. El correo indica cuánto tiempo es válido.</value></data>
+  <data name="ColorButton" xml:space="preserve"><value>Color: {0}</value></data>
+  <data name="ConfirmAction" xml:space="preserve"><value>Confirmar</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>Repite la contraseña</value></data>
+  <data name="ConfirmWordDeletion" xml:space="preserve"><value>Confirmar antes de eliminar palabras</value></data>
+  <data name="CreateAccount" xml:space="preserve"><value>Crear cuenta</value></data>
+  <data name="CreateDeckFirst" xml:space="preserve"><value>Crea un mazo para añadir tarjetas</value></data>
+  <data name="CurrentPassword" xml:space="preserve"><value>Contraseña actual</value></data>
+  <data name="CurrentPasswordWrong" xml:space="preserve"><value>Introduce tu contraseña actual.</value></data>
+  <data name="CustomDates" xml:space="preserve"><value>Otras fechas</value></data>
+  <data name="DeckChip" xml:space="preserve"><value>Mazo: {0}</value></data>
+  <data name="DeckColor" xml:space="preserve"><value>Color del mazo</value></data>
+  <data name="DeckLabel" xml:space="preserve"><value>Mazo</value></data>
+  <data name="DeckNotFound" xml:space="preserve"><value>No se ha encontrado el mazo.</value></data>
+  <data name="DeckSettings" xml:space="preserve"><value>Ajustes del mazo</value></data>
+  <data name="DecksPage" xml:space="preserve"><value>Mazos</value></data>
+  <data name="DecksSubtitle" xml:space="preserve"><value>Crea y edita mazos y añade palabras a ellos</value></data>
+  <data name="Delete" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="DeleteCardTitle" xml:space="preserve"><value>¿Eliminar esta tarjeta?</value></data>
+  <data name="DeleteDeckTitle" xml:space="preserve"><value>¿Eliminar este mazo?</value></data>
+  <data name="DeleteDeckConfirmation" xml:space="preserve"><value>¿Eliminar el mazo «{0}» y todas sus palabras ({1})? También se perderá su progreso. Esta acción no se puede deshacer.</value></data>
+  <data name="DeleteKey" xml:space="preserve"><value>Supr</value></data>
+  <data name="DeleteSelected" xml:space="preserve"><value>Eliminar selección</value></data>
+  <data name="DeleteWordButton" xml:space="preserve"><value>Eliminar palabra</value></data>
+  <data name="DeleteWordWarning" xml:space="preserve"><value>Esta palabra y su historial de estudio se eliminarán para siempre.</value></data>
+  <data name="DemoHint" xml:space="preserve"><value>Modo de demostración: cualquier acceso funciona; el código del correo es {0}.</value></data>
+  <data name="DeckNameRequired" xml:space="preserve"><value>El nombre del mazo no puede estar vacío.</value></data>
+  <data name="Discard" xml:space="preserve"><value>Descartar cambios</value></data>
+  <data name="DiscardDeckSettings" xml:space="preserve"><value>¿Descartar los ajustes del mazo sin guardar?</value></data>
+  <data name="DisplayNameHint" xml:space="preserve"><value>Cómo te saluda la aplicación. Solo tú lo ves; de 1 a {0} caracteres.</value></data>
+  <data name="DisplayNameRequired" xml:space="preserve"><value>Introduce un nombre.</value></data>
+  <data name="DisplayNameSaved" xml:space="preserve"><value>Nombre guardado.</value></data>
+  <data name="DoneForNowTitle" xml:space="preserve"><value>Listo por ahora</value></data>
+  <data name="DontAskForWordDeletion" xml:space="preserve"><value>No volver a preguntar al eliminar palabras</value></data>
+  <data name="DontRememberGrade" xml:space="preserve"><value>No la recuerdo</value></data>
+  <data name="DueCounter" xml:space="preserve"><value>pendientes</value></data>
+  <data name="DuplicateDeckName" xml:space="preserve"><value>Ya existe un mazo con este nombre.</value></data>
+  <data name="DuplicateWord" xml:space="preserve"><value>Este mazo ya tiene esta palabra.</value></data>
+  <data name="EasyGrade" xml:space="preserve"><value>Fácil</value></data>
+  <data name="EditWord" xml:space="preserve"><value>Editar palabra</value></data>
+  <data name="EmailLabel" xml:space="preserve"><value>Correo electrónico</value></data>
+  <data name="EmailLinked" xml:space="preserve"><value>Correo añadido. Ya puedes iniciar sesión con él.</value></data>
+  <data name="EmailRequired" xml:space="preserve"><value>Introduce tu correo electrónico.</value></data>
+  <data name="EmailTaken" xml:space="preserve"><value>Este correo ya está en uso.</value></data>
+  <data name="EmptyEntry" xml:space="preserve"><value>Escribe la palabra y rellena cada fila, o elimina las filas que no uses.</value></data>
+  <data name="EntryHint" xml:space="preserve"><value>Elige un tipo y escribe hasta 500 caracteres. La primera traducción es la principal.</value></data>
+  <data name="EntryKind" xml:space="preserve"><value>Tipo</value></data>
+  <data name="EntryText" xml:space="preserve"><value>Texto</value></data>
+  <data name="ExplanationLabel" xml:space="preserve"><value>Explicación</value></data>
+  <data name="FaceBlueprint" xml:space="preserve"><value>Plano</value></data>
+  <data name="FaceBlueprintHint" xml:space="preserve"><value>Papel de dibujo técnico con cuadrícula blanca.</value></data>
+  <data name="FaceHeading" xml:space="preserve"><value>Cara de la tarjeta</value></data>
+  <data name="FaceMedallions" xml:space="preserve"><value>Club de póker</value></data>
+  <data name="FaceMedallionsHint" xml:space="preserve"><value>La primera regla del club…</value></data>
+  <data name="FaceNightNote" xml:space="preserve"><value>En la mesa «Noche» las tarjetas son siempre de grafito.</value></data>
+  <data name="FaceParchment" xml:space="preserve"><value>Pergamino</value></data>
+  <data name="FaceParchmentHint" xml:space="preserve"><value>Los manuscritos no arden.</value></data>
+  <data name="FaceOnyx" xml:space="preserve"><value>Ónix negro</value></data>
+  <data name="FaceOnyxHint" xml:space="preserve"><value>Piedra negra pulida con detalles plateados.</value></data>
+  <data name="FaceRoyal" xml:space="preserve"><value>Terciopelo real</value></data>
+  <data name="FaceRoyalHint" xml:space="preserve"><value>Terciopelo burdeos y violeta con oro.</value></data>
+  <data name="FaceSilver" xml:space="preserve"><value>As de plata</value></data>
+  <data name="FaceSilverHint" xml:space="preserve"><value>Plata para los monstruos.</value></data>
+  <data name="FilterByDeck" xml:space="preserve"><value>Filtrar por mazo</value></data>
+  <data name="FilterByLanguage" xml:space="preserve"><value>Filtrar por idioma</value></data>
+  <data name="FlipHint" xml:space="preserve"><value>clic en la mitad izquierda: girar · mitad derecha: la recuerdo</value></data>
+  <data name="ForgotPassword" xml:space="preserve"><value>He olvidado la contraseña</value></data>
+  <data name="From" xml:space="preserve"><value>Desde</value></data>
+  <data name="FromChip" xml:space="preserve"><value>Desde: {0:d}</value></data>
+  <data name="GoodGrade" xml:space="preserve"><value>Bien</value></data>
+  <data name="HardGrade" xml:space="preserve"><value>Difícil</value></data>
+  <data name="InDeck" xml:space="preserve"><value>{0} en el mazo</value></data>
+  <data name="InPile" xml:space="preserve"><value>{0} en la pila</value></data>
+  <data name="InvalidDates" xml:space="preserve"><value>La fecha inicial no puede ser posterior a la final.</value></data>
+  <data name="InvalidEmail" xml:space="preserve"><value>Introduce un correo válido.</value></data>
+  <data name="IRemember" xml:space="preserve"><value>¡La recuerdo!</value></data>
+  <data name="LanguageChip" xml:space="preserve"><value>Idioma: {0}</value></data>
+  <data name="LanguageHeading" xml:space="preserve"><value>Idioma</value></data>
+  <data name="LanguageLabel" xml:space="preserve"><value>Idioma</value></data>
+  <data name="Last30Days" xml:space="preserve"><value>Últimos 30 días</value></data>
+  <data name="Last7Days" xml:space="preserve"><value>Últimos 7 días</value></data>
+  <data name="LastIdentity" xml:space="preserve"><value>No se puede quitar el último método de acceso.</value></data>
+  <data name="LinkEmailFieldsRequired" xml:space="preserve"><value>Introduce el correo y el código que has recibido.</value></data>
+  <data name="LoadMore" xml:space="preserve"><value>Cargar más</value></data>
+  <data name="LoginAndPasswordRequired" xml:space="preserve"><value>Introduce tu correo y tu contraseña.</value></data>
+  <data name="MissingWord" xml:space="preserve"><value>Esta palabra ya no está disponible. Se actualizará la lista.</value></data>
+  <data name="MnemonicLabel" xml:space="preserve"><value>Regla mnemotécnica</value></data>
+  <data name="MyDecks" xml:space="preserve"><value>Mazos y palabras</value></data>
+  <data name="MyWordsDeckUnavailable" xml:space="preserve"><value>El mazo seleccionado ya no está disponible. Se muestran todos los mazos.</value></data>
+  <data name="MyWordsDetailsFailed" xml:space="preserve"><value>No se han podido cargar los detalles. Usa Reintentar para volver a probar.</value></data>
+  <data name="MyWordsEmptyCollection" xml:space="preserve"><value>Tu colección está vacía. Elige «Añadir palabras → Mazos» para empezar.</value></data>
+  <data name="MyWordsLoadingMore" xml:space="preserve"><value>Cargando más palabras…</value></data>
+  <data name="MyWordsLoadingWord" xml:space="preserve"><value>Cargando palabra…</value></data>
+  <data name="MyWordsLoadMoreFailed" xml:space="preserve"><value>No se han podido cargar más palabras. Inténtalo de nuevo.</value></data>
+  <data name="MyWordsNoMatches" xml:space="preserve"><value>Ninguna palabra coincide con estos filtros. Elige Restablecer para verlas todas.</value></data>
+  <data name="MyWordsSelectWord" xml:space="preserve"><value>Selecciona una palabra para ver los detalles.</value></data>
+  <data name="MyWordsStaleResults" xml:space="preserve"><value>No se han podido actualizar los resultados. Se muestran los anteriores; no se puede editar ni eliminar. Reintenta o cambia los filtros.</value></data>
+  <data name="MyWordsSubtitle" xml:space="preserve"><value>Busca, consulta y edita las palabras guardadas</value></data>
+  <data name="MyWordsTitle" xml:space="preserve"><value>Fichero</value></data>
+  <data name="MyWordsUnavailableWord" xml:space="preserve"><value>Esta palabra ya no está disponible. Actualiza la lista.</value></data>
+  <data name="MyWordsUpdating" xml:space="preserve"><value>Actualizando resultados…</value></data>
+  <data name="NameLabel" xml:space="preserve"><value>Nombre</value></data>
+  <data name="NewCounter" xml:space="preserve"><value>nuevas</value></data>
+  <data name="NewDeck" xml:space="preserve"><value>Nuevo mazo</value></data>
+  <data name="NewEmail" xml:space="preserve"><value>Nuevo correo</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>Nueva contraseña</value></data>
+  <data name="NewPasswordRequired" xml:space="preserve"><value>Introduce una contraseña nueva.</value></data>
+  <data name="NewWordsPerDay" xml:space="preserve"><value>Palabras nuevas al día</value></data>
+  <data name="NextReview" xml:space="preserve"><value>Próximo repaso: {0:g}.</value></data>
+  <data name="NoCards" xml:space="preserve"><value>Ahora no hay tarjetas pendientes. Elige otro mazo o añade una palabra.</value></data>
+  <data name="NoCardsTitle" xml:space="preserve"><value>No hay tarjetas ahora</value></data>
+  <data name="NoDeckAvailable" xml:space="preserve"><value>No hay mazos. Crea primero un mazo.</value></data>
+  <data name="NoLanguage" xml:space="preserve"><value>Sin idioma</value></data>
+  <data name="NoWordsTitle" xml:space="preserve"><value>Todavía no hay palabras</value></data>
+  <data name="PasswordChanged" xml:space="preserve"><value>Contraseña cambiada. Sigues conectado aquí; se ha cerrado la sesión en los demás dispositivos.</value></data>
+  <data name="PasswordDescription" xml:space="preserve"><value>La contraseña con la que inicias sesión con tu correo.</value></data>
+  <data name="PasswordLabel" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="PasswordResetDone" xml:space="preserve"><value>Contraseña cambiada. Inicia sesión con la nueva.</value></data>
+  <data name="PasswordsDoNotMatch" xml:space="preserve"><value>Las contraseñas no coinciden.</value></data>
+  <data name="PasswordTooShort" xml:space="preserve"><value>La contraseña necesita al menos 8 caracteres.</value></data>
+  <data name="PersonNameLabel" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Pin" xml:space="preserve"><value>Fijar</value></data>
+  <data name="PinRowsHint" xml:space="preserve"><value>Conserva las filas adicionales al añadir una palabra, para que la siguiente empiece con la misma disposición.</value></data>
+  <data name="PracticeNow" xml:space="preserve"><value>Practicar ahora</value></data>
+  <data name="PracticeNowExplanation" xml:space="preserve"><value>Practicar ahora: si la recuerdas, el calendario no cambia; una palabra olvidada empieza de nuevo.</value></data>
+  <data name="Preferences" xml:space="preserve"><value>Preferencias</value></data>
+  <data name="QuickDateFilter" xml:space="preserve"><value>Filtro rápido por fecha de alta</value></data>
+  <data name="RefreshTraining" xml:space="preserve"><value>Actualizar</value></data>
+  <data name="RegistrationFieldsRequired" xml:space="preserve"><value>Rellena el nombre, el correo, el código y la contraseña.</value></data>
+  <data name="RememberGrade" xml:space="preserve"><value>La recuerdo</value></data>
+  <data name="RemoveEntry" xml:space="preserve"><value>Quitar fila</value></data>
+  <data name="RemoveFilter" xml:space="preserve"><value>Quitar filtro: {0}</value></data>
+  <data name="RemoveMethod" xml:space="preserve"><value>Quitar</value></data>
+  <data name="Reset" xml:space="preserve"><value>Restablecer</value></data>
+  <data name="ResetFieldsRequired" xml:space="preserve"><value>Rellena el correo, el código y la contraseña nueva.</value></data>
+  <data name="ResetPassword" xml:space="preserve"><value>Restablecer contraseña</value></data>
+  <data name="Retry" xml:space="preserve"><value>Reintentar</value></data>
+  <data name="Save" xml:space="preserve"><value>Guardar</value></data>
+  <data name="SaveWord" xml:space="preserve"><value>Guardar cambios</value></data>
+  <data name="Search" xml:space="preserve"><value>Buscar</value></data>
+  <data name="SearchChip" xml:space="preserve"><value>Búsqueda: {0}</value></data>
+  <data name="SearchWords" xml:space="preserve"><value>Buscar palabras...</value></data>
+  <data name="SelectSignInMethod" xml:space="preserve"><value>Selecciona un método de acceso en la lista.</value></data>
+  <data name="SendCode" xml:space="preserve"><value>Enviar código</value></data>
+  <data name="ServerUnavailable" xml:space="preserve"><value>No se puede conectar con el servidor. Comprueba la conexión e inténtalo de nuevo.</value></data>
+  <data name="Session" xml:space="preserve"><value>Sesión</value></data>
+  <data name="SessionExpired" xml:space="preserve"><value>Tu sesión ha caducado. Vuelve a iniciar sesión.</value></data>
+  <data name="SessionSummary" xml:space="preserve"><value>Sesión: {0} repasadas, {1} olvidadas.</value></data>
+  <data name="ShowFlashcardTranslation" xml:space="preserve"><value>Girar</value></data>
+  <data name="ShowFlashcardWord" xml:space="preserve"><value>Ver la palabra</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Iniciar sesión</value></data>
+  <data name="SignInMethods" xml:space="preserve"><value>Métodos de acceso</value></data>
+  <data name="SignOut" xml:space="preserve"><value>Cerrar sesión</value></data>
+  <data name="SignOutEverywhere" xml:space="preserve"><value>Cerrar sesión en todas partes</value></data>
+  <data name="SignOutEverywhereConfirmation" xml:space="preserve"><value>¿Cerrar la sesión en todos los dispositivos, incluido este?</value></data>
+  <data name="ScheduledMessage" xml:space="preserve"><value>Estas tarjetas están programadas para más adelante.</value></data>
+  <data name="Sounds" xml:space="preserve"><value>Sonidos</value></data>
+  <data name="StaleWord" xml:space="preserve"><value>La palabra se ha modificado en otro sitio. Ábrela de nuevo.</value></data>
+  <data name="StartDeck" xml:space="preserve"><value>Crea tu primer mazo y añade una palabra en la página Mazos.</value></data>
+  <data name="StartWords" xml:space="preserve"><value>Esta selección está vacía. Añade una palabra en la página Mazos.</value></data>
+  <data name="TableCasino" xml:space="preserve"><value>Casino</value></data>
+  <data name="TableCasinoHint" xml:space="preserve"><value>Terciopelo verde y fichas.</value></data>
+  <data name="TableChess" xml:space="preserve"><value>Ajedrez</value></data>
+  <data name="TableChessHint" xml:space="preserve"><value>Un tablero de marquetería, piezas torneadas y luz de lámpara.</value></data>
+  <data name="TableDay" xml:space="preserve"><value>Día soleado</value></data>
+  <data name="TableDayHint" xml:space="preserve"><value>Una mesa de madera clara junto a la ventana, etiquetas de papel.</value></data>
+  <data name="TableEvening" xml:space="preserve"><value>Atardecer</value></data>
+  <data name="TableEveningHint" xml:space="preserve"><value>Un escritorio con lámpara tenue, colores suaves.</value></data>
+  <data name="TableHeading" xml:space="preserve"><value>Mesa</value></data>
+  <data name="To" xml:space="preserve"><value>Hasta</value></data>
+  <data name="ToChip" xml:space="preserve"><value>Hasta: {0:d}</value></data>
+  <data name="Today" xml:space="preserve"><value>Hoy</value></data>
+  <data name="TodayCounter" xml:space="preserve"><value>hoy</value></data>
+  <data name="ToDeck" xml:space="preserve"><value>← Volver al mazo</value></data>
+  <data name="ToPile" xml:space="preserve"><value>La recuerdo → pila</value></data>
+  <data name="TrainingAlgorithmLabel" xml:space="preserve"><value>Algoritmo: {0}  ⓘ</value></data>
+  <data name="TrainingAlgorithmMixed" xml:space="preserve"><value>Varios algoritmos</value></data>
+  <data name="TrainingAlgorithmUnknown" xml:space="preserve"><value>Algoritmo no disponible</value></data>
+  <data name="TrainingAlgorithmWeight" xml:space="preserve"><value>Por pesos</value></data>
+  <data name="TrainingHelpAlgorithmTitle" xml:space="preserve"><value>Algoritmo actual</value></data>
+  <data name="TrainingHelpAllAlgorithmsTitle" xml:space="preserve"><value>Algoritmos</value></data>
+  <data name="TrainingHelpClose" xml:space="preserve"><value>Entendido</value></data>
+  <data name="TrainingHelpControls" xml:space="preserve"><value>Un toque en la mitad izquierda de la tarjeta la gira y no registra nada. Un toque en la mitad derecha, o →, significa «la recuerdo» y registra «Bien», nunca «Fácil»; arrastrar la tarjeta a la pila hace lo mismo. Después de ver la respuesta elige una nota: Otra vez (1 o ↓), Difícil (2), Bien (3 o →), Fácil (4). Atrás (← o Ctrl+Z) deshace la última respuesta, igual que arrastrar la tarjeta al mazo. Supr o las tijeras eliminan la palabra tras preguntar.</value></data>
+  <data name="TrainingHelpControlsTitle" xml:space="preserve"><value>Tarjetas y controles</value></data>
+  <data name="TrainingHelpCurrentDeck" xml:space="preserve"><value>Mazo: {0}</value></data>
+  <data name="TrainingHelpMixed" xml:space="preserve"><value>«Todos los mazos» puede combinar distintos algoritmos. La tarjeta actual usa el algoritmo y las notas de su propio mazo.</value></data>
+  <data name="TrainingHelpTitle" xml:space="preserve"><value>Cómo funciona el estudio</value></data>
+  <data name="TrainingHelpUnknown" xml:space="preserve"><value>Aquí no hay detalles sobre este algoritmo. Los botones que ves son las notas que admite la tarjeta actual.</value></data>
+  <data name="TrainingHelpWeight" xml:space="preserve"><value>Las palabras que te cuestan tienen más probabilidad de aparecer; no hay una fecha fija para la siguiente vez.
+
+No la recuerdo: aumenta el peso de la palabra, así aparece con más probabilidad.
+La recuerdo: reduce su peso, así aparece con menos probabilidad. «La recuerdo» y la pila usan esta nota.</value></data>
+  <data name="TrainingHelpWeightTitle" xml:space="preserve"><value>Por pesos</value></data>
+  <data name="TrainingPage" xml:space="preserve"><value>Estudio</value></data>
+  <data name="Translation" xml:space="preserve"><value>Traducción</value></data>
+  <data name="TranslationHeading" xml:space="preserve"><value>Traducción</value></data>
+  <data name="TranslationRequired" xml:space="preserve"><value>Se necesita al menos una traducción.</value></data>
+  <data name="Translations" xml:space="preserve"><value>Traducciones</value></data>
+  <data name="UndoAnswer" xml:space="preserve"><value>Atrás</value></data>
+  <data name="UndoUnavailable" xml:space="preserve"><value>Esta respuesta ya no se puede deshacer.</value></data>
+  <data name="UnexpectedError" xml:space="preserve"><value>Se ha producido un error inesperado: {0}</value></data>
+  <data name="UnlinkIdentityConfirmation" xml:space="preserve"><value>¿Quitar este método de acceso? Ya no podrás iniciar sesión con él.</value></data>
+  <data name="UnsupportedDeckGrade" xml:space="preserve"><value>El algoritmo del mazo no admite esta nota.</value></data>
+  <data name="WordAdded" xml:space="preserve"><value>«{0}» añadida a «{1}».</value></data>
+  <data name="WordColumn" xml:space="preserve"><value>Palabra</value></data>
+  <data name="WordDetails" xml:space="preserve"><value>Detalles de la palabra</value></data>
+  <data name="WordHint" xml:space="preserve"><value>Escribe hasta 200 caracteres.</value></data>
+  <data name="WordLabel" xml:space="preserve"><value>Palabra o frase</value></data>
+  <data name="WordRequired" xml:space="preserve"><value>Escribe la palabra que quieres aprender.</value></data>
+  <data name="WordsList" xml:space="preserve"><value>Lista de palabras</value></data>
+  <data name="WordsLoaded" xml:space="preserve"><value>Palabras cargadas: {0} de {1}</value></data>
+  <data name="WrongCode" xml:space="preserve"><value>El código es incorrecto o ha caducado.</value></data>
+  <data name="InputWordHint" xml:space="preserve"><value>La palabra o frase que quieres aprender, en el idioma del mazo.</value></data>
+  <data name="AddRowHint" xml:space="preserve"><value>Añade otra fila: otra traducción, una explicación o una regla mnemotécnica.</value></data>
+  <data name="AddDataHint" xml:space="preserve"><value>Guarda la palabra con sus traducciones en el mazo seleccionado.</value></data>
+  <data name="DeckListHint" xml:space="preserve"><value>Selecciona un mazo o haz clic derecho para editarlo.</value></data>
+  <data name="NewDeckHint" xml:space="preserve"><value>Crea un mazo nuevo.</value></data>
+  <data name="RowTextHint" xml:space="preserve"><value>Traducción, explicación o truco para recordar la palabra, según el tipo de la derecha.</value></data>
+  <data name="RowKindHint" xml:space="preserve"><value>Traducción: se muestra al estudiar. Explicación: el significado con otras palabras. Mnemotécnica: un truco para recordar.</value></data>
+  <data name="RemoveRowHint" xml:space="preserve"><value>Quita esta fila.</value></data>
+  <data name="DeckNameHint" xml:space="preserve"><value>Nombre del mazo seleccionado; no puede repetirse entre tus mazos.</value></data>
+  <data name="DeckLanguageHint" xml:space="preserve"><value>Idioma de las palabras de este mazo.</value></data>
+  <data name="DeckAlgorithmHint" xml:space="preserve"><value>Cómo se eligen las palabras para estudiar. Al cambiar se conserva el progreso del otro algoritmo.</value></data>
+  <data name="NewWordsPerDayHint" xml:space="preserve">
+    <value>Cuántas palabras que nunca has repasado se introducen cada día.</value>
+  </data>
+  <data name="Pinned" xml:space="preserve"><value>Fijadas</value></data>
+  <data name="CustomColor" xml:space="preserve"><value>Color personalizado</value></data>
+  <data name="TableNight" xml:space="preserve"><value>Noche</value></data>
+  <data name="TableNightHint" xml:space="preserve"><value>Mesa negra y tarjetas grises.</value></data>
+  <data name="UndoAnswerHint" xml:space="preserve"><value>Deshaz la última respuesta y vuelve a esa tarjeta (← o Ctrl+Z).</value></data>
+  <data name="PracticeNowHint" xml:space="preserve"><value>Practica antes de la fecha prevista. Los aciertos conservan el calendario; una palabra olvidada empieza de nuevo.</value></data>
+  <data name="AlgorithmHelpHint" xml:space="preserve"><value>Información sobre el algoritmo actual, las notas y los controles.</value></data>
+  <data name="RevealHint" xml:space="preserve"><value>Muestra la respuesta sin registrar una nota.</value></data>
+  <data name="RememberedHint" xml:space="preserve"><value>La recordaste bien. Arrastrar la tarjeta a la pila registra la misma nota, «Bien».</value></data>
+  <data name="DeleteWordHint" xml:space="preserve"><value>Elimina para siempre esta palabra y su historial de estudio.</value></data>
+  <data name="AgainHint" xml:space="preserve"><value>No he recordado esta palabra.</value></data>
+  <data name="RecordGradeHint" xml:space="preserve"><value>Registra esta nota y pasa a la siguiente tarjeta.</value></data>
+  <data name="HardHint" xml:space="preserve"><value>La recordé con esfuerzo. Registra Difícil y continúa.</value></data>
+  <data name="EasyHint" xml:space="preserve"><value>La recordé al instante. Registra Fácil y continúa.</value></data>
+  <data name="RefreshHint" xml:space="preserve"><value>Devuelve las tarjetas descartadas al mazo y comprueba si hay palabras disponibles.</value></data>
+  <data name="FilterDeckHint" xml:space="preserve"><value>Muestra solo las palabras de este mazo.</value></data>
+  <data name="FilterLanguageHint" xml:space="preserve"><value>Muestra solo las palabras en este idioma.</value></data>
+  <data name="SearchBoxHint" xml:space="preserve"><value>Busca en palabras y traducciones. Pulsa Intro para aplicar los filtros.</value></data>
+  <data name="DateFromHint" xml:space="preserve"><value>Muestra las palabras añadidas en esta fecha o después.</value></data>
+  <data name="DateToHint" xml:space="preserve"><value>Muestra las palabras añadidas en esta fecha o antes.</value></data>
+  <data name="QuickDatesHint" xml:space="preserve"><value>Elige un intervalo y pulsa Buscar para aplicarlo.</value></data>
+  <data name="ApplyFiltersHint" xml:space="preserve"><value>Aplica los filtros de arriba.</value></data>
+  <data name="ResetHint" xml:space="preserve"><value>Quita todos los filtros y el orden.</value></data>
+  <data name="GridHint" xml:space="preserve"><value>Desplázate para cargar más. Haz doble clic en una palabra para editarla; clic en un encabezado para ordenar.</value></data>
+  <data name="LoadMoreHint" xml:space="preserve"><value>Carga más palabras sin cambiar la selección.</value></data>
+  <data name="DeleteSelectedHint" xml:space="preserve"><value>Elimina para siempre la palabra seleccionada.</value></data>
+  <data name="EditWordHint" xml:space="preserve"><value>Edita la palabra, las traducciones y las pistas sin reiniciar el progreso.</value></data>
+  <data name="SaveNameHint" xml:space="preserve"><value>Guarda el nombre nuevo de esta cuenta en todos los dispositivos.</value></data>
+  <data name="CurrentPasswordHint" xml:space="preserve"><value>Tu contraseña actual. Déjalo vacío solo si la cuenta nunca ha tenido una (por ejemplo, creada con Telegram).</value></data>
+  <data name="PasswordRuleHint" xml:space="preserve"><value>Al menos 8 caracteres.</value></data>
+  <data name="RepeatNewPasswordHint" xml:space="preserve"><value>Vuelve a escribir la contraseña nueva para evitar erratas.</value></data>
+  <data name="ChangePasswordHint" xml:space="preserve"><value>Establece la contraseña nueva. Este dispositivo sigue conectado; en los demás se cierra la sesión.</value></data>
+  <data name="IdentitiesHint" xml:space="preserve"><value>Formas de acceder a esta cuenta. Todas abren las mismas palabras y mazos en cualquier dispositivo.</value></data>
+  <data name="RemoveSelectedHint" xml:space="preserve"><value>Deja de usar este método para acceder. El último que quede no se puede quitar.</value></data>
+  <data name="AddEmailHint" xml:space="preserve"><value>Otra dirección de correo con la que quieras acceder. No puede pertenecer a otra cuenta.</value></data>
+  <data name="SendCodeHint" xml:space="preserve"><value>Envía un código de confirmación de 6 cifras a la dirección de arriba.</value></data>
+  <data name="CodeFromEmailHint" xml:space="preserve"><value>El código de 6 cifras del correo. Caduca pronto; el correo indica cuándo.</value></data>
+  <data name="LinkEmailHint" xml:space="preserve"><value>Confirma el código y añade el correo como método de acceso.</value></data>
+  <data name="SignOutHint" xml:space="preserve"><value>Cierra la sesión en este equipo. Tus datos siguen en tu cuenta.</value></data>
+  <data name="SignOutEverywhereHint" xml:space="preserve"><value>Cierra la sesión en todos los dispositivos, incluido este. Úsalo si crees que otra persona tiene acceso.</value></data>
+  <data name="SignInLoginHint" xml:space="preserve"><value>El correo con el que te registraste (o cualquier otro añadido a tu cuenta).</value></data>
+  <data name="SignInPasswordHint" xml:space="preserve"><value>La contraseña de tu cuenta.</value></data>
+  <data name="SignInHint" xml:space="preserve"><value>Inicia sesión. Seguirás conectado en este equipo hasta que cierres la sesión.</value></data>
+  <data name="RegisterNameHint" xml:space="preserve"><value>Cómo quieres que te llame la aplicación. Puedes cambiarlo después en la pestaña Cuenta.</value></data>
+  <data name="RegisterEmailHint" xml:space="preserve"><value>Tu correo. Sirve para acceder y para recuperar la contraseña.</value></data>
+  <data name="RepeatPasswordHint" xml:space="preserve"><value>Vuelve a escribir la contraseña para evitar erratas.</value></data>
+  <data name="RegisterHint" xml:space="preserve"><value>Crea la cuenta e inicia sesión.</value></data>
+  <data name="ResetEmailHint" xml:space="preserve"><value>El correo de tu cuenta.</value></data>
+  <data name="ResetSendCodeHint" xml:space="preserve"><value>Envía por correo un código de 6 cifras para restablecer la contraseña.</value></data>
+  <data name="ResetNewPasswordHint" xml:space="preserve"><value>Al menos 8 caracteres. Se cerrará la sesión en todos los dispositivos.</value></data>
+  <data name="ResetConfirmationHint" xml:space="preserve"><value>Repite la contraseña nueva para evitar erratas.</value></data>
+  <data name="ResetPasswordHint" xml:space="preserve"><value>Establece la contraseña nueva y después inicia sesión con ella.</value></data>
+  <data name="MyWordsDraftFilters" xml:space="preserve"><value>Los filtros han cambiado: pulsa Buscar para actualizar la lista.</value></data>
+  <data name="MyWordsSearchHint" xml:space="preserve"><value>La búsqueda incluye todas las filas. Selecciona una palabra para ver las coincidencias.</value></data>
+  <data name="MyWordsSavedMoved" xml:space="preserve"><value>Palabra guardada. Ha cambiado de sitio o ya no cumple los filtros; búscala para encontrarla.</value></data>
+  <data name="WordAccessibleName" xml:space="preserve"><value>Palabra: {0}</value></data>
+  <data name="AnswerAccessibleName" xml:space="preserve"><value>Respuesta: {0}</value></data>
+  <data name="ServerAddressMissing" xml:space="preserve"><value>No se ha indicado la dirección del servidor. Define ApiBaseUrl en {0} o inicia el programa con --api.</value></data>
+  <data name="ServerUnavailableTitle" xml:space="preserve"><value>Sin conexión</value></data>
+  <data name="TableTypewriter" xml:space="preserve"><value>Máquina de escribir</value></data>
+  <data name="TableTypewriterHint" xml:space="preserve"><value>Guarda tu progreso.</value></data>
+  <data name="PronunciationPlay" xml:space="preserve"><value>Escuchar pronunciación</value></data>
+  <data name="PronunciationStop" xml:space="preserve"><value>Detener</value></data>
+  <data name="PronunciationLoading" xml:space="preserve"><value>Cargando pronunciación…</value></data>
+  <data name="PronunciationPending" xml:space="preserve"><value>La pronunciación se está preparando. Inténtalo de nuevo en unos momentos.</value></data>
+  <data name="PronunciationUnavailable" xml:space="preserve"><value>La pronunciación no está disponible.</value></data>
+  <data name="PronunciationUnsupported" xml:space="preserve"><value>La pronunciación no está disponible para este idioma.</value></data>
+  <data name="PronunciationPause" xml:space="preserve"><value>Pausar pronunciación</value></data>
+  <data name="PronunciationResume" xml:space="preserve"><value>Reanudar pronunciación</value></data>
+  <data name="PronunciationReplay" xml:space="preserve"><value>Escuchar desde el principio</value></data>
+  <data name="DefaultDeckLanguage" xml:space="preserve"><value>Idioma predeterminado para mazos nuevos</value></data>
+  <data name="DefaultDeckLanguageHint" xml:space="preserve"><value>Opcional; se guarda en este dispositivo. Vacía el campo para no establecer un idioma.</value></data>
+  <data name="CardsHeading" xml:space="preserve"><value>Cartas</value></data>
+  <data name="CardKindHeading" xml:space="preserve"><value>Tipo de tarjetas</value></data>
+  <data name="KindPlaying" xml:space="preserve"><value>Naipes</value></data>
+  <data name="KindSlips" xml:space="preserve"><value>Papelitos</value></data>
+  <data name="KindSheets" xml:space="preserve"><value>Hojas mecanografiadas</value></data>
+  <data name="DeckBackHeading" xml:space="preserve"><value>Dorso de este mazo</value></data>
+  <data name="FaceForPlayingCards" xml:space="preserve"><value>Cara de los naipes</value></data>
+  <data name="ApplyFaceToAll" xml:space="preserve"><value>Aplicar a todos los mazos</value></data>
+  <data name="PreviousCards" xml:space="preserve"><value>Cartas anteriores</value></data>
+  <data name="NextCards" xml:space="preserve"><value>Cartas siguientes</value></data>
+  <data name="PreviewBack" xml:space="preserve"><value>Dorso</value></data>
+  <data name="PreviewWord" xml:space="preserve"><value>Palabra</value></data>
+  <data name="PreviewSampleWord" xml:space="preserve"><value>serendipity</value></data>
+  <data name="PreviewSampleTranslation" xml:space="preserve"><value>feliz casualidad</value></data>
+  <data name="FaceInAppearance" xml:space="preserve"><value>La cara de los naipes se elige en «Apariencia».</value></data>
+  <data name="UseWithoutAccount" xml:space="preserve"><value>Sin cuenta, en este ordenador</value></data>
+  <data name="UseWithoutAccountHint" xml:space="preserve"><value>Las palabras se guardan solo en este ordenador y funcionan sin red</value></data>
+  <data name="DataPage" xml:space="preserve"><value>Datos</value></data>
+  <data name="CopyHeading" xml:space="preserve"><value>Copia de tus palabras</value></data>
+  <data name="CopyDescription" xml:space="preserve"><value>Todas las palabras están en un archivo de este ordenador. Guarda de vez en cuando una copia en otro disco o carpeta.</value></data>
+  <data name="DatabaseFile" xml:space="preserve"><value>Archivo: {0}</value></data>
+  <data name="SaveCopy" xml:space="preserve"><value>Guardar una copia…</value></data>
+  <data name="SaveCopyHint" xml:space="preserve"><value>Elige dónde guardar una copia de todas las palabras y del progreso</value></data>
+  <data name="CopySaved" xml:space="preserve"><value>La copia está guardada.</value></data>
+  <data name="CopyFileType" xml:space="preserve"><value>Copia del vocabulario</value></data>
+  <data name="RestoreHeading" xml:space="preserve"><value>Restaurar</value></data>
+  <data name="RestoreDescription" xml:space="preserve"><value>Recupera las palabras de una copia guardada. Lo que hay ahora se conserva junto a la base de datos.</value></data>
+  <data name="RestoreCopy" xml:space="preserve"><value>Restaurar desde una copia…</value></data>
+  <data name="RestoreCopyHint" xml:space="preserve"><value>Elige la copia que sustituirá las palabras de este ordenador</value></data>
+  <data name="RestoreConfirmation" xml:space="preserve"><value>¿Sustituir las palabras de este ordenador por las de la copia? Las actuales se guardan junto a la base de datos.</value></data>
+  <data name="RestoreAction" xml:space="preserve"><value>Restaurar</value></data>
+  <data name="CopyRestored" xml:space="preserve"><value>Las palabras se han restaurado desde la copia.</value></data>
+  <data name="ServerAccountHeading" xml:space="preserve"><value>Cuenta en el servidor</value></data>
+  <data name="ServerAccountDescription" xml:space="preserve"><value>Inicia sesión para usar las palabras del servidor. Las de este ordenador se quedan aquí y no se trasladan.</value></data>
+  <data name="UseAccount" xml:space="preserve"><value>Entrar con una cuenta</value></data>
+  <data name="UseAccountHint" xml:space="preserve"><value>Abrir la pantalla de entrada; las palabras de este ordenador no cambian</value></data>
+  <data name="LocalDataHeading" xml:space="preserve"><value>No se pueden abrir las palabras</value></data>
+  <data name="LocalDataFailed" xml:space="preserve"><value>No se pueden leer o guardar las palabras de este ordenador.</value></data>
+  <data name="LocalDataBusy" xml:space="preserve"><value>Las palabras están ocupadas. Inténtalo de nuevo.</value></data>
+  <data name="LocalDataInUse" xml:space="preserve"><value>Cierra la otra ventana de la aplicación e inténtalo de nuevo.</value></data>
+  <data name="LocalDataDamaged" xml:space="preserve"><value>El archivo está dañado.</value></data>
+  <data name="LocalDataNewer" xml:space="preserve"><value>El archivo es de una versión más reciente. Actualiza la aplicación.</value></data>
+  <data name="LocalDataForeign" xml:space="preserve"><value>Este archivo no es un vocabulario de esta aplicación.</value></data>
+  <data name="LocalDataNotFound" xml:space="preserve"><value>No se ha encontrado el archivo.</value></data>
+  <data name="DeleteAccount" xml:space="preserve"><value>Eliminar cuenta</value></data>
+  <data name="DeleteAccountDescription" xml:space="preserve"><value>Elimina del servidor la cuenta con sus mazos, palabras y progreso. Confírmalo con tu contraseña o con un código recibido por correo.</value></data>
+  <data name="DeleteAccountConfirmation" xml:space="preserve"><value>¿Eliminar para siempre la cuenta y todas sus palabras? No se puede deshacer.</value></data>
+  <data name="EmailDeletionCode" xml:space="preserve"><value>Enviarme un código</value></data>
+  <data name="DeletionCodeSent" xml:space="preserve"><value>Se ha enviado un código a tu correo.</value></data>
+  <data name="DeletionNeedsConfirmation" xml:space="preserve"><value>Introduce tu contraseña o el código del correo.</value></data>
+  <data name="AccountDeleted" xml:space="preserve"><value>La cuenta se ha eliminado.</value></data>
+  <data name="UpdateReady" xml:space="preserve"><value>Se ha descargado una versión nueva. Se instalará cuando cierres la aplicación.</value></data>
+  <data name="AlgorithmPickTitle" xml:space="preserve"><value>Elige un algoritmo</value></data>
+  <data name="AlgorithmSummaryWeight" xml:space="preserve"><value>Sin calendario: estudia cuando quieras; las palabras difíciles simplemente salen más a menudo. Dos respuestas: la recuerdo o no.</value></data>
+  <data name="AlgorithmSummaryFsrs" xml:space="preserve"><value>Repaso espaciado: calcula cuánto recuerdas cada palabra y la trae de vuelta poco antes de que la olvides. Cuatro notas y un límite diario de palabras nuevas.</value></data>
+  <data name="TrainingAlgorithmFsrs" xml:space="preserve"><value>FSRS</value></data>
+  <data name="TrainingHelpFsrsTitle" xml:space="preserve"><value>FSRS · repaso espaciado</value></data>
+  <data name="TrainingHelpFsrs" xml:space="preserve"><value>Cada palabra tiene una fecha. El algoritmo calcula cuánto te cuesta la palabra y cuánto tiempo la recordarás, y la programa para el día en que la probabilidad de recordarla baja al 90 %.
+
+Otra vez: olvidada; vuelve pronto y sigue en esta sesión.
+Difícil: recordada con esfuerzo; el intervalo crece poco.
+Bien: recordada. «La recuerdo» y la pila usan Bien.
+Fácil: recordada sin esfuerzo; solo con su botón o la tecla 4.
+
+«Practicar ahora» permite estudiar antes de tiempo sin mover las fechas, salvo que respondas «Otra vez».</value></data>
+  <data name="TrainingAlgorithmLeitner" xml:space="preserve"><value>Leitner</value></data>
+  <data name="AlgorithmSummaryLeitner" xml:space="preserve"><value>Cinco cajas con intervalos fijos: una palabra que recuerdas vuelve cada vez menos y una olvidada empieza de nuevo. Dos respuestas y un límite diario de palabras nuevas.</value></data>
+  <data name="TrainingHelpLeitnerTitle" xml:space="preserve"><value>Leitner · cinco cajas</value></data>
+  <data name="TrainingHelpLeitner" xml:space="preserve"><value>Cada palabra está en una de cinco cajas, y la caja fija cuándo vuelve: a los 1, 3, 7, 14 o 30 días.
+
+No la recuerdo: la palabra vuelve a la primera caja y sigue en esta sesión.
+La recuerdo: la palabra pasa a la caja siguiente. Una palabra nueva empieza en la primera.
+
+«Practicar ahora» permite estudiar antes de tiempo sin mover cajas ni fechas, salvo si respondes «No la recuerdo».</value></data>
+  <data name="SuggestionTitle" xml:space="preserve"><value>Sugerencias de traducción</value></data>
+  <data name="SuggestionFind" xml:space="preserve"><value>Buscar traducciones</value></data>
+  <data name="SuggestionPrivacy" xml:space="preserve"><value>La palabra se envía a Wikimedia para buscarla.</value></data>
+  <data name="SuggestionChooseLanguages" xml:space="preserve"><value>Escribe una palabra y elige los idiomas de origen y destino.</value></data>
+  <data name="SuggestionLoading" xml:space="preserve"><value>Buscando…</value></data>
+  <data name="SuggestionNone" xml:space="preserve"><value>No se encontraron traducciones.</value></data>
+  <data name="SuggestionSelect" xml:space="preserve"><value>Elige una traducción; la fuente aparece abajo.</value></data>
+  <data name="SuggestionUnavailable" xml:space="preserve"><value>La búsqueda no está disponible.</value></data>
+  <data name="SuggestionNoRoom" xml:space="preserve"><value>Añade o vacía una línea de traducción.</value></data>
+  <data name="SuggestionUnsupported" xml:space="preserve"><value>La búsqueda de traducciones aún no admite este idioma.</value></data>
+  <data name="SuggestionApproximate" xml:space="preserve"><value>posible</value></data>
+  <data name="NativeLanguage" xml:space="preserve"><value>Idioma materno</value></data>
+  <data name="NativeLanguageHint" xml:space="preserve"><value>Se usa como idioma de traducción para mazos nuevos. Se guarda en este dispositivo.</value></data>
+  <data name="TranslationLanguage" xml:space="preserve"><value>Idioma de traducción</value></data>
+  <data name="RemindersHeading" xml:space="preserve"><value>Recordatorios</value></data>
+  <data name="RemindersDescription" xml:space="preserve"><value>Una vez al día, cuando hay tarjetas para repasar. Solo cuentan los mazos con calendario (FSRS, Leitner).</value></data>
+  <data name="ReminderEnabled" xml:space="preserve"><value>Recordarme repasar</value></data>
+  <data name="ReminderTime" xml:space="preserve"><value>Hora</value></data>
+  <data name="ReminderTimeHint" xml:space="preserve"><value>Horas y minutos, por ejemplo 19:00, según el reloj de cada dispositivo</value></data>
+  <data name="ReminderHere" xml:space="preserve"><value>Mostrar en este ordenador</value></data>
+  <data name="ReminderSaveHint" xml:space="preserve"><value>Guardar los ajustes de recordatorios</value></data>
+  <data name="ReminderSaved" xml:space="preserve"><value>Ajustes de recordatorios guardados.</value></data>
+  <data name="ReminderTimeInvalid" xml:space="preserve"><value>Indica la hora en horas y minutos, por ejemplo 19:00.</value></data>
+  <data name="ReminderDaysRequired" xml:space="preserve"><value>Elige al menos un día de la semana para el recordatorio.</value></data>
+  <data name="ReminderTitle" xml:space="preserve"><value>Hora de repasar</value></data>
+  <data name="ReminderText" xml:space="preserve"><value>Tarjetas pendientes: {0}</value></data>
+  <data name="CardBrowsingHint" xml:space="preserve"><value>Usa las flechas para recorrer y editar las tarjetas del mazo.</value></data>
+  <data name="CardChangesSaved" xml:space="preserve"><value>Cambios guardados.</value></data>
+  <data name="DiscardCardChanges" xml:space="preserve"><value>Esta tarjeta tiene cambios sin guardar.</value></data>
+  <data name="SuggestionSeparate" xml:space="preserve"><value>Por separado</value></data>
+  <data name="SuggestionComma" xml:space="preserve"><value>Con comas</value></data>
+  <data name="AutoSuggest" xml:space="preserve"><value>Sugerencias automáticas</value></data>
+  <data name="CardNew" xml:space="preserve"><value>Nueva tarjeta</value></data>
+  <data name="CardBrowse" xml:space="preserve"><value>Recorrer tarjetas</value></data>
+  <data name="CardSwipeHint" xml:space="preserve"><value>Arrastra el borde de la tarjeta</value></data>
+  <data name="CardPrevious" xml:space="preserve"><value>Anterior</value></data>
+  <data name="CardEdit" xml:space="preserve"><value>Editar tarjetas</value></data>
+  <data name="CardNext" xml:space="preserve"><value>Siguiente</value></data>
+</root>

@@ -1,37 +1,37 @@
-# Название изменения
+# Name of the change
 
-**Статус:** черновик / в работе / реализовано
+**Status:** draft / in progress / implemented
 
-**Обновлено:** ГГГГ-ММ-ДД
+**Updated:** YYYY-MM-DD
 
-## Проблема и цель
+## Problem and goal
 
-Какую проблему решаем, для кого и какой результат ожидается. Текущее поведение и подтверждающие ссылки на код — если известны.
+Which problem is solved, for whom, and what result is expected. Current behaviour and links to the code that confirm it, if known.
 
-## Границы и решения
+## Scope and decisions
 
-- Входит: …
-- Не входит: …
-- Допущения и открытые вопросы: …
+- In scope: …
+- Out of scope: …
+- Assumptions and open questions: …
 
-## Сценарии и критерии приёмки
+## Scenarios and acceptance criteria
 
-Описывайте наблюдаемое поведение, включая существенные ошибки и граничные случаи. Каждый критерий должен допускать проверку.
+Describe observable behaviour, including significant errors and edge cases. Every criterion must be checkable.
 
-- [ ] При … происходит …
-- [ ] При … пользователь или клиент получает …
+- [ ] When … then …
+- [ ] When … the user or client gets …
 
-## План реализации
+## Implementation plan
 
-- Затрагиваемые слои и основные изменения: …
-- API и совместимость: … / не затрагивается.
-- Данные, миграции и порядок применения: … / не затрагивается.
-- Безопасность и конфигурация: … / не затрагивается.
+- Affected layers and main changes: …
+- API and compatibility: … / not affected.
+- Data, migrations and the order of applying them: … / not affected.
+- Security and configuration: … / not affected.
 
-## Проверка результата
+## Verification of the result
 
-Для каждого критерия укажите, как он проверяется, и после выполнения — фактический результат. Отдельно укажите непроверенные сценарии и причины.
+For every criterion state how it is checked and, once done, the actual result. List unchecked scenarios and the reasons separately.
 
-| Критерий | Проверка | Результат |
+| Criterion | Check | Result |
 | --- | --- | --- |
-| … | … | Не выполнена / пройдена / не пройдена: подробности |
+| … | … | Not run / passed / failed: details |

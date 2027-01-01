@@ -1,0 +1,66 @@
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [develop, master]
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Unit and integration tests
+    # Linux: the integration tests start SQL Server in a Linux container.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Unit tests
+        run: dotnet test --project tests/VocabularyTrainer.UnitTests -c Release --coverage --coverage-output-format cobertura --results-directory artifacts/test-results
+      - name: Integration tests
+        run: dotnet test --project tests/VocabularyTrainer.IntegrationTests -c Release --coverage --coverage-output-format cobertura --results-directory artifacts/test-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-server
+          path: artifacts/test-results
+
+  desktop:
+    name: Desktop tests
+    # Windows: the scenes use the system fonts.
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      # SQLite in a temporary file: needs no Docker, and runs on the system the local mode is for.
+      - name: Local database tests
+        run: dotnet test --project tests/VocabularyTrainer.LocalTests -c Release --coverage --coverage-output-format cobertura --results-directory artifacts/test-results
+      - name: Desktop tests
+        run: dotnet test --project tests/VocabularyTrainer.Desktop.Tests -c Release --coverage --coverage-output-format cobertura --results-directory artifacts/test-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-desktop
+          path: artifacts/test-results
+
+  winforms:
+    name: WinForms tests
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: WinForms tests
+        run: dotnet test --project tests/VocabularyTrainer.WinForms.Tests -c Release --coverage --coverage-output-format cobertura --results-directory artifacts/test-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-winforms
+          path: artifacts/test-results

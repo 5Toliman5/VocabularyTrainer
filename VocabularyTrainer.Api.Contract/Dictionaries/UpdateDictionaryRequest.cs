@@ -1,9 +1,0 @@
-namespace VocabularyTrainer.Api.Contract.Dictionaries
-{
-    public record UpdateDictionaryRequest
-    (
-        string Name,
-        string? LanguageCode,
-        string AlgorithmCode
-    );
-}

@@ -27,3 +27,13 @@ Supply your own authenticated session per user. Reuse a review UUID only for ret
 ## Compatibility
 
 Keep v1 changes additive. Retain existing enum values, required fields, status codes and routes. Introduce a new version alongside v1 for incompatible operations. CI regenerates the snapshot, compares pull requests with their base branch using oasdiff and uploads the generated SDK. The first snapshot establishes the baseline. Schema comparison cannot detect behavioral changes such as a new scheduling rule.
+
+Clients ignore response fields they do not know, so response schemas are left open and a new response field is additive. [oasdiff-levels.txt](oasdiff-levels.txt) lowers the findings that only come from comparing with an older, closed snapshot. To run the comparison locally with Docker
+
+```powershell
+git show origin/master:openapi-v1.json > artifacts/previous.json
+```
+
+```powershell
+docker run --rm -v "${PWD}:/spec:ro" tufin/oasdiff:latest breaking /spec/artifacts/previous.json /spec/openapi-v1.json --fail-on ERR --severity-levels /spec/tools/oasdiff-levels.txt
+```

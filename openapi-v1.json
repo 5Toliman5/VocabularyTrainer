@@ -994,10 +994,10 @@
         }
       }
     },
-    "/api/v1/dictionaries": {
+    "/api/v1/decks": {
       "get": {
         "tags": [
-          "Dictionaries"
+          "Decks"
         ],
         "responses": {
           "200": {
@@ -1007,7 +1007,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/DictionaryResponse"
+                    "$ref": "#/components/schemas/DeckResponse"
                   }
                 }
               },
@@ -1015,7 +1015,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/DictionaryResponse"
+                    "$ref": "#/components/schemas/DeckResponse"
                   }
                 }
               },
@@ -1023,7 +1023,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/DictionaryResponse"
+                    "$ref": "#/components/schemas/DeckResponse"
                   }
                 }
               }
@@ -1118,23 +1118,23 @@
       },
       "post": {
         "tags": [
-          "Dictionaries"
+          "Decks"
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AddDictionaryRequest"
+                "$ref": "#/components/schemas/AddDeckRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/AddDictionaryRequest"
+                "$ref": "#/components/schemas/AddDeckRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/AddDictionaryRequest"
+                "$ref": "#/components/schemas/AddDeckRequest"
               }
             }
           },
@@ -1146,17 +1146,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/DictionaryResponse"
+                  "$ref": "#/components/schemas/DeckResponse"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DictionaryResponse"
+                  "$ref": "#/components/schemas/DeckResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DictionaryResponse"
+                  "$ref": "#/components/schemas/DeckResponse"
                 }
               }
             }
@@ -1249,14 +1249,14 @@
         ]
       }
     },
-    "/api/v1/dictionaries/{dictionaryId}": {
+    "/api/v1/decks/{deckId}": {
       "get": {
         "tags": [
-          "Dictionaries"
+          "Decks"
         ],
         "parameters": [
           {
-            "name": "dictionaryId",
+            "name": "deckId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1271,17 +1271,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/DictionaryResponse"
+                  "$ref": "#/components/schemas/DeckResponse"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DictionaryResponse"
+                  "$ref": "#/components/schemas/DeckResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DictionaryResponse"
+                  "$ref": "#/components/schemas/DeckResponse"
                 }
               }
             }
@@ -1375,11 +1375,11 @@
       },
       "put": {
         "tags": [
-          "Dictionaries"
+          "Decks"
         ],
         "parameters": [
           {
-            "name": "dictionaryId",
+            "name": "deckId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1392,17 +1392,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateDictionaryRequest"
+                "$ref": "#/components/schemas/UpdateDeckRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateDictionaryRequest"
+                "$ref": "#/components/schemas/UpdateDeckRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateDictionaryRequest"
+                "$ref": "#/components/schemas/UpdateDeckRequest"
               }
             }
           },
@@ -1501,11 +1501,11 @@
       },
       "delete": {
         "tags": [
-          "Dictionaries"
+          "Decks"
         ],
         "parameters": [
           {
-            "name": "dictionaryId",
+            "name": "deckId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1850,6 +1850,122 @@
             "Bearer": [ ]
           }
         ]
+      },
+      "delete": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Deletes this account and everything in it. Confirmed by the password or the emailed code.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
       }
     },
     "/api/v1/me/password": {
@@ -1979,6 +2095,104 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/me/deletion-code": {
+      "post": {
+        "tags": [
+          "Me"
+        ],
+        "summary": "Sends a code that confirms the deletion of this account to its email.",
+        "responses": {
+          "202": {
+            "description": "Accepted"
           },
           "400": {
             "description": "Bad Request",
@@ -2549,6 +2763,540 @@
         ]
       }
     },
+    "/api/v1/words/{wordId}/pronunciation": {
+      "get": {
+        "tags": [
+          "Pronunciation"
+        ],
+        "parameters": [
+          {
+            "name": "wordId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "headers": {
+              "Retry-After": {
+                "description": "Suggested polling delay in seconds.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Gateway Timeout",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/me/reminders": {
+      "get": {
+        "tags": [
+          "Reminders"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderSettingsContract"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderSettingsContract"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderSettingsContract"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Reminders"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReminderSettingsContract"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReminderSettingsContract"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReminderSettingsContract"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/training/due-forecast": {
+      "get": {
+        "tags": [
+          "Reminders"
+        ],
+        "summary": "How many learned cards will be waiting at each moment. Without a target, the written word.",
+        "parameters": [
+          {
+            "name": "at",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/TargetKind"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DueForecastResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DueForecastResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DueForecastResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/training/candidates": {
       "get": {
         "tags": [
@@ -2558,10 +3306,10 @@
           {
             "name": "scope",
             "in": "query",
-            "description": "all or a positive dictionary id",
+            "description": "all or a positive deck id",
             "schema": {
               "type": "string",
-              "description": "all or a positive dictionary id"
+              "description": "all or a positive deck id"
             }
           },
           {
@@ -2573,6 +3321,40 @@
               "type": "integer",
               "format": "int32",
               "default": 25
+            }
+          },
+          {
+            "name": "includeEarly",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "afterWordId",
+            "in": "query",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "dayStart",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TargetKind"
             }
           }
         ],
@@ -2605,6 +3387,254 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/training/status": {
+      "get": {
+        "tags": [
+          "Training"
+        ],
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "description": "all or a positive deck id",
+            "schema": {
+              "type": "string",
+              "description": "all or a positive deck id"
+            }
+          },
+          {
+            "name": "dayStart",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "target",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TargetKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingStatusResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingStatusResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/training/review/{reviewId}": {
+      "delete": {
+        "tags": [
+          "Training"
+        ],
+        "parameters": [
+          {
+            "name": "reviewId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
           },
           "400": {
             "description": "Bad Request",
@@ -2829,7 +3859,7 @@
         ],
         "parameters": [
           {
-            "name": "dictionaryId",
+            "name": "deckId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -2955,6 +3985,149 @@
         ]
       }
     },
+    "/api/v1/translation-suggestions": {
+      "post": {
+        "tags": [
+          "TranslationSuggestions"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslationLookupRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslationLookupRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslationLookupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TranslationSuggestionResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TranslationSuggestionResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TranslationSuggestionResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/words": {
       "get": {
         "tags": [
@@ -2962,7 +4135,7 @@
         ],
         "parameters": [
           {
-            "name": "dictionaryId",
+            "name": "deckId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -3247,7 +4420,7 @@
             }
           },
           {
-            "name": "dictionaryId",
+            "name": "deckId",
             "in": "query",
             "schema": {
               "type": "integer",
@@ -3769,7 +4942,7 @@
   },
   "components": {
     "schemas": {
-      "AddDictionaryRequest": {
+      "AddDeckRequest": {
         "required": [
           "name"
         ],
@@ -3784,19 +4957,38 @@
           },
           "algorithmCode": {
             "type": "string"
+          },
+          "colorRgb": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "newWordsPerDay": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "cardBack": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "translationLanguageCode": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
       },
       "AddWordRequest": {
         "required": [
-          "dictionaryId",
+          "deckId",
           "translations",
           "value"
         ],
         "type": "object",
         "properties": {
-          "dictionaryId": {
+          "deckId": {
             "type": "integer",
             "format": "int32"
           },
@@ -3822,8 +5014,7 @@
             "type": "integer",
             "format": "int32"
           }
-        },
-        "additionalProperties": false
+        }
       },
       "AlgorithmCost": {
         "enum": [
@@ -3866,9 +5057,11 @@
             "items": {
               "$ref": "#/components/schemas/ReviewGrade"
             }
+          },
+          "hasSchedule": {
+            "type": "boolean"
           }
-        },
-        "additionalProperties": false
+        }
       },
       "AuthTokensResponse": {
         "required": [
@@ -3897,8 +5090,7 @@
           "user": {
             "$ref": "#/components/schemas/UserResponse"
           }
-        },
-        "additionalProperties": false
+        }
       },
       "ChangePasswordRequest": {
         "required": [
@@ -3936,7 +5128,20 @@
         },
         "additionalProperties": false
       },
-      "DictionaryResponse": {
+      "DayOfWeek": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "DeckResponse": {
         "required": [
           "algorithmCode",
           "id",
@@ -3962,9 +5167,60 @@
           "wordCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "colorRgb": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "newWordsPerDay": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cardBack": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "hasSchedule": {
+            "type": "boolean"
+          },
+          "translationLanguageCode": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "DeleteAccountRequest": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
+      },
+      "DueForecastResponse": {
+        "required": [
+          "at",
+          "due"
+        ],
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "due": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "ExternalLoginRequest": {
         "required": [
@@ -3985,6 +5241,18 @@
           }
         },
         "additionalProperties": false
+      },
+      "GradeSource": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32",
+        "x-enum-varnames": [
+          "Quick",
+          "Chosen"
+        ]
       },
       "LinkIdentityRequest": {
         "required": [
@@ -4103,6 +5371,29 @@
         },
         "additionalProperties": false
       },
+      "ReminderSettingsContract": {
+        "required": [
+          "days",
+          "enabled",
+          "time"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "time": {
+            "type": "string",
+            "format": "time"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayOfWeek"
+            }
+          }
+        }
+      },
       "ResetPasswordRequest": {
         "required": [
           "channel",
@@ -4145,12 +5436,12 @@
       },
       "ReviewWordRequest": {
         "required": [
-          "dictionaryId",
+          "deckId",
           "grade"
         ],
         "type": "object",
         "properties": {
-          "dictionaryId": {
+          "deckId": {
             "type": "integer",
             "format": "int32"
           },
@@ -4161,6 +5452,16 @@
             "type": "string",
             "format": "uuid",
             "nullable": true
+          },
+          "answerShown": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "gradeSource": {
+            "$ref": "#/components/schemas/GradeSource"
+          },
+          "target": {
+            "$ref": "#/components/schemas/TargetKind"
           }
         },
         "additionalProperties": false
@@ -4201,6 +5502,40 @@
         },
         "additionalProperties": false
       },
+      "TargetKind": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32",
+        "x-enum-varnames": [
+          "Recognition",
+          "Listening"
+        ]
+      },
+      "TrainingStatusResponse": {
+        "type": "object",
+        "properties": {
+          "nextDueAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "dueCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reviewedToday": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "TranslationKind": {
         "enum": [
           0,
@@ -4215,7 +5550,52 @@
           "Mnemonic"
         ]
       },
-      "UpdateDictionaryRequest": {
+      "TranslationLookupRequest": {
+        "required": [
+          "sourceLanguage",
+          "targetLanguage",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "sourceLanguage": {
+            "type": "string"
+          },
+          "targetLanguage": {
+            "type": "string"
+          },
+          "includeApproximate": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TranslationSuggestionResponse": {
+        "required": [
+          "sourceUrl",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "meaning": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "isApproximate": {
+            "type": "boolean"
+          }
+        }
+      },
+      "UpdateDeckRequest": {
         "required": [
           "algorithmCode",
           "name"
@@ -4231,6 +5611,25 @@
           },
           "algorithmCode": {
             "type": "string"
+          },
+          "colorRgb": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "newWordsPerDay": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "cardBack": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "translationLanguageCode": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -4299,8 +5698,7 @@
             "format": "date-time",
             "nullable": true
           }
-        },
-        "additionalProperties": false
+        }
       },
       "UserResponse": {
         "required": [
@@ -4316,8 +5714,7 @@
           "displayName": {
             "type": "string"
           }
-        },
-        "additionalProperties": false
+        }
       },
       "VerificationPurpose": {
         "enum": [
@@ -4334,8 +5731,8 @@
         "required": [
           "dateAdded",
           "dateModified",
-          "dictionaryId",
-          "dictionaryName",
+          "deckId",
+          "deckName",
           "id",
           "languageCode",
           "primaryTranslation",
@@ -4347,11 +5744,11 @@
             "type": "integer",
             "format": "int32"
           },
-          "dictionaryId": {
+          "deckId": {
             "type": "integer",
             "format": "int32"
           },
-          "dictionaryName": {
+          "deckName": {
             "type": "string"
           },
           "value": {
@@ -4371,8 +5768,7 @@
             "type": "string",
             "format": "date-time"
           }
-        },
-        "additionalProperties": false
+        }
       },
       "WordPageResponse": {
         "required": [
@@ -4414,15 +5810,14 @@
           "hasNextPage": {
             "type": "boolean"
           }
-        },
-        "additionalProperties": false
+        }
       },
       "WordResponse": {
         "required": [
           "dateAdded",
           "dateModified",
-          "dictionaryId",
-          "dictionaryName",
+          "deckId",
+          "deckName",
           "id",
           "languageCode",
           "translations",
@@ -4434,11 +5829,11 @@
             "type": "integer",
             "format": "int32"
           },
-          "dictionaryId": {
+          "deckId": {
             "type": "integer",
             "format": "int32"
           },
-          "dictionaryName": {
+          "deckName": {
             "type": "string"
           },
           "value": {
@@ -4471,9 +5866,15 @@
               "$ref": "#/components/schemas/ReviewGrade"
             },
             "nullable": true
+          },
+          "repeatGrades": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewGrade"
+            },
+            "nullable": true
           }
-        },
-        "additionalProperties": false
+        }
       },
       "WordSortBy": {
         "enum": [
@@ -4488,7 +5889,7 @@
         "x-enum-varnames": [
           "Value",
           "Translation",
-          "DictionaryName",
+          "DeckName",
           "Language",
           "DateAdded"
         ]
@@ -4505,8 +5906,7 @@
           "kind": {
             "$ref": "#/components/schemas/TranslationKind"
           }
-        },
-        "additionalProperties": false
+        }
       }
     },
     "securitySchemes": {

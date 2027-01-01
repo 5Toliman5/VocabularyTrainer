@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+	</PropertyGroup>
+	<ItemGroup>
+		<Compile Include="..\Shared\ClientScenarios.cs" LinkBase="Shared" />
+	</ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
+		<PackageReference Include="Testcontainers.MsSql" Version="4.17.0" />
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\server\VocabularyTrainer.Api\VocabularyTrainer.Api.csproj" />
+		<ProjectReference Include="..\..\src\server\VocabularyTrainer.DataAccess.SqlServer\VocabularyTrainer.DataAccess.SqlServer.csproj" />
+		<ProjectReference Include="..\..\src\clients\shared\VocabularyTrainer.ApiClient\VocabularyTrainer.ApiClient.csproj" />
+	</ItemGroup>
+	<ItemGroup>
+		<Content Include="..\..\src\server\VocabularyTrainer.Database\*.sql" LinkBase="Database" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="..\..\src\server\VocabularyTrainer.Database\Migrations\*.sql" LinkBase="Database\Migrations" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="..\..\tools\backfill-pronunciation.sql" Link="Database\Tools\backfill-pronunciation.sql" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+</Project>

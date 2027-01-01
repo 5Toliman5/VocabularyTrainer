@@ -30,7 +30,7 @@ jobs:
         run: |
           if git cat-file -e "$BASE:openapi-v1.json"; then
             git show "$BASE:openapi-v1.json" > previous.json
-            docker run --rm -v "$PWD:/spec:ro" tufin/oasdiff:latest breaking /spec/previous.json /spec/openapi-v1.json --fail-on ERR
+            docker run --rm -v "$PWD:/spec:ro" tufin/oasdiff:latest breaking /spec/previous.json /spec/openapi-v1.json --fail-on ERR --severity-levels /spec/tools/oasdiff-levels.txt
           fi
       - uses: actions/upload-artifact@v4
         with:

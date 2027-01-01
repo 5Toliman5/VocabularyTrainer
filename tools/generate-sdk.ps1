@@ -8,7 +8,7 @@ $root = Split-Path $PSScriptRoot
 $schema = Join-Path $root 'openapi-v1.json'
 
 if (!$SkipExport) {
-    dotnet run --project (Join-Path $root 'VocabularyTrainer.Api') --no-launch-profile -- --export-openapi $schema
+    dotnet run --project (Join-Path $root 'src/server/VocabularyTrainer.Api') --no-launch-profile -- --export-openapi $schema
     if ($LASTEXITCODE) { throw 'OpenAPI export failed.' }
 }
 
