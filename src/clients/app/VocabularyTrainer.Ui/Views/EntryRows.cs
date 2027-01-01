@@ -24,6 +24,7 @@ internal sealed class EntryRows : UserControl
 	private readonly Button _add;
 	private EntryDraft? _added;
 	private bool _offering;
+	public event Action<EntryDraft>? EntryFocused;
 
 	/// <param name="add">The button that adds a line, when the screen places it itself.</param>
 	public EntryRows(WordDraft draft, bool newCard = false, Button? add = null)
@@ -100,6 +101,7 @@ internal sealed class EntryRows : UserControl
 			};
 
 			var text = Widgets.Input(entry, nameof(EntryDraft.Text), Strings.EntryText, ValidationLimits.TranslationLength);
+			text.GotFocus += (_, _) => EntryFocused?.Invoke(entry);
 			text.TextWrapping = TextWrapping.Wrap;
 			text.MaxHeight = 96;
 			ToolTip.SetTip(text, Strings.RowTextHint);

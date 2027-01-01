@@ -5,7 +5,7 @@ using VocabularyTrainer.Domain.Services;
 namespace VocabularyTrainer.Infrastructure.Translations;
 
 /// <summary>Looks up explicit sense-to-sense translations in Wikidata Lexemes.</summary>
-public sealed class WikidataTranslationSuggestions(HttpClient client) : ITranslationSuggestions
+public sealed class WikidataTranslationSuggestions(HttpClient client, bool allowApproximate = true) : ITranslationSuggestions
 {
 	private static readonly IReadOnlyDictionary<string, string> Languages = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 	{
@@ -24,7 +24,22 @@ public sealed class WikidataTranslationSuggestions(HttpClient client) : ITransla
 		var direct = await QueryAsync(text, sourceLanguage, targetLanguage, source, target, false, cancellationToken);
 		if (direct.Count > 0) return direct;
 
-		return await QueryAsync(text, sourceLanguage, targetLanguage, source, target, true, cancellationToken);
+		if (allowApproximate)
+		{
+			var approximate = await QueryAsync(text, sourceLanguage, targetLanguage, source, target, true, cancellationToken);
+			if (approximate.Count > 0) return approximate;
+		}
+
+		var trimmed = text.Trim();
+		if (trimmed.Length == 0) return [];
+		var lowercase = char.ToLowerInvariant(trimmed[0]) + trimmed[1..];
+		if (lowercase == trimmed) return [];
+
+		direct = await QueryAsync(lowercase, sourceLanguage, targetLanguage, source, target, false, cancellationToken);
+		if (direct.Count > 0) return direct;
+		if (!allowApproximate) return [];
+
+		return await QueryAsync(lowercase, sourceLanguage, targetLanguage, source, target, true, cancellationToken);
 	}
 
 	private async Task<IReadOnlyList<TranslationSuggestion>> QueryAsync(

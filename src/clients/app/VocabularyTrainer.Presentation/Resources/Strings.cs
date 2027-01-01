@@ -23,6 +23,18 @@ internal static class Strings
 	public static string SuggestionApproximate => Get(nameof(SuggestionApproximate));
 	private static readonly ResourceManager Manager = new("VocabularyTrainer.Presentation.Resources.Strings", typeof(Strings).Assembly);
 	public static string SuggestionUnsupported => Get(nameof(SuggestionUnsupported));
+	public static string CardBrowsingHint => Get(nameof(CardBrowsingHint));
+	public static string CardChangesSaved => Get(nameof(CardChangesSaved));
+	public static string DiscardCardChanges => Get(nameof(DiscardCardChanges));
+	public static string SuggestionSeparate => Get(nameof(SuggestionSeparate));
+	public static string SuggestionComma => Get(nameof(SuggestionComma));
+	public static string AutoSuggest => Get(nameof(AutoSuggest));
+	public static string CardNew => Get(nameof(CardNew));
+	public static string CardBrowse => Get(nameof(CardBrowse));
+	public static string CardPrevious => Get(nameof(CardPrevious));
+	public static string CardEdit => Get(nameof(CardEdit));
+	public static string CardNext => Get(nameof(CardNext));
+	public static string CardSwipeHint => Get(nameof(CardSwipeHint));
 	public static string SuggestionTitle => Get(nameof(SuggestionTitle));
 	public static string SuggestionFind => Get(nameof(SuggestionFind));
 	public static string SuggestionPrivacy => Get(nameof(SuggestionPrivacy));
@@ -189,6 +201,8 @@ internal static class Strings
 	public static string FaceNightNote => Get(nameof(FaceNightNote));
 	public static string FaceParchment => Get(nameof(FaceParchment));
 	public static string FaceParchmentHint => Get(nameof(FaceParchmentHint));
+	public static string FaceOnyx => Get(nameof(FaceOnyx));
+	public static string FaceOnyxHint => Get(nameof(FaceOnyxHint));
 	public static string FaceRoyal => Get(nameof(FaceRoyal));
 	public static string FaceRoyalHint => Get(nameof(FaceRoyalHint));
 	public static string FaceSilver => Get(nameof(FaceSilver));

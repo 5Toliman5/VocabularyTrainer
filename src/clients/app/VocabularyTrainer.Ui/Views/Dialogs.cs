@@ -21,7 +21,7 @@ internal sealed class Modal : Border
 	private readonly Action? _accept;
 
 	/// <param name="accept">What Enter does outside a multi-line field.</param>
-	public Modal(Control content, double width, Action cancel, Action? accept = null)
+	public Modal(Control content, double width, Action cancel, Action? accept = null, bool dismissOnBackdrop = false)
 	{
 		_cancel = cancel;
 		_accept = accept;
@@ -34,6 +34,11 @@ internal sealed class Modal : Border
 		panel.RenderTransform = TransformOperations.Parse("translate(0px, 24px) scale(0.96)");
 		panel.Transitions = [new TransformOperationsTransition { Property = RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(220), Easing = new Avalonia.Animation.Easings.CubicEaseOut() }];
 		Child = panel;
+		if (dismissOnBackdrop)
+			PointerPressed += (_, e) =>
+			{
+				if (ReferenceEquals(e.Source, this) && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) _cancel();
+			};
 		Opacity = 0;
 		Transitions = [new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(160) }];
 		KeyboardNavigation.SetTabNavigation(this, KeyboardNavigationMode.Cycle);
@@ -105,6 +110,31 @@ public sealed class DialogHost : Panel, IDialogs, IFilePicker
 
 	public async Task<bool> ConfirmAsync(string title, string message, string action) =>
 		(await AskAsync(title, message, action, null)).Confirmed;
+
+	public Task<UnsavedChoice> UnsavedChangesAsync(string title, string message)
+	{
+		var answer = new TaskCompletionSource<UnsavedChoice>();
+		Modal? modal = null;
+		var previousFocus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+		void Close(UnsavedChoice choice)
+		{
+			if (!_questions.Children.Remove(modal!)) return;
+			previousFocus?.Focus();
+			answer.SetResult(choice);
+		}
+
+		var save = Widgets.Button(Strings.Save, () => Close(UnsavedChoice.Save), ButtonKind.Primary);
+		var discard = Widgets.Button(Strings.Discard, () => Close(UnsavedChoice.Discard));
+		var stay = Widgets.Button(Strings.Cancel, () => Close(UnsavedChoice.Stay));
+		var buttons = Widgets.Row(8, save, discard, stay);
+		var content = Widgets.Column(18, Widgets.Heading(title, 22), Widgets.Text(message, 15, wrap: true), buttons);
+		modal = new Modal(content, 520, () => Close(UnsavedChoice.Stay), () => Close(UnsavedChoice.Save))
+		{
+			Tag = (Action)(() => Close(UnsavedChoice.Stay)),
+		};
+		_questions.Children.Add(modal);
+		return answer.Task;
+	}
 
 	public Task<(bool Confirmed, bool Skip)> ConfirmSkippableAsync(string title, string message, string action) =>
 		AskAsync(title, message, action, new CheckBox { Content = Widgets.Muted(Strings.DontAskForWordDeletion) });

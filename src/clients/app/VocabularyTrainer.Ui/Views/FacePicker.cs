@@ -15,6 +15,7 @@ internal static class FacePicker
 		CardFace.Silver => Strings.FaceSilver,
 		CardFace.Blueprint => Strings.FaceBlueprint,
 		CardFace.Royal => Strings.FaceRoyal,
+		CardFace.Onyx => Strings.FaceOnyx,
 		CardFace.Parchment => Strings.FaceParchment,
 		_ => Strings.FaceMedallions,
 	};

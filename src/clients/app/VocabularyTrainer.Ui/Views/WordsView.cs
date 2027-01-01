@@ -63,7 +63,7 @@ internal sealed class WordsView : ScreenView
 	{
 		_model = model;
 		_settings = settings;
-		_face = Art.FacePicture(face);
+		_face = Art.FaceOnTable(face);
 		_backs = backs;
 		_pronunciation = pronunciation;
 		_pronunciationControls.SpeakerClicked += () => _pronunciation?.Toggle();
@@ -450,12 +450,12 @@ internal sealed class WordsView : ScreenView
 		}
 
 		var face = back == CardBack.Sheets
-			? "card-face-typewriter"
+			? Art.Toned("card-face-typewriter")
 			: FaceForSelected();
 		_cardArt.Children.Add(new PaperCard { Face = face, PlainSheet = back == CardBack.Sheets });
 	}
 
-	private string FaceForSelected() => _settings is not null && _model.Selected is { } word ? Art.FacePicture(_settings.DeckFace(word.DictionaryId)) : _face;
+	private string FaceForSelected() => _settings is not null && _model.Selected is { } word ? Art.FaceOnTable(_settings.DeckFace(word.DictionaryId)) : _face;
 
 	// Lays a marker over every occurrence of what was searched for.
 	private static TextBlock Marked(TextBlock block, string search)

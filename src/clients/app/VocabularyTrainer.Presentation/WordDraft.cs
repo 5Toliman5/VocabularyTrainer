@@ -33,8 +33,8 @@ public sealed partial class WordDraft : ObservableObject
 
 	public void AddEntry(TranslationKind kind = TranslationKind.Translation) => Entries.Add(new EntryDraft { Kind = kind });
 
-	// A new card takes three translations, one explanation and one mnemonic; editing a saved word has no such limit.
-	private static int Limit(TranslationKind kind) => kind == TranslationKind.Translation ? 3 : 1;
+	// Explanations and mnemonics retain their limits; translations can be added as needed.
+	private static int Limit(TranslationKind kind) => kind == TranslationKind.Translation ? int.MaxValue : 1;
 
 	private bool HasRoom(TranslationKind kind) => Entries.Count(entry => entry.Kind == kind) < Limit(kind);
 

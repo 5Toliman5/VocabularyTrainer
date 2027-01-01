@@ -1377,7 +1377,20 @@ def face_medallions(translation):
         glyph(suit, 0.4, foil, (centre[0], centre[1], THICK + 0.042))
 
 
-FACES = (('-medallions', face_medallions), ('', face_parchment),('-silver', face_silver), ('-blueprint', face_blueprint), ('-royal', face_royal))
+def face_onyx(translation):
+    """Polished black stone, a fine silver frame and small onyx cabochons."""
+    stock = material('onyx', '11151a' if translation else '07090c', 0.26, mottling=(4, '151a20'), coat=0.55)
+    slab(rounded(CARD_W, CARD_H, CARD_R), 0, THICK, stock, 0.012)
+    top = THICK + 0.004
+    silver = material('silver', 'b5bdc7', 0.27, 0.8)
+    wire(rounded(CARD_W - 0.20, CARD_H - 0.20, 0.13), 0.025, silver, top, True)
+    wire(rounded(CARD_W - 0.48, CARD_H - 0.48, 0.08), 0.008, silver, top, True)
+    for centre, suit in zip(corners(0.26), '♠♥♦♣'):
+        disc(0.15, THICK, 0.025, stock, centre, 0.014)
+        wire(circle(0.15, centre), 0.014, silver, THICK + 0.025, True)
+        glyph(suit, 0.32, silver, (centre[0], centre[1], THICK + 0.03))
+
+FACES = (('-medallions', face_medallions), ('', face_parchment),('-silver', face_silver), ('-blueprint', face_blueprint), ('-royal', face_royal), ('-onyx', face_onyx))
 
 
 def card_face():
@@ -1544,6 +1557,7 @@ def boards():
 
 KINDS = {
     # kind: symbol, chip colour, key colour, tag paper pair and ink
+    'new': ('+', '005428', '2c533a', ('e2ead6', 'd3dec5', '23603a')),
     'back': ('↶', '0a1650', '2c3a5e', ('dde5ee', 'ccd6e3', '1f3a68')),
     'flip': ('⇅', '380878', '4a3362', ('e8e0ee', 'dbd0e4', '4a2a72')),
     'good': ('✓', '005428', '2c533a', ('e2ead6', 'd3dec5', '23603a')),
@@ -2296,7 +2310,28 @@ def app_icon():
         file.write(head + b''.join(data for _, data in pictures))
 
 
+def new_buttons():
+    global KINDS
+    KINDS = {'new': KINDS['new']}
+    chips()
+    keys()
+    tags()
+    boards()
+    typekeys()
+
+
+def onyx_assets():
+    for side, translation in (('', False), ('-reverse', True)):
+        reset()
+        camera(520, 350)
+        world(1.05)
+        sun(2.1, 34, 40, 30)
+        face_onyx(translation)
+        render('card-face-onyx' + side)
+        dimmed('card-face-onyx%s.png' % side, 'card-face-onyx-evening%s.png' % side, 0.74)
+
 ASSETS = {
+    'new-buttons': new_buttons,
     'table': table,
     'table-evening': table_evening,
     'table-night': table_night,
@@ -2310,6 +2345,7 @@ ASSETS = {
     'table-day': table_day,
     'table-chess': table_chess,
     'card-face': card_face,
+    'face-onyx': lambda: onyx_assets(),
     'card-back': card_back,
     'paper-sheet': paper_sheet,
     'deck': decks,

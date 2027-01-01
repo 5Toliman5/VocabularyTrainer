@@ -102,6 +102,8 @@
   <data name="FaceNightNote" xml:space="preserve"><value>За ночным столом карты всегда графитовые.</value></data>
   <data name="FaceParchment" xml:space="preserve"><value>Пергамент</value></data>
   <data name="FaceParchmentHint" xml:space="preserve"><value>Рукописи, как известно, не горят.</value></data>
+  <data name="FaceOnyx" xml:space="preserve"><value>Чёрный оникс</value></data>
+  <data name="FaceOnyxHint" xml:space="preserve"><value>Полированный чёрный камень с серебряными деталями.</value></data>
   <data name="FaceRoyal" xml:space="preserve"><value>Королевский бархат</value></data>
   <data name="FaceRoyalHint" xml:space="preserve"><value>Бордовый и фиолетовый бархат с золотом.</value></data>
   <data name="FaceSilver" xml:space="preserve"><value>Серебряный туз</value></data>
@@ -417,11 +419,11 @@
 «Повторить сейчас» позволяет заниматься досрочно: коробки и сроки не меняются, если не ответить «Не помню».</value></data>
   <data name="SuggestionTitle" xml:space="preserve"><value>Подсказки перевода</value></data>
   <data name="SuggestionFind" xml:space="preserve"><value>Найти переводы</value></data>
-  <data name="SuggestionPrivacy" xml:space="preserve"><value>Для поиска слово отправляется в Wikidata.</value></data>
+  <data name="SuggestionPrivacy" xml:space="preserve"><value>Для поиска слово отправляется в Wikimedia.</value></data>
   <data name="SuggestionChooseLanguages" xml:space="preserve"><value>Введите слово и выберите язык слова и перевода.</value></data>
   <data name="SuggestionLoading" xml:space="preserve"><value>Поиск…</value></data>
   <data name="SuggestionNone" xml:space="preserve"><value>Переводы не найдены.</value></data>
-  <data name="SuggestionSelect" xml:space="preserve"><value>Выберите перевод; источник — Wikidata.</value></data>
+  <data name="SuggestionSelect" xml:space="preserve"><value>Выберите перевод; ссылка на источник указана ниже.</value></data>
   <data name="SuggestionUnavailable" xml:space="preserve"><value>Поиск переводов недоступен.</value></data>
   <data name="SuggestionNoRoom" xml:space="preserve"><value>Добавьте пустую строку перевода или очистите одну из них.</value></data>
   <data name="SuggestionUnsupported" xml:space="preserve"><value>Поиск переводов для этого языка пока не поддерживается.</value></data>
@@ -441,4 +443,16 @@
   <data name="ReminderDaysRequired" xml:space="preserve"><value>Выберите хотя бы один день недели для напоминания.</value></data>
   <data name="ReminderTitle" xml:space="preserve"><value>Пора повторить</value></data>
   <data name="ReminderText" xml:space="preserve"><value>Карточек ждёт повторения: {0}</value></data>
+  <data name="CardBrowsingHint" xml:space="preserve"><value>Стрелки листают карточки колоды для редактирования.</value></data>
+  <data name="CardChangesSaved" xml:space="preserve"><value>Изменения сохранены.</value></data>
+  <data name="DiscardCardChanges" xml:space="preserve"><value>В карточке есть несохранённые изменения.</value></data>
+  <data name="SuggestionSeparate" xml:space="preserve"><value>Отдельно</value></data>
+  <data name="SuggestionComma" xml:space="preserve"><value>Через запятую</value></data>
+  <data name="AutoSuggest" xml:space="preserve"><value>Автоподсказки</value></data>
+  <data name="CardNew" xml:space="preserve"><value>Новая карточка</value></data>
+  <data name="CardBrowse" xml:space="preserve"><value>Листать карточки</value></data>
+  <data name="CardSwipeHint" xml:space="preserve"><value>Потяните за край карточки</value></data>
+  <data name="CardPrevious" xml:space="preserve"><value>Назад</value></data>
+  <data name="CardEdit" xml:space="preserve"><value>Править карты</value></data>
+  <data name="CardNext" xml:space="preserve"><value>Дальше</value></data>
 </root>

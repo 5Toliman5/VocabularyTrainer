@@ -123,9 +123,9 @@ public sealed class ParityTests
 				var cards = page.GetVisualDescendants().OfType<PaperCard>().ToList();
 				Assert.Equal(back == CardBack.Paper, paper.Count == 1);
 				if (back != CardBack.Paper)
-					Assert.Equal(back == CardBack.Sheets ? "card-face-typewriter" : Art.FacePicture(shell.Settings.Face), Assert.Single(cards).Face);
+					Assert.Equal(back == CardBack.Sheets ? Art.Toned("card-face-typewriter") : Art.FaceOnTable(shell.Settings.Face), Assert.Single(cards).Face);
 				var wordText = page.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == word.Value && text.FontSize == 28);
-				var ink = back switch { CardBack.Paper => Art.PaperWriting.Word, CardBack.Sheets => Art.SheetWriting.Word, _ => Art.WritingOf(Art.FacePicture(shell.Settings.Face)).Word };
+				var ink = back switch { CardBack.Paper => Art.PaperWriting.Word, CardBack.Sheets => Art.SheetWriting.Word, _ => Art.WritingOf(Art.FaceOnTable(shell.Settings.Face)).Word };
 				Assert.Equal(((Avalonia.Media.ISolidColorBrush)ink).Color, ((Avalonia.Media.ISolidColorBrush)wordText.Foreground!).Color);
 				await Headless.SnapshotAsync(window, $"words-paper-{theme}-{back}".ToLowerInvariant());
 			}
@@ -173,7 +173,7 @@ public sealed class ParityTests
 
 				var page = window.GetVisualDescendants().OfType<WordsView>().Single(view => view.IsEffectivelyVisible);
 				var card = page.GetVisualDescendants().OfType<PaperCard>().Single();
-				Assert.Equal(Art.FacePicture(face), card.Face);
+				Assert.Equal(Art.FaceOnTable(face), card.Face);
 				var word = page.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == model.Details!.Value && text.FontSize == 28);
 				Assert.Equal(((Avalonia.Media.ISolidColorBrush)Art.WritingOf(card.Face!).Word).Color,
 					((Avalonia.Media.ISolidColorBrush)word.Foreground!).Color);

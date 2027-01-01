@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Common;
 using VocabularyTrainer.Client.Core.Models;
 using VocabularyTrainer.Presentation;
@@ -14,12 +15,11 @@ using VocabularyTrainer.Ui.Training;
 
 namespace VocabularyTrainer.Ui.Views;
 
-/// <summary>The decks on the left, the card being written in the middle and the chosen deck on the right.</summary>
+/// <summary>The card and deck on the table, with deck details and selection at the right.</summary>
 internal sealed class DecksView : ScreenView
 {
 	// The standard card and how many lines it holds.
-	private const double CardWidth = 520, CardHeight = 420, LineHeight = 48;
-	private const int Lines = 3;
+	private const double CardWidth = 620;
 
 	private readonly DecksViewModel _model;
 	private readonly Animator _animator;
@@ -33,18 +33,17 @@ internal sealed class DecksView : ScreenView
 	private IBrush _cardLabelInk = Art.Ink;
 	private bool _darkCard;
 	private readonly StackPanel _decks = new() { Spacing = 10 };
-	private readonly ContentControl _preview = new() { HorizontalContentAlignment = HorizontalAlignment.Center, MaxWidth = 340 };
+	private readonly ContentControl _preview = new() { HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
 	private readonly TextBlock _title = Widgets.Heading("", 22);
 	private readonly TextBlock _count = Widgets.Text("", 15);
 	private readonly TextBlock _details = Widgets.Muted("", wrap: true);
 	private readonly TextBlock _wordError = Note();
 	private readonly TextBlock _rowsError = Note();
 	private readonly TextBlock _added = Note();
-	private readonly StackPanel _suggestionResults = new() { Spacing = 6 };
-	private ComboBox? _suggestionLanguage;
-	private bool _syncingSuggestionLanguage;
-	private readonly TextBlock _suggestionStatus = Widgets.Muted("", wrap: true);
-	private Button? _findSuggestions;
+	private readonly CardSuggestionsView _suggestions;
+	private readonly TextBlock _cardPosition = new() { FontSize = 16, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Right };
+	private Point? _dragStart;
+	private bool _turning;
 	private readonly Button _newDeck;
 	private readonly Button _settings;
 	private readonly Button _add;
@@ -53,17 +52,25 @@ internal sealed class DecksView : ScreenView
 	private readonly Grid _card;
 	private readonly Panel _stage = new();
 	private readonly EntryRows _rows;
-	private readonly Control _left;
+	private readonly ScrollViewer _cardScroll;
+	private readonly Control _deckList;
+	private readonly Control _side;
+	private readonly ContentControl _languages = new();
+	private readonly Viewbox _navigation;
+	private readonly ChipButton _previous;
+	private readonly ChipButton _next;
+	private readonly ChipButton _newCard;
 	private readonly Panel _root = new();
 	private readonly Panel _overlay = new();
 	private DeckDraft? _shown;
-	private CardFlight? _flight;
+	private DeckCardMotion? _flight;
 
 	public DecksView(DecksViewModel model, Animator animator, CardFace face = CardFace.Medallions)
 	{
 		_model = model;
 		_animator = animator;
-		_face = Art.FacePicture(face);
+		_face = Art.FaceOnTable(face);
+		_suggestions = new CardSuggestionsView(model);
 		Watch(model, model.Runner);
 
 		_newDeck = Widgets.Button($"+ {Strings.NewDeck}", model.NewDeck);
@@ -72,7 +79,8 @@ internal sealed class DecksView : ScreenView
 		ToolTip.SetTip(list, Strings.DeckListHint);
 		var listRows = Widgets.Rows("*,Auto", list, _newDeck);
 		listRows.RowSpacing = 12;
-		_left = Widgets.Panel(listRows, 12);
+		_deckList = Widgets.Panel(listRows, 12);
+		_deckList.Name = "DeckSelectionPanel";
 
 		_word = Widgets.Input(model.NewWord, nameof(WordDraft.Value), Strings.WordHint, ValidationLimits.WordLength);
 		_word.FontSize = 22;
@@ -81,6 +89,7 @@ internal sealed class DecksView : ScreenView
 
 		_addRow = Ghost(Strings.AddEntry, () => { });
 		_rows = new EntryRows(model.NewWord, newCard: true, add: _addRow);
+		_rows.EntryFocused += entry => model.ActiveEntry = entry;
 		_pin = Ghost(Strings.Pin, () => model.PinEntries = !model.PinEntries);
 		ToolTip.SetTip(_pin, Strings.PinRowsHint);
 		_add = Widgets.Button(Strings.AddCard, () => _ = AddAsync(), ButtonKind.Primary);
@@ -92,21 +101,78 @@ internal sealed class DecksView : ScreenView
 		_translationLabel = Label(Strings.Translations, label);
 		var word = Widgets.Column(6, _wordLabel, _word, _wordError);
 		Avalonia.Automation.AutomationProperties.SetName(_word, Strings.WordLabel);
-		var form = Widgets.Column(16, word, Widgets.Column(8, _translationLabel, _rows, _rowsError));
+		var form = Widgets.Column(10, _cardPosition, word, Widgets.Column(8, _translationLabel, _rows, _rowsError), _suggestions.Card);
 		var actions = Widgets.Columns("Auto,Auto,*,Auto", 10, _addRow, _pin, new Panel(), _add);
-		var writing = Widgets.Rows("*,Auto", new ScrollViewer { Content = form, Padding = new Thickness(0, 0, 8, 0) }, Widgets.Column(8, _added, actions));
+		_cardScroll = new ScrollViewer { Content = form, Padding = new Thickness(0, 0, 8, 0) };
+		var writing = Widgets.Rows("*,Auto", _cardScroll, Widgets.Column(8, _added, actions));
 		writing.RowSpacing = 12;
 		writing.Margin = new Thickness(60, 55, 60, 55);
 		Dress(writing, ((ISolidColorBrush)ink).Color);
 		_writing = writing;
-		_card = new Grid { Children = { _cardArt, writing }, VerticalAlignment = VerticalAlignment.Top };
-		_stage.Children.Add(_card);
-		_stage.SizeChanged += (_, _) => SizeCard();
+		_card = new Grid { Background = Brushes.Transparent, Children = { _cardArt, writing }, VerticalAlignment = VerticalAlignment.Top };
+		_card.Name = "DeckEditorCard";
+		ToolTip.SetTip(_card, Strings.CardSwipeHint);
+		_card.AddHandler(PointerPressedEvent, (_, e) =>
+		{
+			var point = e.GetPosition(_card);
+			if (e.GetCurrentPoint(_card).Properties.IsLeftButtonPressed && (point.X < 45 || point.X > _card.Bounds.Width - 45))
+			{
+				_dragStart = point;
+				e.Pointer.Capture(_card);
+			}
+		}, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+		_card.AddHandler(PointerReleasedEvent, (_, e) =>
+		{
+			if (_dragStart is not { } start) return;
+			_dragStart = null;
+			e.Pointer.Capture(null);
+			var distance = e.GetPosition(_card).X - start.X;
+			if (Math.Abs(distance) > 40) _ = TurnCardAsync(distance < 0 ? 1 : -1);
+		}, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+		var backPicture = $"{Look.Current.Buttons}-back";
+		var nextPicture = backPicture;
+		_previous = ChipButton.Create(backPicture, Strings.CardPrevious, "←", () => _ = TurnCardAsync(-1));
+		_next = ChipButton.Create(nextPicture, Strings.CardNext, "→", () => _ = TurnCardAsync(1), mirror: true);
+		ToolTip.SetTip(_previous, Strings.CardBrowsingHint);
+		ToolTip.SetTip(_next, Strings.CardBrowsingHint);
+		var newPicture = $"{Look.Current.Buttons}-new";
+		_newCard = ChipButton.Create(newPicture, Strings.CardNew, "+", () => _ = ReturnToNewCardAsync());
+		_newCard.IsVisible = false;
+		var newSlot = ChipWithShadow(_newCard, newPicture);
+		newSlot.Opacity = 0;
+		_newCard.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) newSlot.Opacity = _newCard.IsVisible ? 1 : 0; };
+
+		var navigation = new Canvas { Width = 1440, Height = 900 };
+		void Place(Control control, double x)
+		{
+			var point = Projection.Screen(x, 780);
+			Canvas.SetLeft(control, point.X - 75);
+			Canvas.SetTop(control, point.Y - 70);
+			navigation.Children.Add(control);
+		}
+
+		Place(ChipWithShadow(_previous, backPicture), 560);
+		Place(ChipWithShadow(_next, nextPicture), 720);
+		Place(newSlot, 880);
+
+		_navigation = new Viewbox { Child = navigation, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+		_stage.Children.AddRange([_preview, _card, _navigation]);
+		_stage.SizeChanged += (_, _) =>
+		{
+			SizeCard();
+			Avalonia.Threading.Dispatcher.UIThread.Post(SizeCard, Avalonia.Threading.DispatcherPriority.Loaded);
+		};
 		_card.Margin = new Thickness(0, 0, 0, 12);
 
 		// Enter adds the card from any field.
 		_card.AddHandler(KeyDownEvent, (_, e) =>
 		{
+			if (e.KeyModifiers.HasFlag(KeyModifiers.Alt) && e.Key is Key.Left or Key.Right)
+			{
+				e.Handled = true;
+				_ = TurnCardAsync(e.Key == Key.Right ? 1 : -1);
+				return;
+			}
 			if (e.Key == Key.Enter && (e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.Source is TextBox))
 			{
 				e.Handled = true;
@@ -114,42 +180,47 @@ internal sealed class DecksView : ScreenView
 			}
 		}, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 
-		_settings = Widgets.Button($"⚙  {Strings.DeckSettings}", model.EditDeck);
-		ToolTip.SetTip(_preview, Strings.DeckListHint);
+		_settings = Widgets.Button($"⚙  {Strings.DeckSettings}", () => _ = model.EditDeckForCardsAsync());
+		WrapButton(_settings);
+		ToolTip.SetTip(_preview, Strings.CardBrowse);
+		_preview.Transitions = [new Avalonia.Animation.TransformOperationsTransition { Property = RenderTransformProperty, Duration = TimeSpan.FromMilliseconds(160) }];
+		_preview.PointerEntered += (_, _) => _preview.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("translate(0px, -8px)");
+		_preview.PointerExited += (_, _) => _preview.RenderTransform = Avalonia.Media.Transformation.TransformOperations.Parse("translate(0px, 0px)");
 		_preview.AddHandler(PointerPressedEvent, (_, e) =>
 		{
-			if (!e.GetCurrentPoint(_preview).Properties.IsRightButtonPressed || _model.Selected is null) return;
+			if (_model.Selected is null) return;
+			if (e.GetCurrentPoint(_preview).Properties.IsLeftButtonPressed)
+			{
+				e.Handled = true;
+				_ = TurnCardAsync(1);
+				return;
+			}
+			if (!e.GetCurrentPoint(_preview).Properties.IsRightButtonPressed) return;
 
 			e.Handled = true;
-			_model.EditDeck();
+			_ = _model.EditDeckForCardsAsync();
 		}, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 		_title.TextWrapping = TextWrapping.Wrap;
 		_title.TextAlignment = _count.TextAlignment = _details.TextAlignment = TextAlignment.Center;
-		var language = new ComboBox { ItemsSource = LanguageChoice.All().Where(item => item.Code is "en" or "ru" or "de" or "es").ToArray(), HorizontalAlignment = HorizontalAlignment.Stretch };
-		_suggestionLanguage = language;
-		language.SelectionChanged += (_, _) =>
-		{
-			if (!_syncingSuggestionLanguage)
-				_model.SuggestionLanguage = (language.SelectedItem as LanguageChoice)?.Code ?? "";
-		};
-		_findSuggestions = Widgets.Button(Strings.SuggestionFind, () => _ = _model.Runner.ReportAsync(_model.FindSuggestionsAsync));
-		var suggestions = Widgets.Column(6, Widgets.Text(Strings.SuggestionTitle), language, Widgets.Muted(Strings.SuggestionPrivacy, wrap: true), _findSuggestions, _suggestionStatus, _suggestionResults);
-		suggestions.IsVisible = model.SuggestionsAvailable;
-		var chosen = Widgets.Column(10, _preview, _title, _count, _details, _settings, suggestions);
+		var chosen = Widgets.Column(10, _title, _count, _details, _settings, _languages);
 		var right = Widgets.Panel(new ScrollViewer { Content = chosen }, 16);
-		right.VerticalAlignment = VerticalAlignment.Stretch;
+		right.Name = "DeckDetailsPanel";
+		_preview.Name = "DeckTableStack";
+		right.VerticalAlignment = VerticalAlignment.Top;
+		right.MaxHeight = 520;
+		_side = Widgets.Columns("5*,7*", 10, right, _deckList);
+		_side.HorizontalAlignment = HorizontalAlignment.Right;
+		_side.VerticalAlignment = VerticalAlignment.Stretch;
 
 		var header = Widgets.Column(2, Widgets.Heading(Strings.DecksPage), Widgets.Muted(Strings.DecksSubtitle, wrap: true));
 		var plate = Art.Plate(header, new Thickness(18, 8));
 		plate.HorizontalAlignment = HorizontalAlignment.Left;
-		var columns = Widgets.Columns("*,3.4*,1.1*", 18, _left, _stage, right);
-		// The side columns stay narrow, so that the card has its full width.
-		(columns.ColumnDefinitions[0].MinWidth, columns.ColumnDefinitions[0].MaxWidth) = (190, 260);
-		(columns.ColumnDefinitions[2].MinWidth, columns.ColumnDefinitions[2].MaxWidth) = (210, 290);
-		var page = Widgets.Rows("Auto,*", plate, columns);
+		var table = new Panel { Children = { _stage } };
+		var page = Widgets.Rows("Auto,*", plate, table);
 		page.RowSpacing = 16;
 		page.Margin = new Thickness(24, 20);
-		_root.Children.Add(page);
+		_side.Margin = new Thickness(0, 0, 24, 0);
+		_root.Children.AddRange([page, _side]);
 		Content = new Panel { Children = { _root, _overlay } };
 
 		model.DecksChanged += () => Render(nameof(DecksViewModel.Selected));
@@ -178,7 +249,53 @@ internal sealed class DecksView : ScreenView
 
 	private void OnLinesChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) => SizeCard();
 
-	// The card is of one size; it grows downwards only when the lines no longer fit.
+	private static Control ChipWithShadow(ChipButton button, string picture)
+	{
+		var canvas = new Canvas { Width = 150, Height = 196 };
+		var shadow = ChipButton.Shadow(picture);
+		Canvas.SetLeft(shadow, -30);
+		Canvas.SetTop(shadow, -30);
+		canvas.Children.AddRange([shadow, button]);
+		return canvas;
+	}
+
+	private static void WrapButton(Button button)
+	{
+		if (button.Content is not TextBlock text) return;
+		text.TextWrapping = TextWrapping.Wrap;
+		text.TextTrimming = TextTrimming.None;
+		text.TextAlignment = TextAlignment.Center;
+	}
+
+	private Task TurnCardAsync(int direction) => AnimateCardAsync(() => _model.BrowseCardAsync(direction));
+	private Task ReturnToNewCardAsync() => AnimateCardAsync(_model.ReturnToNewCardAsync);
+
+	private async Task AnimateCardAsync(Func<Task> action)
+	{
+		if (_turning || _flight is not null) return;
+		_turning = true;
+		_card.IsHitTestVisible = false;
+		try
+		{
+			var previousId = _model.ViewedWord?.Id;
+			await action();
+			if (previousId == _model.ViewedWord?.Id || _animator.Instant || !IsEffectivelyVisible) return;
+			var snapshot = Snapshot();
+			if (CreateMotion() is not { } motion)
+			{
+				snapshot.Dispose();
+				return;
+			}
+			await motion.ExchangeAsync(snapshot);
+		}
+		finally
+		{
+			_card.IsHitTestVisible = true;
+			_turning = false;
+		}
+	}
+
+	// The right-hand panels take space first; the card keeps its centre where that space permits.
 	private void SizeCard()
 	{
 		// In the air the card keeps the size it was saved at.
@@ -186,55 +303,89 @@ internal sealed class DecksView : ScreenView
 		if (_flight is not null || room.Width <= 0)
 			return;
 
-		var over = Math.Max(0, _model.NewWord.Entries.Count - Lines);
-		_card.Width = Math.Min(room.Width, CardWidth);
-		_card.Height = Math.Min(room.Height - _card.Margin.Bottom, CardHeight + over * LineHeight);
+		_side.Width = Math.Clamp(room.Width * 0.34, 280, 450);
+		var available = Math.Max(0, room.Width - _side.Width - 10);
+		var deckWidth = Math.Clamp(available * 0.24, 90, 220);
+		var window = TopLevel.GetTopLevel(this);
+		var scale = window is null ? 1 : Math.Min(window.Bounds.Width / 1440, Math.Max(0, window.Bounds.Height - ShellView.BarSpace) / 900);
+		_navigation.Width = 1440 * scale;
+		_navigation.Height = 900 * scale;
+		var origin = window is null ? default : _stage.TranslatePoint(default, window) ?? default;
+		var tableLeft = window is null ? 0 : (window.Bounds.Width - _navigation.Width) / 2 - origin.X;
+		var tableTop = window is null ? 0 : ShellView.BarSpace + (window.Bounds.Height - ShellView.BarSpace - _navigation.Height) / 2 - origin.Y;
+		_navigation.Margin = new Thickness(tableLeft, tableTop, 0, 0);
+		var navigationTop = tableTop + (Projection.Screen(560, 780).Y - 70) * scale;
+		var heightWidth = Math.Max(0, navigationTop - 8) * CardControl.CardWidth / CardControl.CardHeight;
+		var width = Math.Min(heightWidth, Math.Min(CardWidth, Math.Max(0, available - deckWidth - 10)));
+		var desiredLeft = (room.Width - width) / 2;
+		var left = Math.Clamp(desiredLeft, deckWidth + 10, Math.Max(deckWidth + 10, available - width));
+		_card.HorizontalAlignment = HorizontalAlignment.Left;
+		_card.Margin = new Thickness(left, 0, 0, 0);
+		_card.Width = width;
+		_card.Height = Math.Max(0, Math.Min(navigationTop - 8, width * CardControl.CardHeight / CardControl.CardWidth));
+		if (_card.Height < 450)
+		{
+			var top = _model.Selected is { } selected && _model.BackOf(selected.Id) == CardBack.Sheets ? 70 : 32;
+			_writing.Margin = new Thickness(52, top, 52, 32);
+		}
+		else
+		{
+			var top = _model.Selected is { } selected && _model.BackOf(selected.Id) == CardBack.Sheets ? 105 : 55;
+			_writing.Margin = new Thickness(60, top, 60, 55);
+		}
+		PlaceDeck(left, room, deckWidth);
+	}
+
+	private void PlaceDeck(double cardLeft, Size room, double fallbackWidth)
+	{
+		if (TopLevel.GetTopLevel(this) is not { } window || _stage.TranslatePoint(default, window) is not { } origin)
+		{
+			_preview.Width = fallbackWidth;
+			_preview.Height = fallbackWidth * 260 / 340;
+			return;
+		}
+
+		var size = window.Bounds.Size;
+		var scale = Math.Min(size.Width / 1440, (size.Height - ShellView.BarSpace) / 900);
+		if (scale <= 0) return;
+		var centre = Projection.Screen(270, Look.Current.Scene.PileY);
+		var x = (size.Width - 1440 * scale) / 2 + centre.X * scale - origin.X;
+		var y = ShellView.BarSpace + (size.Height - ShellView.BarSpace - 900 * scale) / 2 + centre.Y * scale - origin.Y;
+		var width = Math.Min(340 * scale, Math.Max(0, cardLeft - 8));
+		var height = width * 260 / 340;
+		_preview.Width = width;
+		_preview.Height = height;
+		_preview.Margin = new Thickness(Math.Clamp(x - width / 2, 0, Math.Max(0, cardLeft - width - 8)),
+			Math.Clamp(y - height / 2, 0, Math.Max(0, room.Height - height)), 0, 0);
 	}
 
 	protected override void Render(string? property)
 	{
-		if (_suggestionLanguage is { } choices && property is null or nameof(DecksViewModel.Selected))
-		{
-			var code = _model.SuggestionLanguage;
-			var supported = LanguageChoice.All().Where(item => item.Code is "en" or "ru" or "de" or "es").ToList();
-			var chosen = supported.FirstOrDefault(item => item.Code.Equals(code, StringComparison.OrdinalIgnoreCase));
-			if (chosen is null && code.Length > 0)
-			{
-				chosen = new LanguageChoice(code, LanguageChoice.NameOf(code));
-				supported.Insert(0, chosen);
-			}
-
-			_syncingSuggestionLanguage = true;
-			choices.ItemsSource = supported;
-			choices.SelectedItem = chosen;
-			_syncingSuggestionLanguage = false;
-		}
-
+		if (property == nameof(DecksViewModel.ViewedWord)) _cardScroll.Offset = default;
 		// While the card is in the air the deck still shows what it held before it.
 		if (property is null or nameof(DecksViewModel.Selected) && _flight is null)
 			ShowDecks();
 
-		_suggestionStatus.Text = _model.SuggestionMessage;
-		_suggestionResults.Children.Clear();
-		foreach (var option in _model.Suggestions)
-		{
-			var name = option.IsApproximate ? $"{option.Text} ({Strings.SuggestionApproximate})" : option.Text;
-			var description = option.Meaning is { Length: > 0 } ? $"{name} — {option.Meaning}" : name;
-			var select = Widgets.Button(description, () => _model.UseSuggestion(option));
-			((TextBlock)select.Content!).TextWrapping = TextWrapping.Wrap;
-			ToolTip.SetTip(select, option.SourceUrl);
-			_suggestionResults.Children.Add(select);
-		}
-		if (_findSuggestions is not null) _findSuggestions.IsEnabled = !_model.SuggestionsBusy;
+		_cardPosition.Text = _model.CardPosition;
+		_cardPosition.IsVisible = _model.IsViewingCard;
+		_newCard.IsVisible = _model.IsViewingCard;
+		var nextName = _model.IsViewingCard ? Strings.CardNext : Strings.CardEdit;
+		((TextBlock)_next.Tag!).Text = nextName;
+		Avalonia.Automation.AutomationProperties.SetName(_next, nextName);
+		var actionName = _model.IsViewingCard ? Strings.Save : Strings.AddCard;
+		((TextBlock)_add.Content!).Text = actionName;
+		Avalonia.Automation.AutomationProperties.SetName(_add, actionName);
 
 		var wordMissing = string.IsNullOrWhiteSpace(_model.NewWord.Value);
 		Show(_wordError, wordMissing ? _model.AddError : "", Look.Current.Danger);
 		Show(_rowsError, wordMissing ? "" : _model.AddError, Look.Current.Danger);
 		Show(_added, _model.AddedNote, null);
 		((TextBlock)_pin.Content!).Text = _model.PinEntries ? $"✓ {Strings.Pinned}" : Strings.Pin;
-		_pin.IsVisible = _model.NewWord.Entries.Count > 1;
+		_pin.IsVisible = !_model.IsViewingCard && _model.NewWord.Entries.Count > 1;
 		_add.IsEnabled = _model.Selected is not null && !_model.Runner.IsBusy;
 		_settings.IsEnabled = _model.Selected is not null;
+		_previous.IsEnabled = !_model.Runner.IsBusy && _model.CanBrowsePrevious;
+		_next.IsEnabled = !_model.Runner.IsBusy && _model.CanBrowseNext;
 
 		if (_shown != _model.Editing)
 			ShowEditor();
@@ -243,6 +394,7 @@ internal sealed class DecksView : ScreenView
 	private void ShowDecks()
 	{
 		ShowCardFace();
+		SizeCard();
 		_decks.Children.Clear();
 		foreach (var deck in _model.Decks)
 		{
@@ -258,13 +410,12 @@ internal sealed class DecksView : ScreenView
 			button.Padding = new Thickness(6);
 			button.BorderThickness = new Thickness(2);
 			ToolTip.SetTip(button, $"{deck.Name}\n{Strings.DeckListHint}");
-			button.AddHandler(PointerPressedEvent, (_, e) =>
+			button.AddHandler(PointerPressedEvent, async (_, e) =>
 			{
 				if (!e.GetCurrentPoint(button).Properties.IsRightButtonPressed) return;
 
 				e.Handled = true;
-				_model.Select(deck.Id);
-				_model.EditDeck();
+				if (await _model.SelectAsync(deck.Id)) await _model.EditDeckForCardsAsync();
 			}, Avalonia.Interactivity.RoutingStrategies.Tunnel);
 			if (_model.Selected?.Id == deck.Id)
 			{
@@ -276,14 +427,26 @@ internal sealed class DecksView : ScreenView
 		}
 
 		var selected = _model.Selected;
+		var back = selected is null ? "" : Art.BackPicture(_model.BackOf(selected.Id));
+		var size = selected?.WordCount > 6 ? "full" : selected?.WordCount > 1 ? "half" : "last";
 		_preview.Content = selected is null
 			? null
-			: DeckArt.Stack(DeckTiles.ColourOf(selected.ColorRgb), selected.WordCount, selected.Name, _model.BackOf(selected.Id));
+			: new Image { Source = Art.Load(Art.DeckPicture(size, back)), Stretch = Stretch.Uniform };
 		_title.Text = selected?.Name ?? Strings.ChooseDeck;
 		_count.Text = selected is null ? "" : DeckTiles.Cards(selected.WordCount);
 		_details.Text = selected is null
 			? Strings.CreateDeckFirst
-			: $"{LanguageChoice.NameOf(selected.LanguageCode)}\n{AlgorithmPresentation.Find(selected.AlgorithmCode)?.Name() ?? selected.AlgorithmCode}";
+			: AlgorithmPresentation.Find(selected.AlgorithmCode)?.Name() ?? selected.AlgorithmCode;
+		_languages.Content = selected is null ? null : DeckLanguages(selected);
+	}
+
+	private Control DeckLanguages(DictionaryDto deck)
+	{
+		var source = LanguageInput.Create(deck.LanguageCode, code => _ = _model.SetDeckLanguageAsync(false, code));
+		var target = LanguageInput.Create(deck.TranslationLanguageCode, code => _ = _model.SetDeckLanguageAsync(true, code));
+		Avalonia.Automation.AutomationProperties.SetName(source, Strings.LanguageLabel);
+		Avalonia.Automation.AutomationProperties.SetName(target, Strings.TranslationLanguage);
+		return Widgets.Column(8, Widgets.Field(Strings.LanguageLabel, source), Widgets.Field(Strings.TranslationLanguage, target));
 	}
 
 	private async Task AddAsync()
@@ -298,24 +461,49 @@ internal sealed class DecksView : ScreenView
 
 	private void Fly(string word, string translation)
 	{
-		if (_animator.Instant || !IsEffectivelyVisible
-			|| _card.TranslatePoint(default, _overlay) is not { } from
-			|| _preview.TranslatePoint(default, _overlay) is not { } to)
+		if (_animator.Instant || !IsEffectivelyVisible || _card.Bounds.Width <= 0 || _card.Bounds.Height <= 0) return;
+		var snapshot = Snapshot();
+		if (CreateMotion() is not { } motion)
+		{
+			snapshot.Dispose();
 			return;
+		}
+		_ = motion.SendAsync(snapshot);
+	}
 
-		var back = _model.Selected is { } selected ? _model.BackOf(selected.Id) : CardBack.Classic;
-		var flight = new CardFlight(new Rect(from, _card.Bounds.Size), new Rect(to, _preview.Bounds.Size),
-			word, translation, Art.FacePicture(_model.FaceOf(_model.Selected?.Id)), back, Bump, Landed);
-		_flight = flight;
-		_overlay.Children.Add(flight);
+	private RenderTargetBitmap Snapshot()
+	{
+		_card.UpdateLayout();
+		var size = new PixelSize((int)Math.Ceiling(_card.Bounds.Width), (int)Math.Ceiling(_card.Bounds.Height));
+		var snapshot = new RenderTargetBitmap(size);
+		snapshot.Render(_card);
+		return snapshot;
+	}
+
+	private DeckCardMotion? CreateMotion()
+	{
+		if (_card.TranslatePoint(default, _overlay) is not { } from || _preview.TranslatePoint(default, _overlay) is not { } to
+			|| _overlay.Bounds.Width <= 0 || _overlay.Bounds.Height <= 0) return null;
+
+		var back = _model.Selected is { } selected ? Art.BackPicture(_model.BackOf(selected.Id)) : Art.BackPicture(CardBack.Classic);
+		var motion = new DeckCardMotion(_animator, _overlay.Bounds.Size, new Rect(from, _card.Bounds.Size), new Rect(to, _preview.Bounds.Size), back, MotionFinished);
+		_flight = motion;
+		_overlay.Children.Add(motion);
 		Lock(true);
-		_ = flight.RunAsync(_animator);
+		return motion;
+	}
+
+	private void MotionFinished()
+	{
+		Bump();
+		Landed();
 	}
 
 	private void Lock(bool locked)
 	{
 		_card.Opacity = locked ? 0 : 1;
-		_card.IsEnabled = _left.IsEnabled = !locked;
+		if (!locked) _card.RenderTransform = null;
+		_card.IsEnabled = _side.IsEnabled = _navigation.IsEnabled = _preview.IsEnabled = !locked;
 	}
 
 	// The deck takes the card: it shows the new count and gives a little under it.
@@ -392,7 +580,7 @@ internal sealed class DecksView : ScreenView
 	private void ShowCardFace()
 	{
 		var back = _model.Selected is { } selected ? _model.BackOf(selected.Id) : CardBack.Classic;
-		var face = back == CardBack.Sheets ? "card-face-typewriter" : Art.FacePicture(_model.FaceOf(_model.Selected?.Id));
+		var face = back == CardBack.Sheets ? Art.Toned("card-face-typewriter") : Art.FaceOnTable(_model.FaceOf(_model.Selected?.Id));
 		var writing = back switch
 		{
 			CardBack.Paper => Art.PaperWriting,
@@ -401,8 +589,9 @@ internal sealed class DecksView : ScreenView
 		};
 		(_cardWordInk, _, _cardLabelInk, _) = writing;
 		_writing.Margin = back == CardBack.Sheets ? new Thickness(60, 105, 60, 55) : new Thickness(60, 55, 60, 55);
-		_darkCard = back is not (CardBack.Paper or CardBack.Sheets) && face is "card-face-blueprint" or "card-face-royal";
-		_wordLabel.Foreground = _translationLabel.Foreground = _cardLabelInk;
+		_darkCard = back is not (CardBack.Paper or CardBack.Sheets) && face.Replace("-evening", "") is "card-face-blueprint" or "card-face-royal" or "card-face-onyx" or "card-face-night";
+		_wordLabel.Foreground = _translationLabel.Foreground = _cardPosition.Foreground = _cardLabelInk;
+		_suggestions.SetInk(_cardWordInk);
 		var ink = ((ISolidColorBrush)_cardWordInk).Color;
 		Dress(_writing, ink);
 		foreach (var button in new[] { _addRow, _pin })
@@ -454,7 +643,7 @@ internal sealed class DecksView : ScreenView
 		if (_shown is not { } draft)
 			return;
 
-		_overlay.Children.Add(new Modal(Editor(draft), 560, () => _ = _model.CancelEditAsync(), () => _ = _model.SaveDeckAsync()));
+		_overlay.Children.Add(new Modal(Editor(draft), 820, () => _ = _model.CancelEditAsync(), () => _ = _model.SaveDeckAsync(), dismissOnBackdrop: true));
 	}
 
 	private Control Editor(DeckDraft draft)
@@ -462,29 +651,8 @@ internal sealed class DecksView : ScreenView
 		var name = Widgets.Input(draft, nameof(DeckDraft.Name), null, ValidationLimits.DictionaryNameLength);
 		ToolTip.SetTip(name, Strings.DeckNameHint);
 
-		var languages = LanguageChoice.All();
-		var language = new AutoCompleteBox
-		{
-			ItemsSource = languages,
-			Text = languages.FirstOrDefault(choice => choice.Code == draft.Language)?.Name ?? "",
-			FilterMode = AutoCompleteFilterMode.Contains,
-			MinimumPrefixLength = 0,
-			MaxDropDownHeight = 240,
-			PlaceholderText = Strings.NoLanguage,
-		};
-		language.TextChanged += (_, _) => draft.Language = languages
-			.FirstOrDefault(choice => string.Equals(choice.Name, language.Text, StringComparison.CurrentCultureIgnoreCase))?.Code ?? "";
-		var translationLanguage = new AutoCompleteBox
-		{
-			ItemsSource = languages,
-			Text = languages.FirstOrDefault(choice => choice.Code == draft.TranslationLanguage)?.Name ?? "",
-			FilterMode = AutoCompleteFilterMode.Contains,
-			MinimumPrefixLength = 0,
-			MaxDropDownHeight = 240,
-			PlaceholderText = Strings.NoLanguage,
-		};
-		translationLanguage.TextChanged += (_, _) => draft.TranslationLanguage = languages
-			.FirstOrDefault(choice => string.Equals(choice.Name, translationLanguage.Text, StringComparison.CurrentCultureIgnoreCase))?.Code ?? "";
+		var language = LanguageInput.Create(draft.Language, code => draft.Language = code ?? "");
+		var translationLanguage = LanguageInput.Create(draft.TranslationLanguage, code => draft.TranslationLanguage = code ?? "");
 
 		var scheduled = Widgets.Field(Strings.NewWordsPerDay, NewWords(draft));
 		var algorithm = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch };
@@ -531,19 +699,25 @@ internal sealed class DecksView : ScreenView
 			Widgets.Field(Strings.FaceForPlayingCards, FacePicker.Create(draft.Face, face => draft.Face = face, _animator)),
 			Widgets.Field(Strings.DeckColor, Colours(draft)),
 			error);
+		var close = Widgets.Button("×", () => _ = _model.CancelEditAsync(), ButtonKind.Danger, Strings.TrainingHelpClose);
+		close.Width = close.Height = 40;
+		close.Padding = default;
+		close.CornerRadius = new CornerRadius(20);
+		close.HorizontalAlignment = HorizontalAlignment.Right;
+		var heading = new Grid { Children = { Widgets.Heading(draft.Id is null ? Strings.AddDictionaryDialogTitle : Strings.DeckSettings, 24), close } };
 		return Widgets.Column(18,
-			Widgets.Heading(draft.Id is null ? Strings.AddDictionaryDialogTitle : Strings.DeckSettings, 24),
+			heading,
 			EditorScroll(body),
 			footer);
 	}
 
 	private static ScrollViewer EditorScroll(Control body)
 	{
-		var scroll = new ScrollViewer { Content = body, MaxHeight = 540, Padding = new Thickness(0, 0, 8, 0) };
+		var scroll = new ScrollViewer { Content = body, MaxHeight = 700, Padding = new Thickness(0, 0, 8, 0) };
 		TopLevel? top = null;
 		void Resize(object? sender, SizeChangedEventArgs e)
 		{
-			if (top is not null) scroll.MaxHeight = Math.Clamp(top.Bounds.Height - 270, 160, 540);
+			if (top is not null) scroll.MaxHeight = Math.Clamp(top.Bounds.Height - 300, 160, 700);
 		}
 
 		scroll.AttachedToVisualTree += (_, _) =>
@@ -551,7 +725,7 @@ internal sealed class DecksView : ScreenView
 			top = TopLevel.GetTopLevel(scroll);
 			if (top is null) return;
 			top.SizeChanged += Resize;
-			scroll.MaxHeight = Math.Clamp(top.Bounds.Height - 270, 160, 540);
+			scroll.MaxHeight = Math.Clamp(top.Bounds.Height - 300, 160, 700);
 		};
 		scroll.DetachedFromVisualTree += (_, _) =>
 		{

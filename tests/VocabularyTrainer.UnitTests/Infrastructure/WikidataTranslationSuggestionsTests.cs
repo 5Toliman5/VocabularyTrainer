@@ -7,6 +7,35 @@ namespace VocabularyTrainer.UnitTests.InfrastructureTests;
 public sealed class WikidataTranslationSuggestionsTests
 {
 	[Fact]
+	public async Task DirectOnlySearchDoesNotUseSharedConcepts()
+	{
+		var handler = new CaseHandler();
+		var service = new WikidataTranslationSuggestions(new HttpClient(handler), allowApproximate: false);
+
+		var result = await service.FindAsync("Haus", "de", "ru", CancellationToken.None);
+
+		Assert.Empty(result);
+		Assert.Equal(2, handler.Queries.Count);
+		Assert.All(handler.Queries, query => Assert.Contains("wdt:P5972", query));
+		Assert.All(handler.Queries, query => Assert.DoesNotContain("wdt:P5137", query));
+	}
+
+	[Fact]
+	public async Task CapitalizedWordRetriesWithLowercaseAfterExactSearch()
+	{
+		var handler = new CaseHandler();
+		var service = new WikidataTranslationSuggestions(new HttpClient(handler));
+
+		var result = await service.FindAsync("Vulnerability", "en", "ru", CancellationToken.None);
+
+		Assert.Equal("уязвимость", Assert.Single(result).Text);
+		Assert.Equal(4, handler.Queries.Count);
+		Assert.Contains("\"Vulnerability\"@en", handler.Queries[0]);
+		Assert.Contains("\"vulnerability\"@en", handler.Queries[2]);
+		Assert.True(result[0].IsApproximate);
+	}
+
+	[Fact]
 	public async Task MissingDirectLinkFallsBackToClearlyMarkedSharedConcept()
 	{
 		var handler = new SequenceHandler();
@@ -87,6 +116,20 @@ public sealed class WikidataTranslationSuggestionsTests
 			var json = Queries.Count == 1
 				? """{"results":{"bindings":[]}}"""
 				: """{"results":{"bindings":[{"translation":{"value":"дом"},"gloss":{"value":"building"},"lexeme":{"value":"https://www.wikidata.org/entity/L512"}}]}}""";
+			return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") });
+		}
+	}
+
+	private sealed class CaseHandler : HttpMessageHandler
+	{
+		public List<string> Queries { get; } = [];
+
+		protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+		{
+			Queries.Add(Uri.UnescapeDataString(request.RequestUri!.ToString()));
+			var json = Queries.Count == 4
+				? """{"results":{"bindings":[{"translation":{"value":"уязвимость"},"lexeme":{"value":"https://www.wikidata.org/entity/L1"}}]}}"""
+				: """{"results":{"bindings":[]}}""";
 			return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") });
 		}
 	}

@@ -44,8 +44,7 @@ For non-trivial behavior changes, follow [specs/README.md](specs/README.md): wri
 ## Build & Run
 
 ```bash
-# Build C# projects (do NOT use VocabularyTrainer.sln — it includes the .sqlproj
-# which requires Visual Studio/SSDT and fails with the dotnet CLI)
+# Build projects (not the SSDT solution)
 dotnet build src/server/VocabularyTrainer.Api
 dotnet build src/clients/windows/VocabularyTrainer.WinForms -c Release
 
@@ -59,7 +58,7 @@ dotnet run --project src/clients/windows/VocabularyTrainer.WinForms
 powershell -File deploy-api.ps1
 ```
 
-After WinForms changes, always rebuild it in Release, even if Debug succeeded.
+Rebuild WinForms in Release after changes. For Desktop and API changes, follow the owner's [local workflow](docs/assistant/desktop.md).
 
 Tests use xUnit v3 on Microsoft.Testing.Platform (opted in by `global.json`) and live in `tests/`:
 

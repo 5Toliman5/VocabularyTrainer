@@ -52,13 +52,15 @@ public sealed class ChipButton : Button
 		return shadow;
 	}
 
-	public static ChipButton Create(string image, string label, string key, Action click)
+	public static ChipButton Create(string image, string label, string key, Action click, bool mirror = false)
 	{
 		var content = new Canvas { Width = 150, Height = 196 };
 		var picture = Art.Picture(image, 150, 140);
+		if (mirror) picture.RenderTransform = new ScaleTransform(-1, 1);
 		var look = Styling.Look.Current;
 		var name = Art.Text(label, 17, Styling.Look.Brush(look.TableInk));
 		var hint = Art.Text(key, 13, Styling.Look.Brush(look.TableMuted));
+		hint.IsVisible = key.Length > 0;
 		var caption = Art.Plate(new StackPanel { Children = { name, hint } }, new Thickness(12, 3));
 		caption.MinWidth = 76;
 		content.Children.AddRange([picture, Art.At(new Panel { Children = { caption } }, 75, 164, 156, 56)]);
