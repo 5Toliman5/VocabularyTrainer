@@ -19,8 +19,10 @@ The folders of `VocabularyTrainer.sln` repeat this (without `src/`), so give a n
 
 - **Server** owns every rule about data: validation, trimming, normalization, scheduling, limits, what a card may be answered with and whether it comes back. A client asks the contract, never an algorithm code. Dates leave it in UTC.
 - **Presentation** owns screen state and wording: view models, texts, view settings and the ports the interface implements (`IDialogs`, `ITrainingStage`). No Avalonia.
+- **Client.Core** owns client-facing service contracts, including account settings and failure classification. `Presentation` must not reference `ApiClient` or HTTP types; an adapter classifies transport failures behind `IClientFailures`.
 - **Ui** owns pictures, views, the table and styles. No platform APIs.
 - **A platform head** owns the window or activity, token storage, configuration and what only that system can do. Nothing reusable.
+- The head supplies `IErrorLog`; shared screens must not keep a global mutable logger or choose its file path. Desktop uses `FileErrorLog`, and runs without a configured logger use a no-op implementation.
 
 - **Client.Local** runs the server's services in the client over SQLite, so the rules above stay in one place. It answers with the models ApiClient would (local `DateAdded`, list rows with the main translation only, an error code on every failed `Result`); `tests/Shared/ClientScenarios.cs` runs against both, so add to it what screens start to rely on.
 
@@ -46,3 +48,5 @@ The shared libraries are platform neutral, but these are not done:
 ## Reuse
 
 Code used by two heads belongs in a library under `src/clients/app` or `shared`; copying it into a head is a defect. The libraries reference each other only downwards, so each can later become a NuGet package or its own repository.
+
+Architecture tests check project references, selected source patterns and exact paths of long-file exceptions. They are guardrails, not a proof of SOLID or of all transitive dependencies: review new responsibilities, alternate syntax and new packages as well. Split screens by responsibility rather than moving methods to partial files that retain the same state and dependencies.

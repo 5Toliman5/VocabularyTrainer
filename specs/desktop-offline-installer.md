@@ -1,28 +1,28 @@
-# Офлайн-установщик Desktop для Windows x64
+# Offline Desktop installer for Windows x64
 
-**Статус:** собран; проверен в изолированной установке на текущей машине
+**Status:** built; checked by an isolated install on the current machine
 
-## Цель и границы
+## Goal and scope
 
-Отдельный установщик актуального Avalonia Desktop для работы только с локальной SQLite-базой, без входа и сервера. Обычная серверная сборка и её установщик остаются доступны. Офлайн-пакет не проверяет сетевые обновления. Синхронизация, подпись, автоматические обновления и другие платформы не входят.
+A separate installer of the current Avalonia Desktop for work with a local SQLite database only, without sign-in or server. The ordinary server build and its installer stay available. The offline package does not check for network updates. Synchronization, signing, automatic updates and other platforms are out of scope.
 
-Название приложения и установщика — Vocabulary Trainer. Технический AppId и прежний каталог офлайн-установки сохраняются, чтобы существующая установка распознавалась при обновлении.
+The application and installer are named Vocabulary Trainer. The technical AppId and the former offline install folder are kept so that an existing installation is recognized on update.
 
-## Критерии
+## Criteria
 
-- [ ] Самодостаточный пакет win-x64 устанавливается для текущего пользователя без установленного .NET; имеет отдельные идентификатор, каталог и ярлыки.
-- [x] Пакет открывает локальный режим, даже если предыдущие настройки выбрали сервер; перехода ко входу и сетевой проверки обновлений нет.
-- [ ] Переустановка обновляет файлы, удаление не удаляет базу, настройки и копии пользователя. Отдельно проверена сохранность тестовой базы; настройки и копии при удалении не проверялись.
-- [x] Сборка и доступные проверки выполнены на текущей машине; проверку на чистой Windows владелец отменил. Непроверенные условия указаны явно.
+- [ ] A self-contained win-x64 package installs for the current user without installed .NET; it has its own identifier, folder and shortcuts.
+- [x] The package opens local mode even if earlier settings chose the server; there is no way to sign-in and no network update check.
+- [ ] Reinstall updates files; uninstall does not delete the database, settings or the user's copies. The safety of a test database was checked separately; settings and copies were not checked on uninstall.
+- [x] The build and available checks were done on the current machine; the owner cancelled the check on a clean Windows. Unchecked conditions are stated explicitly.
 
-## План и проверка
+## Plan and check
 
-Маркер в каталоге публикации выбирает только локальный источник в Desktop; его добавляет отдельный скрипт сборки Inno Setup. Существующий `ModeHost` запрещает переход на сервер при `CanUseServer = false`. Проверить выбор режима тестами, опубликовать self-contained, собрать установщик, проверить изолированные установку и удаление при доступности инструментов. API и схема данных не меняются.
+A marker in the publish folder selects only the local source in Desktop; a separate Inno Setup build script adds it. The existing `ModeHost` forbids switching to the server when `CanUseServer = false`. Check mode selection with tests, publish self-contained, build the installer, check isolated install and uninstall when the tools are available. The API and data schema do not change.
 
-## Результат
+## Result
 
-`tools/desktop-offline-installer/build.ps1` собрал self-contained win-x64 и установщик 0.9.0. Десять `LocalModeTests` прошли. Тестовый пакет с отдельным AppId установлен и переустановлен в отдельную папку, запущен с тестовыми данными и настройкой серверного режима: создана локальная база, выбор изменён на локальный. После удаления приложения хеш закрытого файла базы не изменился.
+`tools/desktop-offline-installer/build.ps1` built self-contained win-x64 and installer 0.9.0. Ten `LocalModeTests` passed. A test package with its own AppId was installed and reinstalled into a separate folder and started with test data and a server-mode setting: a local database was created and the choice changed to local. After uninstall the hash of the closed database file had not changed.
 
-На текущей машине также проверен интерактивный мастер: выбор папки и ярлыков, установка и запуск. При обновлении работающего тестового экземпляра установщик предложил закрыть приложение; автоматическое закрытие и установка прошли, зарегистрирована версия 0.9.1, приложение после обновления запустилось и штатно закрылось. Тестовые пакеты 0.9.0 и 0.9.1 отличались версией установщика, но содержали одинаковые файлы приложения; проверка замены изменённых файлов остаётся открытой. Тестовая база сохранилась после удаления установки. Отключение сети и запуск без установленного .NET и прав администратора не проверены. Установщик не подписан. Использованный Inno Setup 6.7.4 имеет лицензию для некоммерческого использования; перед коммерческим распространением проверить применимые условия.
+The interactive wizard was also checked on the current machine: choosing folder and shortcuts, install and start. When updating a running test instance the installer offered to close the application; automatic closing and install worked, version 0.9.1 was registered, and the application started and closed normally after the update. Test packages 0.9.0 and 0.9.1 differed in installer version but contained the same application files; checking that changed files are replaced remains open. The test database survived removal of the install. Disconnected network and a start without installed .NET and administrator rights were not checked. The installer is not signed. Inno Setup 6.7.4 used is licensed for non-commercial use; check the applicable terms before commercial distribution.
 
-После этих проверок название исправлено на Vocabulary Trainer и стол перерисован; пакет пересобран. Интерактивный мастер с новым названием отдельно не проверялся.
+After these checks the name was corrected to Vocabulary Trainer and the table redrawn; the package was rebuilt. The interactive wizard with the new name was not checked separately.

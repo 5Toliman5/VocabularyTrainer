@@ -1,91 +1,91 @@
-# Новый клиент: вкладка колод и добавления слов как в WinForms
+# New client: the decks and word adding tab as in WinForms
 
-## Визуальное согласование с тренировкой
+## Visual match with training
 
-- Редактор и летящая карточка сохраняют одинаковые пропорции тренировочной карточки; длинное содержимое редактора прокручивается. Подсказка центрируется под парой стрелок, действие новой карточки отделено справа и использует изображение текущей темы.
-- Панель списка колод шире панели сведений и занимает высоту рабочей области; панель сведений компактна и содержит настройки и выбор языков колоды. Изменение языка сохраняется в колоде. Автоматический поиск продолжает работать без переключателя и кнопки ручного поиска.
-- Окно настроек колоды шире и выше; крестик и щелчок по затемнённой области выполняют тот же отменяющий действие сценарий, включая подтверждение несохранённых изменений.
-- Проверка обновления: 58 Desktop-тестов прошли, включая сохранение обоих языков из боковой панели, автоматические подсказки, пропорции и расположение на 1024×660 и 1360×850, а также закрытие настроек крестиком и кликом снаружи. Снимки карточки и окна настроек просмотрены; Desktop собран в обычную папку Release. Все темы и DPI в живом окне не проверялись.
-- Кнопка следующей карточки использует направленную вправо стрелку вместо отметки оценки.
-- При просмотре карточка вылетает рубашкой вверх и переворачивается в полёте по траектории тренировки; на лице — снимок именно редактора с данными открываемой карточки. При сохранении в колоду улетает снимок редактора с сохранённым содержимым. Ввод недоступен до окончания анимации; при отключённой анимации редактор появляется сразу.
-- Под карточкой подсказка объясняет, что стрелки перелистывают существующие карточки для редактирования. Справа от стрелок при просмотре существующей карточки появляется зелёная кнопка с плюсом для создания новой; в правой панели её нет.
-- Проверка: 55 тестов Desktop прошли, включая полёт с рубашкой и лицом редактора, перелистывание в обе стороны, возврат к новой карточке и сохранение в двух темах. Просмотрены кадры рубашки и лица в полёте; Desktop собран в Release. Проверка всех тем и DPI в живом окне не проводилась.
-- Слева от списка колод справа располагаются сведения и настройки выбранной колоды; редактор остаётся на прежнем месте. Фон при переходе между тренировкой и колодами совпадает по положению и масштабу.
-- Подсказки оформляются в цветах и материалах лица карточки; ссылки на источники не показываются.
-- Колода и управляющие кнопки используют те же изображения и стиль, что тренировка. Вперёд и назад доступны без отбоя; новая карточка возвращает к добавлению, сохраняя защиту несохранённых изменений. Счётчик показывает текущий номер и количество карточек.
-- Перемещение карточек между колодой и редактором следует движению тренировки; входящая карточка сразу показывает редактор. Добавление отправляет карточку в колоду; просмотр достаёт по одной. Работа при выключенной анимации, пустой колоде, несохранённых изменениях и ошибке сохранения сохраняется.
-- Проверка: 55 тестов колод, подсказок, анимации и компоновки и 29 тестов экрана и тренировки прошли. Фон совпал по координатам и пикселям в 1024×660 и 1360×850 для казино и пишущей машинки; при 2048×1104 положение и размер колоды совпали с тренировкой. Снимки проверены, Desktop собран в Release. В живом окне темы шахмат проверены обе вкладки, две карточки со счётчиком, подсказки без ссылок и возврат к созданию; пользовательские карточки не изменялись. Полная визуальная проверка всех DPI и тем не проводилась.
+- The editor and the flying card keep the proportions of the training card; long editor content scrolls. The hint is centred under the pair of arrows, the new card action is set apart on the right and uses the image of the current theme.
+- The deck list panel is wider than the details panel and takes the height of the work area; the details panel is compact and holds the settings and the choice of deck languages. A language change is saved in the deck. Automatic search keeps working without a switch or a manual search button.
+- The deck settings window is wider and taller; the close cross and a click on the dimmed area run the same cancelling scenario, including confirming unsaved changes.
+- Check of the update: 58 Desktop tests passed, including saving both languages from the side panel, automatic suggestions, proportions and placement at 1024×660 and 1360×850, and closing the settings by the cross and by a click outside. Snapshots of the card and settings window were reviewed; Desktop built into the ordinary Release folder. Not all themes and DPI were checked in a live window.
+- The next card button uses a right-pointing arrow instead of a grade mark.
+- When browsing, the card flies out back up and turns over in flight along the training path; its face is a snapshot of the editor itself with the data of the opened card. On saving into a deck a snapshot of the editor with the saved content flies away. Input is unavailable until the animation ends; with animation off the editor appears at once.
+- A hint under the card explains that the arrows page through existing cards for editing. To the right of the arrows, when browsing an existing card, a green plus button appears for creating a new one; the right panel does not have it.
+- Check: 55 Desktop tests passed, including the flight with the back and face of the editor, paging both ways, returning to a new card and saving in two themes. Frames of back and face in flight were reviewed; Desktop built in Release. All themes and DPI were not checked in a live window.
+- Details and settings of the chosen deck are to the right of the deck list; the editor stays in place. The background matches in position and scale when moving between training and decks.
+- Suggestions are styled in the colours and materials of the card face; source links are not shown.
+- The deck and control buttons use the same images and style as training. Forward and back are available without a discard pile; a new card returns to adding, keeping the protection of unsaved changes. A counter shows the current number and the card count.
+- Moving cards between deck and editor follows the training movement; an incoming card shows the editor at once. Adding sends a card into the deck; browsing takes one at a time. Work with animation off, an empty deck, unsaved changes and a save error is kept.
+- Check: 55 tests of decks, suggestions, animation and layout and 29 screen and training tests passed. The background matched by coordinates and pixels at 1024×660 and 1360×850 for casino and typewriter; at 2048×1104 deck position and size matched training. Snapshots checked, Desktop built in Release. In a live window of the chess theme both tabs, two cards with the counter, suggestions without links and the return to creation were checked; user cards were not changed. A full visual check of all DPI and themes was not done.
 
-## Карточки колоды и автоматические подсказки
+## Deck cards and automatic suggestions
 
-- Карточка показывает до четырёх словарных подсказок внутри себя после паузы ввода, не показывая ссылки на источник. Подсказка не меняет текст без выбора. Использованные варианты скрываются. Выбор добавляет отдельную строку или дописывает в выбранную строку через запятую; существующие записи не заменяются. Ввод остаётся доступен при ошибке и без сети.
-- Карточка остаётся примерно постоянных пропорций; длинное содержимое прокручивается внутри. Число переводов в новой карточке не ограничено прежними тремя, объяснение и мнемоника сохраняются.
-- Перелистывание существующих карточек происходит с анимацией в духе тренировки, но без оценки и изменения прогресса. Можно вернуться к созданию; черновик новой карточки сохраняется. При несохранённых изменениях переход не теряет данные. Редактор загружает полную карточку и сохраняет с проверкой версии; при конфликте сохраняет введённое.
-- Проверка: 47 Desktop-тестов колод, подсказок и редактирования прошли, включая настоящие события перетаскивания, кадры анимации, выбор при несохранённых изменениях и конфликт версии. Снимки проверены для 1360×850 и 1024×660; Desktop собран в Release. На обновлённом IIS API проверен `/health` (200), в живом Desktop перелистнуты две сохранённые карточки и получены подсказки `Blizzard` и `Danger`; данные карточек не изменялись. Полная визуальная проверка всех тем и DPI ещё не проводилась.
+- A card shows up to four dictionary suggestions inside itself after a typing pause, without source links. A suggestion does not change text without a choice. Used options are hidden. Choosing adds a separate line or appends to the selected line after a comma; existing entries are not replaced. Input stays available on an error and without network.
+- A card keeps roughly constant proportions; long content scrolls inside. The number of translations in a new card is not limited to the former three, explanation and mnemonic are kept.
+- Existing cards are paged with an animation in the spirit of training, without grading or changing progress. One can return to creation; the draft of the new card is kept. With unsaved changes the move loses no data. The editor loads the full card and saves with a version check; on a conflict it keeps what was typed.
+- Check: 47 Desktop tests of decks, suggestions and editing passed, including real drag events, animation frames, the choice with unsaved changes and a version conflict. Snapshots checked at 1360×850 and 1024×660; Desktop built in Release. On the updated IIS API `/health` was checked (200), in a live Desktop two saved cards were paged and `Blizzard` and `Danger` suggestions received; card data was not changed. A full visual check of all themes and DPI was not done yet.
 
-## Уточнение: лица и язык новой колоды
+## Clarification: faces and the language of a new deck
 
-- Общее лицо выбирается независимо от рубашек колод. Бумажные рубашки переопределяют лицо только для соответствующей колоды, включая карточку ввода; выбор общего лица остаётся доступен, даже если в тренировке есть такие колоды. При смене колоды черновик сохраняется.
-- Выбор вида карточек, рубашки и лица описан в [desktop-card-appearance.md](desktop-card-appearance.md).
-- Поля, подписи и кнопки карточки ввода не перекрывают орнамент и читаются на светлом и тёмном лице. При недостатке места содержимое прокручивается.
-- В аккаунте доступен необязательный язык новых колод. Он хранится в настройках устройства, изначально не задан, применяется только при создании и может быть изменён в самой форме; существующие колоды не меняются.
-- Окно Windows по умолчанию открывается развёрнутым. Проверка: смена лиц и колод, темы, длинные значения, перезапуск настроек, отсутствие языка и ручная смена, размеры окна и снимки интерфейса.
+- The shared face is chosen independently of deck backs. Paper backs override the face only for their deck, including the input card; choosing the shared face stays available even if training has such decks. Changing the deck keeps the draft.
+- Choosing the kind of cards, back and face is described in [desktop-card-appearance.md](desktop-card-appearance.md).
+- Fields, captions and buttons of the input card do not overlap the ornament and are readable on light and dark faces. Without room the content scrolls.
+- The account offers an optional language of new decks. It is stored in device settings, not set at first, applied only on creation and changeable in the form; existing decks do not change.
+- The Windows window opens maximized by default. Check: changing faces and decks, themes, long values, restart of settings, no language and manual change, window sizes and interface snapshots.
 
-**Статус:** реализовано; владелец сообщил о завершении проверок (2026-12-29), отдельные пункты не перепроверялись
+**Status:** implemented; the owner reported the checks complete (2026-12-29), separate items were not re-checked
 
-**Обновлено:** 2026-12-26
+**Updated:** 2026-12-26
 
-## Проблема и цель
+## Problem and goal
 
-Вкладка колод Avalonia-клиента беднее вкладки Add Words & Decks в WinForms 0.9.0. Владелец просит перенести всё, что было там, с лучшими текстурами и анимациями.
+The decks tab of the Avalonia client is poorer than the Add Words & Decks tab of WinForms 0.9.0. The owner asks to port everything that was there, with better textures and animations.
 
-## Границы
+## Scope
 
-- Входит: вкладка колод, диалоги создания и настройки колоды, редактор новой карточки.
-- Не входит: сервер, WinForms, «Мои слова» (окно правки слова не меняется).
+- In scope: the decks tab, deck creation and settings dialogs, the new card editor.
+- Out of scope: server, WinForms, "My words" (the word editing window does not change).
 
-## Что переносим
+## What we port
 
-| WinForms | Новый клиент |
+| WinForms | New client |
 | --- | --- |
-| Три колонки: список колод, карточка, выбранная колода | То же; в списке и справа — стопки с рубашкой колоды и бумажной лентой её цвета с названием |
-| Редактор — карточка на стопке, с фактурой | Общее лицо или особая бумага выбранной колоды. Размер стандартный (520×420); от четвёртой строки карточка растёт вниз, ширина не меняется (владелец) |
-| До 3 переводов, 1 объяснения, 1 мнемоники; тип из свободных; следующая строка — сначала перевод; у единственной строки перевода нет типа и удаления | То же |
-| Пустые строки не мешают; перевод необязателен | То же |
-| «Закрепить» видно при нескольких строках; сохраняет строки и типы, очищает тексты | То же |
-| Enter добавляет; фокус возвращается в поле слова | То же |
-| Ручка пишет слово и перевод, карточка летит в колоду, прилетает чистая; ввод заблокирован | То же, по кадрам компоновщика; щелчок по странице пропускает анимацию |
-| Любой цвет колоды (ColorDialog) | Готовые цвета и свой цвет: ползунок оттенка и код `#RRGGBB` |
-| Подсказки у всех элементов | Те же тексты на трёх языках |
+| Three columns: deck list, card, chosen deck | The same; in the list and on the right, stacks with the deck back and a paper ribbon of its colour with the name |
+| The editor is a card on a stack, with texture | The shared face or the special paper of the chosen deck. Standard size (520×420); from the fourth line the card grows downward, width unchanged (owner) |
+| Up to 3 translations, 1 explanation, 1 mnemonic; type from the free ones; the next line is a translation first; a single translation line has no type and no delete | The same |
+| Empty lines do not hinder; translation optional | The same |
+| "Pin" visible with several lines; keeps lines and types, clears texts | The same |
+| Enter adds; focus returns to the word field | The same |
+| A pen writes word and translation, the card flies into the deck, a clean one arrives; input blocked | The same, by compositor frames; a click on the page skips the animation |
+| Any deck colour (ColorDialog) | Preset colours and a custom one: a hue slider and a `#RRGGBB` code |
+| Tooltips on all elements | The same texts in three languages |
 
-## Критерии приёмки
+## Acceptance criteria
 
-- [ ] AC1. Лимиты, типы, пустые строки и «Закрепить» ведут себя по таблице (тесты модели).
-- [ ] AC2. После добавления проигрывается анимация; с выключенными эффектами переход мгновенный; уход со страницы не оставляет её заблокированной.
-- [ ] AC3. Все темы, три языка и окно 1024×660 без обрезаний (снимки).
-- [ ] AC4. Владелец проверил вид и анимацию в видимом окне.
+- [ ] AC1. Limits, types, empty lines and "Pin" behave by the table (model tests).
+- [ ] AC2. After adding the animation plays; with effects off the transition is instant; leaving the page does not leave it blocked.
+- [ ] AC3. All themes, three languages and a 1024×660 window without cut text (snapshots).
+- [ ] AC4. The owner checked the look and animation in a visible window.
 
-## Результат проверки
+## Check result
 
-- 2026-12-26: `dotnet build src/clients/windows/VocabularyTrainer.Desktop -c Release` без предупреждений; тесты клиента 48 из 48.
-- AC1, AC2 (кроме ухода со страницы посреди полёта) — тесты `DecksTests`; AC3 — просмотрены снимки казино, вечера и окна 1024×660 на немецком.
-- AC4 не проверен. Плавность анимации в видимом окне не измерялась, выключенные эффекты Windows вручную не проверялись.
-- После уточнения прошли 34 теста ScreenTests, DecksTests, ParityTests и CompositionTests; отдельно прошли 6 проверок орнамента и полёта, а также 20 проверок архитектуры и ресурсов. Просмотрены снимки бумажных и обычных лиц и окна 1024×660. Запуск развёрнутого окна и результат на реальном DPI в живом приложении ещё не проверены.
-- После переноса и уточнения подсказки проверены выбор лица и рубашки, видимость при смене колоды и рубашки и компактное окно на русском, немецком и испанском; просмотрен снимок раздела «Оформление».
+- 2026-12-26: `dotnet build src/clients/windows/VocabularyTrainer.Desktop -c Release` without warnings; client tests 48 of 48.
+- AC1, AC2 (except leaving the page mid-flight): `DecksTests`; AC3: snapshots of casino, evening and a 1024×660 window in German reviewed.
+- AC4 not checked. Smoothness in a visible window was not measured, Windows effects off not checked by hand.
+- After the clarification 34 tests of ScreenTests, DecksTests, ParityTests and CompositionTests passed; 6 checks of ornament and flight and 20 checks of architecture and resources passed separately. Snapshots of paper and ordinary faces and a 1024×660 window reviewed. A maximized window start and the result on real DPI in a live application not checked yet.
+- After porting and refining the hint, choosing face and back, visibility on deck and back change and a compact window in Russian, German and Spanish were checked; a snapshot of "Appearance" reviewed.
 
-## Изменение правил колод и переводов
+## Change of deck and translation rules
 
-Можно удалить последнюю колоду после обычного подтверждения и создать или изменить слово без переводов, в том числе с одними пояснениями. Непустые записи по-прежнему проверяются. Сервер, локальный и демонстрационный режимы и оба клиента должны соблюдать одинаковые правила; пустой список колод и карточка без перевода должны оставаться пригодными к использованию.
+The last deck may be deleted after the ordinary confirmation, and a word may be created or changed without translations, including with explanations only. Non-empty entries are still checked. Server, local and demo modes and both clients must keep the same rules; an empty deck list and a card without translation must stay usable.
 
-План проверки: тесты сервиса, локального режима и клиента на создание и правку слов без переводов и удаление последней колоды; сборка затронутых клиентов и сервера. SQL Server проверяется интеграционным тестом при доступном Docker.
+Check plan: service, local mode and client tests for creating and editing words without translations and deleting the last deck; build of affected clients and server. SQL Server is checked by an integration test when Docker is available.
 
-Проверено: UnitTests — 416, LocalTests — 39, WinForms.Tests — 136, DecksTests — 13; сборки API, Desktop и WinForms Release и интеграционных тестов успешны. Полный набор Desktop был прерван из-за длительного выполнения; SQL Server и живой интерфейс не проверялись.
+Checked: UnitTests 416, LocalTests 39, WinForms.Tests 136, DecksTests 13; API, Desktop and WinForms Release and integration test builds succeeded. The full Desktop set was interrupted for running long; SQL Server and a live interface not checked.
 
-## Навигация и действия с колодой
+## Navigation and deck actions
 
-- Правая кнопка мыши по любой колоде выбирает именно её и сразу открывает существующее модальное окно настроек; кнопка настроек остаётся доступной для клавиатуры и без мыши. Подсказка сообщает о действии.
-- При добавлении слова без перевода ручка пишет слово и поднимается, не переходя на пустую вторую строку; полёт карточки и пропуск анимации сохраняются.
-- Вкладка «Колоды» предназначена для управления колодами и добавления в них слов; «Картотека» — для поиска, просмотра и изменения существующих слов. Подзаголовки поясняют назначение; кнопка добавления в картотеке явно ведёт в колоды. Названия и подсказки локализованы.
-- Проверка: headless-тест правого клика по невыбранной колоде, тесты анимации с переводом и без него, проверки заголовков и навигации; Release-сборка Desktop. Живое окно и DPI отметить отдельно.
+- A right click on any deck selects exactly it and opens the existing modal settings window at once; the settings button stays available for keyboard and without a mouse. A tooltip says so.
+- When adding a word without translation the pen writes the word and lifts without moving to an empty second line; card flight and animation skip are kept.
+- The "Decks" tab is for managing decks and adding words to them; the "Card catalog" for searching, browsing and changing existing words. Subtitles explain the purpose; the add button in the catalog leads to decks explicitly. Names and tooltips are localized.
+- Check: a headless test of right click on an unselected deck, animation tests with and without translation, title and navigation checks; Desktop Release build. Note a live window and DPI separately.
 
-Проверено: DecksTests — 16, LanguageTests — 13, ScreenTests — 8; Release-сборка Desktop успешна. Совместный запуск нескольких headless-групп завис, поэтому группы запускались отдельно. Живое окно и реальные DPI не проверялись.
+Checked: DecksTests 16, LanguageTests 13, ScreenTests 8; Desktop Release build succeeded. A joint run of several headless groups hung, so groups ran separately. A live window and real DPI not checked.

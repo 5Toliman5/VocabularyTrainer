@@ -1,6 +1,6 @@
 # Where we knowingly break the rules
 
-Every deliberate departure from SOLID or from [architecture.md](architecture.md), with the reason and the moment to revisit. Add a row in the same change that introduces one; delete it when it is gone. A test requires every file over 400 lines to be named here.
+Every deliberate departure from SOLID or from [architecture.md](architecture.md), with the reason and the moment to revisit. Add a row in the same change that introduces one; delete it when it is gone. A test requires the exact repository-relative path of every file over 400 lines here, so a similarly named file cannot inherit an exception.
 
 ## Frozen WinForms client
 
@@ -8,20 +8,18 @@ The client is frozen at 1.0.0: only compatibility fixes and moves. Splitting it 
 
 | File | What is wrong |
 | --- | --- |
-| `MyWordsPage.cs`, `FlashcardDeck.cs`, `TrainingPage.cs`, `DecksPage.cs`, `UiTheme.cs`, `TranslationRowsEditor.cs` | one class draws, lays out and reacts |
+| `src/clients/windows/VocabularyTrainer.WinForms/Features/Words/MyWordsPage.cs`, `src/clients/windows/VocabularyTrainer.WinForms/Features/Training/Table/FlashcardDeck.cs`, `src/clients/windows/VocabularyTrainer.WinForms/Features/Training/TrainingPage.cs`, `src/clients/windows/VocabularyTrainer.WinForms/Features/Decks/DecksPage.cs`, `src/clients/windows/VocabularyTrainer.WinForms/Styling/UiTheme.cs`, `src/clients/windows/VocabularyTrainer.WinForms/Features/Decks/TranslationRowsEditor.cs` | one class draws, lays out and reacts |
 | `Shared/AlgorithmPresentation.cs`, `Resources/*.resx` | its own copy of what the Avalonia client has; it derives behaviour from algorithm codes |
 
 ## Long files that are still to be split
 
 | File | Why it is like this | Split when |
 | --- | --- | --- |
-| `CasinoTable.cs` | one surface: input, layout and state of the table share its controls; the movements and the erasers are already apart | the next change to dragging or layout, and before the phone layout |
-| `DecksViewModel.cs` | deck editing and card entry still share selection and draft state; card browsing is already in a partial file | extract deck editing from card entry |
-| `DecksView.cs` | list, deck settings and card editor share a screen; suggestion controls have been split out | split deck settings and card navigation into views |
-| `WordsView.cs`, `WordsViewModel.cs` | filtering, paging, editing and deleting of one list | a second screen needs a part of it |
-| `TrainingViewModel.cs` | one state machine of a sitting; cutting it would share its fields between classes | a second training mode |
-| `AuthService.cs` | every sign-in path ends in one token issue; eight dependencies | a second external provider: registration and password reset move out |
-| `Strings.cs` | one accessor per interface text, no logic; it grows with the screens | the accessors are generated from the resx or grouped by screen |
+| `src/clients/app/VocabularyTrainer.Ui/Training/CasinoTable.cs` | one surface: input, layout and state of the table share its controls; the movements and the erasers are already apart | the next change to dragging or layout, and before the phone layout |
+| `src/clients/app/VocabularyTrainer.Ui/Views/WordsView.cs`, `src/clients/app/VocabularyTrainer.Presentation/WordsViewModel.cs` | filtering, paging, editing and deleting of one list | a second screen needs a part of it |
+| `src/clients/app/VocabularyTrainer.Presentation/TrainingViewModel.cs` | one state machine of a sitting; cutting it would share its fields between classes | a second training mode |
+| `src/server/VocabularyTrainer.Application/Services/Auth/AuthService.cs` | every sign-in path ends in one token issue; eight dependencies | a second external provider: registration and password reset move out |
+| `src/clients/app/VocabularyTrainer.Presentation/Resources/Strings.cs` | one accessor per interface text, no logic; it grows with the screens | the accessors are generated from the resx or grouped by screen |
 
 ## Design departures
 

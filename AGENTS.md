@@ -24,7 +24,7 @@ Search tracked files before reading: `bin`, `obj` and `openapi-v1.json` are larg
 
 ## Documentation is part of the work
 
-A later session knows only what is written down. Update what your change made outdated:
+Update what your change made outdated:
 
 - how something works → the reference for that area in `docs/assistant/`;
 - a choice between alternatives → one row in `docs/decisions.md`;
@@ -35,7 +35,7 @@ Keep it cheap to read: one fact in one place and links elsewhere; record why and
 
 ## Git
 
-Branch `feature/*` from `develop` and open pull requests into `develop`, never `master`. Commit and push only when asked. Releases are tags (`v0.9.0`).
+Branch `feature/*` from `develop` and open pull requests into `develop`, never `master`. Commit and push only when asked. Releases are tags (`v0.9.0`). Documentation, commit messages and PR descriptions are in English.
 
 ## Specification-driven development
 
@@ -98,7 +98,7 @@ Follow SOLID: a new theme, tab or algorithm is a new entry, not an edit of what 
 - **Client.Core**: client models, client interfaces and the stateful WordTrainerService. No server projects.
 - **ApiClient**: HTTP clients. One session scope and ITokenStore per user; never share a refresh token across users.
 - **Client.Local**: the same interfaces over a local database.
-- **Presentation, Ui, SampleData** are the app on any platform; **Desktop** is its Windows head, one session scope per account. Details: [desktop.md](docs/assistant/desktop.md).
+- **Presentation, Ui, SampleData** are the app on any platform; **Desktop** is its Windows head, one session scope per account. Presentation uses client contracts, not HTTP. Details: [desktop.md](docs/assistant/desktop.md).
 - **WinForms** is frozen, local only. MVP, folders by feature. Never hardcode UI text. Details: [winforms.md](docs/assistant/winforms.md).
 - **Common**: Result types, ErrorCodes (part of the wire contract) and ValidationLimits for server and client.
 - **Database** is SSDT. Add numbered scripts in src/server/VocabularyTrainer.Database/Migrations and apply them before deploying the API.

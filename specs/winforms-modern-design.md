@@ -1,71 +1,71 @@
-# Современный интерфейс WinForms
+# Modern WinForms interface
 
-## Цель и границы
+## Goal and scope
 
-Обновить все экраны настольного клиента в едином минималистичном стиле. Сохранить английский язык интерфейса, архитектуру MVP, операции, проверку ввода, данные, подсказки и клавиатурное управление. API, контракты, хранение токенов и база данных не затрагиваются.
+Update all desktop client screens in one minimalist style. Keep the English interface language, MVP architecture, operations, input validation, data, tooltips and keyboard control. API, contracts, token storage and database are not affected.
 
-## Решение
+## Decision
 
-- Segoe UI, тёмные графитовые поверхности, единый синий акцент, отдельное оформление опасных действий и читаемые состояния фокуса и выбора.
-- Боковая навигация с пиктограммами и подписями для пяти разделов. При переключении вызываются существующие события активации.
-- Тренировка с крупной карточкой оригинала и перевода, одинаковым шрифтом, центрированием, переносом и прокруткой, выбором словаря и доступными оценками.
-- Формы добавления слов и словарей, список слов, аккаунт, вход, регистрация, восстановление пароля и редактирование слова используют общую тему и адаптивные панели компоновки.
-- Главное окно можно изменять в размере. Сохраняется PerMonitorV2 и прокрутка длинного содержимого. Работа на двух физических мониторах остаётся отдельной проверкой.
+- Segoe UI, dark graphite surfaces, one blue accent, separate styling of dangerous actions and readable focus and selection states.
+- Side navigation with icons and captions for five sections. Switching raises the existing activation events.
+- Training with a large card of original and translation, the same font, centring, wrapping and scrolling, dictionary choice and available grades.
+- Forms for adding words and dictionaries, the word list, account, sign-in, registration, password recovery and word editing use a common theme and adaptive layout panels.
+- The main window is resizable. PerMonitorV2 and scrolling of long content are kept. Work on two physical monitors remains a separate check.
 
-## Критерии приёмки
+## Acceptance criteria
 
-1. Все пять разделов открываются боковой навигацией, выделяется текущий раздел, ввод сохраняется при переключении.
-2. Все существующие поля, действия, сортировка, фильтры, оценки и способы входа доступны; привязки событий и модели MVP сохранены.
-3. Длинные слова и переводы полностью доступны с прокруткой в минимальном и обычном размерах окна.
-4. Основные формы и диалоги читаемы без наложений при 100%, 125%, 150% и 200%; проверить программно доступность элементов и визуально основные состояния.
-5. Сборка WinForms Release проходит без ошибок и предупреждений.
+1. All five sections open from side navigation, the current one is highlighted, input is kept on switching.
+2. All existing fields, actions, sorting, filters, grades and sign-in methods are available; event bindings and MVP models are kept.
+3. Long words and translations are fully reachable with scrolling at minimum and normal window size.
+4. Main forms and dialogs are readable without overlap at 100%, 125%, 150% and 200%; check element availability programmatically and main states visually.
+5. The WinForms Release build passes without errors or warnings.
 
-## Реализация и проверка
+## Implementation and check
 
-Общая тема WinForms, существующие элементы управления и обработчики, компоновка на основе TableLayoutPanel и FlowLayoutPanel. Карточка использует Segoe UI 24 pt для обоих полей, центрирует короткий текст по горизонтали и вертикали и показывает полосу прокрутки при переполнении. Минимальные размеры масштабируются с DPI, окна при открытии и смене DPI подстраиваются под рабочую область экрана.
+A common WinForms theme, existing controls and handlers, layout based on TableLayoutPanel and FlowLayoutPanel. The card uses Segoe UI 24 pt for both fields, centres short text horizontally and vertically and shows a scrollbar on overflow. Minimum sizes scale with DPI; windows adjust to the screen work area on opening and DPI change.
 
-Проверки выполняются на главном окне и диалогах с демонстрационными данными без вызовов API, затем собирается Release.
+Checks run on the main window and dialogs with demo data without API calls, then Release is built.
 
-## Результат проверки 2026-12-22
+## Check result of 2026-12-22
 
-- Сборка `dotnet build src/clients/windows/VocabularyTrainer.WinForms -c Release --no-restore --disable-build-servers -m:1` прошла без ошибок и предупреждений. Финальная сборка с последней корректировкой размеров окон успешно выполнена с `-o VocabularyTrainer.WinForms/bin/Release/modern-latest`, поскольку исполняемый файл стандартного выходного каталога использовался другим процессом.
-- Программная проверка с демонстрационными данными подтвердила открытие всех пяти разделов, события активации, сохранение введённого слова при навигации и событие оценки Hard. Проверены перенос и прокрутка текста длиной 200 символов и многострочного перевода.
-- На реальном масштабе 125% просмотрены снимки главных разделов в обычном и минимальном размерах, входа, регистрации, восстановления пароля и обоих редакторов. При эмуляции 100%, 125%, 150% и 200% все эти экраны открылись, проверенные поля, кнопки и таблицы находились в границах своих контейнеров либо в прокручиваемой области.
-- Полный интерактивный прогон операций с сервером и физический переход между мониторами не выполнялись.
+- `dotnet build src/clients/windows/VocabularyTrainer.WinForms -c Release --no-restore --disable-build-servers -m:1` passed without errors or warnings. The final build with the last window size fix succeeded with `-o VocabularyTrainer.WinForms/bin/Release/modern-latest`, because another process used the executable of the standard output folder.
+- A programmatic check with demo data confirmed that all five sections open, activation events, keeping a typed word on navigation and the Hard grade event. Wrapping and scrolling of a 200-character text and a multiline translation were checked.
+- At real 125% scaling snapshots of the main sections at normal and minimum size, sign-in, registration, password recovery and both editors were reviewed. Under emulation of 100%, 125%, 150% and 200% all these screens opened, and the checked fields, buttons and tables were within their containers or a scrollable area.
+- A full interactive run of operations with a server and a physical move between monitors were not done.
 
-## Тренировка с колодой карточек
+## Training with a deck of cards
 
-- Слева от активной карточки видна стилизованная колода. При получении нового слова карточка плавно выходит из колоды на рабочую область. Лицевая сторона показывает оригинал, обратная — перевод и дополнительные записи; название словаря доступно с обеих сторон.
-- При показе перевода карточка переворачивается после успешной записи оценки Again. Повторный переворот уже открытой карточки происходит локально и не записывает оценку снова. Кнопка следующего слова и остальные доступные оценки сохраняют прежнюю семантику.
-- Во время короткой анимации действия над текущей карточкой временно недоступны. После смены вкладки, размера окна или словаря отображается актуальная карточка. При отсутствии слов показывается прежнее сообщение. Длинный текст остаётся доступен для прокрутки и копирования с каждой стороны.
-- Проверить добор, переворот в обе стороны, переход к следующему слову, пустую тренировку, сохранение состояния при навигации и размеры карточки на минимальном окне. Собрать WinForms Release.
+- A stylized deck is visible left of the active card. When a new word arrives the card smoothly leaves the deck onto the work area. The front shows the original, the back the translation and further entries; the dictionary name is reachable from both sides.
+- When showing the translation the card turns over after the Again grade is recorded successfully. Turning an already opened card again happens locally and records no grade. The next word button and other available grades keep their former meaning.
+- During the short animation actions on the current card are temporarily unavailable. After changing tab, window size or dictionary the current card is shown. With no words the former message is shown. Long text stays available for scrolling and copying on each side.
+- Check refill, turning both ways, moving to the next word, empty training, state kept on navigation and card size at the minimum window. Build WinForms Release.
 
-**Результат проверки:** стандартная сборка WinForms Release успешна (0 предупреждений, 0 ошибок). На открытой форме с демонстрационными данными проверены кадры добора и переворота, обе стороны карточки, блокировка действий в ходе анимации, повторные локальные перевороты при единственном событии показа перевода, кнопки оценки Hard и следующей карточки, сообщение пустой тренировки, смена вкладки во время добора и закрытие формы во время анимации. При эмуляции 100%, 125%, 150% и 200% на минимальном размере окна проверены границы карточки и прокрутка текста длиной 200 символов с обеих сторон. Интерактивный прогон с сервером и физические мониторы остаются отдельными проверками.
+**Check result:** the standard WinForms Release build succeeded (0 warnings, 0 errors). On an open form with demo data frames of drawing and turning, both card sides, blocking of actions during animation, repeated local turns with a single translation-shown event, the Hard grade and next card buttons, the empty training message, tab change during drawing and closing the form during animation were checked. Under emulation of 100%, 125%, 150% and 200% at minimum window size, card bounds and scrolling of a 200-character text on both sides were checked. An interactive run with a server and physical monitors remain separate checks.
 
-## Тёмная тема
+## Dark theme
 
-- Тёмное оформление применяется по умолчанию ко всем окнам, карточкам, элементам навигации и редакторам. Фоны графитовые, текст приглушённый светлый; синие акценты и цвет опасных действий сохраняют читаемый контраст.
-- Нативные элементы Windows используют тёмный цветовой режим приложения. Палитра полей, таблиц, выделения и анимаций определяется общей темой WinForms.
-- Проверить главный экран, обе стороны карточки, формы ввода, таблицу, аккаунт, вход и диалоги. Особое внимание уделить всплывающим спискам, календарю, редактированию ячеек и состоянию отключённых кнопок. Собрать Release.
+- The dark look applies by default to all windows, cards, navigation elements and editors. Backgrounds graphite, text muted light; blue accents and the danger colour keep readable contrast.
+- Native Windows elements use the application dark colour mode. The palette of fields, tables, selection and animations is defined by the common WinForms theme.
+- Check the main screen, both card sides, input forms, table, account, sign-in and dialogs. Pay special attention to drop-down lists, the calendar, cell editing and disabled buttons. Build Release.
 
-**Результат проверки:** финальная сборка Release в `src/clients/windows/VocabularyTrainer.WinForms/bin/Release/modern-latest` прошла без ошибок и предупреждений; стандартный каталог занят запущенным приложением. На открытых формах с демонстрационными данными проверены тёмный режим Windows (включая атрибут системной рамки), обе стороны карточки, все разделы, вход, регистрация, восстановление пароля, добавление словаря и редактор слова. Проверены цвета редактируемой ячейки, выбор и сброс даты, тёмный фон открытого календаря, переключение разделов и действие переворота. При эмуляции 100%, 125%, 150% и 200% все проверенные контролы главной формы находились в границах своих контейнеров или прокручиваемой области. Контраст основного текста на основных поверхностях превышает 11:1, текста акцентной кнопки — 5,8:1; контраст при наведении — 4,6:1.
+**Check result:** the final Release build in `src/clients/windows/VocabularyTrainer.WinForms/bin/Release/modern-latest` passed without errors or warnings; the standard folder is taken by a running application. On open forms with demo data the Windows dark mode (including the system frame attribute), both card sides, all sections, sign-in, registration, password recovery, dictionary adding and the word editor were checked. Edited cell colours, choosing and resetting a date, the dark background of the open calendar, section switching and the turn action were checked. Under emulation of 100%, 125%, 150% and 200% all checked controls of the main form were within their containers or a scrollable area. Contrast of main text on main surfaces exceeds 11:1, accent button text 5.8:1; contrast on hover 4.6:1.
 
-## Физические колоды и выбор колоды
+## Physical decks and deck choice
 
-- Во всех собственных надписях WinForms используются deck/decks. Серверные модели, контракты и операции словарей сохраняются.
-- В тренировке отображаются компактная горизонтальная карточка и объёмная стопка с декоративными рубашками, слоистыми торцами и тенями. Слово Word на лицевой стороне и подпись Deck под стопкой убраны. В нижней строке удаление расположено отдельно слева от оценок и переворота.
-- Выбор области тренировки открывает окно с визуальными миниатюрами всех доступных колод, названиями и количеством карточек. Сохраняется вариант All decks. Цвета случайно назначаются в пределах сеанса и не меняются при обновлении списка; постоянное хранение цвета появится позже.
-- Добор показывает подъём карты с верхушки стопки, движение и разворот лицевой стороны; переворот использует перспективное искажение и изменение освещённости. После подтверждённого сервером удаления текущая карточка разрывается по неровной линии, половины разлетаются и исчезают. Следующая карточка запрашивается после завершения анимации.
-- Проверить выбор и сохранение области, обновление списка, цвета, события оценок, удаление при успешном и неуспешном ответе, отмену анимаций при уходе с вкладки, длинный текст и минимальный размер окна. Собрать WinForms Release.
+- All own WinForms captions use deck/decks. Server models, contracts and dictionary operations are kept.
+- Training shows a compact horizontal card and a bulky stack with decorative backs, layered edges and shadows. The word Word on the front and the caption Deck under the stack are removed. In the bottom row deletion sits apart, left of grades and turning.
+- Choosing the training scope opens a window with visual thumbnails of all available decks, names and card counts. The All decks option is kept. Colours are assigned randomly within a session and do not change on list refresh; permanent colour storage comes later.
+- Drawing shows the card lifting from the top of the stack, moving and turning its face; turning uses perspective distortion and lighting change. After server-confirmed deletion the current card tears along an uneven line, the halves fly apart and vanish. The next card is requested after the animation ends.
+- Check choosing and keeping the scope, list refresh, colours, grade events, deletion on success and failure, cancelling animations when leaving the tab, long text and minimum window size. Build WinForms Release.
 
-**Результат проверки:** WinForms Release собран без ошибок и предупреждений. На форме с демонстрационными данными проверены цветные миниатюры, выбор через кнопку и графическое изображение колоды, отмена выбора, уникальность цветов шести колод и их стабильность при обновлении списка, а также кадры добора, перспективного переворота и разрыва. Подтверждены блокировка действий в ходе анимации, повторные локальные перевороты, выбор следующей карты, пустая колода и корректная активация раздела после ухода с вкладки во время разрыва. На минимальных размерах при эмуляции изменения DPI главной формы (100%, 125%, 150%, 200%) проверены границы карточки и четырёх кнопок оценок, перенос и прокрутка оригинала и перевода длиной 200 символов. Проверка презентера с подменёнными зависимостями подтвердила последовательность успешного удаления → завершения анимации → запроса следующей карты и отсутствие анимации при отмене или неуспешном удалении. Полный интерактивный прогон с сервером и физические мониторы остаются отдельными проверками.
+**Check result:** WinForms Release built without errors or warnings. On a form with demo data coloured thumbnails, choice through the button and the deck image, cancelling a choice, uniqueness of the colours of six decks and their stability on list refresh, and frames of drawing, perspective turning and tearing were checked. Blocking of actions during animation, repeated local turns, choosing the next card, an empty deck and correct section activation after leaving the tab during a tear were confirmed. At minimum sizes under emulated DPI change of the main form (100%, 125%, 150%, 200%) the bounds of the card and four grade buttons, wrapping and scrolling of a 200-character original and translation were checked. A presenter check with substituted dependencies confirmed the sequence successful deletion → animation end → request of the next card, and no animation on cancel or failed deletion. A full interactive run with a server and physical monitors remain separate checks.
 
-## Стол, колода и отбой
+## Table, deck and discard pile
 
-- Тренировка оформляется как тёмный стол. Слева увеличенная кликабельная колода с названием и числом оставшихся в текущей загруженной партии карточек, спереди двухцветная карта с декоративными краями без текстовых подписей, справа наполовину скрытая за краем области стопка отбоя с количеством сброшенных карт. Отдельная кнопка выбора колоды убирается; выбор доступен также с клавиатуры.
-- Толщина стопки уменьшается при доборе, при исчерпании партии остаётся пустое место для колоды с контуром карты. При пополнении очереди толщина соответствует новой партии. Толщина отбоя растёт с каждым успешным переходом к следующей карточке. Отбой обнуляется при смене области тренировки. Разорванная при удалении карточка в отбой не добавляется.
-- После успешной оценки или перехода с раскрытой карточки карта плавно уходит в отбой, затем запрашивается новая. Анимация удаления сохраняется. Кнопки оценки и перехода центрируются, удаление остаётся отдельно слева.
-- При удалении слова тренировка и список слов показывают диалог в теме приложения. Отметка «Don't ask again» сохраняется локально для текущего аккаунта только при подтверждении. В Account можно вернуть подтверждение. Удаление целой колоды и операции аккаунта всё время требуют явного подтверждения в оформленном диалоге.
-- Проверить выбор колоды мышью и клавиатурой, реальные числа загруженных и сброшенных карточек, пополнение и смену области, анимацию отбоя и разрыва, отмену и успешное удаление, повторное включение подтверждения, обе стороны и длинный текст на минимальном окне. Собрать Release.
+- Training is styled as a dark table. On the left an enlarged clickable deck with its name and the number of cards left in the currently loaded batch, in front a two-colour card with decorative edges and no captions, on the right a discard stack half hidden beyond the area edge with the number of discarded cards. The separate deck choice button is removed; choice is also available from the keyboard.
+- Stack thickness decreases on drawing; when the batch is exhausted an empty place for the deck with a card outline remains. When the queue is refilled the thickness matches the new batch. The discard pile grows with every successful move to the next card. It resets when the training scope changes. A card torn on deletion is not added to it.
+- After a successful grade or moving on from a revealed card the card smoothly goes to the discard pile, then a new one is requested. The delete animation is kept. Grade and move buttons are centred, deletion stays apart on the left.
+- When deleting a word, training and the word list show a dialog in the application theme. The "Don't ask again" mark is saved locally for the current account only on confirmation. The confirmation can be turned back on in Account. Deleting a whole deck and account operations always require explicit confirmation in a styled dialog.
+- Check choosing a deck by mouse and keyboard, real numbers of loaded and discarded cards, refill and scope change, discard and tear animation, cancelled and successful deletion, re-enabling confirmation, both sides and long text at the minimum window. Build Release.
 
-**Результат проверки:** стандартная и альтернативная сборки WinForms Release прошли без ошибок и предупреждений. На форме при масштабе 125% проверены обе стороны карты и минимальный размер окна, пустое место колоды, визуальный и клавиатурный выбор колоды, анимация отбоя, изменение числа оставшихся и сброшенных карт, сброс отбоя и разрыв без увеличения отбоя. Проверены подтверждение удаления, отмена с установленной отметкой, повторное включение подтверждения в Account, сохранение и изоляция настройки по аккаунтам в тестовом каталоге. В этой итерации использовались демонстрационные данные без вызовов API.
+**Check result:** standard and alternative WinForms Release builds passed without errors or warnings. On a form at 125% both card sides and the minimum window size, the empty deck place, visual and keyboard deck choice, discard animation, change of remaining and discarded counts, discard reset and a tear without growing the discard were checked. Delete confirmation, cancel with the mark set, re-enabling confirmation in Account, saving and isolating the setting by account in a test folder were checked. Demo data without API calls was used in this iteration.

@@ -1,62 +1,62 @@
-# Учебная цель и расширенная история ответов
+# Learning target and extended answer history
 
-**Статус:** реализовано
+**Status:** implemented
 
-**Обновлено:** 2026-12-29
+**Updated:** 2026-12-29
 
-Пункт 4 [плана карточек](flashcards-stage-one.md); выполняется до FSRS и аудиокарточек.
+Item 4 of the [flashcard plan](flashcards-stage-one.md); done before FSRS and audio cards.
 
-## Проблема и цель
+## Problem and goal
 
-`TrainingReviews` хранит слово, колоду, алгоритм, оценку, время и прежнее состояние. Из истории нельзя узнать, что именно проверялось, открывал ли человек ответ и по какому содержимому слова отвечал: правка слова сохраняет и историю, и состояние алгоритма. FSRS и новые виды карточек будут опираться на эту историю, поэтому недостающее надо записывать заранее: задним числом его не восстановить.
+`TrainingReviews` stores the word, deck, algorithm, grade, time and previous state. The history does not show what exactly was tested, whether the person revealed the answer, or against which word content they answered: editing a word keeps both history and algorithm state. FSRS and new kinds of cards will rely on this history, so what is missing must be recorded in advance: it cannot be restored later.
 
-## Решения
+## Decisions
 
-Согласованы владельцем 2026-12-29.
+Agreed by the owner on 2026-12-29.
 
-| Вопрос | Решение | Отклонённая альтернатива |
+| Question | Decision | Rejected alternative |
 | --- | --- | --- |
-| Что такое цель | Пара (слово, вид проверки). Вид сейчас один: узнавание — по слову вспомнить перевод. В истории это число `TargetKind` | Отдельная таблица целей: пока целей ровно столько же, сколько слов. Она понадобится вместе с состоянием второго вида, то есть с аудиокарточками |
-| Видел ли ответ | `AnswerShown`: да, нет или неизвестно | — |
-| Как поставлена оценка | `GradeSource`: быстрое действие («Помню», клик, →, отбой), выбранная по названию кнопка или клавиша, неизвестно | Записывать каждый жест отдельно: алгоритму это ничего не даёт |
-| Какое содержимое было на карте | `ContentDate`: `Words.DateModified` на момент ответа. Позже видно, что слово с тех пор меняли | Хранить копии текста: лишние личные данные без применения |
-| Правка слова | Как сейчас: история и состояние остаются. Отличить опечатку от нового значения приложение не может | Автоматический сброс |
-| Отменённый ответ | Как сейчас: запись удаляется и в обучении не участвует | Пометка «отменено»: усложняет все запросы к истории |
-| Старые записи | Новые поля пустые (`NULL` = неизвестно); `TargetKind` пустой читается как узнавание, потому что других карточек не было | Заполнить догадками |
+| What is a target | A pair (word, kind of test). There is one kind now: recognition, recall the translation from the word. In history it is the number `TargetKind` | A separate table of targets: there are exactly as many targets as words now. It will be needed with the state of a second kind, that is with audio cards |
+| Was the answer seen | `AnswerShown`: yes, no or unknown | — |
+| How the grade was given | `GradeSource`: quick action ("I remember", click, →, discard), a button or key chosen by name, unknown | Record every gesture separately: gives the algorithm nothing |
+| What content was on the card | `ContentDate`: `Words.DateModified` at the time of the answer. Later one sees that the word was changed since | Keep copies of the text: extra personal data with no use |
+| Editing a word | As now: history and state stay. The application cannot tell a typo fix from a new meaning | Automatic reset |
+| Undone answer | As now: the record is deleted and takes no part in learning | A "cancelled" mark: complicates every history query |
+| Old records | New fields are empty (`NULL` = unknown); an empty `TargetKind` reads as recognition, because there were no other cards | Fill with guesses |
 
-## Границы
+## Scope
 
-- Входит: новые поля, их запись сервером и локальным режимом, передача из Desktop.
-- Не входит: экран истории и статистика, сброс прогресса слова, «Пропустить», длительность ответа, версия параметров алгоритма (понадобится в спецификации FSRS), изменение расписания.
-- WinForms заморожен: его ответы остаются с неизвестными `AnswerShown` и `GradeSource`.
+- In scope: new fields, their recording by server and local mode, sending from Desktop.
+- Out of scope: a history screen and statistics, resetting word progress, "Skip", answer duration, algorithm parameter version (needed in the FSRS specification), schedule changes.
+- WinForms is frozen: its answers keep unknown `AnswerShown` and `GradeSource`.
 
-## Сценарии и критерии приёмки
+## Scenarios and acceptance criteria
 
-- [x] AC1. Ответ из Desktop после переворота сохраняет «ответ видел», без переворота — «не видел».
-- [x] AC2. «Помню» и отбой сохраняют источник «быстрое действие», кнопки и клавиши 1–4 — «выбранная».
-- [x] AC3. Запрос без новых полей (старый клиент) принимается, поля остаются пустыми.
-- [x] AC4. Сохранённая `ContentDate` совпадает с датой изменения слова в момент ответа; после правки новые ответы получают новую дату, старые не меняются.
-- [x] AC5. Повтор запроса с тем же `ReviewId` не создаёт запись и не меняет уже сохранённые поля.
-- [x] AC6. После обновления старые записи и расписание не изменились; SQLite перед обновлением копируется.
-- [x] AC7. Серверный и локальный режимы дают одинаковую историю.
+- [x] AC1. An answer from Desktop after turning the card saves "answer seen", without turning "not seen".
+- [x] AC2. "I remember" and discard save the source "quick action", buttons and keys 1–4 "chosen".
+- [x] AC3. A request without the new fields (old client) is accepted, the fields stay empty.
+- [x] AC4. The saved `ContentDate` equals the word modification date at the time of the answer; after an edit new answers get the new date, old ones do not change.
+- [x] AC5. Repeating a request with the same `ReviewId` creates no record and changes no saved fields.
+- [x] AC6. After the update old records and the schedule did not change; SQLite is copied before the update.
+- [x] AC7. Server and local mode give the same history.
 
-## План реализации
+## Implementation plan
 
-- Данные: четыре nullable-колонки в `TrainingReviews`; миграция SQL Server `009`, первая после `Initial` миграция SQLite. Списки миграций в тестах дополнить ([database.md](../docs/assistant/database.md)). Применить до обновления API.
-- API: необязательные `answerShown` и `gradeSource` в запросе ответа; `TargetKind` и `ContentDate` ставит сервер. Обновить OpenAPI и SDK ([tools/README.md](../tools/README.md)).
-- Клиенты: `IWordTrainerService.ReviewCurrentWordAsync` получает эти два значения; `TrainingViewModel` знает `Revealed` и каким действием вызван.
-- Безопасность: новые поля удаляются вместе с записями истории (слово, аккаунт), как сейчас.
+- Data: four nullable columns in `TrainingReviews`; SQL Server migration `009`, the first SQLite migration after `Initial`. Extend the migration lists in tests ([database.md](../docs/assistant/database.md)). Apply before updating the API.
+- API: optional `answerShown` and `gradeSource` in the answer request; `TargetKind` and `ContentDate` are set by the server. Update OpenAPI and SDK ([tools/README.md](../tools/README.md)).
+- Clients: `IWordTrainerService.ReviewCurrentWordAsync` gets these two values; `TrainingViewModel` knows `Revealed` and which action called it.
+- Security: the new fields are deleted with the history records (word, account), as now.
 
-## Проверка результата
+## Verification of the result
 
-2026-12-29: unit 417, local 41, integration 125, Desktop 133 (2 с настоящим API пропущены), WinForms 129 — пройдены; Desktop и WinForms собраны в Release.
+2026-12-29: unit 417, local 41, integration 125, Desktop 133 (2 with a real API skipped), WinForms 129 passed; Desktop and WinForms built in Release.
 
-| Критерий | Проверка | Результат |
+| Criterion | Check | Result |
 | --- | --- | --- |
-| AC1, AC2 | `Desktop.Tests`, модель тренировки с поддельным сервером | Пройдена |
-| AC3 | Существующие тесты API и общие сценарии без новых полей | Пройдена |
-| AC4, AC5 | `LocalTests` (`History_KeepsWhatWasAnsweredAndHow`), `IntegrationTests` (запись на SQL Server) | Пройдена |
-| AC6 | `MigrationTests`; `LocalTests` обновляет базу первой миграции и проверяет копию | Пройдена |
-| AC7 | Один код записи, проверенный отдельно на SQLite и SQL Server; общие сценарии сами историю не читают | Пройдена косвенно |
+| AC1, AC2 | `Desktop.Tests`, training model with a fake server | Passed |
+| AC3 | Existing API tests and shared scenarios without the new fields | Passed |
+| AC4, AC5 | `LocalTests` (`History_KeepsWhatWasAnsweredAndHow`), `IntegrationTests` (recording on SQL Server) | Passed |
+| AC6 | `MigrationTests`; `LocalTests` upgrades a database of the first migration and checks the copy | Passed |
+| AC7 | One recording code, checked separately on SQLite and SQL Server; shared scenarios do not read history themselves | Passed indirectly |
 
-Не проверено: живое приложение с настоящим сервером. Миграция `009` к локальному SQL Server не применялась — применить до запуска нового API.
+Not checked: a live application with a real server. Migration `009` was not applied to the local SQL Server; apply it before starting the new API.

@@ -1,107 +1,107 @@
-# Новый клиент для Windows на Avalonia
+# New Windows client on Avalonia
 
-**Статус:** реализовано, кроме звуков, установщика и обновлений; владелец сообщил о завершении проверок (2026-12-29), отдельные пункты не перепроверялись
+**Status:** implemented except sounds, installer and updates; the owner reported the checks complete (2026-12-29), separate items were not re-checked
 
-**Обновлено:** 2026-12-27
+**Updated:** 2026-12-27
 
-## Проблема и цель
+## Problem and goal
 
-WinForms 0.9.0 работает, но выглядит как хорошая учебная работа: GDI+ рисует на процессоре и не имеет системы анимаций. Нужен второй клиент с дизайном, текстурами и движением высшего класса. WinForms остаётся в репозитории без изменений.
+WinForms 0.9.0 works but looks like good coursework: GDI+ draws on the CPU and has no animation system. A second client with top-class design, textures and motion is needed. WinForms stays in the repository unchanged.
 
-## Границы и решения
+## Scope and decisions
 
-- Входит: новое приложение `src/clients/windows/VocabularyTrainer.Desktop` в этом репозитории с теми же возможностями, что у WinForms 0.9.0: вход, регистрация и сброс пароля; тренировка обоими алгоритмами с «Назад» и досрочной практикой; колоды и добавление слов; «Мои слова»; аккаунт; оформление; ru, en-US, de.
-- Не входит: мобильные сборки, импорт и экспорт, офлайн-режим, новые возможности обучения, изменения WinForms.
-- Изменения API — только добавляющие, в `/api/v1`, и только если их потребует дизайн.
-- Порядок жёсткий: дизайн → прототип тренировки → остальное. Каждый из первых двух этапов заканчивается решением владельца.
+- In scope: a new application `src/clients/windows/VocabularyTrainer.Desktop` in this repository with the same capabilities as WinForms 0.9.0: sign-in, registration and password reset; training with both algorithms with "Back" and early practice; decks and adding words; "My words"; account; appearance; ru, en-US, de.
+- Out of scope: mobile builds, import and export, offline mode, new learning features, WinForms changes.
+- API changes are only additive, in `/api/v1`, and only if the design needs them.
+- The order is strict: design → training prototype → the rest. Each of the first two stages ends with the owner's decision.
 
-## Технологии
+## Technologies
 
-| Что | Выбор | Почему и что проверить |
+| What | Choice | Why and what to check |
 | --- | --- | --- |
-| UI | Avalonia 12 (последняя стабильная — 12.2.2), .NET 10 | GPU, тот же язык, путь на iOS и Android |
-| Паттерн | MVVM, CommunityToolkit.Mvvm | Привязки вместо ручных presenter/view |
-| Общий код | `Client.Core`, `ApiClient`, `Api.Contract`, `Common` без изменений | Уже `net10.0` без зависимости от Windows |
-| Эффекты | Анимации композитора Avalonia; свет, блики и бумага — шейдеры SkiaSharp | Плавность и поддержку шейдеров доказывает прототип |
-| Объём | Карты, колода и стол отрисованы заранее в Blender; в приложении 2,5D-преобразования | У Avalonia нет полноценного 3D |
-| Платформенное | Хранение токена (DPAPI) и настроек за интерфейсами; свой файл сессии | Не трогать WinForms и не мешать переносу |
-| Тесты | `VocabularyTrainer.Desktop.Tests`, Avalonia.Headless | Модели и снимки экранов в CI без окна |
+| UI | Avalonia 12 (latest stable 12.2.2), .NET 10 | GPU, same language, a way to iOS and Android |
+| Pattern | MVVM, CommunityToolkit.Mvvm | Bindings instead of hand-written presenter/view |
+| Shared code | `Client.Core`, `ApiClient`, `Api.Contract`, `Common` unchanged | Already `net10.0` without a Windows dependency |
+| Effects | Avalonia compositor animations; light, glare and paper by SkiaSharp shaders | The prototype proves smoothness and shader support |
+| Volume | Cards, deck and table pre-rendered in Blender; 2.5D transforms in the application | Avalonia has no full 3D |
+| Platform parts | Token (DPAPI) and settings storage behind interfaces; its own session file | Do not touch WinForms and do not hinder porting |
+| Tests | `VocabularyTrainer.Desktop.Tests`, Avalonia.Headless | Models and screenshots in CI without a window |
 
-Открытые вопросы: имя продукта и значок; звук.
+Open questions: product name and icon; sound.
 
-## Дизайн: что решить до кода
+## Design: what to decide before code
 
-1. Метафора и направление: решено, см. ниже.
-2. Какой эскиз принят и что в нём поправить.
-3. Референсы: 3–5 приложений, игр или скриншотов и что именно в них нравится.
-4. Темы и рубашки: состав наборов помимо трёх тем.
-5. Движение: сдержанное или игровое; звук.
-6. Жесты: мышь, клавиатура (как в `docs/assistant/winforms.md`), свайп.
+1. Metaphor and direction: decided, see below.
+2. Which sketch is accepted and what to fix in it.
+3. References: 3–5 applications, games or screenshots and what exactly is liked in them.
+4. Themes and backs: the content of the sets besides three themes.
+5. Motion: restrained or playful; sound.
+6. Gestures: mouse, keyboard (as in `docs/assistant/winforms.md`), swipe.
 
-Решено владельцем:
+Decided by the owner:
 
-- Направление «материальный стол». Основная тема — казино-клуб в духе нынешней Emerald: фактурное зелёное сукно, игровая стилистика.
-- Ещё две темы: вечер в тёмной комнате с лампой и день за столом при солнце.
-- Отбоя не видно, пока он пуст; в нём небрежно разбросанные карты, а не вторая ровная колода.
-- Реалистичные ножницы, лежащие на столе, с подписью «Удалить слово» всегда на экране (не значок из WinForms); у перетаскивания видны цели.
-- Кнопки у каждого стола свои: фишки только на игровом, вечером — кожа в латунной рамке, днём — бумажные таблички.
-- Вечерняя сцена без лампы в кадре: только тусклый свет на столе.
-- Всё удобно на сенсорном экране (крупные цели).
-- Тема приложения и рубашка карт выбираются отдельно; другие настройки вида добавятся позже.
+- The "material table" direction. The main theme is a casino club in the spirit of the current Emerald: textured green cloth, game styling.
+- Two more themes: evening in a dark room with a lamp and day at a table in sunlight.
+- The discard pile is invisible while empty; it holds carelessly scattered cards, not a second neat deck.
+- Realistic scissors lying on the table with the caption "Delete word" always on screen (not the WinForms icon); targets are visible while dragging.
+- Every table has its own buttons: chips only on the game one, leather in a brass frame in the evening, paper signs in the day.
+- The evening scene has no lamp in frame: only dim light on the table.
+- Everything is comfortable on a touch screen (large targets).
+- The application theme and the card back are chosen separately; other view settings come later.
 
-Эскизы: `design/sketches/` (клуб, перетаскивание, вечер, день), сборка `bash design/sketches/render.sh`. **Это только макеты.** Финальное приложение должно выглядеть намного качественнее: настоящие текстуры, свет и анимации (Blender, шейдеры). Макеты задают композицию и настроение и не служат образцом качества.
+Sketches: `design/sketches/` (club, dragging, evening, day), build `bash design/sketches/render.sh`. **These are only mock-ups.** The final application must look much better: real textures, light and animation (Blender, shaders). The mock-ups set composition and mood and are no sample of quality.
 
-Результат этапа: 2–3 эскиза экрана тренировки на выбор, затем `docs/assistant/design-system.md` (цвета, шрифты, отступы, материалы, длительности и кривые анимаций).
+Stage result: 2–3 sketches of the training screen to choose from, then `docs/assistant/design-system.md` (colours, fonts, spacing, materials, animation durations and curves).
 
-## Инструменты
+## Tools
 
-| Инструмент | Нужен | Зачем | Кто ставит |
+| Tool | Needed | What for | Who installs |
 | --- | --- | --- | --- |
-| Blender (актуальная LTS) | да | Модели и текстуры; управляю скриптами без интерфейса | владелец |
-| Референсы | да | Эталон качества | владелец |
-| Photoshop 2020 | по желанию | Уже установлен; ручная доводка | — |
-| Illustrator, Figma | нет | Вектор пишу в SVG, эскизы — кодом | — |
-| Шрифты и текстуры со свободной лицензией (OFL, CC0) | по выбору | Скачивание согласуется отдельно, лицензии записываются в репозиторий | вместе |
-| Художник | по желанию | Фирменные иллюстрации и значок: без него выйдет чисто, но не обязательно самобытно | владелец |
+| Blender (current LTS) | yes | Models and textures; I drive it by scripts without the interface | owner |
+| References | yes | The quality bar | owner |
+| Photoshop 2020 | optional | Already installed; manual finishing | — |
+| Illustrator, Figma | no | I write vectors in SVG, sketches in code | — |
+| Fonts and textures under free licences (OFL, CC0) | as chosen | Downloads are agreed separately, licences recorded in the repository | together |
+| Artist | optional | Branded illustrations and icon: without them it will be clean but not necessarily distinctive | owner |
 
-## Сценарии и критерии приёмки
+## Scenarios and acceptance criteria
 
-- [ ] AC1. Эскизы приняты 2026-12-25, дизайн-система ещё не записана. Владелец выбрал один из эскизов; дизайн-система записана.
-- [x] AC2. Прототип тренировки: раздача, переворот, свайп в отбой, удаление, «Назад» — на демо-данных.
-- [ ] AC3. На машине владельца анимации прототипа держат частоту экрана без заметных рывков (замер кадров и оценка владельца).
-- [ ] AC4. Владелец сравнил прототип с WinForms и подтвердил продолжение.
-- [ ] AC5. Все возможности из «Входит» работают с действующим API.
-- [ ] AC6. Интерфейс не обрезается на 100–200 %, на трёх языках, при минимальном размере окна.
-- [ ] AC7. Всё доступно с клавиатуры; при выключенных эффектах анимации Windows движение убрано.
-- [ ] AC8. WinForms собирается и проходит свои тесты без изменений.
+- [ ] AC1. Sketches accepted on 2026-12-25, the design system not written yet. The owner chose one of the sketches; the design system is written.
+- [x] AC2. Training prototype: dealing, turning, swipe to discard, deletion, "Back" on demo data.
+- [ ] AC3. On the owner's machine the prototype animations keep the screen refresh rate without noticeable stutter (frame measurement and the owner's judgement).
+- [ ] AC4. The owner compared the prototype with WinForms and confirmed continuing.
+- [ ] AC5. All "In scope" capabilities work with the current API.
+- [ ] AC6. The interface is not cut at 100–200 %, in three languages, at the minimum window size.
+- [ ] AC7. Everything is reachable from the keyboard; with Windows animation effects off, motion is removed.
+- [ ] AC8. WinForms builds and passes its tests without changes.
 
-## План реализации
+## Implementation plan
 
-| Этап | Что делаем | Готово, когда |
+| Stage | What we do | Done when |
 | --- | --- | --- |
-| 1. Дизайн | Разговор, референсы, эскизы, дизайн-система | AC1 |
-| 2. Прототип | Проект, стол и карта, анимации, первые рендеры Blender, замер кадров | AC2–AC4 |
-| 3. Каркас | Навигация, темы, локализация, вход и сессия, тесты и CI | вход в настоящий аккаунт |
-| 4. Тренировка | Подключить `WordTrainerService`, оценки, «Назад», счётчики, горячие клавиши | равенство с WinForms |
-| 5. Колоды и слова | Колоды, добавление и правка слов, поиск и фильтры | равенство с WinForms |
-| 6. Аккаунт и оформление | Профиль, способы входа, сессии, темы | AC5 |
-| 7. Доводка | Микроанимации, масштаб, доступность, производительность | AC6–AC8 |
+| 1. Design | Conversation, references, sketches, design system | AC1 |
+| 2. Prototype | Project, table and card, animations, first Blender renders, frame measurement | AC2–AC4 |
+| 3. Frame | Navigation, themes, localization, sign-in and session, tests and CI | sign-in to a real account |
+| 4. Training | Connect `WordTrainerService`, grades, "Back", counters, hotkeys | parity with WinForms |
+| 5. Decks and words | Decks, adding and editing words, search and filters | parity with WinForms |
+| 6. Account and appearance | Profile, sign-in methods, sessions, themes | AC5 |
+| 7. Polish | Micro-animations, scaling, accessibility, performance | AC6–AC8 |
 
-Установщик и обновления — по [плану запуска](public-launch.md) (AC8–AC10 там), после этапа 7. Серверные этапы запуска от этого клиента не зависят. Сроки оцениваются после прототипа.
+Installer and updates follow the [launch plan](public-launch.md) (AC8–AC10 there), after stage 7. Server stages of the launch do not depend on this client. Timing is estimated after the prototype.
 
-- Данные и миграции: не затрагиваются.
-- Безопасность: токен только в DPAPI, секретов в репозитории нет.
-- Тяжёлые исходники (`.blend`): хранить ли в репозитории или через Git LFS, решить на этапе 2.
+- Data and migrations: not affected.
+- Security: the token only in DPAPI, no secrets in the repository.
+- Heavy sources (`.blend`): whether to keep them in the repository or through Git LFS is decided at stage 2.
 
-Этапы 3–7 без сервера расписаны в [desktop-parity.md](desktop-parity.md); подключение API — после них.
+Stages 3–7 without a server are laid out in [desktop-parity.md](desktop-parity.md); connecting the API comes after them.
 
-## Проверка результата
+## Verification of the result
 
-| Критерий | Проверка | Результат |
+| Criterion | Check | Result |
 | --- | --- | --- |
-| AC1 | Решения владельца | Макеты приняты; дизайн-система не записана |
-| AC2 | Тесты Desktop (11), снимки сцен | Пройдена 2026-12-25 |
-| AC3 | `--demo`, Release | Не подтверждено: до новых текстур медиана 9–14 мс; после них, на свободной видеокарте и окне за экраном, медиана 16,7 мс, 95 % 25–31 мс, худший кадр 50–58 мс |
-| AC4 | Решение владельца | Не выполнена |
-| AC5–AC7 | Тесты Desktop, ручной прогон с API | Не выполнена |
-| AC8 | CI | Не выполнена |
+| AC1 | Owner's decisions | Mock-ups accepted; design system not written |
+| AC2 | Desktop tests (11), scene snapshots | Passed 2026-12-25 |
+| AC3 | `--demo`, Release | Not confirmed: before the new textures the median was 9–14 ms; after them, with a free graphics card and the window off screen, median 16.7 ms, 95 % 25–31 ms, worst frame 50–58 ms |
+| AC4 | Owner's decision | Not done |
+| AC5–AC7 | Desktop tests, manual run with the API | Not done |
+| AC8 | CI | Not done |

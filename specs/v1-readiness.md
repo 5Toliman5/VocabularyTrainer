@@ -1,58 +1,58 @@
-# Готовность WinForms к 1.0: отмена ответа, «Сегодня», дизайн
+# WinForms readiness for 1.0: answer undo, "Today", design
 
-**Статус:** реализовано, часть проверок не выполнена
+**Status:** implemented, some checks not done
 
-**Обновлено:** 2026-12-25
+**Updated:** 2026-12-25
 
-## Проблема и цель
+## Problem and goal
 
-Случайный клик или «Помню!» записывает высшую оценку без возможности вернуть карточку. Пользователь не видит, что ему делать сегодня и чем закончилась сессия. Новые слова SM-2 не ограничены, забытое слово уходит на завтра. Экран тренировки перегружен, часть переводов неестественна, тексты обрезаются, вкладка аккаунта выглядит как админ-форма.
+A stray click or "I remember!" records the highest grade with no way to get the card back. The user does not see what to do today or how the session ended. New SM-2 words are not limited, a forgotten word goes to tomorrow. The training screen is overloaded, some translations are unnatural, texts are cut, the account tab looks like an admin form.
 
-## Границы и решения
+## Scope and decisions
 
-- Входит: кнопка «Назад», счётчики на сегодня, итог сессии, дневной лимит новых слов, повтор забытой карточки в той же сессии, правки дизайна, переводы, вкладка «Аккаунт».
-- Не входит: импорт и экспорт (решение пользователя), поставка и установщик.
-- Клик по карточке и «Помню!» работают как раньше: защитой служит «Назад».
-- Отмена серверная: вместе с оценкой сохраняется прежнее состояние алгоритма. Отменить можно только последнюю оценку слова. Несколько шагов назад — в пределах текущей подборки. Оценки, записанные до миграции, не отменяются.
-- Лимит новых слов действует для SM-2, настраивается в колоде (по умолчанию 20, от 0 до 1000). Досрочная практика его не учитывает.
-- «Сегодня» начинается в локальную полночь клиента: он передаёт `dayStart` в UTC.
-- Английские тексты — источник для русских и немецких.
+- In scope: a "Back" button, counters for today, a session summary, a daily limit of new words, repeating a forgotten card in the same session, design fixes, translations, the "Account" tab.
+- Out of scope: import and export (the user's decision), delivery and installer.
+- A click on the card and "I remember!" work as before: "Back" is the protection.
+- Undo is server-side: the previous algorithm state is saved with the grade. Only the last grade of a word can be undone. Several steps back stay within the current batch. Grades recorded before the migration cannot be undone.
+- The new-word limit applies to SM-2 and is set on the deck (default 20, from 0 to 1000). Early practice ignores it.
+- "Today" starts at the client's local midnight: it sends `dayStart` in UTC.
+- English texts are the source for Russian and German.
 
-## Сценарии и критерии приёмки
+## Scenarios and acceptance criteria
 
-- [x] AC1. «Назад» (кнопка, ←, Ctrl+Z) возвращает предыдущую карточку, параметры алгоритма и история восстанавливаются.
-- [x] AC2. Отмена чужой, неизвестной или не последней оценки отклоняется и ничего не меняет.
-- [x] AC3. SM-2 выдаёт не больше заданного числа новых слов за день на колоду; отмена возвращает слот.
-- [x] AC4. Забытая карточка SM-2 возвращается в той же подборке.
-- [x] AC5. Под карточкой видно «к повторению», «новые», «повторено сегодня».
-- [x] AC6. Когда карточки закончились, показан итог сессии: сколько повторено и забыто.
-- [x] AC7. Горячие клавиши: ↑ — перевернуть, → — помню, ↓ — не помню, ← — назад, Del или Backspace — удалить; пробел и 1–4 тоже работают.
-- [ ] AC8. На 100–150 % кнопки и тексты «Мои слова» не обрезаны при наличии места.
-- [x] AC9. На тренировке нет дублей выбора колоды и счётчика, удаление не выделяется.
-- [ ] AC10. Названия разделов соответствуют английским, окно входа имеет значок приложения.
-- [x] AC11. В аккаунте редкие действия (пароль, добавление email) раскрываются по кнопке, выход отделён.
+- [x] AC1. "Back" (button, ←, Ctrl+Z) returns the previous card; algorithm parameters and history are restored.
+- [x] AC2. Undoing someone else's, an unknown or not the last grade is rejected and changes nothing.
+- [x] AC3. SM-2 gives no more than the set number of new words a day per deck; undo returns the slot.
+- [x] AC4. A forgotten SM-2 card comes back in the same batch.
+- [x] AC5. Under the card "due", "new", "reviewed today" are visible.
+- [x] AC6. When cards run out, a session summary shows how many were reviewed and forgotten.
+- [x] AC7. Hotkeys: ↑ turn, → remember, ↓ don't remember, ← back, Del or Backspace delete; space and 1–4 work too.
+- [ ] AC8. At 100–150 % buttons and texts of "My words" are not cut when there is room.
+- [x] AC9. Training has no duplicate deck choice or counter, deletion is not highlighted.
+- [ ] AC10. Section names match the English ones, the sign-in window has the application icon.
+- [x] AC11. In the account rare actions (password, adding email) open on a button, sign-out is separate.
 
-## План реализации
+## Implementation plan
 
-1. Данные: миграция `006_review_undo_daily_limit.sql` — `TrainingReviews.PreviousState`, `Dictionaries.NewWordsPerDay`. Применить до нового API.
-2. API (только добавления, старые клиенты работают): `DELETE /api/v1/training/review/{reviewId}`; `dayStart` у `candidates` и `status`; счётчики в `status`; `newWordsPerDay` у колод. Обновить `openapi-v1.json`.
-3. Клиент: история ответов в `WordTrainerService`, повтор забытой карточки.
-4. WinForms: кнопка «Назад», статус, итог, горячие клавиши, настройка колоды.
-5. WinForms: дизайн, переводы, вкладка «Аккаунт».
+1. Data: migration `006_review_undo_daily_limit.sql`: `TrainingReviews.PreviousState`, `Decks.NewWordsPerDay`. Apply before the new API.
+2. API (additions only, old clients work): `DELETE /api/v1/training/review/{reviewId}`; `dayStart` on `candidates` and `status`; counters in `status`; `newWordsPerDay` on decks. Update `openapi-v1.json`.
+3. Client: answer history in `WordTrainerService`, repeating a forgotten card.
+4. WinForms: "Back" button, status, summary, hotkeys, deck setting.
+5. WinForms: design, translations, "Account" tab.
 
-Безопасность: пользователь берётся только из токена. Конфигурация не меняется.
+Security: the user is taken only from the token. Configuration does not change.
 
-## Проверка результата
+## Verification of the result
 
-| Критерий | Проверка | Результат |
+| Criterion | Check | Result |
 | --- | --- | --- |
-| AC1–AC4 | `dotnet test --project tests/VocabularyTrainer.UnitTests` (361) и `.IntegrationTests` (86, SQL Server в Docker) | Пройдено |
-| AC5, AC6 | `dotnet test --project tests/VocabularyTrainer.WinForms.Tests` (132), отрисовка окон | Пройдено |
-| AC7 | Временный скрипт: вызов `HandleShortcut` на странице тренировки | Пройдено |
-| AC8 | Отрисовка окон ru и de при 125 %, обычный и минимальный размер | Частично: 100 % и 150 % не проверены |
-| AC9, AC11 | Отрисовка окон | Пройдено |
-| AC10 | Отрисовка окон | Частично: значок окна входа берётся из exe и на собранном приложении не проверен |
+| AC1–AC4 | `dotnet test --project tests/VocabularyTrainer.UnitTests` (361) and `.IntegrationTests` (86, SQL Server in Docker) | Passed |
+| AC5, AC6 | `dotnet test --project tests/VocabularyTrainer.WinForms.Tests` (132), window rendering | Passed |
+| AC7 | Temporary script: calling `HandleShortcut` on the training page | Passed |
+| AC8 | Window rendering ru and de at 125 %, normal and minimum size | Partly: 100 % and 150 % not checked |
+| AC9, AC11 | Window rendering | Passed |
+| AC10 | Window rendering | Partly: the sign-in window icon is taken from the exe and not checked on the built application |
 
-Минимальный размер окна увеличен с 850×500 до 960×560, боковое меню расширено: иначе названия и перевод на карточке не помещались.
+The minimum window size grew from 850×500 to 960×560 and the side menu was widened: otherwise names and the translation on the card did not fit.
 
-Проверено вручную 2026-12-25 на развёрнутом API (миграция 006 применена): оценка и «Назад» восстанавливают вес слова и историю; вкладки «Мои слова», «Добавить слова и колоды», «Аккаунт» открываются; обрезанная кнопка «Загрузить ещё» исправлена. Не проверены вживую настройки колоды SM-2 и отмена оценки SM-2. Горячие клавиши владелец проверил, после чего их перенесли на стрелки (актуальная таблица — в `docs/assistant/winforms.md`).
+Checked by hand on 2026-12-25 on the deployed API (migration 006 applied): a grade and "Back" restore the word weight and history; the "My words", "Add words and decks", "Account" tabs open; the cut "Load more" button is fixed. SM-2 deck settings and undoing an SM-2 grade were not checked live. The owner checked the hotkeys, after which they were moved to the arrows (the current table is in `docs/assistant/winforms.md`).

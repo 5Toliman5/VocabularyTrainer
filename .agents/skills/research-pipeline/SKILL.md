@@ -9,7 +9,7 @@ Research the requested flow and produce a self-contained HTML page from structur
 
 ## Project context
 
-Read `AGENTS.md` and the relevant references it links. Trace only the layers involved: WinForms → ApiClient → Api.Contract / Client.Core; API → Application → Domain and DataAccess / Infrastructure. SQL Server schema is in `src/server/VocabularyTrainer.Database`; check migrations when relevant. Treat repository code as the source for actual behavior and identify any unverified assumptions. Never expose secrets, token values, personal data or connection strings.
+Read `AGENTS.md` and the relevant references it links. Trace only the layers involved: WinForms → Client.Local; Desktop → Ui → Presentation → ApiClient → Api.Contract / Client.Core; API → Application → Domain and DataAccess / Infrastructure. SQL Server schema is in `src/server/VocabularyTrainer.Database`; check migrations when relevant. Treat repository code as the source for actual behavior and identify any unverified assumptions. Never expose secrets, token values, personal data or connection strings.
 
 ## Workflow
 

@@ -1,160 +1,160 @@
-# Этап 1: текстовые карточки и произношение
+# Stage 1: text cards and pronunciation
 
-**Статус:** пункты 1, 2 и 5 выполнены (владелец сообщил о завершении проверок 2026-12-29); пункты 3, 4 и 6 выполнены; владелец 2026-12-29 подтвердил, что приёмка этапа пройдена (результаты T1–T10 по отдельности не записаны).
+**Status:** items 1, 2 and 5 done (the owner reported the checks complete on 2026-12-29); items 3, 4 and 6 done; on 2026-12-29 the owner confirmed that stage acceptance passed (results of T1–T10 are not recorded one by one).
 
-**Обновлено:** 2026-12-29.
+**Updated:** 2026-12-29.
 
-## Результат этапа
+## Stage result
 
-Пользователь входит в настоящий аккаунт, добавляет встреченное слово или выражение с переводом, находит и исправляет карточку, занимается в свободном или выбранном интервальном режиме, слушает произношение и продолжает после перезапуска или длительного перерыва. Материал и принятые ответы сохраняются на сервере. Аудиовопросы с изначально скрытым текстом относятся к этапу 2.
+The user signs in to a real account, adds a met word or expression with a translation, finds and fixes a card, studies in free or a chosen interval mode, listens to pronunciation and continues after a restart or a long break. Material and accepted answers are saved on the server. Audio questions with initially hidden text belong to stage 2.
 
-Основание: [решения продукта](../docs/product.md), [границы карточного модуля](flashcards-product.md), [исследование](../docs/research/language-learning.md). Последующее уточнение владельца: FSRS, изменение жестов оценивания и новая модель учебных целей **планируются постепенно**, а не вычёркиваются из разработки.
+Grounds: [product decisions](../docs/product.md), [card module boundaries](flashcards-product.md), [research](../docs/research/language-learning.md). The owner's later clarification: FSRS, changed grading gestures and a new model of learning targets are **planned gradually**, not struck from development.
 
-План ниже располагает эти изменения внутри развития текстового направления, с отдельной работающей контрольной точкой после каждой итерации. Это предлагаемый порядок зависимостей, а не утверждение, что все технические варианты уже выбраны. Возможен промежуточный выпуск текстового ядра с текущими алгоритмами; он не означает, что дальнейшие принятые направления отменены. К следующему крупному направлению — аудиокарточкам — переходим после завершения и приёмки согласованного текстового этапа.
+The plan below places these changes inside the development of the text direction, with a separate working checkpoint after each iteration. This is a proposed order of dependencies, not a claim that all technical options are already chosen. An intermediate release of the text core with current algorithms is possible; it does not mean further accepted directions are cancelled. We move to the next large direction, audio cards, after completing and accepting the agreed text stage.
 
-## Что уже есть и что осталось
+## What exists and what is left
 
-| Участок | Состояние на 29.12.2026 | Осталось |
+| Area | State on 2026-12-29 | Left |
 | --- | --- | --- |
-| Настоящий API и сессия в Avalonia | Обычный режим; [desktop-api-session](desktop-api-session.md) | — |
-| Локальный режим без сервера | Добавлен отдельно от этого плана; [offline-mode](offline-mode.md) | Приёмка по той спецификации |
-| Текстовый цикл, WeightBased и SM-2 | Владелец сообщил о завершении | — |
-| Произношение | Сервер и Desktop; [справочник](../docs/assistant/pronunciation.md). В локальном режиме его нет | Права на голоса Silero до публичного запуска |
-| Жесты и оценки | Прежнее поведение: максимальная оценка до раскрытия и при сбросе | Пункт 3 |
-| Учебные цели и история | Алгоритмы и review привязаны к WordId | Пункт 4 |
-| FSRS | [Есть](fsrs.md) | — |
+| Real API and session in Avalonia | Ordinary mode; [desktop-api-session](desktop-api-session.md) | — |
+| Local mode without a server | Added apart from this plan; [offline-mode](offline-mode.md) | Acceptance by that specification |
+| Text cycle, WeightBased and SM-2 | The owner reported completion | — |
+| Pronunciation | Server and Desktop; [reference](../docs/assistant/pronunciation.md). Local mode has none | Silero voice rights before public launch |
+| Gestures and grades | Former behaviour: maximum grade before revealing and on discard | Item 3 |
+| Learning targets and history | Algorithms and review are bound to WordId | Item 4 |
+| FSRS | [Exists](fsrs.md) | — |
 
-## Порядок работ
+## Order of work
 
-Разделы 1, 2 и 5 выполнены и оставлены как описание объёма.
+Sections 1, 2 and 5 are done and left as a description of scope.
 
-### 1. Подключить Avalonia к настоящим данным
+### 1. Connect Avalonia to real data
 
-**Состояние:** выполнено.
+**State:** done.
 
-Что сделать:
+To do:
 
-- Добавить обычную конфигурацию адреса API и регистрацию существующего ApiClient. FakeBackend оставить для явного demo/test-режима, без незаметного возврата к демоданным при ошибке сервера.
-- Реализовать защищённое хранение refresh token для Windows. Переиспользовать подход WinForms, не создавать зависимость Desktop от WinForms. Правила в [authentication.md](../docs/assistant/authentication.md).
-- Исправить создание scope для восстановления, входа, рабочего сеанса и выхода. Не разрешать настоящий scoped AccountClient из root как fake singleton; не переносить токен между пользователями и не терять только что созданную сессию при построении экрана.
-- Убрать демоподсказку кода из настоящего входа. Убедиться, что ошибки/неподдержанные функции аккаунта объясняются, а не имитируют успех.
+- Add ordinary API address configuration and registration of the existing ApiClient. Keep FakeBackend for an explicit demo/test mode, without an unnoticed return to demo data on a server error.
+- Implement protected storage of the refresh token for Windows. Reuse the WinForms approach without making Desktop depend on WinForms. Rules in [authentication.md](../docs/assistant/authentication.md).
+- Fix scope creation for restore, sign-in, working session and sign-out. Do not resolve the real scoped AccountClient from root like a fake singleton; do not carry a token between users and do not lose the just created session when building a screen.
+- Remove the demo code hint from a real sign-in. Make sure errors and unsupported account functions are explained rather than imitating success.
 
-**Готово, когда:** созданные через Avalonia колода и карточка существуют после закрытия и нового входа; оценка и undo меняют настоящую историю; повторный вход и выход не смешивают аккаунты. Временная недоступность API даёт понятный повтор, не подмену пустым словарём.
+**Done when:** decks and cards created through Avalonia exist after closing and signing in again; grading and undo change real history; repeated sign-in and sign-out do not mix accounts. Temporary API unavailability gives a clear retry, not an empty dictionary.
 
-**Проверка:** тесты DI/жизненного цикла сессии, существующие AccountClient-тесты и ручной путь через реальный API. Интеграционные тесты используют SQL Server только в Testcontainers; обычная ручная приёмка может обращаться к существующему dev API.
+**Check:** DI and session lifetime tests, existing AccountClient tests and a manual path through a real API. Integration tests use SQL Server only in Testcontainers; ordinary manual acceptance may use the existing dev API.
 
-### 2. Завершить и проверить существующий текстовый цикл
+### 2. Finish and check the existing text cycle
 
-**Зависит от:** 1 для окончательной сквозной приёмки. Исправления представления можно делать раньше.
+**Depends on:** 1 for final end-to-end acceptance. Presentation fixes may be done earlier.
 
-Что проверить и при необходимости исправить:
+What to check and fix if needed:
 
-- Создание колоды и карточки, несколько переводов/пояснение/мнемоника, пустые строки и дубли; поиск, фильтры, подгрузка и редактирование полного содержания.
-- Правка существующей карточки сохраняет id и историю; stale update не перезаписывает чужое изменение; удаление работает только после предусмотренного подтверждения.
-- WeightBased остаётся default; можно начать и закончить короткую сессию и вернуться через 1–2 недели без обязательного календарного плана.
-- SM-2: четыре оценки, due/new, лимит новых, локальная граница дня, возвращение Again, пустая очередь, ранняя практика и выход из неё, undo. Перерыв проверяется контролируемым временем в тестах, без изменения системных часов пользователя.
-- Одна и все колоды, переключение алгоритма и возврат к нему, редактирование материала во время открытой тренировки. Параметры алгоритмов не стираются; не обещается перенос прогресса между разными алгоритмами.
-- Потеря ответа сервера, timeout и повтор отправки не дублируют один отзыв; неуспешная запись не сбрасывает карточку. Перезапуск сохраняет подтверждённые оценки/расписание; продолжение ровно той же незавершённой пачки не обещается.
-- Закрыть известную визуальную приёмку по существующим spec: длинный текст, ru/en/de, минимальный размер, 100–200% DPI, клавиатура, выключенные эффекты, видимые анимации. Не расширять объём новыми темами.
+- Creating a deck and card, several translations, explanation and mnemonic, empty lines and duplicates; search, filters, loading more and editing the full content.
+- Editing an existing card keeps id and history; a stale update does not overwrite another change; deletion works only after the provided confirmation.
+- WeightBased stays default; one can start and finish a short session and return in 1–2 weeks without a required calendar plan.
+- SM-2: four grades, due/new, new limit, local day boundary, Again return, empty queue, early practice and leaving it, undo. A break is checked with controlled time in tests without changing the user's system clock.
+- One and all decks, switching the algorithm and back, editing material during an open training. Algorithm parameters are not erased; moving progress between algorithms is not promised.
+- Lost server response, timeout and resend do not duplicate one review; a failed write does not reset the card. A restart keeps confirmed grades and schedule; continuing exactly the same unfinished batch is not promised.
+- Close the known visual acceptance of existing specs: long text, ru/en/de, minimum size, 100–200% DPI, keyboard, effects off, visible animations. Do not widen scope with new themes.
 
-**Готово, когда:** есть записанный результат каждого пути с настоящим backend, а выявленные дефекты исправлены. Неотмеченные чекбоксы старой спецификации сначала сопоставляются с уже сделанными проверками, затем допроверяются; код не переписывается только из-за старой отметки.
+**Done when:** there is a recorded result of every path with a real backend and found defects are fixed. Unmarked checkboxes of an old specification are first matched with checks already done, then re-checked; code is not rewritten only because of an old mark.
 
-**Контрольная точка:** полезное текстовое ядро работает с текущими WeightBased/SM-2. Новая модель и FSRS ещё не требуются для этой промежуточной точки.
+**Checkpoint:** a useful text core works with current WeightBased/SM-2. The new model and FSRS are not yet required for this intermediate point.
 
-### 3. Изменить жесты и смысл оценки отдельной итерацией
+### 3. Change gestures and the meaning of a grade in a separate iteration
 
-**Зависит от:** работающей основы 2; конкретные правила выбираются до изменения кода.
+**Depends on:** a working base 2; concrete rules are chosen before changing code.
 
-**Сделано 2026-12-29 в Desktop:** быстрый ответ ставит Good, Easy только явно ([оценки](training-answer-grades.md)). Skip не добавлялся.
+**Done on 2026-12-29 in Desktop:** a quick answer gives Good, Easy only explicitly ([grades](training-answer-grades.md)). Skip was not added.
 
-- Обновить [training-answer-grades.md](training-answer-grades.md) и соответствующую строку [decisions](../docs/decisions.md): нынешняя максимальная оценка была сознательным решением, новое направление принято, но конкретная замена ещё не выбрана.
-- Составить таблицу «действие × до/после раскрытия × алгоритм → оценка/пропуск». Проверить одинаковый смысл кнопки, жеста и клавиши. Рекомендация исследования — Good для обычного успеха и явный Easy; это вариант для решения, а не уже утверждённая деталь.
-- Определить, нужен ли Skip без отзыва, и как пользователь отличает его от «не вспомнил» и удаления. Не навязывать набор текста в простом сценарии.
-- Обновить help, доступные подписи, переводы, модели и тесты. Reveal и проигрывание образца сами не пишут review; undo остаётся доступен.
+- Update [training-answer-grades.md](training-answer-grades.md) and the corresponding [decisions](../docs/decisions.md) line: the current maximum grade was a deliberate decision, the new direction is accepted but the concrete replacement not yet chosen.
+- Make a table "action × before/after revealing × algorithm → grade or skip". Check one meaning of button, gesture and key. The research recommends Good for ordinary success and an explicit Easy; an option to decide, not an approved detail.
+- Decide whether Skip without a review is needed and how the user tells it from "did not remember" and deletion. Do not force typing in the simple scenario.
+- Update help, accessible labels, translations, models and tests. Reveal and playing a sample write no review by themselves; undo stays available.
 
-**Готово, когда:** выбранная таблица реализована и проверена на обоих алгоритмах; из каждого действия ясно, какой факт попадёт в историю. Это улучшение выпускается отдельно от замены scheduler.
+**Done when:** the chosen table is implemented and checked on both algorithms; from every action it is clear which fact goes into history. This improvement ships apart from replacing the scheduler.
 
-### 4. Ввести минимальную учебную цель и расширить историю
+### 4. Introduce a minimal learning target and extend history
 
-**Зависит от:** согласованных наблюдений в 3; выполняется до миграции FSRS и до аудиокарточек.
+**Depends on:** agreed observations in 3; done before migrating to FSRS and before audio cards.
 
-- Подготовить сфокусированную спецификацию: какую цель представляет существующая карточка, как она связана со значением, вопросом и состоянием алгоритма. Не строить сразу все направления, упражнения или общий мировой словарь.
-- Добавить устойчивую идентичность цели и необходимую версию содержания; различать фактический ответ, помощь/раскрытие и источник оценки там, где это наблюдаемо. Legacy-историю оставлять legacy/unknown, не выдумывать её условия.
-- Перенести состояние и историю существующих карточек проверяемо. Не считать каждый новый пример новой независимой памятью. Не превращать кнопку произношения в отдельную учебную цель.
-- Сохранить транзакцию ответа, ReviewId, undo и изоляцию пользователей. Для будущего более крупного snapshot проверить нынешний предел `TrainingReviews.PreviousState` (400 символов), не увеличивать/менять его вслепую.
-- Для wire/SQL соблюдать additive `/api/v1` либо отдельный `/api/v2` при breaking changes, прежние enum-значения, OpenAPI/SDK и numbered migrations. Новые поля старых клиентов означают unknown/legacy, не подтверждённый ответ без помощи.
+- Prepare a focused specification: which target an existing card represents, how it relates to sense, question and algorithm state. Do not build all directions, exercises or a common world dictionary at once.
+- Add stable target identity and the needed content version; distinguish actual answer, help or reveal and grade source where observable. Leave legacy history legacy/unknown, do not invent its conditions.
+- Move state and history of existing cards verifiably. Do not count every new example as new independent memory. Do not turn the pronunciation button into a separate learning target.
+- Keep the answer transaction, ReviewId, undo and user isolation. For a future larger snapshot check the current limit of `TrainingReviews.PreviousState` (400 characters), do not raise or change it blindly.
+- For wire and SQL keep additive `/api/v1` or a separate `/api/v2` on breaking changes, former enum values, OpenAPI/SDK and numbered migrations. New fields of old clients mean unknown/legacy, not a confirmed answer without help.
 
-**Готово, когда:** новая карточка и migrated-карточка проходят 2–3 без потери материала и истории; старый клиент сохраняет обещанную совместимость; прогресс подготовлен к различению текстового и будущего аудионавыка.
+**Done when:** a new card and a migrated card pass 2–3 without loss of material and history; an old client keeps the promised compatibility; progress is ready to distinguish text and future audio skill.
 
-**Граница итерации:** инфраструктура целей и событий, а не обязательное создание новых упражнений пользователем.
+**Iteration boundary:** infrastructure of targets and events, not mandatory creation of new exercises by the user.
 
-### 5. Выбрать и добавить произношение
+### 5. Choose and add pronunciation
 
-**Зависит от:** настоящего клиентского пути 1; кнопка встраивается в стабилизированные карточки. Исследование вариантов источника можно начать раньше 3–4, а код не должен жёстко привязываться к WordId вопреки выбранной модели.
+**Depends on:** the real client path of 1; the button is built into stabilized cards. Research of sources may start before 3–4, and code must not bind rigidly to WordId against the chosen model.
 
-Сначала короткая техническая проверка:
+First a short technical check:
 
-- Сравнить доступные локальные голоса и серверный TTS/источник записей по нужным языкам, качеству одиночных слов и выражений, неоднозначности, скорости, доступности, цене и условиям повторного использования. Провайдер пока не выбран; имена/версии/цены проверяются по официальным источникам во время этой работы.
-- Зафиксировать стартовую матрицу поддерживаемых языков/вариантов. Язык интерфейса не считается языком слова; отсутствие подходящего голоса показывается явно.
-- Выбрать один рабочий источник для первого прохода. Записать решение и точный API/кеш-контракт до реализации. Если есть внешние credentials, держать их на сервере.
+- Compare available local voices and server TTS or recording sources for the needed languages, quality of single words and expressions, ambiguity, speed, availability, price and reuse terms. No provider is chosen yet; names, versions and prices are checked by official sources during this work.
+- Fix a starting matrix of supported languages and variants. The interface language is not the word language; a missing suitable voice is shown explicitly.
+- Choose one working source for the first pass. Record the decision and the exact API and cache contract before implementing. External credentials stay on the server.
 
-Затем реализация:
+Then implementation:
 
-- Получение образца и повторное использование по тексту, языку/варианту и выбранному голосу/версии; правка слова не воспроизводит старый кеш. Точная схема зависит от источника.
-- Player и необязательная кнопка на тренировочной карточке; тот же путь в подробностях сохранённого слова. Озвучка перевода, автоматическое проигрывание и новые настройки голоса не обязательны для первого прохода.
-- Состояния загрузки, готовности и ошибки, повтор и остановка; при переходе к другой карточке старый звук останавливается и запоздавший результат не начинает читать прежнее слово.
-- Прослушивание не меняет вес, сроки и счётчик ответов. Звук интерфейса и учебное произношение управляются раздельно по смыслу: выключенные щелчки стола не должны незаметно ломать кнопку образца. Системную громкость приложение не меняет ради воспроизведения.
-- Доступные подписи, клавиатура и локализация. При недоступном звуке текстовое обучение продолжается.
+- Getting a sample and reusing it by text, language or variant and chosen voice or version; editing a word does not play the old cache. The exact scheme depends on the source.
+- A player and an optional button on the training card; the same path in saved word details. Voicing the translation, autoplay and new voice settings are not required for the first pass.
+- Loading, ready and error states, retry and stop; moving to another card stops the old sound and a late result does not start reading the former word.
+- Listening changes no weight, due date or answer counter. Interface sound and study pronunciation are controlled apart by meaning: switched-off table clicks must not silently break the sample button. The application does not change system volume to play.
+- Accessible labels, keyboard and localization. With sound unavailable text study continues.
 
-**Готово, когда:** проверены реальные образцы на объявленных языках, слова и выражения, повтор, остановка, смена карточки, редактирование, неподдерживаемый язык и сбой источника. Есть работающий пример в настоящем приложении, а не только fake audio.
+**Done when:** real samples in declared languages, words and expressions, replay, stop, card change, editing, unsupported language and source failure are checked. There is a working example in the real application, not only fake audio.
 
-**Контрольная точка:** текстовые карточки с произношением готовы к ограниченному использованию; сохранённое направление FSRS и дальнейшие итерации продолжаются.
+**Checkpoint:** text cards with pronunciation are ready for limited use; the kept FSRS direction and further iterations continue.
 
-### 6. Добавить FSRS как ещё один выбранный алгоритм
+### 6. Add FSRS as one more selectable algorithm
 
-**Зависит от:** 4, хорошей истории и проверенной транзакции. Не требует реализации аудиокарточек.
+**Depends on:** 4, good history and a checked transaction. Does not require audio cards.
 
-- Выбрать поддерживаемую реализацию/версию, закрепить параметры и эталонные сценарии отдельной спецификацией. Не реализовывать формулы по случайному фрагменту wiki и не обещать автоматически лучшую эффективность.
-- Интегрировать в существующий registry и модель состояния цели. Сохранить WeightBased default и SM-2; каталог показывает реальный набор поддерживаемых оценок и условий.
-- Определить cold start, повтор в тот же день, раннюю практику, Again, undo, смену алгоритма и перенос/использование предыдущей истории. Отдельно решить устойчивое короткое relearning: нынешний хвост клиента не выдаётся за такой механизм.
-- Сначала default-параметры выбранной версии и проверяемый replay; персональная оптимизация только при достаточных данных. Не превращать инфраструктуру обучения параметров в обязательный большой ML-проект.
-- Проверить миграцию/dry run, прогнозы, нагрузку и возврат к прежнему режиму. Не переносить все даты без предварительной оценки очереди.
+- Choose a supported implementation or version, fix parameters and reference scenarios in a separate specification. Do not implement formulas from a random wiki fragment and do not promise better effectiveness automatically.
+- Integrate into the existing registry and target state model. Keep WeightBased default and SM-2; the catalogue shows the real set of supported grades and conditions.
+- Define cold start, same-day repeat, early practice, Again, undo, algorithm change and moving or using former history. Decide stable short relearning separately: the current client tail is not passed off as such a mechanism.
+- First default parameters of the chosen version and a checkable replay; personal optimization only with enough data. Do not turn parameter training infrastructure into a mandatory large ML project.
+- Check migration or dry run, forecasts, load and return to the former mode. Do not move all dates without estimating the queue first.
 
-**Готово, когда:** FSRS выбирается и работает на реальных карточках; сценарные тесты, идемпотентность, undo, совместимость и отсутствие потери старого состояния подтверждены. Количественное превосходство по обучению остаётся гипотезой до соответствующего пилота.
+**Done when:** FSRS is chosen and works on real cards; scenario tests, idempotency, undo, compatibility and no loss of old state are confirmed. Quantitative learning superiority stays a hypothesis until a corresponding pilot.
 
-### 7. Финальная приёмка текстового этапа
+### 7. Final acceptance of the text stage
 
-**Зависит от:** выбранных реализованных итераций 1–6. Промежуточные версии не маркируются как завершение ещё не реализованных функций.
+**Depends on:** the chosen implemented iterations 1–6. Intermediate versions are not marked as completing functions not yet implemented.
 
-| ID | Проверяемый путь | Условие приёмки |
+| ID | Checked path | Acceptance condition |
 | --- | --- | --- |
-| T1 | Создать → найти → изменить → перезапустить | Содержание и идентичность сохранены; нет подмены демоданными |
-| T2 | Свободная практика → пауза → возвращение | WeightBased доступен без расписания; подтверждённые оценки сохранены |
-| T3 | SM-2 → Again → повтор → undo → early practice | Ожидаемые состояния, история и счётчики согласованы с выбранными правилами |
-| T4 | Кнопки/жесты/клавиши и подсказки | Все каналы соответствуют новой принятой таблице; ошибка отменяется |
-| T5 | Новая цель и миграция старой карточки | Данные не теряются, legacy-история не получает выдуманных признаков |
-| T6 | FSRS и смена алгоритмов | Тестовые векторы/повтор/undo проходят, прежние состояния не стираются |
-| T7 | Произношение и ошибки | Корректный язык/слово, управляемое воспроизведение, текст работает без аудио |
-| T8 | Потеря соединения и повтор записи | Нет дубля review или ложного успеха; повтор и восстановление понятны |
-| T9 | Вход/выход/восстановление | Сессия сохраняется по правилам, аккаунты не смешиваются |
-| T10 | UI | Проверены минимальное окно, DPI, длинный текст, ru/en/de, клавиатура и уменьшение движения; владелец видит итоговую версию |
+| T1 | Create → find → change → restart | Content and identity kept; no substitution by demo data |
+| T2 | Free practice → pause → return | WeightBased available without a schedule; confirmed grades kept |
+| T3 | SM-2 → Again → repeat → undo → early practice | Expected states, history and counters agree with the chosen rules |
+| T4 | Buttons, gestures, keys and hints | All channels match the newly accepted table; a mistake is undone |
+| T5 | New target and migration of an old card | No data lost, legacy history gets no invented attributes |
+| T6 | FSRS and algorithm change | Test vectors, repeat and undo pass, former states not erased |
+| T7 | Pronunciation and errors | Correct language and word, controllable playback, text works without audio |
+| T8 | Lost connection and repeated write | No duplicate review or false success; retry and recovery clear |
+| T9 | Sign-in, sign-out, restore | Session kept by rules, accounts not mixed |
+| T10 | UI | Minimum window, DPI, long text, ru/en/de, keyboard and reduced motion checked; the owner sees the final version |
 
-Записать реальные результаты и оставшиеся дефекты рядом с критериями соответствующих spec. Блокирующие дефекты сценариев исправляются до отметки о готовности.
+Record real results and remaining defects next to the criteria of the corresponding specs. Blocking scenario defects are fixed before marking readiness.
 
-## Что проверять автоматически и вручную
+## What to check automatically and by hand
 
-- После реализации C#: `dotnet build src/server/VocabularyTrainer.Api`, если затронут сервер; `dotnet build src/clients/windows/VocabularyTrainer.Desktop -c Release`; сборка решения целиком не используется. WinForms не развивается; при изменениях в нём действуют отдельные правила Release.
-- UnitTests: клиентская сессия/очередь, алгоритмы, интерпретация ответа и evaluator-наблюдения. Desktop.Tests: модели экранов, состояния аудио и управления; GUI-тесты — для значимых переходов, не для каждого косметического изменения.
-- IntegrationTests: SQL-транзакции, миграция, history/undo, idempotency, изоляция; SQL Server только в Testcontainers с Docker. Новые SQL-скрипты добавить в списки fixture и MigrationTests.
-- Ручной проход нового клиента с настоящим API, восстановлением после перезапуска и настоящим аудио; UI-check на физическом экране не заменяется headless-снимками. Не менять часы ОС ради проверки перерывов.
-- OpenAPI/SDK и старые клиенты проверяются, когда затронут контракт; проверку эффективности обучения не подменять проходящими функциональными тестами.
+- After C# implementation: `dotnet build src/server/VocabularyTrainer.Api` if the server is touched; `dotnet build src/clients/windows/VocabularyTrainer.Desktop -c Release`; the whole solution build is not used. WinForms is not developed; changes in it follow separate Release rules.
+- UnitTests: client session and queue, algorithms, answer interpretation and evaluator observations. Desktop.Tests: screen models, audio and control states; GUI tests for significant transitions, not every cosmetic change.
+- IntegrationTests: SQL transactions, migration, history and undo, idempotency, isolation; SQL Server only in Testcontainers with Docker. Add new SQL scripts to the fixture and MigrationTests lists.
+- A manual pass of the new client with a real API, restore after restart and real audio; a UI check on a physical screen is not replaced by headless snapshots. Do not change the OS clock to check breaks.
+- OpenAPI/SDK and old clients are checked when the contract is touched; do not substitute passing functional tests for a check of learning effectiveness.
 
-## Что отделено от этой готовности
+## What is separate from this readiness
 
-Импорт/экспорт и полноценный offline остаются отложенными по существующим решениям. Другие типы упражнений, автоматическая AI-проверка, распознавание/оценка речи, микротексты и фоновое обучение не добавлены автоматически.
+Import, export and full offline stay postponed by existing decisions. Other exercise types, automatic AI checking, speech recognition and assessment, microtexts and background learning are not added automatically.
 
-Готовность карточной функции можно проверить на настоящем dev API до размещения сервера в интернете. Доступ посторонних пользователей, хостинг, почта, установщик/обновления и публичный выпуск имеют собственные критерии в [public-launch.md](public-launch.md). Они не объявляются сделанными при закрытии этого плана. Звуки стола — существующая отдельная задача оформления, не замена произношению и не причина расширять учебную модель.
+Readiness of the card function can be checked on a real dev API before hosting the server on the internet. Access of outside users, hosting, mail, installer and updates and public release have their own criteria in [public-launch.md](public-launch.md). They are not declared done when this plan closes. Table sounds are an existing separate styling task, no replacement of pronunciation and no reason to widen the learning model.
 
-## Открытые решения в ходе работ
+## Open decisions during the work
 
-До соответствующей реализации потребуются: точная таблица жестов, минимальная схема целей и миграции, версия FSRS и политика начального состояния и ранних повторов. Для каждого выбора оформляется конкретная спецификация.
+Before the corresponding implementation the following are needed: the exact gesture table, a minimal target and migration scheme, the FSRS version and the policy of initial state and early repeats. A concrete specification is written for each choice.

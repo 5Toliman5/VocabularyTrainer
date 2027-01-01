@@ -1,84 +1,84 @@
-# Публичный запуск 1.0 с сервером в интернете
+# Public launch 1.0 with a server on the internet
 
-**Статус:** черновик; этапы 1–3 сделаны
+**Status:** draft; stages 1–3 done
 
-**Обновлено:** 2026-12-29
+**Updated:** 2026-12-29
 
-## Проблема и цель
+## Problem and goal
 
-Версия 1.0 предназначена для посторонних людей (решение пользователя). Сейчас клиент обращается к `http://localhost:8080`, поэтому без своего сервера, SQL Server и SMTP пользоваться им нельзя. Цель: человек скачивает приложение, устанавливает его без прав администратора, регистрируется по email и занимается. Данные хранятся на нашем сервере.
+Version 1.0 is meant for outside people (the user's decision). Now the client talks to `http://localhost:8080`, so it cannot be used without one's own server, SQL Server and SMTP. Goal: a person downloads the application, installs it without administrator rights, registers by e-mail and studies. Data is stored on our server.
 
-Что есть в коде сейчас:
+What the code has now:
 
-- `deploy-api.ps1` разворачивает API только в локальный IIS, по HTTP, в окружении `Development`.
-- SMTP по умолчанию настроен на локальный Mailpit.
-- Миграции применяются вручную.
-- Голоса Silero для ru и de разрешены только для некоммерческого использования ([произношение](pronunciation-backend.md)).
+- `deploy-api.ps1` deploys the API only to local IIS, over HTTP, in the `Development` environment.
+- SMTP is configured for a local Mailpit by default.
+- Migrations are applied by hand.
+- The Silero voices for ru and de are allowed for non-commercial use only ([pronunciation](pronunciation-backend.md)).
 
-## Границы и решения
+## Scope and decisions
 
-- Входит: размещение API и базы, HTTPS, почта, бэкапы, удаление аккаунта, политика конфиденциальности, установщик и обновление клиента.
-- Не входит: синхронизация, оплата, Telegram-бот, мобильные клиенты, импорт и экспорт. Локальный режим уже есть и описан [отдельно](offline-mode.md).
-- Предложение по хостингу (не подтверждено): один Linux VPS в ЕС, в Docker API, SQL Server Express и обратный прокси с автоматическим сертификатом. Причины: нет платы за лицензию Windows, интеграционные тесты уже идут на SQL Server под Linux. Вариант: Windows VPS с IIS, тогда `deploy-api.ps1` меняется меньше.
-- Открытые вопросы, которые решает владелец:
-  - где арендовать сервер и какой бюджет в месяц;
-  - доменное имя;
-  - сервис отправки писем;
-  - нужна ли Россия среди стран запуска: требования о хранении данных её граждан могут потребовать отдельного решения;
-  - от чьего имени публикуется политика конфиденциальности и какой указан контакт;
-  - подписывать ли установщик сертификатом (без подписи Windows показывает предупреждение).
+- In scope: hosting the API and database, HTTPS, mail, backups, account deletion, privacy policy, client installer and updates.
+- Out of scope: synchronization, payment, Telegram bot, mobile clients, import and export. Local mode already exists and is described [separately](offline-mode.md).
+- Hosting proposal (not confirmed): one Linux VPS in the EU with the API, SQL Server Express and a reverse proxy with an automatic certificate in Docker. Reasons: no Windows licence fee, integration tests already run on SQL Server under Linux. Alternative: a Windows VPS with IIS, then `deploy-api.ps1` changes less.
+- Open questions for the owner:
+  - where to rent the server and the monthly budget;
+  - the domain name;
+  - the mail sending service;
+  - whether Russia is among the launch countries: requirements to store its citizens' data may need a separate decision;
+  - in whose name the privacy policy is published and what contact it gives;
+  - whether to sign the installer with a certificate (without a signature Windows shows a warning).
 
-Клиентские пункты (AC8–AC10, этап 3) относятся к Avalonia Desktop: WinForms заморожен и работает только локально (см. `docs/decisions.md`).
+Client items (AC8–AC10, stage 3) concern Avalonia Desktop: WinForms is frozen and works only locally (see `docs/decisions.md`).
 
-## Сценарии и критерии приёмки
+## Scenarios and acceptance criteria
 
-- [ ] AC1. API доступен по HTTPS на своём домене; запрос по HTTP перенаправляется.
-- [x] AC2. В рабочем окружении Swagger недоступен, ошибки не раскрывают внутренние подробности.
-- [x] AC3. Ограничение частоты запросов считает адрес клиента, а не прокси.
-- [ ] AC4. Код регистрации и сброса пароля приходит на обычный почтовый ящик.
-- [ ] AC5. База копируется ежедневно за пределы сервера; восстановление из копии проверено.
-- [x] AC6. Пользователь удаляет аккаунт из приложения; его колоды, слова, история и сессии удаляются, чужие данные не меняются.
-- [ ] AC7. Политика конфиденциальности доступна по ссылке при регистрации и в «Аккаунте».
-- [ ] AC8. Установщик ставит приложение на чистую Windows без .NET и прав администратора; клиент по умолчанию обращается к публичному адресу.
-- [x] AC9. Логи и настройки пишутся в `%LOCALAPPDATA%`; версия видна в приложении.
-- [ ] AC10. Клиент сообщает о новой версии; старый клиент продолжает работать с новым API.
-- [ ] AC11. Выпуск повторяется по инструкции: копия базы, миграции, API, проверка состояния, откат.
+- [ ] AC1. The API is available over HTTPS on its own domain; an HTTP request is redirected.
+- [x] AC2. In production Swagger is unavailable and errors reveal no internal details.
+- [x] AC3. Rate limiting counts the client's address, not the proxy's.
+- [ ] AC4. The registration and password reset code arrives in an ordinary mailbox.
+- [ ] AC5. The database is copied daily off the server; restore from a copy is checked.
+- [x] AC6. The user deletes the account from the application; their decks, words, history and sessions are deleted, others' data is unchanged.
+- [ ] AC7. The privacy policy is available by a link at registration and in "Account".
+- [ ] AC8. The installer installs the application on a clean Windows without .NET and administrator rights; the client uses the public address by default.
+- [x] AC9. Logs and settings are written to `%LOCALAPPDATA%`; the version is visible in the application.
+- [ ] AC10. The client reports a new version; an old client keeps working with a new API.
+- [ ] AC11. A release is repeated by an instruction: database copy, migrations, API, health check, rollback.
 
-## План реализации
+## Implementation plan
 
-Этапы идут по порядку; первые два не зависят от выбора хостинга.
+Stages go in order; the first two do not depend on the hosting choice.
 
-1. **API готов к интернету:** окружение `Production`, Swagger только в разработке, заголовки прокси, проверка состояния (AC2, AC3). **Сделано 2026-12-29:**
-   - Swagger и `swagger.json` отдаются только в `Development`;
-   - `X-Forwarded-For` и `X-Forwarded-Proto` принимаются только от loopback и адресов или сетей из `ReverseProxy:TrustedProxies` (на сервере: `ReverseProxy__TrustedProxies__0`), один переход; неверное значение останавливает запуск;
-   - `GET /health` без входа: `Healthy` (200) или `Unhealthy` (503) по доступности базы, миграции не проверяются;
-   - `deploy-api.ps1` по-прежнему разворачивает локальный IIS в `Development`. `Production`, HTTPS и ограничение `AllowedHosts` — этап 4.
-2. **Аккаунт:** `DELETE /api/v1/me` с подтверждением паролем или кодом, удаление в одной транзакции, кнопка в «Аккаунте» (AC6). **Сделано 2026-12-29:**
-   - подтверждение паролем или кодом из письма (`POST /api/v1/me/deletion-code`, код привязан к аккаунту); оба запроса под ограничением частоты входа, неверное подтверждение — 400, а не 401;
-   - удаление сразу и без возможности отмены, в одной транзакции: слова, колоды, история, сессии, способы входа и коды по ним; общее аудио произношения остаётся; миграция не нужна;
-   - в Desktop карточка «Удалить аккаунт» с повторным вопросом; в локальном режиме аккаунта нет.
-3. **Клиент:** версия, пути в `%LOCALAPPDATA%`, установщик, проверка обновлений (AC8–AC10). **Свой установщик сделан 2026-12-29:**
-   - при запуске в прод основным каналом будет Microsoft Store (упаковка MSIX — отдельная работа; учесть, что при удалении MSIX обычно стирает AppData, где лежит локальная база); свой установщик без подписи — запасной;
-   - `tools/desktop-installer/build.ps1` собирает self-contained `Setup.exe` (Velopack, около 170 МБ) и файлы обновлений; установка в профиль пользователя без прав администратора;
-   - установленная копия при запуске ищет новую версию в `UpdateSource` (GitHub Releases), скачивает, сообщает и ставит после закрытия; нет сети или выпуска — работает дальше, ошибка пишется в журнал;
-   - публичный адрес API пока не выбран: по умолчанию `http://localhost:8080`, другой задаётся параметром `-ApiUrl`;
-   - выпуски в GitHub не публиковались.
-4. **Сервер:** контейнеры, секреты в переменных окружения, сертификат, миграции, бэкапы, инструкция выпуска (AC1, AC5, AC11).
-5. **Почта и тексты:** сервис отправки, записи домена, политика конфиденциальности (AC4, AC7).
-6. **Пробный запуск** для нескольких человек, затем 1.0.
+1. **API ready for the internet:** `Production` environment, Swagger only in development, proxy headers, health check (AC2, AC3). **Done 2026-12-29:**
+   - Swagger and `swagger.json` are served only in `Development`;
+   - `X-Forwarded-For` and `X-Forwarded-Proto` are accepted only from loopback and the addresses or networks in `ReverseProxy:TrustedProxies` (on the server: `ReverseProxy__TrustedProxies__0`), one hop; an invalid value stops start-up;
+   - `GET /health` without sign-in: `Healthy` (200) or `Unhealthy` (503) by database availability; migrations are not checked;
+   - `deploy-api.ps1` still deploys local IIS in `Development`. `Production`, HTTPS and restricting `AllowedHosts` are stage 4.
+2. **Account:** `DELETE /api/v1/me` confirmed by password or code, deletion in one transaction, a button in "Account" (AC6). **Done 2026-12-29:**
+   - confirmation by password or a code from e-mail (`POST /api/v1/me/deletion-code`, the code is bound to the account); both requests are under the sign-in rate limit, a wrong confirmation is 400, not 401;
+   - deletion is immediate and irreversible, in one transaction: words, decks, history, sessions, sign-in methods and their codes; shared pronunciation audio stays; no migration needed;
+   - Desktop has a "Delete account" card with a second question; local mode has no account.
+3. **Client:** version, paths in `%LOCALAPPDATA%`, installer, update check (AC8–AC10). **Own installer done 2026-12-29:**
+   - at launch to production the main channel will be Microsoft Store (MSIX packaging is separate work; note that removing MSIX usually erases AppData, where the local database is); the own unsigned installer is the fallback;
+   - `tools/desktop-installer/build.ps1` builds a self-contained `Setup.exe` (Velopack, about 170 MB) and update files; installation into the user profile without administrator rights;
+   - an installed copy looks for a new version in `UpdateSource` (GitHub Releases) at start, downloads, reports and installs after closing; without network or a release it keeps working and logs the error;
+   - the public API address is not chosen yet: `http://localhost:8080` by default, another is set with `-ApiUrl`;
+   - no releases were published on GitHub.
+4. **Server:** containers, secrets in environment variables, certificate, migrations, backups, release instruction (AC1, AC5, AC11).
+5. **Mail and texts:** sending service, domain records, privacy policy (AC4, AC7).
+6. **Trial run** for a few people, then 1.0.
 
-- API и совместимость: только добавления в `/api/v1`, обновить `openapi-v1.json`.
-- Данные: удаление аккаунта опирается на порядок удаления в репозитории; если понадобится каскад, отдельная миграция.
-- Безопасность: секреты не попадают в репозиторий; SQL Server не открыт в интернет.
+- API and compatibility: additions to `/api/v1` only, update `openapi-v1.json`.
+- Data: account deletion relies on the deletion order in the repository; if a cascade is needed, a separate migration.
+- Security: secrets do not get into the repository; SQL Server is not open to the internet.
 
-## Проверка результата
+## Verification of the result
 
-| Критерий | Проверка | Результат |
+| Criterion | Check | Result |
 | --- | --- | --- |
-| AC4 | Запрос кода сброса через локальный API | Частично, 2026-12-29: письмо через личный Gmail пришло во «Входящие» ящика Gmail; сервис отправки, свой домен и другие почтовые ящики не проверены |
-| AC2, AC3 | Модульные и интеграционные тесты | Пройдена 2026-12-29: 417 и 119 тестов; за настоящим обратным прокси не проверено |
-| AC6 | `IntegrationTests/AccountDeletionTests`, `Desktop.Tests/AccountDeletionTests` | Пройдена 2026-12-29 на SQL Server в Testcontainers и тестовых данных клиента; тогда же пройдено на локальном API и настоящей базе: регистрация, отказ с неверным паролем, удаление паролем и кодом через экраны Desktop без окна, письма принимала локальная ловушка; в видимом окне и на развёрнутом IIS не проверено |
-| AC8 | Тихая установка и удаление на машине разработчика | Частично, 2026-12-29: без прав администратора, ярлыки созданы и убраны, данные пользователя не изменились; чистая Windows без .NET и публичный адрес не проверены |
-| AC9 | Код путей, ранее действующий | Настройки, сессия и журналы в `%LOCALAPPDATA%`, версия на странице «Аккаунт» |
-| AC10 | Установленная 0.9.0 обновилась до 0.9.1 из локальной папки (окно вне экрана, временная проверочная вставка) | Пройдена 2026-12-29; из GitHub Releases и видимое сообщение о новой версии не проверены; совместимость старого клиента с новым API — тесты контракта |
-| AC1, AC4, AC5, AC7, AC8, AC11 | Ручная проверка на сервере и чистой Windows | Не выполнена |
+| AC4 | Requesting a reset code through the local API | Partly, 2026-12-29: a letter through a personal Gmail arrived in the Inbox of a Gmail mailbox; a sending service, own domain and other mailboxes not checked |
+| AC2, AC3 | Unit and integration tests | Passed 2026-12-29: 417 and 119 tests; not checked behind a real reverse proxy |
+| AC6 | `IntegrationTests/AccountDeletionTests`, `Desktop.Tests/AccountDeletionTests` | Passed 2026-12-29 on SQL Server in Testcontainers and client test data; also then on the local API and a real database: registration, refusal with a wrong password, deletion by password and by code through Desktop screens without a window, letters caught by a local trap; not checked in a visible window or on the deployed IIS |
+| AC8 | Silent install and uninstall on the developer machine | Partly, 2026-12-29: without administrator rights, shortcuts created and removed, user data unchanged; a clean Windows without .NET and a public address not checked |
+| AC9 | Path code, already in effect | Settings, session and logs in `%LOCALAPPDATA%`, version on the "Account" page |
+| AC10 | An installed 0.9.0 updated to 0.9.1 from a local folder (off-screen window, temporary check insert) | Passed 2026-12-29; from GitHub Releases and the visible new-version message not checked; compatibility of an old client with a new API is covered by contract tests |
+| AC1, AC4, AC5, AC7, AC8, AC11 | Manual check on a server and a clean Windows | Not done |

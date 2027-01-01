@@ -1,51 +1,51 @@
-# Мультиязычность: ru, en-US, de, es
+# Languages: ru, en-US, de, es
 
-**Статус:** реализовано, часть проверок не выполнена
+**Status:** implemented, some checks not done
 
-**Обновлено:** 2026-12-27
+**Updated:** 2026-12-27
 
-## Проблема и цель
+## Problem and goal
 
-Все тексты клиента и сервера были только на английском. Пользователь должен видеть интерфейс, сообщения об ошибках и письма с кодами на русском, английском (en-US) или немецком.
+All client and server texts were English only. The user must see the interface, error messages and code e-mails in Russian, English (en-US) or German.
 
-## Границы и решения
+## Scope and decisions
 
-- Входит: все тексты WinForms (включая подсказки, диалоги и доступные имена), сообщения ApiClient, ожидаемые ошибки API и письмо с кодом.
-- Не входит: пользовательские данные (слова, названия колод), логи, Swagger, технические исключения конфигурации, кнопки системных диалогов Windows.
-- Язык по умолчанию берётся из Windows (ru/de), иначе en-US. Выбор на вкладке Appearance сохраняется на устройстве и применяется после перезапуска.
-- Ресурсы `.resx`; нейтральный язык — en-US. Коды ошибок и wire-контракт не меняются.
+- In scope: all WinForms texts (including tooltips, dialogs and accessible names), ApiClient messages, expected API errors and the code e-mail.
+- Out of scope: user data (words, deck names), logs, Swagger, technical configuration exceptions, buttons of Windows system dialogs.
+- The default language is taken from Windows (ru/de), otherwise en-US. The choice on the Appearance tab is stored on the device and applies after a restart.
+- `.resx` resources; the neutral language is en-US. Error codes and the wire contract do not change.
 
-## Сценарии и критерии приёмки
+## Scenarios and acceptance criteria
 
-- [ ] На каждом из трёх языков экраны входа и пяти вкладок показывают переведённые тексты без обрезки подписей.
-- [ ] Выбранный язык сохраняется и действует после перезапуска.
-- [x] Числа карточек склоняются правильно (1 карточка, 2 карточки, 5 карточек).
-- [x] API отвечает ошибками на языке из `Accept-Language`; без заголовка или с неизвестным языком — на английском.
+- [ ] In each of the three languages the sign-in screens and the five tabs show translated texts without cut captions.
+- [ ] The chosen language is saved and in effect after a restart.
+- [x] Card counts use correct plural forms (the Russian forms for 1, 2 and 5 cards).
+- [x] The API answers errors in the language of `Accept-Language`; without the header or with an unknown language, in English.
 
-## Клиент Avalonia и испанский
+## Avalonia client and Spanish
 
-Выбор языка — на странице Appearance, как в WinForms, но применяется сразу, без перезапуска. Добавлен испанский (es-ES) в клиент Avalonia и в сообщения Application и ApiClient; WinForms заморожен и остаётся с тремя языками. Испанские тексты переведены с английского и носителем языка не проверены.
+The language is chosen on the Appearance page, as in WinForms, but applies at once, without a restart. Spanish (es-ES) was added to the Avalonia client and to Application and ApiClient messages; WinForms is frozen and keeps three languages. Spanish texts are translated from English and not checked by a native speaker.
 
-- [x] Выбранный в списке язык применяется сразу и держится после обработчика (`LanguageTests`, headless).
-- [x] Во всех языках клиента и сервера одинаковые ключи и подстановки (`LanguageTests`, `ResourceTests`).
-- [x] API отвечает по-испански на `es-ES` (`Errors_AreLocalizedByAcceptLanguage`).
-- [x] Обрезанный текст на любой из пяти страниц при окне 1024×660 показывается целиком по наведению, на всех четырёх языках (`EveryCutText_OnEveryPage_CanBeReadOnHover`, headless).
-- [ ] Испанский в окне: на снимках 1024×660 просмотрены пять страниц; вход, диалоги, подсказки и справка не просмотрены, вычитка переводов сделана без носителей языка.
+- [x] A language chosen in the list applies at once and stays after the handler (`LanguageTests`, headless).
+- [x] All client and server languages have the same keys and placeholders (`LanguageTests`, `ResourceTests`).
+- [x] The API answers in Spanish to `es-ES` (`Errors_AreLocalizedByAcceptLanguage`).
+- [x] Text cut on any of the five pages in a 1024×660 window is shown in full on hover, in all four languages (`EveryCutText_OnEveryPage_CanBeReadOnHover`, headless).
+- [ ] Spanish in a window: five pages were reviewed on 1024×660 snapshots; sign-in, dialogs, tooltips and help were not, and the translations were proofread without native speakers.
 
-## План реализации
+## Implementation plan
 
-- WinForms: `Shared/Constants.cs` читает `Resources/Strings*.resx`; `Preferences/LanguagePreference.cs`; выбор в `AppearancePage`.
-- Application, ApiClient: собственные `Resources/Messages*.resx`.
-- Api: request localization только по `Accept-Language` (меняется только UI-культура).
-- ApiClient: отправляет `Accept-Language` из `CurrentUICulture`.
-- API и совместимость: контракт не меняется; старые клиенты получают английский.
-- Данные, миграции: не затрагиваются.
+- WinForms: `Shared/Constants.cs` reads `Resources/Strings*.resx`; `Preferences/LanguagePreference.cs`; the choice is in `AppearancePage`.
+- Application, ApiClient: their own `Resources/Messages*.resx`.
+- Api: request localization by `Accept-Language` only (only the UI culture changes).
+- ApiClient: sends `Accept-Language` from `CurrentUICulture`.
+- API and compatibility: the contract does not change; old clients get English.
+- Data, migrations: not affected.
 
-## Проверка результата
+## Verification of the result
 
-| Критерий | Проверка | Результат |
+| Criterion | Check | Result |
 | --- | --- | --- |
-| Тексты и вёрстка | Снимки экранов из стенда с тестовыми данными, окно 1100×760 | ru и de просмотрены: вход, пять вкладок, диалоги новой колоды, правки слова и справки; после исправления обрезок повторно просмотрены вкладки. en отдельно не просматривался; списки с данными, подсказки и окна подтверждения не проверены |
-| Сохранение выбора | Ручная проверка | Не выполнена: нужен запуск приложения пользователем |
-| Склонения | Вызов `Constants.CardCountText` для 0, 1, 2, 5, 11, 21, 22, 112 | Пройдена для en и de; ru проверен на снимке (2 карточки), консоль стенда кириллицу не вывела |
-| Язык ответов API | Стенд с тем же middleware: без заголовка, ru-RU, de-DE, en-US, fr-FR | Пройдена; полный путь клиент → API с базой и письмо с кодом не проверялись |
+| Texts and layout | Screenshots from a harness with test data, 1100×760 window | ru and de reviewed: sign-in, five tabs, the new deck, word editing and help dialogs; tabs reviewed again after fixing cut text. en not reviewed separately; lists with data, tooltips and confirmation windows not checked |
+| Saving the choice | Manual check | Not done: the user has to start the application |
+| Plural forms | Calling `Constants.CardCountText` for 0, 1, 2, 5, 11, 21, 22, 112 | Passed for en and de; ru checked on a screenshot (2 cards), the harness console did not print Cyrillic |
+| API response language | A harness with the same middleware: no header, ru-RU, de-DE, en-US, fr-FR | Passed; the full path client → API with a database and the code e-mail were not checked |

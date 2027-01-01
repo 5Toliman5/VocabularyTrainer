@@ -1,43 +1,43 @@
-# Продукт: направление и ближайшая цель
+# Product: direction and next goal
 
-Обновлено: 2026-12-29. Здесь — решения владельца о продукте. Текущее поведение описывается в `docs/assistant/`, научные основания — в [исследованиях](research/README.md), критерии конкретных изменений — в `specs/`.
+Updated: 2026-12-29. The owner's product decisions are here. Current behaviour is described in `docs/assistant/`, scientific grounds in [research](research/README.md), criteria of particular changes in `specs/`.
 
-## Замысел
+## Vision
 
-VocabularyTrainer развивается в универсальный инструмент для пользователей с разными целями, доступным временем и желаемой глубиной занятий. Универсальность достигается несколькими понятными сценариями и постепенным подключением возможностей. Пользователь не обязан осваивать все режимы, чтобы получить пользу от самого простого.
+VocabularyTrainer grows into a universal tool for users with different goals, available time and desired depth of study. Universality comes from a few clear scenarios and gradual addition of capabilities. A user need not master all modes to benefit from the simplest one.
 
-## Принятые решения
+## Accepted decisions
 
-- Базовый самостоятельный сценарий: встретить незнакомое слово или выражение, записать его и перевод, затем вспоминать по карточкам в свободное время.
-- Заниматься можно ежедневно, раз в неделю, раз в две недели или в другом удобном ритме. Регулярность не является условием доступа к карточкам или поводом превращать базовый режим в обязательный план.
-- WeightBased сохраняется как базовый режим и текущий default: чаще предлагать трудные карточки без обязательного расписания. Рекомендация прежнего исследования сделать интервальный режим default не принята.
-- Интервальные повторения — дополнительный доступный по выбору способ работы с теми же карточками. Дальнейшие возможности поддерживают другие цели и стили занятий; они не должны усложнять обязательный путь новичка.
-- Первая продуктовая цель — довести модуль карточек до законченного сценария: содержание, управление, повторение, поддерживаемые алгоритмы и необходимые вспомогательные функции. После этого развивать другие крупные учебные модули.
-- Принята последовательность: сначала текстовые карточки и произношение по кнопке, затем аудиокарточки. Готовность первого этапа и оставшиеся работы определяет [план](../specs/flashcards-stage-one.md).
-- FSRS, изменение жестов оценивания и новая модель учебных целей входят в планируемое развитие карточек и выполняются постепенно. Конкретные правила жестов, схема модели и версия FSRS требуют отдельных спецификаций; прежние исследовательские предложения не принимаются автоматически во всех деталях.
-- «Законченный» означает оговорённый набор проверяемых сценариев, а не все мыслимые функции и алгоритмы. Граница этапа уточняется в [спецификации карточек](../specs/flashcards-product.md).
+- The basic self-study scenario: meet an unknown word or expression, write it down with a translation, then recall it with cards in free time.
+- One may practise daily, weekly, every two weeks or in any other convenient rhythm. Regularity is no condition of access to cards and no reason to turn the basic mode into an obligatory plan.
+- WeightBased stays the basic mode and the current default: offer hard cards more often without an obligatory schedule. The earlier research recommendation to make the interval mode default is not accepted.
+- Spaced repetition is an additional, optional way of working with the same cards. Further capabilities support other goals and study styles; they must not complicate the beginner's required path.
+- The first product goal is to bring the flashcard module to a complete scenario: content, management, repetition, supported algorithms and the needed auxiliary functions. Other large learning modules come after.
+- The accepted order: text cards with pronunciation on a button first, then audio cards. Readiness of the first stage and remaining work are defined by the [plan](../specs/flashcards-stage-one.md).
+- FSRS, changed grading gestures and a new model of learning targets are part of the planned card development and are done gradually. Particular gesture rules, the model schema and the FSRS version need separate specifications; earlier research proposals are not accepted automatically in every detail.
+- "Complete" means an agreed set of checkable scenarios, not every conceivable function and algorithm. The stage boundary is refined in the [flashcard specification](../specs/flashcards-product.md).
 
-Свободный ритм не означает, что перерывы не влияют на память. Приложение поддерживает выбор человека; эффективность конкретного режима оценивается с учётом времени и условий занятий. Не нужно делить людей на «простых» и «продвинутых» в интерфейсе: выбор описывается через цель и способ занятий.
+A free rhythm does not mean that breaks do not affect memory. The application supports the person's choice; the effectiveness of a particular mode is judged with time and study conditions in mind. The interface need not split people into "simple" and "advanced": the choice is described through goal and way of studying.
 
-## Порядок развития (2026-12-29)
+## Order of development (2026-12-29)
 
-- Сначала доделываются все функции без AI; об AI-функциях владелец решит после этого.
-- Владелец хочет постепенно добавить словарные подсказки: переводы и значения, формы и транскрипцию, примеры, связанные слова и пометки употребления. Аудиозаписи произношения из внешних источников также выбраны как направление; покрытие и права каждого файла нужно проверить. Конкретный порядок и объём итераций уточняются ([исследование](research/lexical-resources-product-analysis.md), [аудио](research/wiktionary-audio-coverage.md)).
-- В планах размещение сервера в интернете ([спецификация](../specs/public-launch.md)) и клиенты для других платформ. Выполнять их по очереди или параллельно, ещё не решено.
+- All non-AI functions are finished first; the owner decides about AI functions afterwards.
+- The owner wants to add dictionary hints gradually: translations and meanings, forms and transcription, examples, related words and usage labels. Audio pronunciation from external sources is also chosen as a direction; coverage and rights of every file must be checked. The order and size of iterations are to be refined ([research](research/lexical-resources-product-analysis.md), [audio](research/wiktionary-audio-coverage.md)).
+- Hosting the server on the internet ([specification](../specs/public-launch.md)) and clients for other platforms are planned. Whether one after another or in parallel is not decided.
 
-Известные функции без AI, которых пока нет (порядок выбирает владелец):
+Known non-AI functions that do not exist yet (the owner chooses the order):
 
-- карточки: новые жесты и оценки, учебные цели и расширенная история, FSRS, аудиокарточки ([план этапа](../specs/flashcards-stage-one.md));
-- Desktop: звуки стола, установщик и обновления;
-- запуск: готовность API, удаление аккаунта, сервер, почта, политика конфиденциальности;
-- другие платформы: Android, iOS, Web ([как устроен код](assistant/architecture.md));
-- позже: импорт и экспорт, синхронизация локальных данных, вход по телефону и Telegram-бот.
+- cards: new gestures and grades, learning targets and extended history, FSRS, audio cards ([stage plan](../specs/flashcards-stage-one.md));
+- Desktop: table sounds, installer and updates;
+- launch: API readiness, account deletion, server, mail, privacy policy;
+- other platforms: Android, iOS, Web ([how the code is organized](assistant/architecture.md));
+- later: import and export, synchronization of local data, sign-in by phone and a Telegram bot.
 
-Произношение нейронными голосами уже есть и AI-функцией здесь не считается; не считается ею и FSRS. Это допущение, владелец его не подтверждал.
+Pronunciation by neural voices already exists and does not count as an AI function here; neither does FSRS. This is an assumption the owner has not confirmed.
 
-## Этапы карточного модуля
+## Stages of the card module
 
-1. **Текстовые карточки и произношение.** Один материал, свободная и интервальная практика, надёжное сохранение и необязательное прослушивание образца. Развитие алгоритмов, оценок и учебной модели разбивается на проверяемые итерации, чтобы не ждать одной большой переписи.
-2. **Аудиокарточки.** Вопрос предъявляется звуком, текст раскрывается позже; правила прогресса понимания на слух определяются отдельно.
+1. **Text cards and pronunciation.** One material, free and interval practice, reliable saving and optional listening to a sample. Development of algorithms, grades and the learning model is split into checkable iterations so as not to wait for one big rewrite.
+2. **Audio cards.** The question is presented by sound and the text is revealed later; rules of listening comprehension progress are defined separately.
 
-Аудиозаписи из внешних источников выбраны как направление; конкретные источники, покрытие, права и технический вариант требуют проверки. Другие функции из исследования, включая обратное направление, микротексты и AI-проверку, не включаются автоматически. Очерёдность публичного запуска, установщика и offline определяется отдельными спецификациями.
+Audio recordings from external sources are chosen as a direction; particular sources, coverage, rights and the technical option need checking. Other functions from the research, including the reverse direction, microtexts and AI checking, are not included automatically. The order of public launch, installer and offline is defined by separate specifications.

@@ -1,28 +1,28 @@
-# Язык перевода колоды и родной язык
+# Deck translation language and native language
 
-**Статус:** реализовано; поля проверены в живом Desktop, сохранение через развёрнутый API не проверено. **Обновлено:** 2026-12-31.
+**Status:** implemented; fields checked in a live Desktop, saving through a deployed API not checked. **Updated:** 2026-12-31.
 
-## Цель и границы
+## Goal and scope
 
-В настройках приложения задаётся родной язык, а у каждой колоды отдельно задаётся язык перевода. Для новой колоды он первоначально берётся из родного языка, но его можно изменить. Родной язык — настройка этого устройства, как существующий язык новых колод; синхронизация настроек между устройствами не входит. Язык перевода колоды хранится вместе с колодой на сервере и в локальной базе. Старым колодам язык автоматически не назначается. Подсказки перевода используют язык выбранной колоды.
+The application settings hold a native language, and every deck holds its own translation language. A new deck takes it from the native language at first, and it can be changed. The native language is a setting of this device, like the existing language of new decks; synchronizing settings between devices is out of scope. A deck's translation language is stored with the deck on the server and in the local database. Old decks are not assigned a language automatically. Translation suggestions use the language of the chosen deck.
 
-## Критерии
+## Criteria
 
-- Родной язык можно выбрать мышью из списка, ввести с клавиатуры и очистить в глобальных настройках; выбранное значение сохраняется после потери фокуса и перезапуска. Те же действия работают для языка новых колод и языков в редакторе колоды.
-- Создаваемая колода получает родной язык по умолчанию; изменение родного языка не меняет существующие колоды. Язык перевода доступен для изменения при создании и редактировании.
-- Язык перевода сохраняется и возвращается как в серверном, так и в локальном режиме. При изменении старым клиентом не стирается; в PUT отсутствующее или null-поле сохраняет значение, пустая строка очищает; существующие записи и прогресс сохраняются.
-- Подсказки используют выбранный язык перевода; при его отсутствии пользователь может выбрать язык вручную. Ошибки и отсутствие подсказок не мешают добавлению карточки.
-- Списки предлагают популярные современные языки мира, включая en-US, en-GB и es-ES; исторические и искусственные языки не предлагаются. Старые сохранённые коды не изменяются и отображаются при редактировании.
-- Пользователь выбирает известный системе язык; сервер ограничивает длину кода; новая миграция SQL Server и SQLite, схемы, контракты и OpenAPI согласованы.
+- The native language can be picked from the list with the mouse, typed and cleared in the global settings; the value survives loss of focus and a restart. The same actions work for the language of new decks and the languages in the deck editor.
+- A deck being created gets the native language by default; changing the native language does not change existing decks. The translation language can be changed on creation and editing.
+- The translation language is saved and returned in both server and local mode. A change by an old client does not erase it; in PUT a missing or null field keeps the value and an empty string clears it; existing records and progress are kept.
+- Suggestions use the chosen translation language; without one the user may pick a language by hand. Errors and missing suggestions do not prevent adding a card.
+- The lists offer popular modern world languages, including en-US, en-GB and es-ES; historical and artificial languages are not offered. Old stored codes do not change and are shown when editing.
+- The user picks a language known to the system; the server limits the code length; the new SQL Server and SQLite migration, schemas, contracts and OpenAPI agree.
 
-## План
+## Plan
 
-Добавить необязательный код в модель и схему колоды, миграции и все преобразования; обеспечить сохранение поля при старом PUT. Добавить настройку устройства и редакторы Desktop, обновить подсказки. Проверить локальный и серверный сценарии, старый клиент, UI и миграции. Не применять миграцию к пользовательской базе и не развёртывать без отдельного запроса.
+Add an optional code to the deck model and schema, migrations and all mappings; keep the field on an old PUT. Add the device setting and Desktop editors, update suggestions. Check local and server scenarios, an old client, UI and migrations. Do not apply the migration to the user's database or deploy without a separate request.
 
-## Проверка
+## Check
 
-- API и Desktop собраны. OpenAPI экспортирован, SDK создан.
-- 54 локальных теста прошли; общий сценарий создания, изменения, очистки и сохранения при старом PUT проверен также через реальный HTTP API и SQL Server в тестовом контейнере. Три теста миграций SQL Server прошли, включая повторное применение и сохранение старых данных. Пользовательская база не менялась.
-- 437 модульных тестов прошли. До последней корректировки UI прошли 53 теста Desktop по затронутым экранам; после неё прошли 10 тестов подсказок, 4 теста настроек и headless-проверка выбора родного языка.
-- После исправления выбора мышью прошли 6 проверок списка и выбора во всех четырёх полях, 2 проверки настроек и 35 тестов колод и подсказок в Desktop.
-- 2026-12-31: на локальном API проверены поля в Swagger и наличие столбца в SQL Server; актуальная отдельная сборка Desktop показала оба поля в живом окне. Сохранение изменения через развёрнутый API не проверено.
+- API and Desktop built. OpenAPI exported, SDK generated.
+- 54 local tests passed; the shared scenario of creating, changing, clearing and keeping on an old PUT was also checked through a real HTTP API and SQL Server in a test container. Three SQL Server migration tests passed, including repeated application and keeping old data. The user's database was not changed.
+- 437 unit tests passed. Before the last UI correction 53 Desktop tests of the affected screens passed; after it 10 suggestion tests, 4 settings tests and a headless check of choosing the native language passed.
+- After the mouse selection fix, 6 checks of the list and selection in all four fields, 2 settings checks and 35 deck and suggestion tests passed in Desktop.
+- 2026-12-31: on the local API the fields were checked in Swagger and the column in SQL Server; a separate current Desktop build showed both fields in a live window. Saving a change through the deployed API was not checked.

@@ -6,7 +6,7 @@ Read this first when the task is "continue", "what's next" or anything that depe
 
 ## Where we are
 
-- WinForms is complete per the owner and frozen; `winforms-v1.0.0` is not tagged. Server-based WinForms is at `v0.9.0`.
+- WinForms is complete per the owner and frozen; `winforms-v1.0.0` is not tagged. It is local only; the tag `v0.9.0` is the last server-based version, which the current API no longer serves.
 - Avalonia Desktop has server and local modes, pronunciation (server mode) and en, ru, de, es.
 - Code is under `src/`, split for other platforms ([architecture](assistant/architecture.md)).
 - API and database run only on the owner's machine (local IIS, `http://localhost:8080`, SQL Server), with migrations up to 015.
@@ -22,8 +22,7 @@ All non-AI features first, AI afterwards ([plan and list](product.md)). Deployme
 - [Desktop offline installer](../specs/desktop-offline-installer.md): interactive setup and closing a running app for an update passed on the current machine; replacement of changed app files remains unchecked.
 - [Public launch](../specs/public-launch.md): stages 1–2 are done (deletion passed against a real local server without a visible window). Stage 3: own setup and updates done; Store packaging waits for the launch. Next is stage 4, the server (needs hosting and a domain).
 - [Cards](../specs/flashcards-stage-one.md): stage accepted by the owner. [Audio cards](../specs/audio-cards.md): server done, Desktop next.
-- [SM-2 removal](../specs/remove-sm2.md): done.
-- [Leitner](../specs/leitner.md): done.
+- [SM-2 removal](../specs/remove-sm2.md), [Leitner](../specs/leitner.md): done.
 - [Reminders](../specs/reminders.md): server and Desktop done; unchecked in an installed build.
 - Other platforms: no specification yet.
 

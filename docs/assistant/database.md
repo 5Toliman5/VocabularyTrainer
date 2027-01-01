@@ -24,21 +24,23 @@ dotnet dotnet-ef migrations add <Name> --project src/server/VocabularyTrainer.Da
 - Before an upgrade a copy `vocabulary.db.<last applied migration>.bak` is made (three are kept); a restore keeps `vocabulary.db.before-restore.bak`, or `.damaged-<time>` of a file that could not be read.
 - Copies are made with the backup API of SQLite, never by copying a live file.
 
+Migration 016 renames dictionaries to decks (`sp_rename`, no rows touched): apply it together with the new API, which does not work without it, as the old API does not work with it. Scripts 001–015 still speak of dictionaries and are not run again once 016 is applied. The SQLite migration of the same rename is written by hand, because the scaffolded one drops the table.
+
 Migrations already in `develop` are never edited. A rule about text or order belongs in both `TextRulesTests` (local and integration): the two databases must answer alike.
 
 ### Key tables and relationships
 
-- `TrainingReviews` (unique `UserId, ReviewId`, FK `WordId → Words ON DELETE CASCADE`, DictionaryId, AlgorithmCode, Grade, ReviewedAt). Requires migration 004. `PreviousState` (undo) and `Dictionaries.NewWordsPerDay` (default 20) require migration 006. `Dictionaries.CardBack` (nullable, the back a deck wears) requires migration 007. Migration 009 adds the nullable `TargetKind`, `AnswerShown`, `GradeSource` and `ContentDate` ([spec](../../specs/learning-targets-history.md)).
+- `TrainingReviews` (unique `UserId, ReviewId`, FK `WordId → Words ON DELETE CASCADE`, DeckId, AlgorithmCode, Grade, ReviewedAt). Requires migration 004. `PreviousState` (undo) and `Decks.NewWordsPerDay` (default 20) require migration 006. `Decks.CardBack` (nullable, the back a deck wears) requires migration 007. Migration 009 adds the nullable `TargetKind`, `AnswerShown`, `GradeSource` and `ContentDate` ([spec](../../specs/learning-targets-history.md)).
 
 - `Users` (PK `ID`, `DisplayName`, `PasswordHash` NULL, `CreatedAt`, `IsBlocked`).
 - `UserIdentities` (PK `ID`, FK `UserId → Users ON DELETE CASCADE`, unique `(Provider, ProviderKey)`).
 - `RefreshTokens` (PK `ID`, FK `UserId → Users ON DELETE CASCADE`, unique `TokenHash binary(32)`, `RevokedAt`, `ReplacedById`).
 - `VerificationCodes` (PK `ID`, `Channel`, `Target`, `Purpose`, `CodeHash binary(32)`, `ExpiresAt`, `AttemptCount`, `ConsumedAt`).
 - `Algorithms` (PK `ID`, unique `Code`). Lookup table; rows are auto-seeded by the API on startup from the in-process algorithm registry.
-- `Dictionaries.TranslationLanguageCode` is nullable; SQL Server migration 015 and the SQLite migration add it. On update, omitted/null preserves it; an empty string clears it.
+- `Decks.TranslationLanguageCode` is nullable; SQL Server migration 015 and the SQLite migration add it. On update, omitted/null preserves it; an empty string clears it.
 
-- `Dictionaries` (PK `ID`, FK `UserId → Users`, FK `AlgorithmId → Algorithms`, unique `(UserId, Name)`, `LanguageCode`).
-- `Words` (PK `ID`, FK `UserId → Users`, FK `DictionaryId → Dictionaries`, `Value`, `NormalizedText`, `LanguageCode`, `DateAdded`, `DateModified`, unique `(UserId, DictionaryId, NormalizedText)`). Words are now **per-user** — there is no global word table and no `UserWords` junction. There is no `Notes` column — explanations and mnemonics live as separate `WordTranslations` rows with the appropriate `Kind`.
+- `Decks` (PK `ID`, FK `UserId → Users`, FK `AlgorithmId → Algorithms`, unique `(UserId, Name)`, `LanguageCode`).
+- `Words` (PK `ID`, FK `UserId → Users`, FK `DeckId → Decks`, `Value`, `NormalizedText`, `LanguageCode`, `DateAdded`, `DateModified`, unique `(UserId, DeckId, NormalizedText)`). Words are now **per-user** — there is no global word table and no `UserWords` junction. There is no `Notes` column — explanations and mnemonics live as separate `WordTranslations` rows with the appropriate `Kind`.
 - `WordTranslations` (PK `ID`, FK `WordId → Words ON DELETE CASCADE`, `Text`, `Kind` enum: `Translation`/`Explanation`/`Mnemonic`). One word can have multiple translations or hint rows; the first `Translation` is treated as the primary translation in UI.
 - `WordWeightBasedParams` (PK/FK `WordId → Words ON DELETE CASCADE`, `Weight`).
 - `WordFsrsParams` (PK/FK `WordId → Words ON DELETE CASCADE`, FSRS state). Requires migration 010.

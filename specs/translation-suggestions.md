@@ -1,51 +1,51 @@
-# Подсказки перевода при добавлении слова
+# Translation suggestions when adding a word
 
-**Статус:** Wiktionary развёрнут в локальном API; живой Desktop проверен на двух английских словах, покрытие не измерено
+**Status:** Wiktionary deployed in the local API; a live Desktop checked on two English words, coverage not measured
 
-**Обновлено:** 2026-12-30
+**Updated:** 2026-12-30
 
-## Проблема и цель
+## Problem and goal
 
-Пользователь при добавлении слова может получить варианты перевода и выбрать подходящий, не покидая приложение. Ручной ввод остаётся доступен. Язык слова и язык перевода берутся из выбранной колоды; оба языка можно изменить в боковой панели с сохранением в настройках колоды. Предложения не считаются автоматически правильными и не сохраняются без выбора пользователя. Источники и ограничения описаны в [исследовании](../docs/research/lexical-resources-product-analysis.md).
+When adding a word the user can get translation options and pick a suitable one without leaving the application. Manual input stays available. The language of the word and of the translation come from the chosen deck; both can be changed in the side panel and saved in the deck settings. Suggestions are not considered automatically correct and are not saved without the user's choice. Sources and limits are described in the [research](../docs/research/lexical-resources-product-analysis.md).
 
-## Границы и решения
+## Scope and decisions
 
-- Desktop, добавление новой карточки; WinForms заморожен. Существующее изменение карточек не затрагивается.
-- Запрос подсказок по явному действию; пользователь выбирает язык перевода отдельно. Нельзя считать язык интерфейса или изучаемого слова языком перевода без подтверждения.
-- Запрос работает в серверном режиме. В локальном режиме и при недоступности источника ручное добавление работает как прежде; данные пользователя не отправляются внешнему поставщику без соответствующей политики.
-- Основа подсказок — явные переводы в английской редакции Wiktionary, в разделе языка исходного слова. Разделы переводов на подстраницах также учитываются. Для неанглийского исходного языка при отсутствии переводов используется только прямая связь перевода Wikidata; общие понятия не выдаются за переводы.
-- Каждая подсказка содержит в данных ссылку на исходную статью и контекст значения, если он указан. По просьбе пользователя ссылки и уведомление об отправке слова в интерфейсе не показываются.
-- Сначала искать слово в исходном регистре; если результатов нет, повторять поиск со строчной первой буквой. Это сохраняет приоритет собственных имён и позволяет находить обычные слова, введённые с заглавной буквы.
-- Показать варианты с доступными значениями и происхождением; при неясной связи перевода со значением не изображать её достоверной. Выбор заполняет первую пустую строку перевода или добавляет новую в пределах лимита, не переписывая существующие строки или прогресс.
-- Wiktionary доступен по API MediaWiki; условия CC BY-SA / GFDL описаны в исследовании. При публикации продукта отдельно проверить выполнение условий для выбранного способа распространения, атрибуции без ссылок в карточке и политики приватности. Кэширования нет.
+- Desktop, adding a new card; WinForms is frozen. Editing existing cards is not affected.
+- Suggestions are requested automatically after typing pauses and the client cannot turn this off (owner decision); the server setting `TranslationSuggestions:Enabled` switches the lookup off for everyone, and the API then answers 503. The user chooses the translation language separately. Neither the interface language nor the language of the word may be taken as the translation language without confirmation.
+- The request works in server mode. In local mode and when the source is unavailable, manual adding works as before; user data is not sent to an external provider without the corresponding policy.
+- Suggestions are based on explicit translations in the English edition of Wiktionary, in the section of the source word's language. Translation sections on subpages are also taken. For a non-English source language without translations only a direct Wikidata translation link is used; shared concepts are not presented as translations.
+- Every suggestion carries in its data a link to the source article and the sense context, if given. At the user's request links and the notice about sending the word are not shown in the interface.
+- First search the word in its original case; without results repeat with a lowercase first letter. This keeps the priority of proper names and finds ordinary words typed with a capital.
+- Show options with available senses and origin; when the link between translation and sense is unclear, do not present it as reliable. Choosing fills the first empty translation line or adds one within the limit, without overwriting existing lines or progress.
+- Wiktionary is available by the MediaWiki API; CC BY-SA / GFDL terms are described in the research. When publishing the product check separately that the terms are met for the chosen distribution, attribution without links in the card and the privacy policy. There is no caching.
 
-## Критерии приёмки
+## Acceptance criteria
 
-- [ ] Для выбранной колоды и непустого слова пользователь может выбрать язык перевода и запросить подсказки; если язык слова неизвестен, интерфейс сообщает об этом.
-- [ ] Не выдавать связанные по общему понятию слова за словарные переводы; сохранять контекст значения и порядок вариантов из статьи.
-- [ ] Найденные варианты показывают язык, доступный контекст значения и происхождение; выбор заполняет строку перевода, сохраняя пользовательский ввод в других строках.
-- [ ] Отсутствие результата, неподдерживаемая пара, ошибка и ожидание имеют понятные состояния; карточку можно заполнить вручную.
-- [ ] Устаревший ответ на предыдущие слово, колоду или язык не меняет текущий черновик; повторные запросы ограничены.
-- [ ] Локальный режим не требует сети и не мешает добавлению слов; старые клиенты и карточки продолжают работать.
-- [ ] У выбранного поставщика проверены лицензия и атрибуция; передачу пользовательского текста и параметры хранения описывает политика приватности.
-- [ ] Автоматические тесты проверяют обработку неоднозначных данных, отсутствие результата, ошибки и устаревшие ответы; реальный клиент и источник проверены отдельно.
+- [ ] For a chosen deck and a non-empty word the user can choose a translation language and request suggestions; if the word language is unknown, the interface says so.
+- [ ] Do not present words related by a shared concept as dictionary translations; keep the sense context and the order of options from the article.
+- [ ] Found options show language, available sense context and origin; choosing fills a translation line, keeping the user's input in other lines.
+- [ ] No result, unsupported pair, error and waiting have clear states; the card can be filled by hand.
+- [ ] A stale response for a previous word, deck or language does not change the current draft; repeated requests are limited.
+- [ ] Local mode needs no network and does not hinder adding words; old clients and cards keep working.
+- [ ] Licence and attribution of the chosen provider are checked; sending user text and storage parameters are described by the privacy policy.
+- [ ] Automated tests check handling of ambiguous data, no result, errors and stale responses; a real client and source are checked separately.
 
-## План реализации
+## Implementation plan
 
-1. Выбрать и проверить конкретную версию источника, метод доступа, права и образцы языковых пар; решить, как представлять авторство и обновления. Проверить защиту приватности и ограничения запросов.
-2. Описать серверный порт поиска и результат с языком, значением и происхождением; реализацию источника разместить в Infrastructure. Контроллер с авторизацией и версионированный контракт не должны менять существующий API добавления. Обновить OpenAPI и SDK по правилам проекта.
-3. Добавить клиентский интерфейс, серверную реализацию и безопасное поведение local/sample mode. Обрабатывать отмену, задержки и устаревшие ответы.
-4. В Desktop добавить необязательное действие поиска, выбор языка перевода, список вариантов и доступные сведения об источнике; локализовать интерфейс. Не изменять сохранённые карточки автоматически.
-5. Проверить API, модели представления, локальный режим, совместимость и ручной сценарий с реальным источником. Зафиксировать результаты и пределы проверки.
+1. Choose and check a particular source version, access method, rights and samples of language pairs; decide how to present authorship and updates. Check privacy protection and request limits.
+2. Describe the server search port and a result with language, sense and origin; place the source implementation in Infrastructure. An authorized controller and versioned contract must not change the existing adding API. Update OpenAPI and SDK by the project rules.
+3. Add the client interface, server implementation and safe behaviour of local/sample mode. Handle cancellation, delays and stale responses.
+4. In Desktop add an optional search action, translation language choice, an option list and available source information; localize the interface. Do not change saved cards automatically.
+5. Check API, view models, local mode, compatibility and a manual scenario with a real source. Record results and limits of the check.
 
-## Проверка результата
+## Verification of the result
 
-- Исторически сервер использовал Wikidata, в том числе приблизительные кандидаты по общему понятию; примеры ниже относятся к этой версии.
-- Сервер и Desktop собраны; на искусственных ответах проверены разбор, экранирование, неподдерживаемый язык, сохранение введённого текста и отбрасывание устаревших ответов. UnitTests: 431 прошёл через встроенный xUnit runner; семь целевых Desktop-тестов и 25 существующих тестов экрана колод прошли. Проверены ошибки поставщика, неверный запрос, смена колоды и языка при ожидании и полностью заполненные строки перевода. Стандартный dotnet test в песочнице не смог открыть именованный канал, поэтому использован встроенный runner.
-- На реальном Wikidata отдельно проверен обработчик: garden → Garten, air → aire, Haus → house, мир → world; house → ru не дал результата, неподдерживаемый французский возвращает пустой список. Это не оценка покрытия. Headless-тест прошёл выбор языка, поиск и выбор результата в интерфейсе; 10 тестов локального режима также прошли. Полный набор Desktop был остановлен до завершения после длительного выполнения; два теста настоящего API отметились как пропущенные из-за отсутствия конфигурации. Реальный Desktop с работающим авторизованным API и визуальная проверка новой области не проводились; ограничения доступа и сеть должны учитываться при развёртывании.
-- OpenAPI экспортирован, SDK создан. Продакшен-политику приватности, частоту и устойчивость Wikidata и покрытие языковых пар нужно проверить перед публичным запуском.
+- Historically the server used Wikidata, including approximate candidates by shared concept; the examples below refer to that version.
+- Server and Desktop built; parsing, escaping, an unsupported language, keeping typed text and dropping stale responses checked on artificial responses. UnitTests: 431 passed through the built-in xUnit runner; seven targeted Desktop tests and 25 existing deck screen tests passed. Provider errors, a wrong request, changing deck and language while waiting and fully filled translation lines checked. Standard dotnet test could not open a named pipe in the sandbox, so the built-in runner was used.
+- The handler was checked separately on real Wikidata: garden → Garten, air → aire, Haus → house, мир → world; house → ru gave no result, unsupported French returns an empty list. This is no coverage estimate. A headless test passed language choice, search and choosing a result in the interface; 10 local mode tests also passed. The full Desktop set was stopped before finishing after a long run; two real API tests were marked skipped for lack of configuration. A real Desktop with a working authorized API and a visual check of the new area were not done; access limits and network must be considered at deployment.
+- OpenAPI exported, SDK generated. Production privacy policy, Wikidata rate and reliability and language pair coverage must be checked before public launch.
 
-- 2026-12-31: проверен резервный поиск: Haus → дом и house → дом возвращаются с пометкой предположения, рядом есть и менее подходящие результаты. 437 UnitTests и 7 целевых Desktop-тестов прошли; старым клиентам предположительные варианты не выдаются, пока они явно не запросят их; полное покрытие языков и фактическое развёртывание изменения ещё не проверены.
-- Проверка запущенного приложения: `Vulnerability` не находилось; установленная библиотека API не содержала резервного поиска. Обновлённый обработчик на живом Wikidata вернул «уязвимость» для `Vulnerability` и «дом» среди вариантов для `house`. Пять тестов обработчика прошли; подготовленная сборка API ещё не установлена в IIS из-за отсутствия прав записи.
-- Новая реализация: `Danger → опасность, угроза`, `Vulnerability → уязвимость`, `house → дом` и `danger → peligro` проверены на живом Wiktionary; для `Haus → house` и `мир → world` проверен прямой резервный поиск Wikidata. `casa → en` не дал результата. Поддерживаются en, ru, de, es; покрытие не измерено, нестандартная разметка может пропустить перевод. Локальный API обновлён; живой Desktop показал варианты для `Danger` и `Blizzard`.
-- Прошли 10 тестов обработчиков источников и 10 Desktop-тестов подсказок; проверены языковой раздел, значения, подстраница, регистр и запрет приблизительного резервного поиска.
+- 2026-12-31: fallback search checked: Haus → дом and house → дом are returned marked as a guess, with less fitting results nearby. 437 UnitTests and 7 targeted Desktop tests passed; old clients are not given guessed options until they ask explicitly; full language coverage and actual deployment of the change not checked yet.
+- Check of the running application: `Vulnerability` was not found; the installed API library had no fallback search. The updated handler on live Wikidata returned «уязвимость» for `Vulnerability` and «дом» among options for `house`. Five handler tests passed; the prepared API build is not yet installed in IIS for lack of write rights.
+- New implementation: `Danger → опасность, угроза`, `Vulnerability → уязвимость`, `house → дом` and `danger → peligro` checked on live Wiktionary; for `Haus → house` and `мир → world` the direct Wikidata fallback was checked. `casa → en` gave no result. en, ru, de, es are supported; coverage not measured, non-standard markup may miss a translation. The local API is updated; a live Desktop showed options for `Danger` and `Blizzard`.
+- 10 source handler tests and 10 Desktop suggestion tests passed; the language section, senses, subpage, case and the ban on approximate fallback were checked.
