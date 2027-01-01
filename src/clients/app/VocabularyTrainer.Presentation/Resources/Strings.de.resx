@@ -102,6 +102,8 @@
   <data name="FaceNightNote" xml:space="preserve"><value>Am Tisch „Nacht“ sind die Karten immer graphitgrau.</value></data>
   <data name="FaceParchment" xml:space="preserve"><value>Pergament</value></data>
   <data name="FaceParchmentHint" xml:space="preserve"><value>Manuskripte brennen nicht.</value></data>
+  <data name="FaceOnyx" xml:space="preserve"><value>Schwarzer Onyx</value></data>
+  <data name="FaceOnyxHint" xml:space="preserve"><value>Polierter schwarzer Stein mit silbernen Details.</value></data>
   <data name="FaceRoyal" xml:space="preserve"><value>Königssamt</value></data>
   <data name="FaceRoyalHint" xml:space="preserve"><value>Bordeaux und violetter Samt mit Gold.</value></data>
   <data name="FaceSilver" xml:space="preserve"><value>Silber-Ass</value></data>
@@ -417,11 +419,11 @@ Gewusst: Das Wort rückt ein Fach weiter. Ein neues Wort beginnt im ersten Fach.
 „Jetzt üben“ lässt Sie vorzeitig üben, ohne Fächer oder Termine zu verschieben, außer bei „Nicht gewusst“.</value></data>
   <data name="SuggestionTitle" xml:space="preserve"><value>Übersetzungsvorschläge</value></data>
   <data name="SuggestionFind" xml:space="preserve"><value>Übersetzungen suchen</value></data>
-  <data name="SuggestionPrivacy" xml:space="preserve"><value>Das Wort wird zur Suche an Wikidata gesendet.</value></data>
+  <data name="SuggestionPrivacy" xml:space="preserve"><value>Das Wort wird zur Suche an Wikimedia gesendet.</value></data>
   <data name="SuggestionChooseLanguages" xml:space="preserve"><value>Wort und Ausgangs- und Zielsprache wählen.</value></data>
   <data name="SuggestionLoading" xml:space="preserve"><value>Suche…</value></data>
   <data name="SuggestionNone" xml:space="preserve"><value>Keine Übersetzungen gefunden.</value></data>
-  <data name="SuggestionSelect" xml:space="preserve"><value>Übersetzung wählen; Quelle: Wikidata.</value></data>
+  <data name="SuggestionSelect" xml:space="preserve"><value>Übersetzung wählen; die Quelle ist unten verlinkt.</value></data>
   <data name="SuggestionUnavailable" xml:space="preserve"><value>Übersetzungssuche nicht verfügbar.</value></data>
   <data name="SuggestionNoRoom" xml:space="preserve"><value>Eine leere Übersetzungszeile hinzufügen oder leeren.</value></data>
   <data name="SuggestionUnsupported" xml:space="preserve"><value>Diese Sprache wird bei der Übersetzungssuche noch nicht unterstützt.</value></data>
@@ -441,4 +443,16 @@ Gewusst: Das Wort rückt ein Fach weiter. Ein neues Wort beginnt im ersten Fach.
   <data name="ReminderDaysRequired" xml:space="preserve"><value>Wählen Sie mindestens einen Wochentag für die Erinnerung.</value></data>
   <data name="ReminderTitle" xml:space="preserve"><value>Zeit zum Wiederholen</value></data>
   <data name="ReminderText" xml:space="preserve"><value>Wartende Karten: {0}</value></data>
+  <data name="CardBrowsingHint" xml:space="preserve"><value>Mit den Pfeilen Karten im Stapel durchsehen und bearbeiten.</value></data>
+  <data name="CardChangesSaved" xml:space="preserve"><value>Änderungen gespeichert.</value></data>
+  <data name="DiscardCardChanges" xml:space="preserve"><value>Diese Karte enthält ungespeicherte Änderungen.</value></data>
+  <data name="SuggestionSeparate" xml:space="preserve"><value>Einzeln</value></data>
+  <data name="SuggestionComma" xml:space="preserve"><value>Komma</value></data>
+  <data name="AutoSuggest" xml:space="preserve"><value>Automatische Vorschläge</value></data>
+  <data name="CardNew" xml:space="preserve"><value>Neue Karte</value></data>
+  <data name="CardBrowse" xml:space="preserve"><value>Karten durchsehen</value></data>
+  <data name="CardSwipeHint" xml:space="preserve"><value>Am Kartenrand ziehen</value></data>
+  <data name="CardPrevious" xml:space="preserve"><value>Zurück</value></data>
+  <data name="CardEdit" xml:space="preserve"><value>Karten ändern</value></data>
+  <data name="CardNext" xml:space="preserve"><value>Weiter</value></data>
 </root>

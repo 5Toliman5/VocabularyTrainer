@@ -1,18 +1,23 @@
 using System.Globalization;
-using Common;
 using VocabularyTrainer.Presentation.Resources;
 
 namespace VocabularyTrainer.Presentation;
 
 public sealed record LanguageChoice(string Code, string Name)
 {
+	private static readonly string[] SupportedCodes =
+	[
+		"af", "am", "ar", "bn", "bg", "ca", "zh", "hr", "cs", "da", "nl", "en", "en-US", "en-GB",
+		"et", "fi", "fr", "de", "el", "he", "hi", "hu", "id", "it", "ja", "ko", "lv", "lt",
+		"ms", "no", "fa", "pl", "pt", "ro", "ru", "sr", "sk", "sl", "es", "es-ES", "sw", "sv",
+		"ta", "te", "th", "tr", "uk", "ur", "vi",
+	];
+
 	public override string ToString() => Name;
 
 	public static IReadOnlyList<LanguageChoice> All() =>
 	[
-		.. CultureInfo.GetCultures(CultureTypes.NeutralCultures)
-			.Concat(new[] { CultureInfo.GetCultureInfo("en-US"), CultureInfo.GetCultureInfo("en-GB"), CultureInfo.GetCultureInfo("es-ES") })
-			.Where(culture => culture.Name.Length is > 0 and <= ValidationLimits.LanguageCodeLength)
+		.. SupportedCodes.Select(CultureInfo.GetCultureInfo)
 			.Select(culture => new LanguageChoice(culture.Name, culture.DisplayName))
 			.OrderBy(choice => choice.Name, StringComparer.CurrentCultureIgnoreCase),
 	];

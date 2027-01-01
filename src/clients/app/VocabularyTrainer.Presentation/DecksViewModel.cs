@@ -13,8 +13,11 @@ public sealed partial class DecksViewModel : ObservableObject
 		[0x385391, 0x8d1c30, 0x146b4a, 0x4b2a78, 0xb8791b, 0x1d4f8a, 0x2f6f73, 0x6b4226, 0x3c3c46, 0xa34a6b];
 
 	private readonly IDictionariesClient _client;
+	private readonly IWordsClient _words;
 	private readonly ITranslationSuggestionsClient _suggestionClient;
 	private int _suggestionRevision;
+	private CancellationTokenSource? _suggestionCancellation;
+	private IReadOnlyList<TranslationOption> _foundSuggestions = [];
 	private readonly IAlgorithmCatalog _catalog;
 	private readonly IWordTrainerService _trainer;
 	private readonly DeckCatalog _decks;
@@ -25,8 +28,9 @@ public sealed partial class DecksViewModel : ObservableObject
 	private readonly ShellViewModel _shell;
 
 	public DecksViewModel(IDictionariesClient client, IAlgorithmCatalog catalog, IWordTrainerService trainer, DeckCatalog decks,
-		ActionRunner runner, IDialogs dialogs, IDeckChanges training, DeckBacks backs, UiSettings settings, ShellViewModel shell, ITranslationSuggestionsClient suggestionClient)
+		ActionRunner runner, IDialogs dialogs, IDeckChanges training, DeckBacks backs, UiSettings settings, ShellViewModel shell, ITranslationSuggestionsClient suggestionClient, IWordsClient words)
 	{
+		_words = words;
 		_suggestionClient = suggestionClient;
 		_backs = backs;
 		_settings = settings;
@@ -39,18 +43,37 @@ public sealed partial class DecksViewModel : ObservableObject
 		_dialogs = dialogs;
 		_training = training;
 		NewWord.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(WordDraft.Value)) ClearSuggestions(); };
+		NewWord.Entries[0].PropertyChanged += EntryChanged;
 		NewWord.Entries.CollectionChanged += (_, _) =>
 		{
+			foreach (var entry in NewWord.Entries)
+			{
+				entry.PropertyChanged -= EntryChanged;
+				entry.PropertyChanged += EntryChanged;
+			}
+			RefreshSuggestions();
 			// With a single line there is nothing to keep, and no control to turn pinning off.
 			if (NewWord.Entries.Count <= 1)
 				PinEntries = false;
 		};
 	}
 
+	private void EntryChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => RefreshSuggestions();
+
 	public CardBack BackOf(int deckId) => _backs.Of(deckId);
 	public CardFace FaceOf(int? deckId) => _settings.DeckFace(deckId);
 
 	public bool SuggestionsAvailable => _suggestionClient.Available;
+	public bool AutomaticSuggestions
+	{
+		get => _settings.AutomaticSuggestions;
+		set
+		{
+			_settings.AutomaticSuggestions = value;
+			OnPropertyChanged();
+			if (!value) ClearSuggestions();
+		}
+	}
 
 	[ObservableProperty]
 	private string _suggestionLanguage = "";
@@ -74,13 +97,15 @@ public sealed partial class DecksViewModel : ObservableObject
 	private void ClearSuggestions()
 	{
 		_suggestionRevision++;
+		_suggestionCancellation?.Cancel();
+		_foundSuggestions = [];
 		Suggestions = [];
 		SuggestionMessage = "";
 	}
 
 	public async Task FindSuggestionsAsync()
 	{
-		if (SuggestionsBusy || Selected is not { LanguageCode: { Length: > 0 } source } || string.IsNullOrWhiteSpace(NewWord.Value)
+		if (Selected is not { LanguageCode: { Length: > 0 } source } || string.IsNullOrWhiteSpace(NewWord.Value)
 			|| string.IsNullOrWhiteSpace(SuggestionLanguage))
 		{
 			SuggestionMessage = Strings.SuggestionChooseLanguages;
@@ -99,15 +124,19 @@ public sealed partial class DecksViewModel : ObservableObject
 		var deckId = Selected.Id;
 		var target = SuggestionLanguage;
 		var revision = _suggestionRevision;
+		_suggestionCancellation?.Cancel();
+		var cancellation = new CancellationTokenSource();
+		_suggestionCancellation = cancellation;
 		Suggestions = [];
 		SuggestionMessage = Strings.SuggestionLoading;
 		SuggestionsBusy = true;
 		try
 		{
-			var found = await _suggestionClient.FindAsync(word, source, target, CancellationToken.None);
+			var found = await _suggestionClient.FindAsync(word, source, target, cancellation.Token);
 			if (revision != _suggestionRevision || Selected?.Id != deckId || NewWord.Value.Trim() != word || SuggestionLanguage != target) return;
 
-			Suggestions = found;
+			_foundSuggestions = found;
+			RefreshSuggestions();
 			SuggestionMessage = found.Count == 0 ? Strings.SuggestionNone : Strings.SuggestionSelect;
 		}
 		catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
@@ -116,14 +145,42 @@ public sealed partial class DecksViewModel : ObservableObject
 		}
 		finally
 		{
-			SuggestionsBusy = false;
+			if (_suggestionCancellation == cancellation)
+			{
+				_suggestionCancellation = null;
+				SuggestionsBusy = false;
+			}
+			cancellation.Dispose();
 		}
+	}
+
+	[ObservableProperty]
+	private bool _suggestionComma;
+	public EntryDraft? ActiveEntry { get; set; }
+
+	private void RefreshSuggestions()
+	{
+		var used = NewWord.Entries.Where(entry => entry.Kind == TranslationKind.Translation)
+			.SelectMany(entry => entry.Text.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+			.ToHashSet(StringComparer.CurrentCultureIgnoreCase);
+		Suggestions = _foundSuggestions.Where(option => !used.Contains(option.Text)).DistinctBy(option => option.Text, StringComparer.CurrentCultureIgnoreCase).Take(4).ToArray();
 	}
 
 	public void UseSuggestion(TranslationOption option)
 	{
+		if (SuggestionComma)
+		{
+			var first = ActiveEntry is { Kind: TranslationKind.Translation } active && NewWord.Entries.Contains(active)
+				? active : NewWord.Entries.FirstOrDefault(entry => entry.Kind == TranslationKind.Translation);
+			if (first is not null)
+			{
+				first.Text = string.IsNullOrWhiteSpace(first.Text) ? option.Text : first.Text.TrimEnd() + ", " + option.Text;
+				RefreshSuggestions();
+				return;
+			}
+		}
 		var empty = NewWord.Entries.FirstOrDefault(entry => entry.Kind == TranslationKind.Translation && string.IsNullOrWhiteSpace(entry.Text));
-		if (empty is null && NewWord.Entries.Count(entry => entry.Kind == TranslationKind.Translation) < 3)
+		if (empty is null)
 		{
 			NewWord.AddEntry();
 			empty = NewWord.Entries[^1];
@@ -136,8 +193,7 @@ public sealed partial class DecksViewModel : ObservableObject
 		}
 
 		empty.Text = option.Text;
-		Suggestions = [];
-		SuggestionMessage = "";
+		RefreshSuggestions();
 	}
 
 	public ActionRunner Runner { get; }
@@ -175,19 +231,55 @@ public sealed partial class DecksViewModel : ObservableObject
 		await ReloadAsync(Selected?.Id);
 	});
 
-	public void Select(int id)
+	public void Select(int id) => _ = SelectAsync(id);
+
+	public async Task<bool> SelectAsync(int id)
 	{
+		if (Runner.IsBusy) return false;
+		if (Selected?.Id == id) return true;
+		if (!await LeaveCardAsync()) return false;
 		Selected = _decks.Find(id);
 		AddError = AddedNote = "";
+		return true;
 	}
 
 	// A new deck starts as playing cards, so that the face chosen for the app shows on it.
-	public void NewDeck() => Editing = new DeckDraft(null, CardBack.Classic, _settings.DefaultDeckLanguage, _settings.DefaultFace, _settings.NativeLanguage);
+	public void NewDeck() => _ = NewDeckAsync();
+
+	private async Task NewDeckAsync()
+	{
+		if (await LeaveCardAsync())
+			Editing = new DeckDraft(null, CardBack.Classic, _settings.DefaultDeckLanguage, _settings.DefaultFace, _settings.NativeLanguage);
+	}
 
 	public void EditDeck()
 	{
 		if (Selected is { } deck)
 			Editing = new DeckDraft(deck, _backs.Of(deck.Id), face: _settings.DeckFace(deck.Id));
+	}
+
+	public Task SetDeckLanguageAsync(bool translation, string? language) => Runner.RunAsync(async () =>
+	{
+		if (Selected is not { } deck) return;
+		var source = translation ? deck.LanguageCode : language;
+		var target = translation ? language : deck.TranslationLanguageCode;
+		if (source == deck.LanguageCode && target == deck.TranslationLanguageCode) return;
+		var request = new UpdateDictionaryRequest(deck.Id, deck.Name, source, deck.AlgorithmCode, deck.ColorRgb,
+			deck.NewWordsPerDay, deck.CardBack, target);
+		var result = await _client.UpdateAsync(request);
+		if (!result.Successful)
+		{
+			_dialogs.ShowError(Messages.Of(result));
+			OnPropertyChanged(nameof(Selected));
+			return;
+		}
+		_training.Invalidate();
+		await ReloadAsync(deck.Id);
+	});
+
+	public async Task EditDeckForCardsAsync()
+	{
+		if (await LeaveCardAsync()) EditDeck();
 	}
 
 	/// <summary>Closes the settings, asking first when something was changed.</summary>
@@ -270,6 +362,11 @@ public sealed partial class DecksViewModel : ObservableObject
 
 	public Task AddWordAsync() => Runner.RunAsync(async () =>
 	{
+		if (ViewedWord is not null)
+		{
+			await SaveViewedWordAsync();
+			return;
+		}
 		AddedNote = "";
 		if (Selected is not { } deck)
 		{

@@ -37,7 +37,7 @@ public sealed class DecksTests
 		var carousels = modal.GetVisualDescendants().OfType<CardCarousel>().ToArray();
 		Assert.Equal(2, carousels.Length);
 		Assert.Equal(12, carousels[0].GetVisualDescendants().OfType<Button>().Count(button => button.Width == 164));
-		Assert.Equal(5, carousels[1].GetVisualDescendants().OfType<Button>().Count(button => button.Width == 164));
+		Assert.Equal(Enum.GetValues<CardFace>().Length, carousels[1].GetVisualDescendants().OfType<Button>().Count(button => button.Width == 164));
 		Assert.All(carousels, carousel => Assert.All(carousel.GetVisualDescendants().OfType<Button>()
 			.Where(button => button.Width == 164), button => Assert.Equal(148, button.Height)));
 		var face = modal.GetVisualDescendants().OfType<Button>()
@@ -225,6 +225,34 @@ public sealed class DecksTests
 	});
 
 	[Fact]
+	public Task DeckSettingsCloseFromBackdropAndCross() => Headless.Run(async () =>
+	{
+		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
+		var window = Headless.Show(root, 1360, 850);
+		await root.StartAsync();
+		root.Session.GetRequiredService<ShellViewModel>().GoTo(AppPage.Decks);
+		await Headless.SettleAsync();
+		var model = root.Session.GetRequiredService<DecksViewModel>();
+		model.EditDeck();
+		await Headless.SettleAsync();
+		Assert.NotNull(model.Editing);
+		await Headless.SnapshotAsync(window, "deck-settings-expanded");
+		window.MouseDown(new Point(5, 200), MouseButton.Left);
+		window.MouseUp(new Point(5, 200), MouseButton.Left);
+		await Headless.SettleAsync();
+		Assert.Null(model.Editing);
+		model.EditDeck();
+		await Headless.SettleAsync();
+		var modal = Assert.Single(window.GetVisualDescendants().OfType<Modal>());
+		var close = modal.GetVisualDescendants().OfType<Button>().Single(button =>
+			Avalonia.Automation.AutomationProperties.GetName(button) == Strings.TrainingHelpClose);
+		close.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+		await Headless.SettleAsync();
+		Assert.Null(model.Editing);
+		window.Close();
+	});
+
+	[Fact]
 	public Task RightClick_OpensTheClickedDeckSettings() => Headless.Run(async () =>
 	{
 		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
@@ -403,18 +431,15 @@ public sealed class DecksTests
 	});
 
 	[Fact]
-	public void ANewCard_TakesThreeTranslationsOneExplanationAndOneMnemonic()
+	public void ANewCard_AllowsMoreTranslationsAndPreservesOtherKinds()
 	{
 		var draft = new WordDraft();
-		while (draft.NextKind is { } kind)
-			draft.AddEntry(kind);
-
-		Assert.Equal(
-			[TranslationKind.Translation, TranslationKind.Translation, TranslationKind.Translation, TranslationKind.Explanation, TranslationKind.Mnemonic],
-			draft.Entries.Select(entry => entry.Kind));
-		// A line may stay what it is, but not become a kind that is full.
-		Assert.Equal([TranslationKind.Explanation], draft.KindsFor(draft.Entries[3]));
-		Assert.Equal([TranslationKind.Translation], draft.KindsFor(draft.Entries[0]));
+		for (var i = 0; i < 4; i++) draft.AddEntry();
+		draft.AddEntry(TranslationKind.Explanation);
+		draft.AddEntry(TranslationKind.Mnemonic);
+		Assert.Equal(5, draft.Entries.Count(entry => entry.Kind == TranslationKind.Translation));
+		Assert.Equal(TranslationKind.Translation, draft.NextKind);
+		Assert.Contains(TranslationKind.Explanation, draft.KindsFor(draft.Entries[5]));
 	}
 
 	[Fact]
@@ -490,7 +515,7 @@ public sealed class DecksTests
 	[Theory]
 	[InlineData(1360, 850)]
 	[InlineData(1024, 660)]
-	public Task TheCard_GrowsDownwardsOnlyWhenTheLinesNoLongerFit(int width, int height) => Headless.Run(async () =>
+	public Task TheCard_StaysTheSameSizeWhenLinesAreAdded(int width, int height) => Headless.Run(async () =>
 	{
 		var root = new AppRoot(Headless.Services(), new Animator { Instant = true });
 		var window = Headless.Show(root, width, height);
@@ -510,8 +535,7 @@ public sealed class DecksTests
 		decks.NewWord.AddEntry(TranslationKind.Explanation);
 		decks.NewWord.AddEntry(TranslationKind.Mnemonic);
 		await Headless.SettleAsync();
-		Assert.Equal(standard.Width, card.Bounds.Width);
-		Assert.True(card.Bounds.Height > standard.Height);
+		Assert.Equal(standard, card.Bounds.Size);
 		await Headless.SnapshotAsync(window, $"decks-five-lines-{width}");
 
 		decks.NewWord.Clear();
@@ -541,8 +565,12 @@ public sealed class DecksTests
 		decks.NewWord.Entries[0].Text = "a happy accident";
 		await decks.AddWordAsync();
 		var view = root.GetVisualDescendants().Single(visual => visual.GetType().Name == "DecksView");
-		bool Flying() => view.GetVisualDescendants().Any(visual => visual.GetType().Name == "CardFlight");
+		bool Flying() => view.GetVisualDescendants().Any(visual => visual.GetType().Name == "DeckCardMotion");
 		Assert.True(Flying());
+		var motion = view.GetVisualDescendants().OfType<DeckCardMotion>().Single();
+		Assert.True(Assert.Single(motion.GetVisualDescendants().OfType<CardControl>()).HasEditorFace);
+		await PlayAsync(200);
+		await Headless.SnapshotAsync(window, $"editor-send-{theme}".ToLowerInvariant());
 
 		foreach (var (at, name) in new[] { (600, "writing"), (600, "translating"), (340, "flying"), (400, "arriving") })
 		{

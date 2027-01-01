@@ -6,9 +6,13 @@ public interface IDemoHint
 	string Text { get; }
 }
 
+public enum UnsavedChoice { Stay, Save, Discard }
+
 /// <summary>Questions and messages the screens put to the user. Implemented by the window.</summary>
 public interface IDialogs
 {
+	async Task<UnsavedChoice> UnsavedChangesAsync(string title, string message) =>
+		await ConfirmAsync(title, message, Resources.Strings.Discard) ? UnsavedChoice.Discard : UnsavedChoice.Stay;
 	Task<bool> ConfirmAsync(string title, string message, string action);
 
 	/// <summary>Like <see cref="ConfirmAsync"/>, with a "do not ask again" tick.</summary>

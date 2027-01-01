@@ -24,44 +24,9 @@ internal static class PageCards
 	{
 		var confirm = Tick(Strings.ConfirmWordDeletion, !settings.SkipDeleteConfirmation, value => settings.SkipDeleteConfirmation = !value);
 		var sounds = Tick(Strings.Sounds, settings.Sounds, value => settings.Sounds = value);
-		var languageChoices = LanguageChoice.All();
-		var defaultLanguage = new AutoCompleteBox
-		{
-			ItemsSource = languageChoices,
-			Text = LanguageChoice.NameOf(settings.DefaultDeckLanguage),
-			FilterMode = AutoCompleteFilterMode.Contains,
-			MinimumPrefixLength = 0,
-			MaxDropDownHeight = 240,
-			PlaceholderText = Strings.NoLanguage,
-		};
-		if (settings.DefaultDeckLanguage is null)
-			defaultLanguage.Text = "";
-		defaultLanguage.TextChanged += (_, _) =>
-		{
-			var text = defaultLanguage.Text ?? "";
-			var choice = languageChoices.FirstOrDefault(item => string.Equals(item.Name, text, StringComparison.CurrentCultureIgnoreCase));
-			if (choice is not null || text.Length == 0)
-				settings.DefaultDeckLanguage = choice?.Code;
-		};
-		defaultLanguage.LostFocus += (_, _) => defaultLanguage.Text = settings.DefaultDeckLanguage is { } code ? LanguageChoice.NameOf(code) : "";
+		var defaultLanguage = LanguageInput.Create(settings.DefaultDeckLanguage, code => settings.DefaultDeckLanguage = code);
 		Widgets.Tip(defaultLanguage, Strings.DefaultDeckLanguageHint);
-		var nativeLanguage = new AutoCompleteBox
-		{
-			ItemsSource = languageChoices,
-			Text = settings.NativeLanguage is { } native ? LanguageChoice.NameOf(native) : "",
-			FilterMode = AutoCompleteFilterMode.Contains,
-			MinimumPrefixLength = 0,
-			MaxDropDownHeight = 240,
-			PlaceholderText = Strings.NoLanguage,
-		};
-		nativeLanguage.TextChanged += (_, _) =>
-		{
-			var text = nativeLanguage.Text ?? "";
-			var choice = languageChoices.FirstOrDefault(item => string.Equals(item.Name, text, StringComparison.CurrentCultureIgnoreCase));
-			if (choice is not null || text.Length == 0)
-				settings.NativeLanguage = choice?.Code;
-		};
-		nativeLanguage.LostFocus += (_, _) => nativeLanguage.Text = settings.NativeLanguage is { } code ? LanguageChoice.NameOf(code) : "";
+		var nativeLanguage = LanguageInput.Create(settings.NativeLanguage, code => settings.NativeLanguage = code);
 		Widgets.Tip(nativeLanguage, Strings.NativeLanguageHint);
 
 		var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "";

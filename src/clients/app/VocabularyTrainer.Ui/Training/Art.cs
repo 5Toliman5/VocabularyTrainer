@@ -86,6 +86,8 @@ internal static class Art
 		_ => "card-back",
 	});
 
+	public static string DeckPicture(string size, string back) => $"deck-{size}{back["card-back".Length..]}";
+
 	/// <summary>The picture of the chosen card face; its translation side adds "-reverse".</summary>
 	public static string CardFace { get; set; } = "card-face-medallions";
 	public static Func<int, string> FaceOfDeck { get; set; } = _ => CardFace;
@@ -110,6 +112,7 @@ internal static class Art
 		Presentation.Settings.CardFace.Silver => "card-face-silver",
 		Presentation.Settings.CardFace.Blueprint => "card-face-blueprint",
 		Presentation.Settings.CardFace.Royal => "card-face-royal",
+		Presentation.Settings.CardFace.Onyx => "card-face-onyx",
 		Presentation.Settings.CardFace.Parchment => "card-face",
 		_ => "card-face-medallions",
 	};
@@ -122,6 +125,7 @@ internal static class Art
 		"card-face-silver" => Colours("1a2230", "683a08", "303a4c"),
 		"card-face-blueprint" => Colours("eef6ff", "ffde80", "c4def8"),
 		"card-face-royal" => Colours("fceac0", "ffd480", "eccc8e"),
+		"card-face-onyx" => Colours("f0f3f5", "d6e0e8", "aab9c5"),
 		"card-face-night" => Colours("c4c4c4", "c4c4c4", "8c8c8c"),
 		"card-face-medallions" => Colours("2b1d10", "2b1d10", "8a6826"),
 		_ => Colours("30261e", "7a241e", "685034"),

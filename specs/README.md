@@ -30,8 +30,8 @@
 
 | Спецификация | О чём | Состояние |
 | --- | --- | --- |
-| [deck-translation-language.md](deck-translation-language.md) | Язык перевода колоды и родной язык | Реализовано; миграция и живой клиент не проверены |
-| [translation-suggestions.md](translation-suggestions.md) | Подсказки перевода при добавлении карточки | Первый вариант; реальный клиент/API и покрытие не проверены |
+| [deck-translation-language.md](deck-translation-language.md) | Язык перевода колоды и родной язык | Поля проверены в живом Desktop; сохранение через API не проверено |
+| [translation-suggestions.md](translation-suggestions.md) | Подсказки перевода при добавлении карточки | Wiktionary развёрнут; живые примеры проверены, покрытие не измерено |
 | [deck-card-faces.md](deck-card-faces.md) | Лицо карточки для каждой колоды | Реализовано; ручная визуальная проверка не проводилась |
 | [flashcards-product.md](flashcards-product.md) | Карточный модуль: текст и произношение, затем аудиокарточки | Последовательность этапов принята |
 | [desktop-pronunciation.md](desktop-pronunciation.md) | Произношение в Desktop и миграция общего хранилища | Реализовано; проверки подтверждены владельцем |
@@ -49,7 +49,7 @@
 | [desktop-client.md](desktop-client.md) | Новый клиент для Windows на Avalonia: дизайн, технологии, этапы | Реализовано, кроме звуков, установщика и обновлений |
 | [desktop-api-session.md](desktop-api-session.md) | Новый клиент: настоящий API, сессия, повтор при отказах | Реализовано; проверки подтверждены владельцем |
 | [desktop-parity.md](desktop-parity.md) | Новый клиент: все функции WinForms без сервера, этапы | Реализовано, кроме звуков |
-| [desktop-decks.md](desktop-decks.md) | Новый клиент: вкладка колод и добавления слов как в WinForms | Реализовано; проверки подтверждены владельцем |
+| [desktop-decks.md](desktop-decks.md) | Колоды, карточки и редактирование | Визуальное согласование с тренировкой проверено; не все темы и DPI проверены |
 | [desktop-words-catalog.md](desktop-words-catalog.md) | Avalonia: картотека слов и адаптивные подробности | Реализовано; проверки подтверждены владельцем |
 | [desktop-typewriter-theme.md](desktop-typewriter-theme.md) | Новый клиент: стол «Печатная машинка» | Реализовано; в живом окне не проверено |
 | [desktop-card-appearance.md](desktop-card-appearance.md) | Новый клиент: вид карточек, рубашка, лицо и пример | Реализовано |

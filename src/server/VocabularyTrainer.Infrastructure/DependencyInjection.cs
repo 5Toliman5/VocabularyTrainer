@@ -16,7 +16,7 @@ namespace VocabularyTrainer.Infrastructure
 			services.Configure<LocalSpeechOptions>(configuration.GetSection("Pronunciation"));
 			services.AddSingleton<IPronunciationProvider, LocalSpeechProvider>();
 			services.AddSingleton<IPronunciationCatalog, LocalSpeechCatalog>();
-			services.AddSingleton<ITranslationSuggestions>(_ => new WikidataTranslationSuggestions(new HttpClient { Timeout = TimeSpan.FromSeconds(10) }));
+			services.AddSingleton<ITranslationSuggestions>(_ => new WiktionaryTranslationSuggestions(new HttpClient { Timeout = TimeSpan.FromSeconds(10) }));
 
 			return services;
 		}

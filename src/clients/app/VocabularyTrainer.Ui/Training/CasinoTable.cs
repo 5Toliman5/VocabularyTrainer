@@ -32,8 +32,8 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 	private const double ChipRow = 780;
 
 	// The table picture is wider than the surface, so that a window of another shape shows cloth, not bars.
-	private const double ClothWidth = 1760;
-	private const double ClothHeight = 1120;
+	private const double ClothWidth = TableBackdrop.ClothWidth;
+	private const double ClothHeight = TableBackdrop.ClothHeight;
 
 	// Where the card is read.
 	private readonly Pose Centre;
@@ -102,6 +102,7 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 		var ink = Look.Brush(_look.TableInk);
 		var muted = Look.Brush(_look.TableMuted);
 		_deck = Art.Picture(DeckPicture("full", Art.BackPicture(CardBack.Classic)), 340, 260);
+		_deck.Name = "TrainingDeckStack";
 		_deckCount = Art.Text("", 17, muted);
 		_pileCount = Art.Text("", 17, muted);
 		_deckName = Art.Text("", 28, ink, Art.Serif);
@@ -489,7 +490,7 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 	/// <summary>The back of the card lying on top of the stack.</summary>
 	public string StackBack => Art.BackOfDeck(_model.TopDeckId ?? 0);
 
-	private static string DeckPicture(string size, string back) => $"deck-{size}{back["card-back".Length..]}";
+	private static string DeckPicture(string size, string back) => Art.DeckPicture(size, back);
 
 	private void ShowCounters()
 	{
@@ -697,16 +698,7 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 	// window is wider or taller than it reaches.
 	private void FitCloth(Size window)
 	{
-		var height = window.Height - ShellView.BarSpace;
-		if (window.Width <= 0 || height <= 0)
-			return;
-
-		var scale = Math.Min(window.Width / _table.Width, height / _table.Height);
-		var fit = Math.Max(1, Math.Max(
-			// Two pixels over, for the rounding of the layout.
-			(window.Width + 2) / (scale * ClothWidth),
-			// The centre of the surface lies below the centre of the window, by half of the bar.
-			(window.Height + ShellView.BarSpace + 2) / (scale * ClothHeight)));
+		var fit = TableBackdrop.Fit(window);
 		_clothScale.ScaleX = _clothScale.ScaleY = fit;
 	}
 

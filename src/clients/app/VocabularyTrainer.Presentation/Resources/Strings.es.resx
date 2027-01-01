@@ -102,6 +102,8 @@
   <data name="FaceNightNote" xml:space="preserve"><value>En la mesa «Noche» las tarjetas son siempre de grafito.</value></data>
   <data name="FaceParchment" xml:space="preserve"><value>Pergamino</value></data>
   <data name="FaceParchmentHint" xml:space="preserve"><value>Los manuscritos no arden.</value></data>
+  <data name="FaceOnyx" xml:space="preserve"><value>Ónix negro</value></data>
+  <data name="FaceOnyxHint" xml:space="preserve"><value>Piedra negra pulida con detalles plateados.</value></data>
   <data name="FaceRoyal" xml:space="preserve"><value>Terciopelo real</value></data>
   <data name="FaceRoyalHint" xml:space="preserve"><value>Terciopelo burdeos y violeta con oro.</value></data>
   <data name="FaceSilver" xml:space="preserve"><value>As de plata</value></data>
@@ -417,11 +419,11 @@ La recuerdo: la palabra pasa a la caja siguiente. Una palabra nueva empieza en l
 «Practicar ahora» permite estudiar antes de tiempo sin mover cajas ni fechas, salvo si respondes «No la recuerdo».</value></data>
   <data name="SuggestionTitle" xml:space="preserve"><value>Sugerencias de traducción</value></data>
   <data name="SuggestionFind" xml:space="preserve"><value>Buscar traducciones</value></data>
-  <data name="SuggestionPrivacy" xml:space="preserve"><value>La palabra se envía a Wikidata para buscarla.</value></data>
+  <data name="SuggestionPrivacy" xml:space="preserve"><value>La palabra se envía a Wikimedia para buscarla.</value></data>
   <data name="SuggestionChooseLanguages" xml:space="preserve"><value>Escribe una palabra y elige los idiomas de origen y destino.</value></data>
   <data name="SuggestionLoading" xml:space="preserve"><value>Buscando…</value></data>
   <data name="SuggestionNone" xml:space="preserve"><value>No se encontraron traducciones.</value></data>
-  <data name="SuggestionSelect" xml:space="preserve"><value>Elige una traducción; fuente: Wikidata.</value></data>
+  <data name="SuggestionSelect" xml:space="preserve"><value>Elige una traducción; la fuente aparece abajo.</value></data>
   <data name="SuggestionUnavailable" xml:space="preserve"><value>La búsqueda no está disponible.</value></data>
   <data name="SuggestionNoRoom" xml:space="preserve"><value>Añade o vacía una línea de traducción.</value></data>
   <data name="SuggestionUnsupported" xml:space="preserve"><value>La búsqueda de traducciones aún no admite este idioma.</value></data>
@@ -441,4 +443,16 @@ La recuerdo: la palabra pasa a la caja siguiente. Una palabra nueva empieza en l
   <data name="ReminderDaysRequired" xml:space="preserve"><value>Elige al menos un día de la semana para el recordatorio.</value></data>
   <data name="ReminderTitle" xml:space="preserve"><value>Hora de repasar</value></data>
   <data name="ReminderText" xml:space="preserve"><value>Tarjetas pendientes: {0}</value></data>
+  <data name="CardBrowsingHint" xml:space="preserve"><value>Usa las flechas para recorrer y editar las tarjetas del mazo.</value></data>
+  <data name="CardChangesSaved" xml:space="preserve"><value>Cambios guardados.</value></data>
+  <data name="DiscardCardChanges" xml:space="preserve"><value>Esta tarjeta tiene cambios sin guardar.</value></data>
+  <data name="SuggestionSeparate" xml:space="preserve"><value>Por separado</value></data>
+  <data name="SuggestionComma" xml:space="preserve"><value>Con comas</value></data>
+  <data name="AutoSuggest" xml:space="preserve"><value>Sugerencias automáticas</value></data>
+  <data name="CardNew" xml:space="preserve"><value>Nueva tarjeta</value></data>
+  <data name="CardBrowse" xml:space="preserve"><value>Recorrer tarjetas</value></data>
+  <data name="CardSwipeHint" xml:space="preserve"><value>Arrastra el borde de la tarjeta</value></data>
+  <data name="CardPrevious" xml:space="preserve"><value>Anterior</value></data>
+  <data name="CardEdit" xml:space="preserve"><value>Editar tarjetas</value></data>
+  <data name="CardNext" xml:space="preserve"><value>Siguiente</value></data>
 </root>

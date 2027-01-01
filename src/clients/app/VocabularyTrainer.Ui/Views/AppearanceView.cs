@@ -155,6 +155,7 @@ internal sealed class AppearanceView : UserControl
 				CardFace.Silver => (Strings.FaceSilver, Strings.FaceSilverHint),
 				CardFace.Blueprint => (Strings.FaceBlueprint, Strings.FaceBlueprintHint),
 				CardFace.Royal => (Strings.FaceRoyal, Strings.FaceRoyalHint),
+				CardFace.Onyx => (Strings.FaceOnyx, Strings.FaceOnyxHint),
 				CardFace.Medallions => (Strings.FaceMedallions, Strings.FaceMedallionsHint),
 				_ => (Strings.FaceParchment, Strings.FaceParchmentHint),
 			};

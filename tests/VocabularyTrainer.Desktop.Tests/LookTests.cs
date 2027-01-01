@@ -293,6 +293,16 @@ public sealed class LookTests
 		await Headless.SettleAsync();
 		await Headless.SnapshotAsync(window, "night-appearance");
 
+		shell.GoTo(AppPage.Decks);
+		await Headless.SettleAsync();
+		var decks = window.GetVisualDescendants().OfType<DecksView>().Single(view => view.IsEffectivelyVisible);
+		Assert.Contains(decks.GetVisualDescendants().OfType<PaperCard>(), card => card.Face == "card-face-night");
+
+		shell.GoTo(AppPage.Words);
+		await Headless.SettleAsync();
+		var words = window.GetVisualDescendants().OfType<WordsView>().Single(view => view.IsEffectivelyVisible);
+		Assert.Contains(words.GetVisualDescendants().OfType<PaperCard>(), card => card.Face == "card-face-night");
+
 		shell.SetTheme(TableTheme.Casino);
 		await Headless.SettleAsync();
 		Assert.Equal("card-face-medallions", Art.CardFace);

@@ -25,6 +25,7 @@ internal sealed class ShellView : UserControl
 	private Panel _pages = new();
 	private readonly Dictionary<AppPage, OpenPage> _built = [];
 	private readonly Dictionary<AppPage, Button> _tabs = [];
+	private Border? _shade;
 	private int _entering;
 
 	public ShellView(IServiceProvider services, Animator animator)
@@ -92,10 +93,9 @@ internal sealed class ShellView : UserControl
 		_pages = new Panel();
 
 		// Behind the pages lies the cloth of the table, dimmed so that text on panels stays calm.
-		var cloth = Art.Picture(Look.Current.Table, double.NaN, double.NaN);
-		cloth.Stretch = Stretch.UniformToFill;
-		var shade = new Border { Background = new SolidColorBrush(Color.Parse(Look.Current.IsLight ? "#30fff4dc" : "#66000000")) };
-		var layout = new Panel { ClipToBounds = true, Children = { cloth, shade, _pages, Bar() } };
+		var cloth = new TableBackdrop();
+		_shade = new Border { Background = new SolidColorBrush(Color.Parse(Look.Current.IsLight ? "#30fff4dc" : "#66000000")), IsHitTestVisible = false };
+		var layout = new Panel { ClipToBounds = true, Children = { cloth, _shade, _pages, Bar() } };
 
 		// The table exists from the start: other pages tell it when words change.
 		Page(AppPage.Training);
@@ -173,6 +173,7 @@ internal sealed class ShellView : UserControl
 
 	private async Task OpenAsync(AppPage page)
 	{
+		if (_shade is not null) _shade.IsVisible = page is not (AppPage.Training or AppPage.Decks);
 		_services.GetService<PronunciationPlayer>()?.Stop();
 		var opening = ++_entering;
 		var shown = Page(page);

@@ -33,7 +33,7 @@ Hosting and monthly budget, domain, email delivery service, whether Russia is a 
 
 ## Not verified
 
-- Spanish: no native-speaker or full screen check; [translation suggestions](../specs/translation-suggestions.md) need live acceptance.
+- Spanish: no native-speaker or full screen check; [translation suggestions](../specs/translation-suggestions.md) have limited live checks and unmeasured coverage.
 - Desktop local mode: live scenarios with network unavailable remain to be checked; clean Windows without .NET was not tested ([spec](../specs/offline-mode.md)).
 
 ## Postponed

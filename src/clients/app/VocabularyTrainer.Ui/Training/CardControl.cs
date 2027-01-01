@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 
 namespace VocabularyTrainer.Ui.Training;
 
@@ -104,6 +105,17 @@ public sealed class CardControl : Panel
 	public event Action? ReplayClicked;
 
 	public void ShowPronunciation(PronunciationPlayback state) => _pronunciation.ShowState(state);
+
+	/// <summary>Uses the editor's rendered face while keeping the deck's real back and flight geometry.</summary>
+	internal void ShowEditor(RenderTargetBitmap editor, string back)
+	{
+		Wear(back);
+		HasEditorFace = true;
+		_face.Children.Clear();
+		_face.Children.Add(new Image { Source = editor, Width = CardWidth, Height = CardHeight, Stretch = Stretch.Fill });
+	}
+
+	internal bool HasEditorFace { get; private set; }
 
 	public string ShownText { get; private set; } = "";
 
