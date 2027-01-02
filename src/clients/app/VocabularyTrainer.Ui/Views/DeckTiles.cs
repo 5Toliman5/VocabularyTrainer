@@ -141,11 +141,22 @@ internal static class DeckPicker
 			$"{AlgorithmPresentation.Find(deck.AlgorithmCode)?.Name() ?? deck.AlgorithmCode} · {DeckTiles.Cards(deck.WordCount)}",
 			DeckTiles.ColourOf(deck.ColorRgb), deck.WordCount, selected == deck.Id, () => choose(deck.Id), DeckTiles.Mark(deck))));
 
+		var grid = Widgets.Wrap(12, [.. tiles]);
+		grid.SizeChanged += (_, e) =>
+		{
+			var columns = Math.Clamp((int)((e.NewSize.Width + 12) / 192), 1, 4);
+			var tileWidth = Math.Max(0, Math.Floor((e.NewSize.Width - (columns - 1) * 12) / columns) - 1);
+			foreach (var tile in tiles)
+			{
+				tile.Width = tileWidth;
+			}
+		};
+
 		var cancel = Widgets.Button(Strings.Cancel, close);
 		cancel.HorizontalAlignment = HorizontalAlignment.Right;
 		return Widgets.Column(18,
 			Widgets.Heading(Strings.ChooseDeck, 24),
-			new ScrollViewer { Content = Widgets.Wrap(12, [.. tiles]), MaxHeight = 440 },
+			new ScrollViewer { Content = grid, MaxHeight = 440, HorizontalContentAlignment = HorizontalAlignment.Stretch, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled },
 			cancel);
 	}
 }
