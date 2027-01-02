@@ -1,6 +1,6 @@
 # Local mode without a server
 
-**Status:** accepted by the owner; stages 1–5 of 6 done; acceptance started: Desktop has local mode, WinForms 1.0.0 works only locally
+**Status:** testing accepted by the owner on 2027-01-02; unchecked scenarios are recorded below. Desktop has local mode, WinForms 1.0.0 works only locally
 
 **Updated:** 2026-12-29
 
@@ -116,6 +116,6 @@ Stages 1–3 update `AGENTS.md` (the exception to the rule on server assemblies,
 | Criterion | Check | Result |
 | --- | --- | --- |
 | AC2–AC4, AC6 | `LocalTests`, shared client scenarios | Done 2026-12-28: `tests/Shared/ClientScenarios.cs` passes the same locally and over HTTP; the copy before an update was checked on a substituted migration list (there is one real migration so far) |
-| AC1, AC5, AC7, AC9 | client tests and a manual run without network | Partly: in live windows of two self-contained applications on a separate database WinForms created a deck and a card, Desktop showed the card and recorded an answer, WinForms showed the answer counter; `LocalTests` checks two clients in one process. On 2026-12-29 nine `Desktop.Tests/LocalModeTests` passed: mode choice, first deck, copy and restore of real SQLite with a test file dialog. In Desktop on the current machine an empty separate test database was saved and restored through system dialogs; the application reported success and reopened. Disconnecting the network and other AC1/AC5 scenarios not checked. |
+| AC1, AC5, AC7, AC9 | client tests and a manual run without network | Partly: in live windows of two self-contained applications on a separate database WinForms created a deck and a card, Desktop showed the card and recorded an answer, WinForms showed the answer counter; `LocalTests` checks two clients in one process. On 2026-12-29 nine `Desktop.Tests/LocalModeTests` passed: mode choice, first deck, copy and restore of real SQLite with a test file dialog. In Desktop on the current machine an empty separate test database was saved and restored through system dialogs; the application reported success and reopened. On 2027-01-02 the ten LocalModeTests passed while Wi-Fi was disconnected. An isolated installed build created a deck and card while connected; an offline-only publish started with that database while Wi-Fi was disconnected. In its live window, flipping, grading and adding a second card worked; the exact network state throughout those actions was not recorded. Wi-Fi was reconnected afterwards. The remaining AC1/AC5 scenarios are not checked. |
 | AC8 | existing Desktop and API tests | Done 2026-12-28 for Desktop: server mode tests pass, deck backs are stored separately |
 | AC10 | manual start on the current Windows | Both win-x64 self-contained builds started on the current machine; hostfxr, hostpolicy and coreclr loaded from the publish folders. By the owner's decision there is no check on a clean Windows; a start without .NET and administrator rights is not confirmed |

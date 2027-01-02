@@ -222,6 +222,22 @@ public sealed class CasinoTableTests
 		await Headless.SnapshotAsync(window, "table-finished");
 	}, deck: 3);
 
+	[Theory]
+	[InlineData(1200, 4)]
+	[InlineData(740, 3)]
+	public Task DeckPicker_FillsRows(int width, int columns) => Headless.Run(async () =>
+	{
+		var decks = Enumerable.Range(1, 5).Select(id => new DeckDto(id, $"Deck {id}", "en", "WeightBased")).ToArray();
+		var picker = DeckPicker.Create(decks, null, _ => { }, () => { });
+		var window = Headless.Show(new Modal(picker, 840, () => { }), width, 900);
+		await Headless.SettleAsync();
+
+		var grid = picker.GetVisualDescendants().OfType<WrapPanel>().Single();
+		var tiles = grid.Children.ToArray();
+		Assert.Equal(columns, tiles.Count(tile => Math.Abs(tile.Bounds.Y - tiles[0].Bounds.Y) < 10));
+		Assert.True(grid.Bounds.Width - tiles[columns - 1].Bounds.Right < 8);
+		window.Close();
+	});
 	[Fact]
 	public Task DeckPickerAndHelp_Open() => OnTable(async (window, table, _, _) =>
 	{

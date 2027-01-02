@@ -56,7 +56,7 @@ dotnet test --project tests/VocabularyTrainer.Desktop.Tests
 - Chip and scissors shadows are separate pictures (`*-shadow.png`, made from their outlines): the object moves or lifts, the shadow stays on the cloth. The owner rejected baked and barely visible shadows.
 - Restarting a finished deck gathers the pile, riffle shuffles and bridges it; `BentCard.cs` bends a card from strips for the bridge.
 - `Training/Animator.cs`: own tweening on the compositor frame callback, so frames can be measured and tests can switch motion off (`Instant`).
-- The deck on the table opens the choice of decks, as on the WinForms table.
+- The deck on the table opens the choice of decks, as on the WinForms table. The chooser fills each row with up to four tiles, reducing the column count as the window narrows.
 - Writing on the table lies on plates (`Look.Plate`): on bare cloth or wood it was hard to read.
 - The button row does not move while a card is in the air, and "Back" keeps its place, disabled, when there is nothing to take back.
 - A change of theme or language builds the screens anew, so nothing visual may be a field that outlives `ShellView.Build`. A change of card face or back rebuilds the table and other hidden pages with cards; the open appearance page stays in place.

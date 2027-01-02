@@ -784,7 +784,7 @@ public sealed partial class CasinoTable : UserControl, ITrainingStage
 	{
 		close();
 		_ = _model.SelectDeckAsync(id);
-	}, close), 760);
+	}, close), 840);
 
 	public void ShowHelp() => Open(close => TrainingHelp.Create(_model, close), 720);
 

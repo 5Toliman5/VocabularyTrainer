@@ -1,6 +1,6 @@
 # Review reminders
 
-**Status:** stages 1 and 2 implemented; the Windows notification and clicking it checked from a repository build; the installed version not checked.
+**Status:** testing accepted by the owner on 2027-01-02; the Windows notification and clicking it were checked from a repository build, not from an installed Velopack build.
 
 ## Goal and scope
 
@@ -78,7 +78,7 @@ Windows details:
 
 ## Not checked
 
-- A notification from an application installed by Velopack (from a repository build, showing and opening on click were checked 2026-12-31).
+- A notification from an application installed by Velopack (from a repository build, showing and opening on click were checked 2026-12-31). On 2027-01-02 an isolated offline Inno installation created a scheduled task pointing to the installed executable and isolated data and settings; turning reminders off removed it. A temporary scheduler task was also created, updated and removed by the live scheduler test.
 - The task after an application update (the path in `current` must not change).
 - Removing the application together with the task and registry entries.
 

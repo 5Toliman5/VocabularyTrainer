@@ -18,12 +18,12 @@ Read this first when the task is "continue", "what's next" or anything that depe
 
 All non-AI features first, AI afterwards ([plan and list](product.md)). Deployment and other platforms: in sequence or in parallel, undecided. The owner chooses the order; do not start a new item unasked.
 
-- [Desktop local mode](../specs/offline-mode.md): stages 1–5 done; finish acceptance on the current machine (clean Windows waived).
-- [Desktop offline installer](../specs/desktop-offline-installer.md): interactive setup and closing a running app for an update passed on the current machine; replacement of changed app files remains unchecked.
+- [Desktop local mode](../specs/offline-mode.md): testing accepted by the owner; clean Windows waived.
+- [Offline installer](../specs/desktop-offline-installer.md): installation and changed-file update checked; test data retained.
 - [Public launch](../specs/public-launch.md): stages 1–2 are done (deletion passed against a real local server without a visible window). Stage 3: own setup and updates done; Store packaging waits for the launch. Next is stage 4, the server (needs hosting and a domain).
 - [Cards](../specs/flashcards-stage-one.md): stage accepted by the owner. [Audio cards](../specs/audio-cards.md): server done, Desktop next.
 - [SM-2 removal](../specs/remove-sm2.md), [Leitner](../specs/leitner.md): done.
-- [Reminders](../specs/reminders.md): server and Desktop done; unchecked in an installed build.
+- [Reminders](../specs/reminders.md): testing accepted by the owner; installed Velopack notification not checked.
 - Other platforms: no specification yet.
 
 ## Waiting for the owner
@@ -33,7 +33,7 @@ Hosting and monthly budget, domain, email delivery service, whether Russia is a 
 ## Not verified
 
 - Spanish: no native-speaker or full screen check; [translation suggestions](../specs/translation-suggestions.md) have limited live checks and unmeasured coverage.
-- Desktop local mode: live scenarios with network unavailable remain to be checked; clean Windows without .NET was not tested ([spec](../specs/offline-mode.md)).
+- Local mode: tests and startup passed with Wi-Fi off; remaining live scenarios and clean Windows without .NET remain unchecked ([spec](../specs/offline-mode.md)).
 
 ## Postponed
 
